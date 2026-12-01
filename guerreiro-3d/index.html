@@ -1,0 +1,630 @@
+<title>Guerreiro 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: um brinquedo articulado para mexer
+   IDEA boneco de ação de estúdio, igual ao modelo de referência, com todas as juntas soltas
+   PICTURE o próprio boneco 3D ocupando o palco, câmera orbital
+   COLOUR estúdio cinza-claro, vermelho do gi, dourado do Super Saiyajin
+   TYPE Russo One + Inter
+   LAYOUT palco à esquerda e painel de 370px à direita; no celular palco em cima e painel embaixo */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15161a);--ink:light-dark(#18191d,#ecebe7);--muted:light-dark(#5f626a,#a4a7ae);--line:light-dark(#e2dfda,#2c2e34);--chip:light-dark(#f2efea,#1f2126);--stage:light-dark(#e7e5e1,#1b1d22);--accent:light-dark(#b3302a,#e45a4c);--gold:#f3c431;--gold-ink:#362600}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 370px;overflow:hidden}
+#stage{position:relative;background:var(--stage);overflow:hidden;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+#probe{position:absolute;width:0;height:0;background:var(--stage)}
+.hud{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pill{background:color-mix(in srgb,var(--bg) 86%,transparent);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.pill.ssj{background:var(--gold);color:var(--gold-ink);border-color:transparent}
+#joy{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:112px;height:112px;border-radius:50%;background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line);touch-action:none;cursor:grab}
+#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--ink);opacity:.72;pointer-events:none}
+.acts{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,54px);gap:8px}
+.acts button{height:46px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;touch-action:none;user-select:none}
+.acts button:active,.acts button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .6s ease-out}
+aside{overflow-y:auto;border-left:1px solid var(--line);padding:20px max(18px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 18px}
+h1{font:400 32px/1.05 'Russo One',Inter,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+#ssj{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--gold);color:var(--gold-ink);font:700 16px Inter,sans-serif;cursor:pointer}
+#ssj:hover{filter:brightness(1.05)}
+#ssj.on{background:var(--ink);color:var(--bg)}
+#ssj small{font-weight:500;opacity:.7}
+.tabs{display:flex;gap:2px;margin:16px 0 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px 6px;font:600 14px Inter,sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+details{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--chip)}
+summary{padding:11px 12px;font-weight:600;cursor:pointer}
+.rows{padding:0 12px 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;margin:6px 0}
+.row label{font-size:13.5px}
+.row output{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:26px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:600 14px Inter,sans-serif;cursor:pointer;padding:8px}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent}
+h3{font-size:14px;margin:18px 0 8px}
+.colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.colors label{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.2;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--chip);cursor:pointer}
+.colors input{flex:none;width:32px;height:30px;border:0;padding:0;background:none;cursor:pointer}
+.sw{display:flex;align-items:center;gap:8px;justify-content:flex-start}
+.dot{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.check{display:flex;gap:10px;align-items:center;min-height:40px;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;font-size:14px;align-items:center}
+kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 6px;background:var(--chip);white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+@media(max-width:760px){
+body{grid-template-columns:minmax(0,1fr);grid-template-rows:54svh minmax(0,1fr)}
+aside{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#joy{width:96px;height:96px}
+.acts{grid-template-columns:repeat(2,50px)}
+.acts button{height:42px}
+h1{font-size:28px}
+}
+</style>
+
+<main id="stage">
+  <div id="probe"></div>
+  <div class="hud"><span class="pill" id="formPill">Forma normal</span><span class="pill" id="animPill">Parado</span></div>
+  <div id="joy" aria-label="Joystick de movimento"><div id="knob"></div></div>
+  <div class="acts">
+    <button data-act="up" title="Subir voando (R)">▲</button>
+    <button data-act="jump" title="Pular (Espaço)">Pular</button>
+    <button data-act="down" title="Descer voando (F)">▼</button>
+    <button data-act="fly" id="flyBtn" title="Voar (V)" aria-pressed="false">Voar</button>
+    <button data-act="rotL" title="Girar (Q)">⟲</button>
+    <button data-act="rotR" title="Girar (E)">⟳</button>
+  </div>
+  <div id="flash"></div>
+</main>
+
+<aside>
+  <h1>Guerreiro 3D</h1>
+  <p class="sub">Boneco articulado peça por peça: olhos, boca, ombros, braços, mãos e pernas. Arraste no palco para girar a câmera.</p>
+  <button id="ssj">Transformar em Super Saiyajin <small>(T)</small></button>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="anim" aria-selected="true">Animar</button>
+    <button role="tab" data-t="body" aria-selected="false">Corpo</button>
+    <button role="tab" data-t="face" aria-selected="false">Rosto</button>
+    <button role="tab" data-t="color" aria-selected="false">Cores</button>
+    <button role="tab" data-t="move" aria-selected="false">Mover</button>
+  </nav>
+
+  <section data-p="anim">
+    <div class="btns" id="animBtns"></div>
+    <div class="row"><label for="speed">Velocidade da animação</label><output id="speedOut">1.0×</output><input type="range" id="speed" min="0.2" max="2.5" step="0.1" value="1"></div>
+    <p class="note">As animações somam com a pose da aba Corpo. Andar com o teclado ou joystick ativa a caminhada sozinha.</p>
+  </section>
+
+  <section data-p="body" hidden>
+    <h3 style="margin-top:0">Poses prontas</h3>
+    <div class="btns" id="poseBtns"></div>
+    <div id="bodySliders"></div>
+    <p class="note">Esquerdo e direito são do ponto de vista do boneco.</p>
+  </section>
+
+  <section data-p="face" hidden>
+    <h3 style="margin-top:0">Expressões</h3>
+    <div class="btns" id="exprBtns"></div>
+    <div id="faceSliders"></div>
+    <label class="check"><input type="checkbox" id="autoBlink" checked> Piscar sozinho</label>
+    <label class="check"><input type="checkbox" id="talk"> Falar (boca mexendo)</label>
+    <p class="note">No Super Saiyajin as sobrancelhas descem, os olhos estreitam e a boca fica séria, somando com estes ajustes.</p>
+  </section>
+
+  <section data-p="color" hidden>
+    <h3 style="margin-top:0">Estilo do Super Saiyajin</h3>
+    <div class="btns" id="ssjPresets"></div>
+    <h3>Roupa</h3>
+    <div class="btns" id="outfitPresets"></div>
+    <h3>Todas as cores</h3>
+    <div class="colors" id="colorInputs"></div>
+    <div class="btns" style="margin-top:12px"><button class="btn" id="resetColors">Restaurar cores</button></div>
+  </section>
+
+  <section data-p="move" hidden>
+    <div class="keys">
+      <span><kbd>W A S D</kbd> <kbd>setas</kbd></span><span>Andar (relativo à câmera)</span>
+      <span><kbd>Shift</kbd></span><span>Correr</span>
+      <span><kbd>Espaço</kbd></span><span>Pular</span>
+      <span><kbd>V</kbd></span><span>Ligar ou desligar o voo</span>
+      <span><kbd>R</kbd> <kbd>F</kbd></span><span>Subir e descer voando</span>
+      <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Girar no lugar</span>
+      <span><kbd>T</kbd></span><span>Transformar</span>
+      <span>Arrastar</span><span>Girar a câmera; roda ou pinça dá zoom; botão direito move</span>
+    </div>
+    <h3>Opções</h3>
+    <label class="check"><input type="checkbox" id="fly"> Modo voo</label>
+    <label class="check"><input type="checkbox" id="follow" checked> Câmera segue o boneco</label>
+    <label class="check"><input type="checkbox" id="bolts" checked> Raios elétricos no Super Saiyajin</label>
+    <label class="check"><input type="checkbox" id="gridOn" checked> Mostrar grade do chão</label>
+    <div class="btns"><button class="btn" id="recenter">Voltar ao centro</button><button class="btn" id="camReset">Câmera de frente</button></div>
+  </section>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const rad=d=>d*Math.PI/180, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+const lerpAng=(a,b,t)=>{const d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const V3=THREE.Vector3;
+
+/* ---------- cena ---------- */
+const stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(40,1,.1,200);
+camera.position.set(0,1.9,6.4);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(0,1.35,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.5;controls.minDistance=1.6;controls.maxDistance=20;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x8f877c,.75));
+const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-4,right:4,top:5,bottom:-2,near:1,far:25});sun.shadow.bias=-.0006;
+scene.add(sun,sun.target);
+const rim=new THREE.DirectionalLight(0xcfe0ff,.55);rim.position.set(-4,5,-6);scene.add(rim);
+
+const groundMat=new THREE.MeshStandardMaterial({color:0xdddad5,roughness:1});
+const ground=new THREE.Mesh(new THREE.CircleGeometry(80,64),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(80,80,0x000000,0x000000);grid.material.transparent=true;grid.material.opacity=.09;grid.position.y=.002;scene.add(grid);
+const ring=new THREE.Mesh(new THREE.RingGeometry(1.55,1.6,72),new THREE.MeshBasicMaterial({color:0xb3302a,transparent:true,opacity:.55}));ring.rotation.x=-Math.PI/2;ring.position.y=.004;scene.add(ring);
+
+function theme(){
+  const bg=new THREE.Color(getComputedStyle($('#probe')).backgroundColor);
+  scene.background=bg;scene.fog=new THREE.Fog(bg,16,46);
+  const dark=bg.getHSL({}).l<.4;
+  groundMat.color.copy(bg).offsetHSL(0,0,dark?.015:-.045);
+  grid.material.color.set(dark?0xffffff:0x000000);
+}
+theme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- materiais e cores ---------- */
+const COL={hairBase:'#1c1c22',hairSsj:'#ffd23a',browSsj:'#ffc928',eyeBase:'#2a2a31',eyeSsj:'#18b49a',aura:'#ffd84a',gi:'#9c2a29',shirt:'#47474d',leather:'#56575d',gold:'#c99a3e',belt:'#5a5b61',skin:'#f1c09a'};
+const colors={...COL};
+const std=(c,r=.75,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
+const mats={
+  skin:std(COL.skin,.62),gi:std(COL.gi,.88),giD:std(COL.gi,.88,0,{side:THREE.DoubleSide}),shirt:std(COL.shirt,.95),
+  leather:std(COL.leather,.6,.15),pad:std(COL.leather,.5,.25,{side:THREE.DoubleSide}),gold:std(COL.gold,.38,.65),
+  rope:std('#9b7b4c',.95),belt:std(COL.belt,.9),hair:std(COL.hairBase,.45),brow:std(COL.hairBase,.6),
+  eyeW:std('#ffffff',.35),iris:std(COL.eyeBase,.25),pupil:std('#060606',.3),hl:new THREE.MeshBasicMaterial({color:0xffffff}),
+  mouth:std('#4d1a1a',.85),teeth:std('#ffffff',.4),line:std('#3a1f18',.7)
+};
+function applyColors(){
+  mats.skin.color.set(colors.skin);mats.gi.color.set(colors.gi);mats.giD.color.set(colors.gi);mats.shirt.color.set(colors.shirt);
+  mats.leather.color.set(colors.leather);mats.pad.color.set(colors.leather);mats.gold.color.set(colors.gold);mats.belt.color.set(colors.belt);
+}
+
+/* ---------- helpers de montagem ---------- */
+function add(parent,geo,mat,p=[0,0,0],r=[0,0,0],s=[1,1,1]){const m=new THREE.Mesh(geo,mat);m.position.set(...p);m.rotation.set(...r);m.scale.set(...s);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function grp(parent,p=[0,0,0]){const g=new THREE.Group();g.position.set(...p);parent.add(g);return g}
+const Sph=(r,a=20,b=14)=>new THREE.SphereGeometry(r,a,b), Cyl=(a,b,h,n=18)=>new THREE.CylinderGeometry(a,b,h,n), Box=(x,y,z)=>new THREE.BoxGeometry(x,y,z), Cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,16), Tor=(r,t,a=8,b=24,arc)=>new THREE.TorusGeometry(r,t,a,b,arc);
+const PI=Math.PI;
+
+/* ---------- boneco: quadril, tronco, cabeça ---------- */
+const BODY_Y=.99;
+const root=grp(scene);
+const body=grp(root,[0,BODY_Y,0]);body.rotation.order='XYZ';
+add(body,Cyl(.2,.21,.2,22),mats.gi);
+add(body,Tor(.215,.038,8,32),mats.belt,[0,.1,0],[PI/2,0,0],[1,.82,1]);
+add(body,Sph(.05),mats.belt,[0,.1,.18],[0,0,0],[1.35,1,.7]);
+const tails=grp(body,[0,.085,.19]);
+const tail1=grp(tails,[-.03,0,0]);add(tail1,Box(.07,.36,.018),mats.belt,[0,-.18,0]);
+const tail2=grp(tails,[.035,0,.006]);tail2.rotation.z=.12;add(tail2,Box(.065,.3,.018),mats.belt,[0,-.15,0]);
+const flapF=grp(body,[0,0,.19]);add(flapF,Box(.34,.3,.02),mats.gi,[0,-.15,0]);
+const flapB=grp(body,[0,0,-.19]);add(flapB,Box(.34,.28,.02),mats.gi,[0,-.14,0]);
+
+const spine=grp(body,[0,.08,0]);spine.rotation.order='YXZ';
+add(spine,Cyl(.205,.2,.28,22),mats.gi,[0,.12,0],[0,0,0],[1,1,.78]);
+const chest=grp(spine,[0,.26,0]);chest.rotation.order='YXZ';
+add(chest,Cyl(.28,.21,.42,26),mats.gi,[0,.2,0],[0,0,0],[1,1,.68]);
+const front=grp(chest,[0,.2,.176]);front.rotation.x=.112;
+{
+  const s=new THREE.Shape();s.moveTo(-.12,.205);s.lineTo(.12,.205);s.lineTo(0,-.13);s.closePath();
+  add(front,new THREE.ShapeGeometry(s),mats.shirt,[0,0,.004]);
+  [1,-1].forEach(sx=>add(front,Box(.034,.36,.012),mats.belt,[.062*sx,.04,.008],[0,0,-.36*sx]));
+  add(front,Cyl(.042,.042,.012,24),mats.gold,[.14,.08,.004],[PI/2,0,0]);
+  add(front,Cyl(.028,.028,.014,3),mats.gi,[.14,.075,.008],[PI/2,0,PI]);
+}
+const neck=grp(chest,[0,.42,0]);
+add(neck,Cyl(.072,.085,.15,16),mats.skin,[0,.05,0]);
+const head=grp(neck,[0,.1,0]);head.rotation.order='YXZ';
+const headC=grp(head,[0,.16,0]);
+add(headC,Sph(.2,32,24),mats.skin,[0,0,0],[0,0,0],[.95,1.08,1]);
+add(headC,Sph(.15,24,16),mats.skin,[0,-.09,.045],[0,0,0],[.88,.82,.9]);
+[1,-1].forEach(sx=>add(headC,Sph(.045,12,10),mats.skin,[.188*sx,-.01,0],[0,0,0],[.5,1,.7]));
+add(headC,new THREE.ConeGeometry(.017,.05,4),mats.skin,[0,-.035,.205],[1.85,0,0]);
+add(headC,Tor(.19,.019,8,44),mats.leather,[0,.088,0],[PI/2,0,0],[.95,1,1]);
+add(headC,Box(.11,.042,.016),mats.gold,[0,.088,.188],[-.4,0,0]);
+
+/* olhos, sobrancelhas, boca */
+const face={eyes:[],brows:[]};
+[1,-1].forEach(sx=>{
+  const g=grp(headC,[.072*sx,0,.176]);g.rotation.y=.36*sx;
+  const eg=grp(g);
+  add(eg,Sph(.05,24,16),mats.eyeW,[0,0,0],[0,0,0],[1.15,.62,.35]);
+  const ir=grp(eg,[0,0,.013]);
+  add(ir,Sph(.022,18,14),mats.iris,[0,0,0],[0,0,0],[1,1.12,.4]);
+  add(ir,Sph(.011,12,10),mats.pupil,[0,0,.006],[0,0,0],[1,1.25,.35]);
+  add(ir,Sph(.0055,8,6),mats.hl,[.007,.009,.011]);
+  add(eg,Box(.12,.009,.012),mats.line,[0,.029,.012],[0,0,-.1*sx]);
+  face.eyes.push({g:eg,iris:ir});
+  const b=grp(headC,[.075*sx,.072,.18]);b.rotation.y=.36*sx;add(b,Box(.088,.017,.014),mats.brow);face.brows.push(b);
+});
+const mouthG=grp(headC,[0,-.1,.172]);
+const smileG=grp(mouthG);
+add(smileG,Tor(.035,.0055,6,20,1.9),mats.line,[0,0,0],[0,0,-PI/2-.95]);
+face.inner=add(mouthG,Sph(.032,16,12),mats.mouth,[0,-.012,-.004],[0,0,0],[1.1,.3,.35]);
+face.teeth=add(mouthG,Box(.045,.008,.01),mats.teeth,[0,-.002,.004]);
+
+/* cabelo espetado: cada mecha tem direção/tamanho normal e Super Saiyajin */
+const hairG=grp(headC);const spikes=[];
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const coneGeo=new THREE.ConeGeometry(1,1,7);coneGeo.translate(0,.5,0);
+const UPV=new V3(0,1,0);
+const quat=v=>new THREE.Quaternion().setFromUnitVectors(UPV,v.clone().normalize());
+function spike(p,db,ds,w,lb,ls){const g=grp(hairG,p.toArray());const m=add(g,coneGeo,mats.hair);g.userData={qB:quat(db),qS:quat(ds),w,lb,ls,m,ph:rnd()*6};spikes.push(g)}
+for(let i=0;i<48;i++){
+  const az=rnd()*PI*2,el=.15+rnd()*1.35;
+  const d=new V3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
+  if(d.z>.28&&d.y<.82)continue;
+  const j=()=>(rnd()-.5)*.4;
+  spike(d.clone().multiply(new V3(.17,.19,.17)),d.clone().add(new V3(j(),.25,-.25+j())),d.clone().multiplyScalar(.55).add(new V3(j()*.6,1.25,-.12)),.06+rnd()*.045,.16+rnd()*.12,.34+rnd()*.26+d.y*.3);
+}
+for(let i=0;i<10;i++){
+  const az=PI+(rnd()-.5)*2.2,el=(rnd()-.3)*.6;
+  const d=new V3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
+  spike(d.clone().multiplyScalar(.16),new V3(d.x*.5,-1,-.45),new V3(d.x*.7,-1,-.8),.075+rnd()*.03,.22+rnd()*.1,.6+rnd()*.35);
+}
+[[-.1,0],[-.05,0],[0,1],[.05,0],[.1,0]].forEach(([x,c])=>spike(new V3(x,.15,.13),new V3(x*2.5,-.45,.85),c?new V3(.1,-.7,.65):new V3(x*3,.6,.75),.045,.13,c?.2:.19));
+[1,-1].forEach(sx=>spike(new V3(.16*sx,.06,.06),new V3(.35*sx,-1,.25),new V3(.4*sx,-1,.2),.05,.16,.21));
+
+/* ---------- braços (o direito é o esquerdo espelhado) ---------- */
+function buildArm(isRight){
+  const holder=grp(chest);if(isRight)holder.scale.x=-1;
+  const sh=grp(holder,[.29,.33,0]);sh.rotation.order='YXZ';
+  add(sh,Sph(.095),mats.skin,[0,0,0],[0,0,0],[1.1,1,1]);
+  add(sh,Cap(.075,.2),mats.skin,[.2,0,0],[0,0,PI/2]);
+  const el=grp(sh,[.39,0,0]);
+  add(el,Sph(.066),mats.skin);
+  add(el,Cap(.063,.2),mats.skin,[.16,0,0],[0,0,PI/2]);
+  add(el,Cyl(.075,.068,.2,18),mats.leather,[.21,0,0],[0,0,PI/2]);
+  [.14,.2,.26].forEach(x=>add(el,Tor(.076,.011,6,20),mats.rope,[x,0,0],[0,PI/2,0]));
+  add(el,Tor(.071,.008,6,20),mats.gold,[.31,0,0],[0,PI/2,0]);
+  const wr=grp(el,[.35,0,0]);
+  add(wr,Box(.12,.046,.1),mats.leather,[.06,0,0]);
+  const fingers=[.033,.011,-.011,-.033].map(z=>{const f1=grp(wr,[.12,0,z]);add(f1,Box(.05,.024,.02),mats.skin,[.025,0,0]);const f2=grp(f1,[.05,0,0]);add(f2,Box(.042,.022,.019),mats.skin,[.021,0,0]);return[f1,f2]});
+  const th=grp(wr,[.035,-.005,.055]);th.rotation.y=-.7;add(th,Box(.05,.025,.022),mats.skin,[.025,0,0]);
+  const th2=grp(th,[.05,0,0]);add(th2,Box(.036,.022,.02),mats.skin,[.018,0,0]);
+  return{sh,el,wr,fingers,th,th2};
+}
+const arms={l:buildArm(false),r:buildArm(true)};
+{ /* ombreira de placas no ombro esquerdo */
+  const sh=arms.l.sh,t0=PI*1.5-1.45;
+  [0,1,2].forEach(i=>{
+    const R=.135-i*.011,x=.03+i*.07;
+    add(sh,new THREE.CylinderGeometry(R,R,.09,20,1,true,t0,2.9),mats.pad,[x,.005,0],[0,0,-PI/2+.12]);
+    add(sh,new THREE.CylinderGeometry(R+.004,R+.004,.016,20,1,true,t0,2.9),mats.giD,[x+.047,.0,0],[0,0,-PI/2+.12]);
+    [-.6,0,.6].forEach(a=>add(sh,Sph(.009,8,6),mats.gold,[x,Math.cos(a)*(R+.003),Math.sin(a)*(R+.003)]));
+  });
+}
+
+/* ---------- pernas ---------- */
+function buildLeg(isRight){
+  const holder=grp(body);if(isRight)holder.scale.x=-1;
+  const hip=grp(holder,[.11,-.05,0]);hip.rotation.order='XZY';
+  add(hip,Sph(.11),mats.gi,[0,-.02,0]);
+  add(hip,Cap(.11,.26),mats.gi,[0,-.23,0],[0,0,0],[1,1,1.05]);
+  [0,1,2].forEach(i=>{add(hip,Box(.035,.075,.15),mats.gi,[.135,-.09-i*.08,0],[0,0,.12]);add(hip,Box(.039,.012,.155),mats.gold,[.135,-.052-i*.08,0],[0,0,.12])});
+  const kn=grp(hip,[0,-.46,0]);
+  add(kn,Sph(.085),mats.gi);
+  add(kn,Cyl(.08,.08,.035,8),mats.gold,[0,0,.072],[PI/2,0,PI/8]);
+  add(kn,Cyl(.058,.058,.04,8),mats.gi,[0,0,.078],[PI/2,0,PI/8]);
+  add(kn,Cyl(.088,.072,.36,18),mats.gi,[0,-.21,0]);
+  add(kn,Tor(.086,.012,6,22),mats.gold,[0,-.05,0],[PI/2,0,0]);
+  add(kn,Tor(.074,.01,6,22),mats.gold,[0,-.375,0],[PI/2,0,0]);
+  add(kn,Box(.03,.28,.012),mats.gold,[0,-.21,.082],[.044,0,0]);
+  const an=grp(kn,[0,-.41,0]);
+  add(an,Box(.12,.09,.22),mats.leather,[0,-.02,.03]);
+  add(an,Sph(.064,16,10),mats.leather,[0,-.026,.14],[0,0,0],[.95,.7,1]);
+  add(an,Box(.128,.026,.07),mats.gold,[0,0,.01]);
+  add(an,Box(.126,.02,.27),mats.belt,[0,-.062,.045]);
+  return{hip,kn,an};
+}
+const legs={l:buildLeg(false),r:buildLeg(true)};
+
+/* ---------- aura, raios, esfera e rajada ---------- */
+const add2=o=>new THREE.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const auraG=grp(root);
+const prof=[];for(let i=0;i<=18;i++){const t=i/18;prof.push(new THREE.Vector2(.001+Math.pow(Math.sin(t*PI),.75)*.9*(1-t*.3),t*3.1))}
+const flameGeo=new THREE.LatheGeometry(prof,36);const flameBase=flameGeo.attributes.position.array.slice();
+const auraLayers=[[1,.13],[1.16,.08],[1.34,.045]].map(([s,o],i)=>{const m=add2(o);const mesh=new THREE.Mesh(flameGeo,m);mesh.scale.setScalar(s);mesh.position.y=-.05;mesh.rotation.y=i*1.3;mesh.userData.o=o;auraG.add(mesh);return mesh});
+const PN=240,pPos=new Float32Array(PN*3),pSpd=new Float32Array(PN);
+for(let i=0;i<PN;i++){const a=Math.random()*PI*2,r=.25+Math.random()*.75;pPos[i*3]=Math.cos(a)*r;pPos[i*3+1]=Math.random()*3;pPos[i*3+2]=Math.sin(a)*r;pSpd[i]=1+Math.random()*2.2}
+const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+const pMat=new THREE.PointsMaterial({color:0xffd84a,size:.055,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
+auraG.add(new THREE.Points(pGeo,pMat));
+const auraLight=new THREE.PointLight(0xffd84a,0,7);auraLight.position.set(0,1.5,.7);root.add(auraLight);
+
+const boltMat=new THREE.LineBasicMaterial({color:0xdcefff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+const bolts=[0,1,2,3].map(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(30),3));const l=new THREE.Line(g,boltMat);l.visible=false;l.frustumCulled=false;l.userData.life=0;root.add(l);return l});
+function zap(l){const a=l.geometry.attributes.position.array;let x=(Math.random()-.5)*1.1,y=.4+Math.random()*2.1,z=(Math.random()-.5)*.7;for(let i=0;i<10;i++){a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z;x+=(Math.random()-.5)*.2;y+=(Math.random()-.5)*.24;z+=(Math.random()-.5)*.2}l.geometry.attributes.position.needsUpdate=true;l.visible=true;l.userData.life=.06+Math.random()*.06}
+
+const ballG=new THREE.Group();scene.add(ballG);ballG.visible=false;
+const ballGlow=new THREE.Mesh(Sph(.17,20,14),add2(.45));ballG.add(ballGlow);
+ballG.add(new THREE.Mesh(Sph(.085,16,12),new THREE.MeshBasicMaterial({color:0xffffff})));
+const beamG=new THREE.Group();scene.add(beamG);beamG.visible=false;
+const bgeo=new THREE.CylinderGeometry(1,1,1,24,1,true);bgeo.rotateX(PI/2);bgeo.translate(0,0,.5);
+const beamOuter=new THREE.Mesh(bgeo,add2(.5));beamOuter.scale.set(.24,.24,1);
+const beamCore=new THREE.Mesh(bgeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthWrite:false}));beamCore.scale.set(.09,.09,1);
+beamG.add(beamOuter,beamCore);
+
+/* ---------- pose ---------- */
+const DEF={headYaw:0,headPitch:0,headTilt:0,torsoTwist:0,torsoBend:0,torsoSide:0,bodyY:0,bodyPitch:0,
+  lShLift:-72,lShFwd:4,lShYaw:0,lElbow:14,lWrist:0,lHand:.35,rShLift:-72,rShFwd:4,rShYaw:0,rElbow:14,rWrist:0,rHand:.35,
+  lHipFwd:0,lHipSide:5,lKnee:3,lAnkle:0,rHipFwd:0,rHipSide:5,rKnee:3,rAnkle:0,
+  eyeX:0,eyeY:0,blink:0,mouth:0,smile:.15,brow:0};
+const armDefs=(s)=>[[s+'ShLift','Ombro: levantar ↕',-85,170],[s+'ShFwd','Ombro: girar para frente/trás',-90,120],[s+'ShYaw','Ombro: abrir ↔ fechar',-60,120],[s+'Elbow','Cotovelo',0,150],[s+'Wrist','Pulso',-70,70],[s+'Hand','Fechar a mão',0,1,.01]];
+const legDefs=(s)=>[[s+'HipFwd','Quadril: frente/trás',-40,120],[s+'HipSide','Quadril: abrir a perna',-10,80],[s+'Knee','Joelho',0,150],[s+'Ankle','Tornozelo',-40,40]];
+const BODY_GROUPS=[
+  ['Cabeça',[['headYaw','Girar a cabeça',-80,80],['headPitch','Olhar para cima/baixo',-40,40],['headTilt','Inclinar a cabeça',-30,30]]],
+  ['Tronco e corpo',[['torsoTwist','Torcer o tronco',-60,60],['torsoBend','Curvar frente/trás',-30,60],['torsoSide','Inclinar para o lado',-30,30],['bodyPitch','Inclinar o corpo todo',-60,90],['bodyY','Altura do quadril',-.35,.15,.01]]],
+  ['Braço esquerdo',armDefs('l')],['Braço direito',armDefs('r')],['Perna esquerda',legDefs('l')],['Perna direita',legDefs('r')]];
+const FACE_DEFS=[['eyeX','Olhar para os lados',-1,1,.01],['eyeY','Olhar para cima/baixo',-1,1,.01],['blink','Fechar os olhos',0,1,.01],['mouth','Abrir a boca',0,1,.01],['smile','Sorriso ↔ boca fechada',-1,1,.01],['brow','Sobrancelhas: surpresa ↔ raiva',-1,1,.01]];
+
+const state={pose:{...DEF},anim:'none',animT:0,speed:1,ssj:0,ssjTarget:0,trans:-1,fly:false,follow:true,autoBlink:true,talk:false,bolts:true,loco:0,phase:0,aura:0,shake:0,blinkT:2.5,blinkK:0};
+const SM={...DEF};
+
+function mixIn(P,o,k){for(const key in o)P[key]=lerp(P[key],o[key],k)}
+const GUARD={lShLift:-60,lShFwd:75,lShYaw:10,lElbow:125,lHand:1,lWrist:0,rShLift:-60,rShFwd:75,rShYaw:10,rElbow:125,rHand:1,rWrist:0,lHipFwd:20,lHipSide:12,lKnee:35,lAnkle:15,rHipFwd:-12,rHipSide:12,rKnee:22,rAnkle:20,torsoTwist:-12,bodyY:-.05,brow:.5,smile:-.2};
+const CHARGE={lShLift:-55,rShLift:-55,lShFwd:-25,rShFwd:-25,lShYaw:0,rShYaw:0,lElbow:80,rElbow:80,lHand:1,rHand:1,lWrist:-20,rWrist:-20,lHipFwd:28,rHipFwd:28,lHipSide:22,rHipSide:22,lKnee:55,rKnee:55,lAnkle:27,rAnkle:27,bodyY:-.1,torsoBend:-6,headPitch:22,mouth:.85,brow:1};
+const GATHER={rShLift:-70,rShFwd:-30,rShYaw:0,rElbow:95,rWrist:30,rHand:.25,lShLift:-65,lShFwd:30,lShYaw:70,lElbow:110,lWrist:30,lHand:.25,torsoTwist:-35,lHipFwd:25,lKnee:35,lAnkle:10,rHipFwd:-15,rKnee:15,rAnkle:5,bodyY:-.06,brow:1,headYaw:30};
+const FIRE={rShLift:-60,rShFwd:90,rShYaw:18,rElbow:0,rWrist:75,rHand:0,lShLift:-60,lShFwd:90,lShYaw:18,lElbow:0,lWrist:75,lHand:0,torsoTwist:0,lHipFwd:28,lKnee:35,lAnkle:7,rHipFwd:-18,rKnee:12,rAnkle:5,bodyY:-.06,brow:1,mouth:.9,headYaw:0};
+function walkCycle(P,ph,w){const s=Math.sin(ph),c=Math.cos(ph);
+  P.lHipFwd+=s*30*w;P.rHipFwd-=s*30*w;P.lKnee+=(Math.max(0,c)*50+5)*w;P.rKnee+=(Math.max(0,-c)*50+5)*w;
+  P.lShFwd-=s*26*w;P.rShFwd+=s*26*w;P.lElbow+=18*w;P.rElbow+=18*w;P.torsoTwist+=s*7*w;P.bodyY-=Math.abs(s)*.03*w}
+const ANIMS={
+  none:{name:'Parado'},
+  walk:{name:'Andar no lugar',fn:(t,P)=>walkCycle(P,t*6.5,1)},
+  guard:{name:'Postura de luta',fn:(t,P)=>{mixIn(P,GUARD,1);P.bodyY+=Math.sin(t*7)*.015}},
+  punch:{name:'Socos',fn:(t,P)=>{mixIn(P,GUARD,1);const c=.38,i=Math.floor(t/c)%2,u=(t%c)/c,e=u<.35?sm(u/.35):1-sm((u-.35)/.65),s=i?'r':'l';
+    mixIn(P,{[s+'ShLift']:-60,[s+'ShFwd']:90,[s+'ShYaw']:25,[s+'Elbow']:0},e);P.torsoTwist=lerp(P.torsoTwist,i?28:-28,e);P.mouth=Math.max(P.mouth,e*.4);P.brow=.9}},
+  kick:{name:'Chute',dur:1.6,fn:(t,P)=>{mixIn(P,GUARD,1);const lift=sm(t/.3)*(1-sm((t-1.1)/.3)),ex=sm((t-.3)/.15)*(1-sm((t-.9)/.25));
+    mixIn(P,{rHipFwd:95,rHipSide:10,rKnee:115*(1-ex)+5*ex,rAnkle:-10,torsoBend:-15,lKnee:12,lAnkle:5,mouth:.5*ex},lift)}},
+  wave:{name:'Acenar',fn:(t,P)=>mixIn(P,{rShLift:15,rShFwd:90,rShYaw:-10,rElbow:95+Math.sin(t*9)*28,rHand:0,rWrist:0,smile:.85,headTilt:8,brow:-.2},1)},
+  dance:{name:'Dançar',fn:(t,P)=>{const b=t*6,s=Math.sin(b);mixIn(P,{lShLift:40+s*70,rShLift:40-s*70,lElbow:60,rElbow:60,lShFwd:30,rShFwd:30,torsoSide:Math.sin(b/2)*12,headTilt:Math.sin(b/2)*-10,lKnee:20+Math.max(0,s)*35,rKnee:20+Math.max(0,-s)*35,lHipFwd:10+Math.max(0,s)*28,rHipFwd:10+Math.max(0,-s)*28,bodyY:-.05-Math.abs(s)*.05,smile:.9,lHand:.6,rHand:.6},1)}},
+  charge:{name:'Carregar energia',fn:(t,P)=>{mixIn(P,CHARGE,1);P.headYaw+=(Math.random()-.5)*2.5;P.torsoTwist+=(Math.random()-.5)*2}},
+  blast:{name:'Rajada de energia',dur:3.7,fn:(t,P)=>{mixIn(P,GATHER,1);mixIn(P,FIRE,sm((t-1.5)/.18))}},
+  victory:{name:'Vitória',fn:(t,P)=>mixIn(P,{rShLift:150,rShFwd:0,rShYaw:0,rElbow:15,rHand:1,lShLift:-75,lShFwd:10,lElbow:20,lHand:1,smile:.9,headPitch:12,brow:-.1,torsoBend:-5},1)}
+};
+
+function applyPose(P){
+  body.position.y=BODY_Y+P.bodyY;body.rotation.x=rad(P.bodyPitch);
+  spine.rotation.set(rad(P.torsoBend)*.45,rad(P.torsoTwist)*.45,rad(P.torsoSide)*.45);
+  chest.rotation.set(rad(P.torsoBend)*.55,rad(P.torsoTwist)*.55,rad(P.torsoSide)*.55);
+  head.rotation.set(-rad(P.headPitch),rad(P.headYaw),rad(P.headTilt));
+  for(const s of['l','r']){
+    const A=arms[s],c=P[s+'Hand'];
+    A.sh.rotation.set(-rad(P[s+'ShFwd']),-rad(P[s+'ShYaw']),rad(P[s+'ShLift']));
+    A.el.rotation.y=-rad(P[s+'Elbow']);A.wr.rotation.z=rad(P[s+'Wrist']);
+    A.fingers.forEach(([a,b])=>{a.rotation.z=-c*1.45;b.rotation.z=-c*1.7});A.th.rotation.z=-c*.5;A.th2.rotation.z=-c*1.1;
+    const L=legs[s];L.hip.rotation.set(-rad(P[s+'HipFwd']),0,rad(P[s+'HipSide']));L.kn.rotation.x=rad(P[s+'Knee']);L.an.rotation.x=-rad(P[s+'Ankle']);
+  }
+  const k=sm(state.ssj),bv=clamp(P.brow+k*.95,-1,1);
+  const sq=(1-Math.max(0,bv)*.28)*(1-P.blink*.93);
+  face.eyes.forEach(e=>{e.g.scale.y=sq;e.iris.position.set(P.eyeX*.02,P.eyeY*.008,.013)});
+  face.brows.forEach((b,i)=>{b.rotation.z=(i?-1:1)*(.06+bv*.36);b.position.y=.072-bv*.014+(bv<0?-bv*.01:0)});
+  const s=clamp(P.smile-k*.5,-1,1),sy=Math.abs(s)<.08?.08*(s<0?-1:1):s;
+  smileG.scale.set(1-k*.15+P.mouth*.12,sy,1);smileG.position.y=.028*sy-P.mouth*.022;
+  face.inner.visible=P.mouth>.03;face.inner.scale.y=Math.max(.02,P.mouth)*1.1;face.inner.position.y=-.01-P.mouth*.01;
+  face.teeth.visible=P.mouth>.2;
+}
+
+/* ---------- interface ---------- */
+const rowHTML=([k,l,min,max,step])=>`<div class="row"><label for="s-${k}">${l}</label><output id="o-${k}"></output><input type="range" id="s-${k}" data-k="${k}" data-step="${step||1}" min="${min}" max="${max}" step="${step||1}"></div>`;
+$('#bodySliders').innerHTML=BODY_GROUPS.map(([t,rows],i)=>`<details${i===0||i===2?' open':''}><summary>${t}</summary><div class="rows">${rows.map(rowHTML).join('')}</div></details>`).join('');
+$('#faceSliders').innerHTML=FACE_DEFS.map(rowHTML).join('');
+function out(k){const o=$('#o-'+k),i=$('#s-'+k);if(!o)return;const v=state.pose[k];o.textContent=+i.dataset.step<1?v.toFixed(2):Math.round(v)+'°'}
+function sync(){$$('input[data-k]').forEach(i=>{i.value=state.pose[i.dataset.k];out(i.dataset.k)})}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){state.pose[k]=+e.target.value;out(k)}});
+sync();
+
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('section[data-p]').forEach(s=>s.hidden=s.dataset.p!==b.dataset.t)}));
+
+function setAnim(n){state.anim=n;state.animT=0;$$('#animBtns .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===n));$('#animPill').textContent=ANIMS[n].name}
+$('#animBtns').innerHTML=Object.entries(ANIMS).map(([k,a])=>`<button class="btn" data-a="${k}" aria-pressed="${k==='none'}">${a.name}</button>`).join('');
+$('#animBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)setAnim(b.dataset.a)});
+$('#speed').addEventListener('input',e=>{state.speed=+e.target.value;$('#speedOut').textContent=state.speed.toFixed(1)+'×'});
+
+const POSES={
+  'Relaxado':{},
+  'Pose T':{lShLift:0,rShLift:0,lShFwd:0,rShFwd:0,lElbow:0,rElbow:0,lHand:0,rHand:0,lHipSide:12,rHipSide:12,lKnee:0,rKnee:0},
+  'Guarda':GUARD,
+  'Meditar':{lHipFwd:85,rHipFwd:85,lHipSide:50,rHipSide:50,lKnee:145,rKnee:145,lShLift:-72,rShLift:-72,lShFwd:30,rShFwd:30,lElbow:45,rElbow:45,lHand:.3,rHand:.3,bodyY:.1,blink:.85,smile:.1},
+  'Braço erguido':{rShLift:150,rElbow:10,rHand:1,smile:.6},
+  'Aleatória':null
+};
+$('#poseBtns').innerHTML=Object.keys(POSES).map(k=>`<button class="btn" data-p="${k}">${k}</button>`).join('')+'<button class="btn" id="mirror">Espelhar esq. → dir.</button>';
+$('#poseBtns').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='mirror'){for(const k in state.pose)if(k[0]==='l'&&/[A-Z]/.test(k[1]))state.pose['r'+k.slice(1)]=state.pose[k];sync();return}
+  const p=POSES[b.dataset.p];
+  if(p===null){$$('#bodySliders input').forEach(i=>{const mn=+i.min,mx=+i.max;state.pose[i.dataset.k]=lerp(DEF[i.dataset.k],mn+Math.random()*(mx-mn),.55)})}
+  else{const face={};FACE_DEFS.forEach(([k])=>face[k]=state.pose[k]);state.pose={...DEF,...face,...p}}
+  sync();
+});
+const EXPR={'Neutro':{brow:0,smile:.15,mouth:0,blink:0},'Feliz':{brow:-.2,smile:.95,mouth:.25,blink:0},'Bravo':{brow:1,smile:-.6,mouth:0,blink:0},'Surpreso':{brow:-1,smile:.1,mouth:.7,blink:0},'Gritando':{brow:1,smile:-.3,mouth:1,blink:0},'Concentrado':{brow:.4,smile:0,mouth:0,blink:.45}};
+$('#exprBtns').innerHTML=Object.keys(EXPR).map(k=>`<button class="btn" data-e="${k}">${k}</button>`).join('');
+$('#exprBtns').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){Object.assign(state.pose,EXPR[b.dataset.e]);sync()}});
+$('#autoBlink').onchange=e=>state.autoBlink=e.target.checked;
+$('#talk').onchange=e=>state.talk=e.target.checked;
+
+const COLOR_DEFS=[['hairBase','Cabelo normal'],['hairSsj','Cabelo Super Saiyajin'],['browSsj','Sobrancelha Super Saiyajin'],['eyeBase','Olhos normal'],['eyeSsj','Olhos Super Saiyajin'],['aura','Aura e energia'],['gi','Roupa (gi)'],['shirt','Camiseta'],['leather','Ombreira, luva, bota'],['gold','Detalhes dourados'],['belt','Faixa e cinto'],['skin','Pele']];
+$('#colorInputs').innerHTML=COLOR_DEFS.map(([k,l])=>`<label><input type="color" id="c-${k}" data-c="${k}" value="${colors[k]}">${l}</label>`).join('');
+$('#colorInputs').addEventListener('input',e=>{const k=e.target.dataset.c;if(k){colors[k]=e.target.value;applyColors()}});
+const syncColors=()=>COLOR_DEFS.forEach(([k])=>$('#c-'+k).value=colors[k]);
+const SSJ_P={'Dourado':['#ffd23a','#ffc928','#18b49a','#ffd84a'],'Azul':['#3fc6ff','#2fb4f0','#2a6dff','#4ccaff'],'Vermelho':['#ff4256','#ff3a4e','#c21f3a','#ff5a3c'],'Rosa':['#ff86d6','#ff73cc','#b02a7a','#ff66cc'],'Prata':['#eef3fa','#d4dceb','#7f8ca3','#dfe9ff'],'Verde':['#86ff6a','#6cf052','#1f8f3a','#72ff7e']};
+$('#ssjPresets').innerHTML=Object.entries(SSJ_P).map(([k,c])=>`<button class="btn sw" data-s="${k}"><span class="dot" style="background:${c[0]}"></span>${k}</button>`).join('');
+$('#ssjPresets').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const c=SSJ_P[b.dataset.s];[colors.hairSsj,colors.browSsj,colors.eyeSsj,colors.aura]=c;syncColors();if(state.ssjTarget===0&&state.trans<0)toggleSSJ()});
+const OUT_P={'Carmesim':['#9c2a29','#47474d','#56575d','#c99a3e','#5a5b61'],'Azul-noite':['#1f3a6b','#2b2f3a','#3b3f4a','#d0a24a','#8a2a2a'],'Preto':['#202126','#5a1d1d','#3a3b40','#b8b8c0','#7a1f1f'],'Branco':['#eeeae2','#2f3a52','#5a4a3a','#c99a3e','#2f3a52'],'Verde-musgo':['#4a5a2e','#2c2c2c','#5a4630','#b98f3e','#2c2c2c']};
+$('#outfitPresets').innerHTML=Object.entries(OUT_P).map(([k,c])=>`<button class="btn sw" data-o="${k}"><span class="dot" style="background:${c[0]}"></span>${k}</button>`).join('');
+$('#outfitPresets').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;[colors.gi,colors.shirt,colors.leather,colors.gold,colors.belt]=OUT_P[b.dataset.o];syncColors();applyColors()});
+$('#resetColors').onclick=()=>{Object.assign(colors,COL);syncColors();applyColors()};
+
+/* transformação */
+const flashEl=$('#flash');
+function flash(o){flashEl.style.transition='none';flashEl.style.opacity=o;requestAnimationFrame(()=>requestAnimationFrame(()=>{flashEl.style.transition='opacity .7s ease-out';flashEl.style.opacity=0}))}
+function ssjUI(){const on=state.ssjTarget===1,b=$('#ssj');b.classList.toggle('on',on);b.innerHTML=state.trans>=0?'Transformando…':on?'Voltar ao normal <small>(T)</small>':'Transformar em Super Saiyajin <small>(T)</small>';const p=$('#formPill');p.textContent=on?'Super Saiyajin':'Forma normal';p.classList.toggle('ssj',on)}
+function toggleSSJ(){if(state.trans>=0)return;if(state.ssjTarget===0)state.trans=0;else{state.ssjTarget=0;flash(.35)}ssjUI()}
+$('#ssj').onclick=toggleSSJ;
+
+/* movimento */
+const keys={},held={},jv={x:0,y:0},vel=new V3();let grounded=true;
+function jump(){if(state.fly)vel.y=4;else if(grounded){vel.y=8;grounded=false}}
+function setFly(v){state.fly=v;$('#fly').checked=v;$('#flyBtn').setAttribute('aria-pressed',v)}
+addEventListener('keydown',e=>{
+  if(e.target.matches&&e.target.matches('input,textarea,select'))return;
+  keys[e.code]=true;
+  if(e.code==='Space'){jump();e.preventDefault()}
+  if(e.code==='KeyT'&&!e.repeat)toggleSSJ();
+  if(e.code==='KeyV'&&!e.repeat)setFly(!state.fly);
+  if(e.code.startsWith('Arrow'))e.preventDefault();
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+renderer.domElement.addEventListener('pointerdown',()=>document.activeElement&&document.activeElement.blur());
+const joy=$('#joy'),knob=$('#knob');let jid=null;
+function joyMove(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}jv.x=x;jv.y=y;knob.style.transform=`translate(${x*r.width*.32}px,${y*r.height*.32}px)`}
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)joyMove(e)});
+const jEnd=e=>{if(e.pointerId!==jid)return;jid=null;jv.x=jv.y=0;knob.style.transform=''};
+joy.addEventListener('pointerup',jEnd);joy.addEventListener('pointercancel',jEnd);
+$$('.acts button').forEach(b=>{const a=b.dataset.act;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();held[a]=true;if(a==='jump')jump();if(a==='fly')setFly(!state.fly)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>held[a]=false))});
+$('#fly').onchange=e=>setFly(e.target.checked);
+$('#follow').onchange=e=>state.follow=e.target.checked;
+$('#bolts').onchange=e=>state.bolts=e.target.checked;
+$('#gridOn').onchange=e=>{grid.visible=ring.visible=e.target.checked};
+$('#recenter').onclick=()=>{root.position.set(0,0,0);root.rotation.y=0;vel.set(0,0,0)};
+$('#camReset').onclick=()=>{const p=root.position;controls.target.set(p.x,p.y+1.35,p.z);camera.position.set(p.x+Math.sin(root.rotation.y)*6.4,p.y+1.9,p.z+Math.cos(root.rotation.y)*6.4)};
+
+function move(dt){
+  const k=c=>keys[c]?1:0;
+  const ix=k('KeyD')+k('ArrowRight')-k('KeyA')-k('ArrowLeft')+jv.x;
+  const iz=k('KeyW')+k('ArrowUp')-k('KeyS')-k('ArrowDown')-jv.y;
+  const fwd=new V3().subVectors(controls.target,camera.position);fwd.y=0;fwd.normalize();
+  const right=new V3().crossVectors(fwd,UPV);
+  const dir=fwd.multiplyScalar(iz).add(right.multiplyScalar(ix));
+  let mag=Math.min(1,dir.length());const run=(keys.ShiftLeft||keys.ShiftRight)?1:0;
+  if(mag>.08){dir.normalize();root.position.addScaledVector(dir,(2.3+run*2.7)*(state.fly?1.8:1)*mag*dt);root.rotation.y=lerpAng(root.rotation.y,Math.atan2(dir.x,dir.z),1-Math.exp(-dt*10))}else mag=0;
+  root.rotation.y+=(k('KeyQ')+(held.rotL?1:0)-k('KeyE')-(held.rotR?1:0))*2.6*dt;
+  if(state.fly){const v=(k('KeyR')+(held.up?1:0)-k('KeyF')-(held.down?1:0))*3.4;vel.y=lerp(vel.y,v,1-Math.exp(-dt*6))}else vel.y-=22*dt;
+  root.position.y=Math.min(40,root.position.y+vel.y*dt);
+  if(root.position.y<=0){root.position.y=0;if(vel.y<0)vel.y=0;grounded=true}else grounded=false;
+  return mag*(1+run*.5);
+}
+
+/* ---------- loop ---------- */
+const tmpA=new V3(),tmpB=new V3(),cA=new THREE.Color(),cB=new THREE.Color(),auraCol=new THREE.Color();
+const clock=new THREE.Clock();let T=0;
+function update(dt){
+  T+=dt;
+  const mv=move(dt);
+  state.loco+=(mv-state.loco)*(1-Math.exp(-dt*8));
+  const P={...state.pose};
+  const air=root.position.y>.04;
+  P.torsoBend+=Math.sin(T*2)*1.2;P.lShLift+=Math.sin(T*2)*1.5;P.rShLift+=Math.sin(T*2)*1.5;
+  const a=ANIMS[state.anim];
+  if(a.fn){state.animT+=dt*state.speed;a.fn(state.animT,P);if(a.dur&&state.animT>a.dur)setAnim('none')}
+  if(state.loco>.02&&!(state.fly&&air)){state.phase+=dt*(5.5+state.loco*2.5);walkCycle(P,state.phase,Math.min(1.4,state.loco))}
+  if(state.fly&&air){mixIn(P,{lKnee:20,rKnee:38,lHipFwd:6,rHipFwd:-6,lAnkle:-35,rAnkle:-35},.85);P.bodyPitch+=state.loco*55;P.bodyY+=Math.sin(T*2.2)*.03;
+    if(state.loco>.2)mixIn(P,{lShLift:-80,rShLift:-80,lShFwd:-25,rShFwd:-25,lElbow:10,rElbow:10},Math.min(1,state.loco))}
+  else if(air){P.lKnee+=40;P.rKnee+=50;P.lHipFwd+=28;P.rHipFwd+=12;P.lShLift+=45;P.rShLift+=45}
+  if(state.trans>=0){
+    state.trans+=dt;mixIn(P,CHARGE,1);P.headYaw+=(Math.random()-.5)*3;
+    if(state.trans>.95&&state.ssjTarget===0){state.ssjTarget=1;flash(.95);state.shake=.07}
+    if(state.trans>1.9){state.trans=-1;ssjUI()}
+  }
+  if(state.talk)P.mouth=Math.max(P.mouth,(Math.sin(T*15)*.5+.5)*(.35+Math.abs(Math.sin(T*3.3))*.45));
+  if(state.autoBlink){state.blinkT-=dt;if(state.blinkT<0){state.blinkK=.16;state.blinkT=2+Math.random()*3.5}}
+  if(state.blinkK>0){state.blinkK-=dt;P.blink=Math.max(P.blink,Math.sin(clamp(1-state.blinkK/.16,0,1)*PI))}
+  const s=1-Math.exp(-dt*14);
+  for(const key in P)SM[key]=(key==='blink'||key==='mouth')?P[key]:SM[key]+(P[key]-SM[key])*s;
+  applyPose(SM);
+
+  /* super saiyajin: cores, cabelo e expressão */
+  state.ssj+=(state.ssjTarget-state.ssj)*(1-Math.exp(-dt*(state.ssjTarget?5:3.5)));
+  const k=sm(state.ssj);
+  cA.set(colors.hairBase);cB.set(colors.hairSsj);mats.hair.color.lerpColors(cA,cB,k);mats.hair.emissive.copy(cB).multiplyScalar(.3*k);
+  cB.set(colors.browSsj);mats.brow.color.lerpColors(cA,cB,k);mats.brow.emissive.copy(cB).multiplyScalar(.2*k);
+  cA.set(colors.eyeBase);cB.set(colors.eyeSsj);mats.iris.color.lerpColors(cA,cB,k);mats.iris.emissive.copy(cB).multiplyScalar(.25*k);
+  spikes.forEach(g=>{const u=g.userData;g.quaternion.slerpQuaternions(u.qB,u.qS,k);const L=lerp(u.lb,u.ls,k)*(1+Math.sin(T*18+u.ph)*.025*k);u.m.scale.set(u.w*(1+k*.15),L,u.w*.85)});
+
+  /* aura */
+  const charging=state.anim==='charge'||state.anim==='blast'||state.trans>=0;
+  const auraT=Math.max(k,charging?.8:0);
+  state.aura+=(auraT-state.aura)*(1-Math.exp(-dt*5));
+  const av=state.aura;auraG.visible=av>.01;auraCol.set(colors.aura);
+  if(auraG.visible){
+    const pa=flameGeo.attributes.position.array;
+    for(let i=0;i<pa.length;i+=3){const x=flameBase[i],y=flameBase[i+1],z=flameBase[i+2],ang=Math.atan2(z,x),h=y/3.1;
+      const f=1+(.2*Math.sin(ang*7+T*9+y*4)+.1*Math.sin(ang*3-T*6))*h;pa[i]=x*f;pa[i+2]=z*f;pa[i+1]=y*(1+.06*Math.sin(T*7+ang*2)*h)}
+    flameGeo.attributes.position.needsUpdate=true;
+    auraLayers.forEach((m,i)=>{m.material.color.copy(auraCol);m.material.opacity=m.userData.o*av*(.85+.15*Math.sin(T*13+i));m.rotation.y+=dt*(.6+i*.4)});
+    for(let i=0;i<PN;i++){pPos[i*3+1]+=pSpd[i]*dt*(1+av);if(pPos[i*3+1]>3.2)pPos[i*3+1]=0}
+    pGeo.attributes.position.needsUpdate=true;pMat.color.copy(auraCol);pMat.opacity=.9*av;
+  }
+  auraLight.color.copy(auraCol);auraLight.intensity=av*.55;
+  bolts.forEach(l=>{if(l.visible){l.userData.life-=dt;if(l.userData.life<=0)l.visible=false}else if(state.bolts&&k>.85&&Math.random()<.06)zap(l)});
+
+  /* esfera e rajada */
+  const bt=state.anim==='blast'?state.animT:-1;
+  arms.l.wr.getWorldPosition(tmpA);arms.r.wr.getWorldPosition(tmpB);tmpA.add(tmpB).multiplyScalar(.5);
+  const fwdW=new V3(0,0,1).applyQuaternion(root.quaternion);
+  ballG.visible=bt>.3&&bt<1.75;
+  if(ballG.visible){ballG.position.copy(tmpA).addScaledVector(fwdW,bt<1.5?.02:.14);ballG.scale.setScalar(.2+sm((bt-.3)/1)*.9+Math.sin(T*40)*.05);ballGlow.material.color.copy(auraCol)}
+  beamG.visible=bt>1.6&&bt<3.5;
+  if(beamG.visible){const g=sm((bt-1.6)/.25),fade=1-sm((bt-3.1)/.4);beamG.position.copy(tmpA).addScaledVector(fwdW,.12);beamG.quaternion.copy(root.quaternion);
+    const r=(.8+Math.sin(T*50)*.08)*fade;beamG.scale.set(r,r,g*14);beamOuter.material.color.copy(auraCol);state.shake=Math.max(state.shake,.02*fade)}
+
+  /* roupa balançando */
+  const flut=Math.sin(T*14)*.06*av;
+  flapF.rotation.x=-rad(Math.max(0,SM.lHipFwd,SM.rHipFwd))*.55-state.loco*.1+flut;
+  flapB.rotation.x=rad(Math.max(0,-SM.lHipFwd,-SM.rHipFwd))*.6+state.loco*.12-flut;
+  tails.rotation.x=-.08-state.loco*.25+Math.sin(T*3)*.04+flapF.rotation.x*.6+flut*2;
+  tail1.rotation.z=Math.sin(T*2.3)*.06;
+
+  /* câmera */
+  if(state.follow){const want=tmpB.set(root.position.x,root.position.y+1.35,root.position.z);const d=want.sub(controls.target).multiplyScalar(1-Math.exp(-dt*8));controls.target.add(d);camera.position.add(d)}
+  sun.position.set(root.position.x+4,root.position.y+8,root.position.z+5);sun.target.position.copy(root.position);
+  ring.position.x=root.position.x;ring.position.z=root.position.z;ring.material.opacity=.55/(1+root.position.y*.6);
+  if(state.trans>.2&&state.trans<1.5)state.shake=Math.max(state.shake,.025);
+}
+const shakeV=new V3();
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(clock.getDelta(),.05);
+  update(dt);controls.update();
+  shakeV.set((Math.random()-.5),(Math.random()-.5),(Math.random()-.5)).multiplyScalar(state.shake);camera.position.add(shakeV);
+  renderer.render(scene,camera);camera.position.sub(shakeV);state.shake*=.9;
+}
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});
+ro.observe(stage);
+applyColors();ssjUI();loop();
+}
+</script>
