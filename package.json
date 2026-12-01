@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render Anuncio out/anuncio.mp4 --codec=h264 --pixel-format=yuv420p"
+    "render": "remotion render src/index.ts Anuncio out/anuncio.mp4"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.380",
