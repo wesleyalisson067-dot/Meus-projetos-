@@ -97,6 +97,11 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 #logo{display:block;width:min(230px,100%);image-rendering:auto;border-radius:6px}
 #banner{display:block;width:100%;border-radius:6px;border:2px solid var(--edge);margin:10px 0 8px}
 #menu input{font:16px system-ui;padding:9px 10px;border-radius:5px;border:2px solid var(--edge);background:#0007;color:var(--ink);width:100%;margin:4px 0 10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:2px 0 6px}
+.slotcard{border:2px solid var(--edge);border-radius:6px;padding:8px 10px;background:#0006;display:grid;gap:6px;align-content:space-between}
+.slotcard b{font:600 15px var(--px)}
+.slotcard small{color:var(--mute);font-size:12px;line-height:1.35}
+.slotcard.empty{border-style:dashed}
 .new{font-size:13px;color:var(--mute);margin:8px 0 0}
 .new b{color:var(--ember);font:600 13px var(--px)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;color:var(--mute);margin-top:12px}
@@ -161,10 +166,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
       </div>
       <img id="banner" src="biomes.jpg" alt="Biomas: floresta, montanhas, deserto, floresta sombria, pântano, neve e vulcão">
       <input id="seed" placeholder="Seed do mundo (opcional)" autocomplete="off">
-      <div class="row">
-        <button class="btn main" id="bNew">Novo jogo</button>
-        <button class="btn" id="bCont">Continuar</button>
-      </div>
+      <div id="slots" class="slots"></div>
       <p class="new"><b>Novo:</b> mapa duas vezes maior com vilas espalhadas: moradores, guardas que defendem a vila, mercador que compra e vende por moedas e ancião com missões. Árvores, rochas e chão com textura nova, e armaduras que aparecem no corpo do herói.</p>
       <div class="keys" id="keys">
         <kbd>W A S D</kbd><span>mover · Shift corre</span>
@@ -183,7 +185,8 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 {
 'use strict';
 // ================================================================ constantes e arte
-const TILE=16, CHUNK=16, LOAD_R=2, DAY=900, NIGHT=480, SAVE_KEY='ashenwild.save.v1', D=2;
+const TILE=16, CHUNK=16, LOAD_R=2, DAY=900, NIGHT=480, D=2;
+const slotKey=n=>n===1?'ashenwild.save.v1':'ashenwild.slot.'+n;let curSlot=1,pendingDel=0;
 const ATLAS={"hero_big":[0,0,70,150],"s_windmill":[72,0,64,99],"s_house":[138,0,112,98],"s_cabin":[252,0,112,92],"s_tower":[366,0,72,86],"c_dragon":[440,0,124,84],"s_watchtower":[566,0,44,84],"c_serpent":[612,0,67,80],"c_lava_golem":[681,0,68,80],"c_lich":[751,0,41,78],"s_hut":[794,0,76,76],"c_golem":[872,0,56,64],"s_farm":[0,152,96,63],"c_spider_boss":[98,152,67,58],"c_bone_golem":[167,152,82,58],"portrait":[251,152,56,56],"hero_jump":[309,152,31,53],"hero_idle":[342,152,31,52],"hero_walk":[375,152,30,51],"hero_run":[407,152,37,51],"c_deer":[446,152,39,50],"hero_build":[487,152,40,48],"c_demon":[529,152,53,48],"hero_attack":[584,152,54,47],"hero_gather":[640,152,30,47],"c_skeleton":[672,152,31,46],"c_zombie":[705,152,33,46],"s_furnace":[740,152,45,46],"c_bear":[787,152,58,44],"s_door":[847,152,32,44],"c_blood_spider":[881,152,59,40],"s_wall":[942,152,32,40],"s_stonewall":[976,152,33,40],"hero_sleep":[0,217,49,39],"hero_hurt":[51,217,31,36],"c_cow":[84,217,43,36],"c_ghost":[129,217,27,36],"c_eagle":[158,217,42,34],"c_panther":[202,217,43,32],"i_crystal":[247,217,26,32],"i_herb":[275,217,30,32],"i_fiber":[307,217,30,32],"i_blueberry":[339,217,30,32],"i_diamond":[371,217,32,32],"i_flower":[405,217,31,32],"i_sword_i":[438,217,25,32],"i_pickaxe_i":[465,217,26,32],"i_bow":[493,217,24,32],"i_crossbow":[519,217,23,32],"i_spear":[544,217,24,32],"i_club":[570,217,25,32],"i_dagger":[597,217,24,32],"i_hammer":[623,217,22,32],"i_book":[647,217,22,32],"i_helm_iron":[671,217,31,32],"i_helm_magic":[704,217,31,32],"i_helm_shadow":[737,217,30,32],"i_potion_red":[769,217,23,32],"i_potion_blue":[794,217,24,32],"i_potion_green":[820,217,25,32],"i_potion_purple":[847,217,24,32],"i_fx_fire":[873,217,25,32],"i_fx_shield":[900,217,29,32],"i_fx_ice":[931,217,29,32],"i_fx_bolt":[962,217,23,32],"i_fx_skull":[987,217,32,32],"i_fx_leaf":[0,258,29,32],"i_fx_swirl":[31,258,30,32],"i_wood":[63,258,32,31],"i_stone":[97,258,32,31],"i_clay":[131,258,32,31],"i_gold_ore":[165,258,32,31],"i_ice":[199,258,32,31],"i_coin":[233,258,32,31],"i_axe_i":[267,258,32,31],"i_fx_heart":[301,258,32,31],"c_wolf":[335,258,45,30],"c_boar":[382,258,37,30],"c_snake":[421,258,28,30],"c_shroom":[451,258,29,30],"c_boar2":[482,258,38,30],"c_bat":[522,258,39,30],"i_berry":[563,258,32,30],"i_cooked_meat":[597,258,32,30],"i_raw_meat":[631,258,32,30],"i_quartz":[665,258,32,30],"i_helm_gold":[699,258,32,30],"s_workbench":[733,258,36,30],"i_plank":[771,258,32,29],"i_iron_ore":[805,258,32,29],"i_copper_ore":[839,258,32,29],"s_spikes":[873,258,32,29],"s_fence":[907,258,36,29],"hero_dead":[945,258,48,28],"i_mushroom":[0,292,32,28],"i_helm_leather":[34,292,32,28],"i_gold":[68,292,32,27],"i_clover":[102,292,32,27],"c_spider":[136,292,36,26],"i_body_leather":[174,292,32,25],"i_body_gold":[208,292,32,25],"i_body_magic":[242,292,32,25],"s_chest":[276,292,30,25],"c_slime":[308,292,30,24],"i_body_iron":[340,292,32,24],"i_body_shadow":[374,292,32,24],"c_fox":[408,292,24,22],"s_anvil":[434,292,32,22],"c_chicken":[468,292,17,20],"s_campfire":[487,292,30,15],"s_bed":[519,292,40,14]};
 const atlas=new Image();let atlasReady=false;
 const FACE={c_wolf:-1,c_boar:1,c_fox:1,c_snake:-1,c_panther:-1,c_deer:1,c_cow:1,c_chicken:1,c_bear:1,c_dragon:1,c_boar2:1,c_eagle:1};
@@ -1392,7 +1395,7 @@ function renderPanel(){
     h+=head('Mapa')+`<p>Só aparece o que você já explorou. Vermelho: você · amarelo: respawn · branco: construções · lilás: ruínas · vermelho grande: chefes · laranja: vilas.</p><canvas id="bigmap" width="400" height="400"></canvas>${Object.values(S.found).length?`<p>Vilas encontradas: ${Object.values(S.found).map(f=>f.name).join(', ')}.</p>`:'<p>Nenhuma vila encontrada ainda. Há uma bem perto do ponto onde você começou.</p>'}`;
   }
   else if(panel.name==='pause'){
-    h+=`<h2>Pausa</h2><p>Mundo ${S.seed} · Dia ${S.day}. O progresso fica salvo neste navegador.</p><div class="row">`;
+    h+=`<h2>Pausa</h2><p>Save ${curSlot} · mundo ${S.seed} · Dia ${S.day}. O progresso fica salvo neste navegador, no espaço Save ${curSlot}.</p><div class="row">`;
     h+=`<button class="btn main" data-a="close">Continuar</button><button class="btn" data-a="save">Salvar</button><button class="btn" data-a="sound">Som: ${soundOn?'ligado':'desligado'}</button><button class="btn" data-a="menu">Menu principal</button></div>`;
   }
   c.innerHTML=h;
@@ -1442,7 +1445,7 @@ $('#panel').addEventListener('click',e=>{
 // ================================================================ salvar / carregar
 function save(quiet){
   if(!S||mode!=='play')return;
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));if(!quiet)toast('Jogo salvo neste navegador')}
+  try{S.slot=curSlot;S.savedAt=Date.now();localStorage.setItem(slotKey(curSlot),JSON.stringify(S));if(!quiet)toast(`Jogo salvo no Save ${curSlot}`)}
   catch(e){if(!quiet)toast('Não foi possível salvar neste navegador')}
 }
 function migrate(d){
@@ -1450,7 +1453,18 @@ function migrate(d){
   for(const k of Object.keys(d.structs))if(!BUILD[d.structs[k].type])delete d.structs[k];
   d.inv=d.inv.map(s=>s&&ITEMS[s.id]?s:null);return d;
 }
-function loadSave(){try{const t=localStorage.getItem(SAVE_KEY);return t?migrate(JSON.parse(t)):null}catch(e){return null}}
+function loadSave(n=curSlot){try{const t=localStorage.getItem(slotKey(n));return t?migrate(JSON.parse(t)):null}catch(e){return null}}
+function renderSlots(){
+  let h='';
+  for(let n=1;n<=6;n++){const d=loadSave(n);
+    if(d){const when=d.savedAt?new Date(d.savedAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+      h+=`<div class="slotcard"><div><b>Save ${n}</b><br><small>Dia ${d.day} · Nível ${d.p.lvl} · mundo ${d.seed}${when?`<br>último jogo ${when}`:''}</small></div><div class="row">`+
+        (pendingDel===n?`<button class="btn sm main" data-a="delok" data-n="${n}">Confirmar apagar</button><button class="btn sm" data-a="delno">Cancelar</button>`
+        :`<button class="btn sm main" data-a="play" data-n="${n}">Continuar</button><button class="btn sm" data-a="del" data-n="${n}">Apagar</button>`)+`</div></div>`}
+    else h+=`<div class="slotcard empty"><div><b>Save ${n}</b><br><small>Vazio</small></div><div class="row"><button class="btn sm" data-a="new" data-n="${n}">Novo jogo</button></div></div>`;
+  }
+  $('#slots').innerHTML=h;
+}
 window.claude?.hot?.snapshot?.(()=>mode==='play'?S:null);
 
 // ================================================================ entrada
@@ -1498,17 +1512,21 @@ addEventListener('touchstart',enableTouch,{passive:true});
 }
 
 // ================================================================ menu e início
-function showMenu(){mode='menu';$('#menu').hidden=false;$('#hud').hidden=true;$('#touch').hidden=true;$('#death').hidden=true;$('#boss').hidden=true;$('#bCont').disabled=!loadSave()}
+function showMenu(){mode='menu';$('#menu').hidden=false;$('#hud').hidden=true;$('#touch').hidden=true;$('#death').hidden=true;$('#boss').hidden=true;pendingDel=0;renderSlots()}
 function start(state){
   S=migrate(state);gen=makeGen(S.seed);if(!S.spawn)S.spawn=gen.findSpawn();gen.setSpawn(S.spawn);R=freshRuntime();R.wasNight=S.t>=DAY;rebuildOcc();
   refreshChunks(true);hotSig='';mode='play';
   $('#menu').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!input.touch;$('#death').hidden=true;
 }
-$('#bNew').addEventListener('click',()=>{
-  const v=$('#seed').value.trim(),seed=v===''?(Math.random()*2**31)>>>0:/^\d+$/.test(v)?(+v>>>0):strSeed(v);
-  start(freshState(seed));toast('Colete galhos, pedras e fibras para fabricar um machado');save(true);beep(440,.1,'triangle');
+$('#slots').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,n=+b.dataset.n;
+  if(a==='new'){const v=$('#seed').value.trim(),seed=v===''?(Math.random()*2**31)>>>0:/^\d+$/.test(v)?(+v>>>0):strSeed(v);
+    curSlot=n;start(freshState(seed));toast(`Save ${n}: colete galhos, pedras e fibras para fabricar um machado`);save(true);beep(440,.1,'triangle')}
+  else if(a==='play'){const d=loadSave(n);if(d){curSlot=n;start(d);toast(`Save ${n}: bem-vindo de volta`)}}
+  else if(a==='del'){pendingDel=n;renderSlots()}
+  else if(a==='delno'){pendingDel=0;renderSlots()}
+  else if(a==='delok'){try{localStorage.removeItem(slotKey(n))}catch(err){}pendingDel=0;renderSlots()}
 });
-$('#bCont').addEventListener('click',()=>{const d=loadSave();if(d){start(d);toast('Bem-vindo de volta')}});
 addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});
 addEventListener('resize',resize);
 function onAtlas(){
@@ -1529,7 +1547,7 @@ function boot(data){
   resize();
   atlas.onload=onAtlas;atlas.src='assets/atlas.png';
   S=freshState(20261201);R=freshRuntime();R.wasNight=false;rebuildOcc();S.t=200;refreshChunks(true);
-  if(data&&data.v===1)start(data);else showMenu();
+  if(data&&data.v===1){curSlot=data.slot||1;start(data)}else showMenu();
   window.__aw={get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,get atlasReady(){return atlasReady}};
   requestAnimationFrame(frame);
 }
