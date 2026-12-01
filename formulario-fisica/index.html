@@ -1,586 +1,318 @@
-<title>Formulário de Física</title>
+<title>Física</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: estudo para o ensino médio e vestibular
-   IDEA o formulário impresso que o professor entrega, só que cada fórmula calcula e cada área tem um experimento vivo
-   PICTURE simulações em canvas no topo de cada área (lançamento, energia, gás, lente, onda, circuito)
-   COLOUR branco, tinta quase preta, azul caneta em faixa cheia no topo, vermelho de correção como destaque
+/* VOICE everyday: estudo de física do ensino médio
+   IDEA uma mesa de trabalho com janelas: cada assunto é uma janela que abre os seus tópicos
+   PICTURE o título enorme “Física” e a grade de janelas com ícones; no tópico, a cena animada do dia a dia
+   COLOUR branco, tinta quase preta, azul caneta em faixa cheia; cada assunto tem sua cor
    TYPE Space Grotesk + Inter; fórmulas em MathJax
-   LAYOUT faixa azul com título e busca, barra de áreas fixa, cada área: simulação larga + grade de cartões; no celular uma coluna */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14171c,#e8eaee);--muted:light-dark(#596070,#9aa2b0);--line:light-dark(#e2e5eb,#262c36);--panel:light-dark(#f5f7fa,#151a22);--band:light-dark(#1c3fb7,#15286a);--acc:light-dark(#1d4ed8,#86a8ff);--red:light-dark(#d23b2a,#ff7d6a);--warm:light-dark(#d97a06,#ffb547);--green:light-dark(#168a4e,#4fd18b)}
+   LAYOUT início: faixa azul com título gigante e busca, janelas em grade; tópico: ilustração + controles, gráfico, explicação */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14171c,#e8eaee);--muted:light-dark(#596070,#9aa2b0);--line:light-dark(#e2e5eb,#262c36);--panel:light-dark(#f5f7fa,#151a22);--band:light-dark(#1c3fb7,#15286a);--acc:light-dark(#1d4ed8,#86a8ff);--red:light-dark(#d23b2a,#ff7d6a);--warm:light-dark(#d97a06,#ffb547);--green:light-dark(#168a4e,#4fd18b);--c:var(--acc)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-header.gut{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:32px}
-.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 40px;align-items:end}
-h1{font:700 clamp(36px,5vw,54px)/1.03 'Space Grotesk',Inter,sans-serif;letter-spacing:-.025em;margin:0 0 12px}
-.lead{margin:0;font-size:17px;max-width:56ch;color:#dfe6ff}
-.find{display:grid;gap:10px}
-.find input{width:100%;font:16px Inter,sans-serif;padding:13px 16px;border-radius:12px;border:0;background:#fff;color:#14171c}
+.hero{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:36px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:end}
+.big{font:700 clamp(96px,19vw,236px)/.82 'Space Grotesk',Inter,sans-serif;letter-spacing:-.06em;margin:0;color:#fff}
+.big span{color:#ffd34d}
+.tag{margin:18px 0 0;font-size:18px;max-width:46ch;color:#dfe6ff}
+.find{display:grid;gap:12px;padding-bottom:8px}
+.find input{width:100%;font:17px Inter,sans-serif;padding:15px 18px;border-radius:14px;border:0;background:#fff;color:#14171c}
 .find input:focus{outline:3px solid #ffd34d}
-.stats{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:#dfe6ff}
-.stats b{font:700 22px 'Space Grotesk',sans-serif;color:#fff;margin-right:4px}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.stats{display:flex;gap:24px;flex-wrap:wrap;font-size:14px;color:#dfe6ff}
+.stats b{font:700 26px 'Space Grotesk',sans-serif;color:#fff;margin-right:5px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
-nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:thin}
-nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
-nav a:hover{border-color:var(--ink)}
-nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-section.area{padding-block:36px 8px}
-.ah{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h2{font:700 clamp(28px,3.4vw,38px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0}
-.ah span{color:var(--muted);font-size:14px}
-.blurb{margin:8px 0 18px;max-width:75ch;color:var(--muted)}
-.demo{display:grid;grid-template-columns:minmax(0,1fr) 300px;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:18px;background:var(--panel)}
-.fig{position:relative;min-height:330px;background:var(--bg)}
-.fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.ctrl{padding:16px 18px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.ctrl h3{margin:0;font:700 18px 'Space Grotesk',sans-serif}
-.sl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-.sl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-.sl input{width:100%;accent-color:var(--acc);height:28px}
-.read{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;font-size:14px;display:grid;gap:4px}
-.read div{display:flex;justify-content:space-between;gap:10px}
-.read b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
-.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
-.card h3{margin:0;font-size:15px;line-height:1.3}
-.tex{overflow-x:auto;overflow-y:hidden;font-size:1.12em;padding:2px 0;min-height:48px;display:flex;align-items:center;justify-content:center}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.brand{font:700 26px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;text-decoration:none;color:var(--acc)}
+.crumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.crumb a{text-decoration:none;font-weight:600;color:var(--ink)}
+.crumb a:hover{color:var(--acc)}
+main{padding-block:28px 56px}
+.wins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr));gap:16px}
+.win{display:flex;flex-direction:column;text-decoration:none;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);transition:transform .15s,border-color .15s}
+.win:hover,.win:focus-visible{transform:translateY(-3px);border-color:var(--c);outline:none}
+.tb{display:flex;align-items:center;gap:6px;padding:9px 12px;background:color-mix(in srgb,var(--c) 16%,var(--bg));border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.tb i{width:11px;height:11px;border-radius:50%;background:color-mix(in srgb,var(--c) 70%,var(--bg))}
+.tb i:nth-child(2){opacity:.6}
+.tb i:nth-child(3){opacity:.35}
+.tb span{margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb{padding:18px 18px 16px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 16px;align-items:center}
+.ico{grid-row:span 2;width:72px;height:72px;border-radius:18px;background:var(--c);color:#fff;display:grid;place-items:center}
+.ico svg{width:46px;height:46px}
+.win h2{margin:0;font:700 24px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.win .n{font-size:14px;color:var(--muted)}
+.win ul{grid-column:1/-1;margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.win li{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--panel);color:var(--ink);white-space:nowrap}
+.res-list{display:grid;gap:8px}
+.res-list a{display:flex;gap:12px;align-items:center;justify-content:space-between;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.res-list a:hover{border-color:var(--c)}
+.res-list small{color:var(--muted);white-space:nowrap}
+.ahead{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 22px;align-items:center;padding:22px;border-radius:20px;background:color-mix(in srgb,var(--c) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));margin-bottom:22px}
+.ahead .ico{width:96px;height:96px;border-radius:24px}
+.ahead .ico svg{width:60px;height:60px}
+h1{font:700 clamp(34px,5vw,54px)/1.03 'Space Grotesk',sans-serif;letter-spacing:-.025em;margin:0}
+.ahead p{margin:6px 0 0;color:var(--muted);max-width:70ch}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.tp{display:flex;flex-direction:column;gap:6px;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.tp:hover{border-color:var(--c)}
+.tp h3{margin:0;font-size:16px;line-height:1.3}
+.tp p{margin:0;font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tp b{margin-top:auto;font-size:14px;color:var(--c)}
+.tex{overflow-x:auto;overflow-y:hidden;padding:2px 0;min-height:44px;display:flex;align-items:center;justify-content:center}
 .tex mjx-container{margin:6px 0!important}
-dl{margin:0;display:grid;gap:2px;font-size:14px}
-dl div{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:6px}
-dt{font-weight:700;font-style:italic;font-family:'Times New Roman',serif;font-size:16px;line-height:1.35}
-dd{margin:0;color:var(--muted)}
-.note{margin:2px 0 0;font-size:13.5px;color:var(--muted);border-left:2px solid var(--warm);padding-left:8px}
-.ex{margin:2px 0 0;font-size:13.5px}
-.ex b{color:var(--red);white-space:nowrap}
-details.calc{margin-top:auto;border-top:1px solid var(--line);padding-top:8px}
-details.calc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--acc);padding:4px 0}
-.cg{display:grid;gap:8px;padding-top:6px}
-.cg select,.cg input{font:16px Inter,sans-serif;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
-.cg .pick{display:flex;gap:8px;align-items:center;font-size:14px}
-.cg .pick select{width:auto;flex:1}
-.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ins label{display:grid;gap:2px;font-size:13px;color:var(--muted)}
-.ins label span{color:var(--ink);font-weight:600}
-.res{display:block;font-size:17px;background:var(--panel);border-radius:8px;padding:8px 10px}
-.res b{color:var(--red)}
-.empty{padding:40px 0;color:var(--muted);font-size:17px}
-footer{padding-block:32px 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:36px}
-.card{cursor:pointer;transition:border-color .15s}
-.card:hover{border-color:var(--acc)}
-.open{align-self:flex-start;margin-top:4px;font:600 14px Inter,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:9px;padding:8px 12px;cursor:pointer}
-dialog#dlg{width:min(1180px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);overflow:auto}
-dialog#dlg::backdrop{background:rgba(8,12,20,.6)}
-.dh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
-.dh span{font-size:13px;color:var(--muted)}
-.dh h2{font-size:clamp(22px,3vw,30px)}
-#dX{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
-.dg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-.dv{border-right:1px solid var(--line);min-width:0}
-.fig.big{min-height:440px}
-.gw{border-top:1px solid var(--line);padding:10px 16px 12px}
-.gh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
-.gh select,#dK{font:15px Inter,sans-serif;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
-.fig.gr{min-height:230px;margin-top:6px}
-.dc{padding:14px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.dc .tex{font-size:1.35em;background:var(--panel);border-radius:12px;padding:6px}
+.thead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-bottom:14px}
+.thead .tex{font-size:1.6em;background:color-mix(in srgb,var(--c) 10%,var(--bg));border-radius:14px;padding:8px 22px;min-width:220px}
+.thead .ar{font-size:14px;font-weight:600;color:var(--c);margin-bottom:4px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.jump a{text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line)}
+.jump a:hover{border-color:var(--c)}
+.div{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:20px;scroll-margin-top:72px}
+.dhd{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.dhd .num{width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;display:grid;place-items:center;font:700 15px 'Space Grotesk'}
+.dhd h2{margin:0;font:700 21px 'Space Grotesk',sans-serif}
+.dhd .sp{margin-left:auto;font-size:14px;color:var(--muted)}
+.ilu{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.fig{position:relative;background:var(--bg)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig.sc{min-height:420px}
+.fig.gr{min-height:300px}
+.dia{margin:0;padding:14px 18px;border-top:1px solid var(--line);font-size:15.5px}
+.dia b{color:var(--c)}
+.ctl{border-left:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ctl .pick{display:flex;gap:8px;align-items:center;font-size:14px}
+select{font:15px Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
 .vr label{display:block;font-size:14px;font-weight:600}
 .vr label span{font-weight:400;color:var(--muted)}
 .vrow{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center}
-.vrow input[type=range]{accent-color:var(--acc);width:100%}
+.vrow input[type=range]{accent-color:var(--c);width:100%;height:28px}
 .vrow input[type=text]{font:15px Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 .vr.unk .vrow input{opacity:.6}
 .vr.unk label::after{content:" · calculado";color:var(--red)}
-.dd{padding:18px 20px;border-top:1px solid var(--line)}
-.dd h3{font:700 22px 'Space Grotesk',sans-serif;margin:0 0 10px}
-#dD{margin:0;padding-left:22px;display:grid;gap:12px;max-width:82ch}
-#dD li p{margin:0}
-#dD .tex{justify-content:flex-start;min-height:0}
-#dO p{margin:0;max-width:82ch}
-@media(max-width:860px){dialog#dlg{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0;border:0}.dg{grid-template-columns:minmax(0,1fr)}.dv{border-right:0}.fig.big{min-height:300px}.dh{padding-top:calc(12px + env(safe-area-inset-top,0px))}}
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.demo{grid-template-columns:minmax(0,1fr)}.ctrl{border-left:0;border-top:1px solid var(--line)}.fig{min-height:280px}}
-@media(prefers-reduced-motion:reduce){.fig canvas{animation:none}}
+.res{display:block;font-size:18px;background:var(--panel);border-radius:10px;padding:10px 12px}
+.res b{color:var(--red)}
+.gtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 18px 0;font-size:14px}
+.gnote{margin:0;padding:6px 18px 14px;font-size:14px;color:var(--muted)}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0}
+.exp>div{padding:18px 20px}
+.exp>div+div{border-left:1px solid var(--line)}
+.exp h3{font:700 18px 'Space Grotesk',sans-serif;margin:0 0 10px}
+.exp h3:not(:first-child){margin-top:22px}
+dl{margin:0;display:grid;gap:4px;font-size:15px}
+dl div{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px}
+dt{font-weight:700;font-style:italic;font-family:'Times New Roman',serif;font-size:17px;line-height:1.35}
+dd{margin:0;color:var(--muted)}
+.note{margin:0;font-size:15px;border-left:3px solid var(--warm);padding-left:10px}
+.ex{margin:0;font-size:15px}
+.ex b{color:var(--red);white-space:nowrap}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:12px}
+ol.steps p{margin:0}
+ol.steps .tex{justify-content:flex-start;min-height:0}
+.orig{margin:0;font-size:15.5px}
+.pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.pn a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.pn a:hover{border-color:var(--c)}
+.pn small{display:block;color:var(--muted);font-size:13px}
+.pn .nx{text-align:right}
+.empty{color:var(--muted);font-size:17px;padding:24px 0}
+footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.ilu,.exp{grid-template-columns:minmax(0,1fr)}.ctl{border-left:0;border-top:1px solid var(--line)}.exp>div+div{border-left:0;border-top:1px solid var(--line)}.fig.sc{min-height:340px}.thead{grid-template-columns:minmax(0,1fr)}.thead .tex{min-width:0}}
+@media(max-width:520px){.wb{grid-template-columns:60px minmax(0,1fr)}.ico{width:60px;height:60px}.ahead{grid-template-columns:64px minmax(0,1fr);padding:16px}.ahead .ico{width:64px;height:64px}.ahead .ico svg{width:42px;height:42px}.pn{grid-template-columns:minmax(0,1fr)}}
 </style>
 
-<header class="gut">
-  <div class="wrap top">
+<header class="hero gut" id="hero">
+  <div class="wrap">
     <div>
-      <h1>Formulário de Física</h1>
-      <p class="lead">Todas as fórmulas do ensino médio, com o que cada letra significa, um exemplo resolvido e uma calculadora que encontra qualquer variável. Seis áreas têm simulação ao vivo.</p>
+      <h1 class="big">Física<span>.</span></h1>
+      <p class="tag">Todo o conteúdo do ensino médio, assunto por assunto. Cada tópico tem um gráfico, uma cena do dia a dia e a explicação de onde a fórmula veio.</p>
     </div>
     <div class="find">
-      <input id="q" type="search" placeholder="Buscar: Torricelli, empuxo, potência, lente…" aria-label="Buscar fórmula" autocomplete="off">
-      <div class="stats"><span><b id="nF">0</b>fórmulas</span><span><b id="nA">0</b>áreas</span><span><b>6</b>simulações</span></div>
+      <input id="q" type="search" placeholder="Buscar tópico: Torricelli, empuxo, lente…" aria-label="Buscar tópico" autocomplete="off">
+      <div class="stats"><span><b id="nA">14</b>assuntos</span><span><b id="nF">126</b>tópicos</span><span><b>41</b>cenas animadas</span></div>
     </div>
   </div>
 </header>
-<nav class="gut" aria-label="Áreas da física"><div class="wrap" id="nav"></div></nav>
-<main class="gut"><div class="wrap" id="main"></div><div class="wrap empty" id="empty" hidden>Nenhuma fórmula encontrada. Tente outra palavra, como “velocidade” ou “calor”.</div></main>
-<footer class="gut"><div class="wrap">Valores usuais: g ≈ 9,8 m/s² (muitas provas usam 10), k = 9×10⁹ N·m²/C², G = 6,67×10⁻¹¹ N·m²/kg², c = 3×10⁸ m/s, h = 6,63×10⁻³⁴ J·s, R = 8,31 J/(mol·K), μ₀ = 4π×10⁻⁷ T·m/A. Ângulos das calculadoras em graus.</div></footer>
+<nav class="bar gut" id="bar" hidden><div class="wrap"><a class="brand" href="#">Física</a><div class="crumb" id="crumb"></div></div></nav>
 
-<dialog id="dlg" aria-labelledby="dT"><div>
-  <header class="dh"><div><span id="dA"></span><h2 id="dT"></h2></div><button id="dX" aria-label="Fechar">✕</button></header>
-  <div class="dg">
-    <div class="dv"><div class="fig big"><canvas id="cv" aria-label="Demonstração visual"></canvas></div>
-      <div class="gw"><div class="gh"><b id="gY"></b><label>em função de <select id="gX"></select></label></div><div class="fig gr"><canvas id="gc" aria-label="Gráfico da fórmula"></canvas></div></div></div>
-    <div class="dc"><div class="tex" id="dF"></div><label class="pick" style="display:flex;gap:8px;align-items:center;font-size:14px">Encontrar <select id="dK"></select></label><div id="dI" style="display:grid;gap:10px"></div><output class="res" id="dR"></output></div>
-  </div>
-  <section class="dd"><h3>Demonstração matemática</h3><ol id="dD"></ol></section>
-  <section class="dd"><h3>De onde veio</h3><div id="dO"></div></section>
-</div></dialog>
+<main class="gut"><div class="wrap">
+  <section id="vHome">
+    <div class="wins" id="wins"></div>
+    <div class="res-list" id="results" hidden></div>
+    <p class="empty" id="empty" hidden>Nenhum tópico encontrado. Tente “velocidade”, “calor” ou “lente”.</p>
+  </section>
+  <section id="vArea" hidden></section>
+  <section id="vTopic" hidden>
+    <div class="thead"><div><div class="ar" id="tA"></div><h1 id="tT"></h1></div><div class="tex" id="tF"></div></div>
+    <nav class="jump" aria-label="Divisões do tópico"><a href="#" data-j="dIlu">1 · Ilustração do dia a dia</a><a href="#" data-j="dGr">2 · Gráfico</a><a href="#" data-j="dEx">3 · Explicação da fórmula</a></nav>
+    <article class="div" id="dIlu">
+      <div class="dhd"><span class="num">1</span><h2>Ilustração do dia a dia</h2><span class="sp">mexa nos valores ao lado</span></div>
+      <div class="ilu">
+        <div><div class="fig sc"><canvas id="cv" aria-label="Ilustração animada"></canvas></div><p class="dia" id="tDia"></p></div>
+        <div class="ctl"><label class="pick">Encontrar <select id="dK"></select></label><div id="dI" style="display:grid;gap:10px"></div><output class="res" id="dR"></output></div>
+      </div>
+    </article>
+    <article class="div" id="dGr">
+      <div class="dhd"><span class="num">2</span><h2>Gráfico</h2></div>
+      <div class="gtop"><b id="gY"></b><label>em função de <select id="gX"></select></label></div>
+      <div class="fig gr"><canvas id="gc" aria-label="Gráfico da fórmula"></canvas></div>
+      <p class="gnote" id="gN"></p>
+    </article>
+    <article class="div" id="dEx">
+      <div class="dhd"><span class="num">3</span><h2>Explicação da fórmula</h2></div>
+      <div class="exp">
+        <div><h3>O que cada letra significa</h3><dl id="tL"></dl><h3>A lógica por trás</h3><div id="tN"></div><h3>Exemplo resolvido</h3><p class="ex" id="tE"></p></div>
+        <div><h3>Demonstração matemática</h3><ol class="steps" id="tD"></ol><h3>De onde veio</h3><p class="orig" id="tO"></p></div>
+      </div>
+    </article>
+    <div class="pn" id="pn"></div>
+  </section>
+</div></main>
+<footer class="gut"><div class="wrap">Valores usuais: g ≈ 9,8 m/s² (muitas provas usam 10), k = 9×10⁹ N·m²/C², G = 6,67×10⁻¹¹ N·m²/kg², c = 3×10⁸ m/s, h = 6,63×10⁻³⁴ J·s, R = 8,31 J/(mol·K). Ângulos em graus.</div></footer>
 <span id="probe" hidden></span>
-<script>
-window.MathJax={svg:{fontCache:'global'},options:{enableMenu:false},startup:{typeset:false}};
-</script>
+
+<script>window.MathJax={svg:{fontCache:'global'},options:{enableMenu:false},startup:{typeset:false}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<script src="dados.js"></script>
 <script src="cenas.js"></script>
 <script src="explica.js"></script>
+<script src="dia.js"></script>
 <script>
 {
-const PI=Math.PI,S=d=>Math.sin(d*PI/180),C=d=>Math.cos(d*PI/180),x=String.raw;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-
-/* ---------- fórmulas: [nome, TeX, variáveis {chave:[símbolo, nome, unidade, padrão]}, resíduo, incógnita, nota] ---------- */
-const g10=['g','aceleração da gravidade','m/s²',10];
-const AREAS=[
-{id:'cinematica',n:'Cinemática',demo:'proj',b:'Descreve o movimento sem perguntar a causa: posição, velocidade e aceleração ao longo do tempo.',f:[
-['Velocidade média',x`v_m=\dfrac{\Delta s}{\Delta t}`,{vm:['v<sub>m</sub>','velocidade média','m/s',20],ds:['Δs','deslocamento','m',100],dt:['Δt','intervalo de tempo','s',5]},o=>o.vm-o.ds/o.dt,'vm','Para passar de m/s para km/h, multiplique por 3,6.'],
-['MRU: função horária',x`s=s_0+v\,t`,{s:['s','posição final','m',150],s0:['s<sub>0</sub>','posição inicial','m',50],v:['v','velocidade constante','m/s',10],t:['t','tempo','s',10]},o=>o.s-(o.s0+o.v*o.t),'s'],
-['Aceleração média',x`a_m=\dfrac{\Delta v}{\Delta t}`,{am:['a<sub>m</sub>','aceleração média','m/s²',2],dv:['Δv','variação da velocidade','m/s',20],dt:['Δt','intervalo de tempo','s',10]},o=>o.am-o.dv/o.dt,'am'],
-['MRUV: função da velocidade',x`v=v_0+a\,t`,{v:['v','velocidade final','m/s',30],v0:['v<sub>0</sub>','velocidade inicial','m/s',10],a:['a','aceleração','m/s²',2],t:['t','tempo','s',10]},o=>o.v-(o.v0+o.a*o.t),'v'],
-['MRUV: função horária da posição',x`s=s_0+v_0\,t+\dfrac{a\,t^2}{2}`,{s:['s','posição final','m',200],s0:['s<sub>0</sub>','posição inicial','m',0],v0:['v<sub>0</sub>','velocidade inicial','m/s',10],a:['a','aceleração','m/s²',2],t:['t','tempo','s',10]},o=>o.s-(o.s0+o.v0*o.t+o.a*o.t*o.t/2),'s'],
-['Equação de Torricelli',x`v^2=v_0^2+2\,a\,\Delta s`,{v:['v','velocidade final','m/s',30],v0:['v<sub>0</sub>','velocidade inicial','m/s',10],a:['a','aceleração','m/s²',2],ds:['Δs','deslocamento','m',200]},o=>o.v*o.v-(o.v0*o.v0+2*o.a*o.ds),'v','Use quando o problema não fala de tempo.'],
-['Queda livre: altura',x`h=\dfrac{g\,t^2}{2}`,{h:['h','altura de queda','m',45],g:g10,t:['t','tempo de queda','s',3]},o=>o.h-o.g*o.t*o.t/2,'h','Sem resistência do ar, todos os corpos caem com a mesma aceleração.'],
-['Queda livre: velocidade final',x`v=\sqrt{2\,g\,h}`,{v:['v','velocidade ao chegar','m/s',30],g:g10,h:['h','altura de queda','m',45]},o=>o.v*o.v-2*o.g*o.h,'v'],
-['Lançamento oblíquo: alcance',x`A=\dfrac{v_0^2\,\sin 2\theta}{g}`,{A:['A','alcance horizontal','m',40],v0:['v<sub>0</sub>','velocidade de lançamento','m/s',20],th:['θ','ângulo com a horizontal','°',45],g:g10},o=>o.A-o.v0*o.v0*S(2*o.th)/o.g,'A','O alcance é máximo em 45°; ângulos complementares (30° e 60°) dão o mesmo alcance.'],
-['Lançamento oblíquo: altura máxima',x`H=\dfrac{v_0^2\,\sin^2\theta}{2\,g}`,{H:['H','altura máxima','m',10],v0:['v<sub>0</sub>','velocidade de lançamento','m/s',20],th:['θ','ângulo com a horizontal','°',45],g:g10},o=>o.H-(o.v0*S(o.th))**2/(2*o.g),'H'],
-['Lançamento oblíquo: tempo de voo',x`t_v=\dfrac{2\,v_0\,\sin\theta}{g}`,{tv:['t<sub>v</sub>','tempo total de voo','s',2.8],v0:['v<sub>0</sub>','velocidade de lançamento','m/s',20],th:['θ','ângulo com a horizontal','°',45],g:g10},o=>o.tv-2*o.v0*S(o.th)/o.g,'tv'],
-['MCU: velocidade linear',x`v=\omega\,R`,{v:['v','velocidade linear','m/s',10],w:['ω','velocidade angular','rad/s',2],R:['R','raio da trajetória','m',5]},o=>o.v-o.w*o.R,'v'],
-['Velocidade angular',x`\omega=\dfrac{2\pi}{T}=2\pi f`,{w:['ω','velocidade angular','rad/s',3.14],T:['T','período','s',2]},o=>o.w-2*PI/o.T,'w'],
-['Frequência e período',x`f=\dfrac{1}{T}`,{f:['f','frequência','Hz',.5],T:['T','período','s',2]},o=>o.f*o.T-1,'f','60 rpm = 1 Hz.'],
-['Aceleração centrípeta',x`a_{cp}=\dfrac{v^2}{R}=\omega^2 R`,{acp:['a<sub>cp</sub>','aceleração centrípeta','m/s²',20],v:['v','velocidade linear','m/s',10],R:['R','raio da trajetória','m',5]},o=>o.acp-o.v*o.v/o.R,'acp']]},
-{id:'dinamica',n:'Dinâmica',b:'As causas do movimento: as três leis de Newton e as forças que aparecem no dia a dia.',f:[
-['Segunda lei de Newton',x`F_R=m\,a`,{F:['F<sub>R</sub>','força resultante','N',20],m:['m','massa','kg',4],a:['a','aceleração','m/s²',5]},o=>o.F-o.m*o.a,'F','Primeira lei: sem força resultante, o corpo mantém velocidade constante. Terceira lei: ação e reação têm mesma intensidade e sentidos opostos.'],
-['Peso',x`P=m\,g`,{P:['P','peso','N',700],m:['m','massa','kg',70],g:g10},o=>o.P-o.m*o.g,'P','Massa não muda de planeta; o peso muda.'],
-['Força de atrito',x`F_{at}=\mu\,N`,{Fat:['F<sub>at</sub>','força de atrito','N',30],mu:['μ','coeficiente de atrito','',.3],N:['N','força normal','N',100]},o=>o.Fat-o.mu*o.N,'Fat','O atrito estático máximo usa μₑ, que é maior que o cinético μ꜀.'],
-['Lei de Hooke',x`F_{el}=k\,x`,{F:['F<sub>el</sub>','força elástica','N',20],k:['k','constante elástica','N/m',200],xx:['x','deformação da mola','m',.1]},o=>o.F-o.k*o.xx,'F'],
-['Força centrípeta',x`F_{cp}=\dfrac{m\,v^2}{R}`,{F:['F<sub>cp</sub>','força centrípeta','N',800],m:['m','massa','kg',1000],v:['v','velocidade','m/s',20],R:['R','raio da curva','m',500]},o=>o.F-o.m*o.v*o.v/o.R,'F'],
-['Plano inclinado: componente do peso',x`P_x=m\,g\,\sin\theta`,{Px:['P<sub>x</sub>','componente paralela ao plano','N',50],m:['m','massa','kg',10],g:g10,th:['θ','inclinação do plano','°',30]},o=>o.Px-o.m*o.g*S(o.th),'Px'],
-['Plano inclinado: normal',x`N=m\,g\,\cos\theta`,{N:['N','força normal','N',86.6],m:['m','massa','kg',10],g:g10,th:['θ','inclinação do plano','°',30]},o=>o.N-o.m*o.g*C(o.th),'N'],
-['Momento de uma força (torque)',x`M=F\,d`,{M:['M','momento','N·m',30],F:['F','força','N',60],d:['d','braço de alavanca','m',.5]},o=>o.M-o.F*o.d,'M'],
-['Equilíbrio da alavanca',x`F_1\,d_1=F_2\,d_2`,{F1:['F<sub>1</sub>','força 1','N',200],d1:['d<sub>1</sub>','braço 1','m',.5],F2:['F<sub>2</sub>','força 2','N',50],d2:['d<sub>2</sub>','braço 2','m',2]},o=>o.F1*o.d1-o.F2*o.d2,'F2']]},
-{id:'energia',n:'Trabalho e energia',demo:'energy',b:'Energia não se cria nem se destrói: muda de forma. Sem atrito, a energia mecânica se conserva.',f:[
-['Trabalho de uma força',x`\tau=F\,d\,\cos\theta`,{tau:['τ','trabalho','J',173],F:['F','força','N',20],d:['d','deslocamento','m',10],th:['θ','ângulo entre F e d','°',30]},o=>o.tau-o.F*o.d*C(o.th),'tau'],
-['Energia cinética',x`E_c=\dfrac{m\,v^2}{2}`,{Ec:['E<sub>c</sub>','energia cinética','J',400],m:['m','massa','kg',2],v:['v','velocidade','m/s',20]},o=>o.Ec-o.m*o.v*o.v/2,'Ec'],
-['Energia potencial gravitacional',x`E_p=m\,g\,h`,{Ep:['E<sub>p</sub>','energia potencial','J',200],m:['m','massa','kg',2],g:g10,h:['h','altura','m',10]},o=>o.Ep-o.m*o.g*o.h,'Ep'],
-['Energia potencial elástica',x`E_{el}=\dfrac{k\,x^2}{2}`,{E:['E<sub>el</sub>','energia elástica','J',1],k:['k','constante elástica','N/m',200],xx:['x','deformação','m',.1]},o=>o.E-o.k*o.xx*o.xx/2,'E'],
-['Teorema da energia cinética',x`\tau_R=\Delta E_c=\dfrac{m\,v^2}{2}-\dfrac{m\,v_0^2}{2}`,{tau:['τ<sub>R</sub>','trabalho resultante','J',300],m:['m','massa','kg',2],v:['v','velocidade final','m/s',20],v0:['v<sub>0</sub>','velocidade inicial','m/s',10]},o=>o.tau-o.m*(o.v*o.v-o.v0*o.v0)/2,'tau'],
-['Conservação da energia mecânica',x`m\,g\,h_0+\dfrac{m\,v_0^2}{2}=m\,g\,h+\dfrac{m\,v^2}{2}`,{h0:['h<sub>0</sub>','altura inicial','m',20],v0:['v<sub>0</sub>','velocidade inicial','m/s',0],h:['h','altura final','m',0],v:['v','velocidade final','m/s',20],g:g10},o=>o.g*o.h0+o.v0*o.v0/2-o.g*o.h-o.v*o.v/2,'v','A massa se cancela: a velocidade não depende dela.'],
-['Potência média',x`P=\dfrac{\tau}{\Delta t}`,{P:['P','potência','W',50],tau:['τ','trabalho','J',500],dt:['Δt','intervalo de tempo','s',10]},o=>o.P-o.tau/o.dt,'P','1 cv ≈ 735 W; 1 HP ≈ 746 W.'],
-['Potência e velocidade',x`P=F\,v`,{P:['P','potência','W',3000],F:['F','força','N',150],v:['v','velocidade','m/s',20]},o=>o.P-o.F*o.v,'P'],
-['Rendimento',x`\eta=\dfrac{P_{util}}{P_{total}}`,{eta:['η','rendimento','',.8],Pu:['P<sub>u</sub>','potência útil','W',800],Pt:['P<sub>t</sub>','potência total','W',1000]},o=>o.eta-o.Pu/o.Pt,'eta','Multiplique por 100 para ter em porcentagem.']]},
-{id:'impulso',n:'Impulso e quantidade de movimento',b:'Em colisões e explosões, a quantidade de movimento do sistema isolado se conserva.',f:[
-['Quantidade de movimento',x`Q=m\,v`,{Q:['Q','quantidade de movimento','kg·m/s',30],m:['m','massa','kg',3],v:['v','velocidade','m/s',10]},o=>o.Q-o.m*o.v,'Q'],
-['Impulso',x`I=F\,\Delta t`,{I:['I','impulso','N·s',50],F:['F','força média','N',500],dt:['Δt','duração do contato','s',.1]},o=>o.I-o.F*o.dt,'I'],
-['Teorema do impulso',x`I=\Delta Q=m\,v-m\,v_0`,{I:['I','impulso','N·s',20],m:['m','massa','kg',2],v:['v','velocidade final','m/s',15],v0:['v<sub>0</sub>','velocidade inicial','m/s',5]},o=>o.I-o.m*(o.v-o.v0),'I'],
-['Colisão perfeitamente inelástica',x`m_1 v_1+m_2 v_2=(m_1+m_2)\,v'`,{m1:['m<sub>1</sub>','massa 1','kg',2],v1:['v<sub>1</sub>','velocidade 1','m/s',6],m2:['m<sub>2</sub>','massa 2','kg',1],v2:['v<sub>2</sub>','velocidade 2','m/s',0],vf:['v′','velocidade final conjunta','m/s',4]},o=>o.m1*o.v1+o.m2*o.v2-(o.m1+o.m2)*o.vf,'vf','Os corpos saem grudados; parte da energia cinética vira calor e deformação.'],
-['Coeficiente de restituição',x`e=\dfrac{v_{afast}}{v_{aprox}}`,{e:['e','coeficiente de restituição','',.5],va:['v<sub>afast</sub>','velocidade relativa de afastamento','m/s',3],vp:['v<sub>aprox</sub>','velocidade relativa de aproximação','m/s',6]},o=>o.e-o.va/o.vp,'e','e = 1: elástica; 0 < e < 1: parcialmente elástica; e = 0: perfeitamente inelástica.']]},
-{id:'gravitacao',n:'Gravitação',b:'A mesma força que derruba a maçã mantém a Lua e os satélites em órbita.',f:[
-['Lei da gravitação universal',x`F=\dfrac{G\,M\,m}{d^2}`,{F:['F','força gravitacional','N',9800],G:['G','constante gravitacional','N·m²/kg²',6.67e-11],M:['M','massa 1 (Terra)','kg',5.97e24],m:['m','massa 2','kg',1000],d:['d','distância entre os centros','m',6.37e6]},o=>o.F-o.G*o.M*o.m/(o.d*o.d),'F'],
-['Gravidade na superfície',x`g=\dfrac{G\,M}{R^2}`,{g:['g','aceleração da gravidade','m/s²',9.8],G:['G','constante gravitacional','N·m²/kg²',6.67e-11],M:['M','massa do planeta','kg',5.97e24],R:['R','raio do planeta','m',6.37e6]},o=>o.g-o.G*o.M/(o.R*o.R),'g'],
-['Terceira lei de Kepler',x`\dfrac{T^2}{r^3}=\dfrac{4\pi^2}{G\,M}`,{T:['T','período da órbita','s',86164],r:['r','raio da órbita','m',4.22e7],G:['G','constante gravitacional','N·m²/kg²',6.67e-11],M:['M','massa do astro central','kg',5.97e24]},o=>o.T*o.T*o.G*o.M-4*PI*PI*o.r**3,'T','O exemplo é um satélite geoestacionário: dá uma volta por dia.'],
-['Velocidade orbital',x`v=\sqrt{\dfrac{G\,M}{r}}`,{v:['v','velocidade orbital','m/s',7700],G:['G','constante gravitacional','N·m²/kg²',6.67e-11],M:['M','massa do astro central','kg',5.97e24],r:['r','raio da órbita','m',6.77e6]},o=>o.v*o.v-o.G*o.M/o.r,'v','O exemplo é a Estação Espacial, a cerca de 400 km de altitude.'],
-['Velocidade de escape',x`v_e=\sqrt{\dfrac{2\,G\,M}{R}}`,{v:['v<sub>e</sub>','velocidade de escape','m/s',11200],G:['G','constante gravitacional','N·m²/kg²',6.67e-11],M:['M','massa do planeta','kg',5.97e24],R:['R','raio do planeta','m',6.37e6]},o=>o.v*o.v-2*o.G*o.M/o.R,'v']]},
-{id:'hidrostatica',n:'Hidrostática',b:'Fluidos em repouso: pressão aumenta com a profundidade e todo corpo mergulhado recebe empuxo.',f:[
-['Densidade',x`d=\dfrac{m}{V}`,{d:['d','densidade','kg/m³',1000],m:['m','massa','kg',2],V:['V','volume','m³',.002]},o=>o.d*o.V-o.m,'d','Água: 1000 kg/m³ = 1 g/cm³.'],
-['Pressão',x`p=\dfrac{F}{A}`,{p:['p','pressão','Pa',5000],F:['F','força perpendicular','N',100],A:['A','área','m²',.02]},o=>o.p*o.A-o.F,'p','1 atm ≈ 1,01×10⁵ Pa ≈ 76 cmHg.'],
-['Teorema de Stevin',x`p=p_0+\rho\,g\,h`,{p:['p','pressão no ponto','Pa',2e5],p0:['p<sub>0</sub>','pressão na superfície','Pa',1e5],rho:['ρ','densidade do líquido','kg/m³',1000],g:g10,h:['h','profundidade','m',10]},o=>o.p-(o.p0+o.rho*o.g*o.h),'p','A cada 10 m de água, a pressão aumenta cerca de 1 atm.'],
-['Empuxo (Arquimedes)',x`E=\rho_L\,V_{sub}\,g`,{E:['E','empuxo','N',20],rho:['ρ<sub>L</sub>','densidade do líquido','kg/m³',1000],V:['V<sub>sub</sub>','volume submerso','m³',.002],g:g10},o=>o.E-o.rho*o.V*o.g,'E'],
-['Princípio de Pascal (prensa hidráulica)',x`\dfrac{F_1}{A_1}=\dfrac{F_2}{A_2}`,{F1:['F<sub>1</sub>','força no êmbolo menor','N',100],A1:['A<sub>1</sub>','área menor','m²',.01],F2:['F<sub>2</sub>','força no êmbolo maior','N',5000],A2:['A<sub>2</sub>','área maior','m²',.5]},o=>o.F1*o.A2-o.F2*o.A1,'F2'],
-['Peso aparente',x`P_{ap}=P-E`,{Pap:['P<sub>ap</sub>','peso aparente','N',60],P:['P','peso real','N',80],E:['E','empuxo','N',20]},o=>o.Pap-(o.P-o.E),'Pap']]},
-{id:'termologia',n:'Termologia e calorimetria',b:'Temperatura mede a agitação das partículas; calor é energia em trânsito por causa de uma diferença de temperatura.',f:[
-['Celsius e Fahrenheit',x`\dfrac{T_C}{5}=\dfrac{T_F-32}{9}`,{TC:['T<sub>C</sub>','temperatura em °C','°C',100],TF:['T<sub>F</sub>','temperatura em °F','°F',212]},o=>o.TC/5-(o.TF-32)/9,'TF'],
-['Celsius e Kelvin',x`T_K=T_C+273`,{TK:['T<sub>K</sub>','temperatura em kelvin','K',300],TC:['T<sub>C</sub>','temperatura em °C','°C',27]},o=>o.TK-(o.TC+273),'TK','Não existe temperatura abaixo de 0 K (zero absoluto).'],
-['Dilatação linear',x`\Delta L=L_0\,\alpha\,\Delta T`,{dL:['ΔL','variação do comprimento','m',.0012],L0:['L<sub>0</sub>','comprimento inicial','m',10],al:['α','coeficiente linear','°C⁻¹',1.2e-5],dT:['ΔT','variação de temperatura','°C',10]},o=>o.dL-o.L0*o.al*o.dT,'dL'],
-['Dilatação superficial',x`\Delta A=A_0\,\beta\,\Delta T\quad(\beta=2\alpha)`,{dA:['ΔA','variação da área','m²',.0024],A0:['A<sub>0</sub>','área inicial','m²',10],be:['β','coeficiente superficial','°C⁻¹',2.4e-5],dT:['ΔT','variação de temperatura','°C',10]},o=>o.dA-o.A0*o.be*o.dT,'dA'],
-['Dilatação volumétrica',x`\Delta V=V_0\,\gamma\,\Delta T\quad(\gamma=3\alpha)`,{dV:['ΔV','variação do volume','m³',.0036],V0:['V<sub>0</sub>','volume inicial','m³',10],ga:['γ','coeficiente volumétrico','°C⁻¹',3.6e-5],dT:['ΔT','variação de temperatura','°C',10]},o=>o.dV-o.V0*o.ga*o.dT,'dV'],
-['Calor sensível',x`Q=m\,c\,\Delta T`,{Q:['Q','quantidade de calor','cal',5000],m:['m','massa','g',200],c:['c','calor específico','cal/(g·°C)',1],dT:['ΔT','variação de temperatura','°C',25]},o=>o.Q-o.m*o.c*o.dT,'Q','Água: c = 1 cal/(g·°C). 1 cal ≈ 4,18 J.'],
-['Calor latente',x`Q=m\,L`,{Q:['Q','quantidade de calor','cal',16000],m:['m','massa','g',200],L:['L','calor latente','cal/g',80]},o=>o.Q-o.m*o.L,'Q','Gelo: L_fusão = 80 cal/g. Água: L_vaporização = 540 cal/g. A temperatura não muda durante a mudança de fase.'],
-['Capacidade térmica',x`C=\dfrac{Q}{\Delta T}=m\,c`,{C:['C','capacidade térmica','cal/°C',200],Q:['Q','quantidade de calor','cal',5000],dT:['ΔT','variação de temperatura','°C',25]},o=>o.C*o.dT-o.Q,'C'],
-['Trocas de calor (equilíbrio)',x`m_1 c_1 (T-T_1)+m_2 c_2 (T-T_2)=0`,{m1:['m<sub>1</sub>','massa 1','g',200],c1:['c<sub>1</sub>','calor específico 1','cal/(g·°C)',1],T1:['T<sub>1</sub>','temperatura inicial 1','°C',80],m2:['m<sub>2</sub>','massa 2','g',300],c2:['c<sub>2</sub>','calor específico 2','cal/(g·°C)',1],T2:['T<sub>2</sub>','temperatura inicial 2','°C',20],T:['T','temperatura de equilíbrio','°C',44]},o=>o.m1*o.c1*(o.T-o.T1)+o.m2*o.c2*(o.T-o.T2),'T','Num sistema isolado, a soma dos calores trocados é zero.'],
-['Fluxo de calor (Fourier)',x`\Phi=\dfrac{k\,A\,\Delta T}{e}`,{Phi:['Φ','fluxo de calor','W',400],k:['k','condutividade térmica','W/(m·K)',.8],A:['A','área','m²',2],dT:['ΔT','diferença de temperatura','K',20],e:['e','espessura','m',.08]},o=>o.Phi*o.e-o.k*o.A*o.dT,'Phi']]},
-{id:'termodinamica',n:'Gases e termodinâmica',demo:'gas',b:'Gases ideais e máquinas térmicas: como calor vira trabalho e por que nenhuma máquina tem 100% de rendimento.',f:[
-['Equação de Clapeyron',x`p\,V=n\,R\,T`,{p:['p','pressão','Pa',1.013e5],V:['V','volume','m³',.0224],n:['n','número de mols','mol',1],R:['R','constante dos gases','J/(mol·K)',8.31],T:['T','temperatura absoluta','K',273]},o=>o.p*o.V-o.n*o.R*o.T,'p','Temperatura sempre em kelvin. Com p em atm e V em litros, use R = 0,082 atm·L/(mol·K).'],
-['Lei geral dos gases',x`\dfrac{p_1 V_1}{T_1}=\dfrac{p_2 V_2}{T_2}`,{p1:['p<sub>1</sub>','pressão inicial','atm',1],V1:['V<sub>1</sub>','volume inicial','L',10],T1:['T<sub>1</sub>','temperatura inicial','K',300],p2:['p<sub>2</sub>','pressão final','atm',2],V2:['V<sub>2</sub>','volume final','L',6],T2:['T<sub>2</sub>','temperatura final','K',360]},o=>o.p1*o.V1*o.T2-o.p2*o.V2*o.T1,'T2','Isotérmica: T constante (Boyle). Isobárica: p constante (Charles). Isocórica: V constante (Gay-Lussac).'],
-['Trabalho em transformação isobárica',x`\tau=p\,\Delta V`,{tau:['τ','trabalho do gás','J',200],p:['p','pressão','Pa',1e5],dV:['ΔV','variação de volume','m³',.002]},o=>o.tau-o.p*o.dV,'tau','No gráfico p×V, o trabalho é a área sob a curva.'],
-['Primeira lei da termodinâmica',x`\Delta U=Q-\tau`,{dU:['ΔU','variação da energia interna','J',300],Q:['Q','calor recebido','J',500],tau:['τ','trabalho realizado pelo gás','J',200]},o=>o.dU-(o.Q-o.tau),'dU'],
-['Energia interna de gás monoatômico',x`U=\dfrac{3}{2}\,n\,R\,T`,{U:['U','energia interna','J',3740],n:['n','número de mols','mol',1],R:['R','constante dos gases','J/(mol·K)',8.31],T:['T','temperatura absoluta','K',300]},o=>o.U-1.5*o.n*o.R*o.T,'U'],
-['Rendimento de máquina térmica',x`\eta=\dfrac{\tau}{Q_q}=1-\dfrac{Q_f}{Q_q}`,{eta:['η','rendimento','',.3],tau:['τ','trabalho útil','J',300],Qq:['Q<sub>q</sub>','calor da fonte quente','J',1000]},o=>o.eta*o.Qq-o.tau,'eta'],
-['Ciclo de Carnot',x`\eta_{max}=1-\dfrac{T_f}{T_q}`,{eta:['η','rendimento máximo','',.5],Tf:['T<sub>f</sub>','temperatura da fonte fria','K',300],Tq:['T<sub>q</sub>','temperatura da fonte quente','K',600]},o=>o.eta-(1-o.Tf/o.Tq),'eta','Segunda lei: nenhuma máquina operando entre essas fontes supera Carnot.']]},
-{id:'optica',n:'Óptica geométrica',demo:'lens',b:'A luz anda em linha reta, reflete em espelhos e muda de direção ao trocar de meio.',f:[
-['Índice de refração',x`n=\dfrac{c}{v}`,{n:['n','índice de refração','',1.5],c:['c','velocidade da luz no vácuo','m/s',3e8],v:['v','velocidade da luz no meio','m/s',2e8]},o=>o.n*o.v-o.c,'n','Ar ≈ 1,0; água ≈ 1,33; vidro ≈ 1,5; diamante ≈ 2,4.'],
-['Lei de Snell-Descartes',x`n_1\,\sin\theta_1=n_2\,\sin\theta_2`,{n1:['n<sub>1</sub>','índice do meio 1','',1],t1:['θ<sub>1</sub>','ângulo de incidência','°',45],n2:['n<sub>2</sub>','índice do meio 2','',1.5],t2:['θ<sub>2</sub>','ângulo de refração','°',28.1]},o=>o.n1*S(o.t1)-o.n2*S(o.t2),'t2','Ângulos medidos a partir da normal.'],
-['Ângulo limite',x`\sin L=\dfrac{n_{menor}}{n_{maior}}`,{L:['L','ângulo limite','°',41.8],nm:['n<sub>menor</sub>','índice do meio menos refringente','',1],nM:['n<sub>maior</sub>','índice do meio mais refringente','',1.5]},o=>S(o.L)*o.nM-o.nm,'L','Acima de L ocorre reflexão total: é assim que funciona a fibra óptica.'],
-['Associação de espelhos planos',x`N=\dfrac{360^\circ}{\alpha}-1`,{N:['N','número de imagens','',5],al:['α','ângulo entre os espelhos','°',60]},o=>o.N-(360/o.al-1),'N'],
-['Foco do espelho esférico',x`f=\dfrac{R}{2}`,{f:['f','distância focal','cm',10],R:['R','raio de curvatura','cm',20]},o=>o.f-o.R/2,'f'],
-['Equação de Gauss (espelhos e lentes)',x`\dfrac{1}{f}=\dfrac{1}{p}+\dfrac{1}{p'}`,{f:['f','distância focal','cm',10],p:['p','distância do objeto','cm',30],pp:['p′','distância da imagem','cm',15]},o=>1/o.f-1/o.p-1/o.pp,'pp','Sinais: f > 0 para espelho côncavo e lente convergente; p′ > 0 indica imagem real.'],
-['Aumento linear',x`A=\dfrac{i}{o}=-\dfrac{p'}{p}`,{A:['A','aumento','',-.5],pp:['p′','distância da imagem','cm',15],p:['p','distância do objeto','cm',30]},o=>o.A+o.pp/o.p,'A','A < 0: imagem invertida; |A| > 1: imagem maior.'],
-['Vergência (grau da lente)',x`V=\dfrac{1}{f}`,{V:['V','vergência','di (“graus”)',2],f:['f','distância focal','m',.5]},o=>o.V*o.f-1,'V','Óculos de +2 graus têm lente convergente com f = 0,5 m.']]},
-{id:'ondulatoria',n:'Ondulatória e MHS',demo:'wave',b:'Ondas transportam energia sem transportar matéria. Molas e pêndulos oscilam em movimento harmônico simples.',f:[
-['Equação fundamental da ondulatória',x`v=\lambda\,f`,{v:['v','velocidade da onda','m/s',340],la:['λ','comprimento de onda','m',.5],f:['f','frequência','Hz',680]},o=>o.v-o.la*o.f,'v','Som no ar ≈ 340 m/s. Luz no vácuo = 3×10⁸ m/s. Na refração, a frequência não muda.'],
-['Velocidade numa corda (Taylor)',x`v=\sqrt{\dfrac{F}{\mu}}`,{v:['v','velocidade da onda','m/s',100],F:['F','tração na corda','N',100],mu:['μ','densidade linear','kg/m',.01]},o=>o.v*o.v-o.F/o.mu,'v'],
-['Harmônicos: corda e tubo aberto',x`f_n=\dfrac{n\,v}{2L}`,{fn:['f<sub>n</sub>','frequência do harmônico','Hz',170],n:['n','número do harmônico (1, 2, 3…)','',1],v:['v','velocidade da onda','m/s',340],L:['L','comprimento','m',1]},o=>o.fn-o.n*o.v/(2*o.L),'fn'],
-['Harmônicos: tubo fechado',x`f_n=\dfrac{n\,v}{4L}\quad(n\ \text{ímpar})`,{fn:['f<sub>n</sub>','frequência do harmônico','Hz',85],n:['n','harmônico ímpar (1, 3, 5…)','',1],v:['v','velocidade do som','m/s',340],L:['L','comprimento do tubo','m',1]},o=>o.fn-o.n*o.v/(4*o.L),'fn'],
-['Efeito Doppler',x`f'=f\,\dfrac{v\pm v_o}{v\mp v_f}`,{fo:['f′','frequência percebida','Hz',720],f:['f','frequência emitida','Hz',680],v:['v','velocidade do som','m/s',340],vo:['v<sub>o</sub>','velocidade do observador','m/s',0],vf:['v<sub>f</sub>','velocidade da fonte','m/s',19]},o=>o.fo*(o.v-o.vf)-o.f*(o.v+o.vo),'fo','Na calculadora, use v_o e v_f positivos quando observador e fonte se aproximam um do outro.'],
-['Nível de intensidade sonora',x`\beta=10\,\log\dfrac{I}{I_0}`,{b:['β','nível sonoro','dB',60],I:['I','intensidade','W/m²',1e-6],I0:['I<sub>0</sub>','limiar de audição','W/m²',1e-12]},o=>o.b-10*Math.log10(o.I/o.I0),'b','A cada 10 dB, a intensidade fica 10 vezes maior.'],
-['Período do sistema massa-mola',x`T=2\pi\sqrt{\dfrac{m}{k}}`,{T:['T','período','s',.63],m:['m','massa','kg',1],k:['k','constante elástica','N/m',100]},o=>o.T*o.T-4*PI*PI*o.m/o.k,'T'],
-['Período do pêndulo simples',x`T=2\pi\sqrt{\dfrac{L}{g}}`,{T:['T','período','s',2],L:['L','comprimento do fio','m',1],g:g10},o=>o.T*o.T-4*PI*PI*o.L/o.g,'T','Vale para pequenas amplitudes; o período não depende da massa.'],
-['MHS: velocidade máxima',x`v_{max}=\omega\,A`,{v:['v<sub>max</sub>','velocidade máxima','m/s',1],w:['ω','pulsação','rad/s',10],A:['A','amplitude','m',.1]},o=>o.v-o.w*o.A,'v'],
-['MHS: aceleração máxima',x`a_{max}=\omega^2 A`,{a:['a<sub>max</sub>','aceleração máxima','m/s²',10],w:['ω','pulsação','rad/s',10],A:['A','amplitude','m',.1]},o=>o.a-o.w*o.w*o.A,'a']]},
-{id:'eletrostatica',n:'Eletrostática',b:'Cargas em repouso: forças, campo elétrico, potencial e capacitores.',f:[
-['Quantização da carga',x`Q=n\,e`,{Q:['Q','carga','C',1.6e-6],n:['n','número de elétrons','',1e13],e:['e','carga elementar','C',1.6e-19]},o=>o.Q-o.n*o.e,'Q'],
-['Lei de Coulomb',x`F=\dfrac{k\,|Q|\,|q|}{d^2}`,{F:['F','força elétrica','N',.9],k:['k','constante eletrostática','N·m²/C²',9e9],Q:['Q','carga 1','C',1e-6],q:['q','carga 2','C',1e-5],d:['d','distância','m',.1]},o=>o.F*o.d*o.d-o.k*o.Q*o.q,'F','Cargas iguais se repelem; opostas se atraem. Dobrar a distância divide a força por 4.'],
-['Campo elétrico',x`E=\dfrac{F}{q}`,{E:['E','campo elétrico','N/C',1000],F:['F','força elétrica','N',.002],q:['q','carga de prova','C',2e-6]},o=>o.E*o.q-o.F,'E'],
-['Campo de carga pontual',x`E=\dfrac{k\,|Q|}{d^2}`,{E:['E','campo elétrico','N/C',9e5],k:['k','constante eletrostática','N·m²/C²',9e9],Q:['Q','carga fonte','C',1e-6],d:['d','distância','m',.1]},o=>o.E*o.d*o.d-o.k*o.Q,'E'],
-['Potencial elétrico',x`V=\dfrac{k\,Q}{d}`,{V:['V','potencial','V',9e4],k:['k','constante eletrostática','N·m²/C²',9e9],Q:['Q','carga fonte','C',1e-6],d:['d','distância','m',.1]},o=>o.V*o.d-o.k*o.Q,'V','Potencial é escalar: some com sinal.'],
-['Energia potencial elétrica',x`E_p=\dfrac{k\,Q\,q}{d}`,{Ep:['E<sub>p</sub>','energia potencial','J',.09],k:['k','constante eletrostática','N·m²/C²',9e9],Q:['Q','carga 1','C',1e-6],q:['q','carga 2','C',1e-6],d:['d','distância','m',.1]},o=>o.Ep*o.d-o.k*o.Q*o.q,'Ep'],
-['Campo uniforme',x`U=E\,d`,{U:['U','diferença de potencial','V',200],E:['E','campo elétrico','V/m',1000],d:['d','distância entre placas','m',.2]},o=>o.U-o.E*o.d,'U'],
-['Trabalho da força elétrica',x`\tau=q\,U`,{tau:['τ','trabalho','J',4e-4],q:['q','carga','C',2e-6],U:['U','diferença de potencial','V',200]},o=>o.tau-o.q*o.U,'tau'],
-['Capacitância',x`C=\dfrac{Q}{U}`,{C:['C','capacitância','F',1e-5],Q:['Q','carga armazenada','C',1.2e-4],U:['U','tensão','V',12]},o=>o.C*o.U-o.Q,'C'],
-['Energia no capacitor',x`E=\dfrac{C\,U^2}{2}=\dfrac{Q\,U}{2}`,{E:['E','energia armazenada','J',7.2e-4],C:['C','capacitância','F',1e-5],U:['U','tensão','V',12]},o=>o.E-o.C*o.U*o.U/2,'E'],
-['Capacitor plano',x`C=\dfrac{\varepsilon_0\,A}{d}`,{C:['C','capacitância','F',8.85e-11],ep:['ε₀','permissividade do vácuo','F/m',8.85e-12],A:['A','área das placas','m²',.01],d:['d','distância entre placas','m',.001]},o=>o.C*o.d-o.ep*o.A,'C']]},
-{id:'eletrodinamica',n:'Eletrodinâmica',demo:'circuit',b:'Cargas em movimento: corrente, resistência, potência e o consumo na conta de luz.',f:[
-['Corrente elétrica',x`i=\dfrac{\Delta Q}{\Delta t}`,{i:['i','corrente','A',2],Q:['ΔQ','carga que passa','C',20],dt:['Δt','intervalo de tempo','s',10]},o=>o.i*o.dt-o.Q,'i'],
-['Primeira lei de Ohm',x`U=R\,i`,{U:['U','tensão (ddp)','V',12],R:['R','resistência','Ω',6],i:['i','corrente','A',2]},o=>o.U-o.R*o.i,'U'],
-['Segunda lei de Ohm',x`R=\dfrac{\rho\,L}{A}`,{R:['R','resistência','Ω',.17],rho:['ρ','resistividade','Ω·m',1.7e-8],L:['L','comprimento do fio','m',10],A:['A','área da seção','m²',1e-6]},o=>o.R*o.A-o.rho*o.L,'R','Fio mais longo: mais resistência. Fio mais grosso: menos resistência. Exemplo: cobre.'],
-['Potência elétrica',x`P=U\,i`,{P:['P','potência','W',2200],U:['U','tensão','V',220],i:['i','corrente','A',10]},o=>o.P-o.U*o.i,'P'],
-['Potência no resistor (corrente)',x`P=R\,i^2`,{P:['P','potência','W',24],R:['R','resistência','Ω',6],i:['i','corrente','A',2]},o=>o.P-o.R*o.i*o.i,'P'],
-['Potência no resistor (tensão)',x`P=\dfrac{U^2}{R}`,{P:['P','potência','W',4400],U:['U','tensão','V',220],R:['R','resistência','Ω',11]},o=>o.P*o.R-o.U*o.U,'P'],
-['Energia elétrica consumida',x`E=P\,\Delta t`,{E:['E','energia','kWh',99],P:['P','potência','kW',5.5],dt:['Δt','tempo de uso','h',18]},o=>o.E-o.P*o.dt,'E','Exemplo: chuveiro de 5500 W ligado 36 min por dia durante 30 dias. 1 kWh = 3,6×10⁶ J.'],
-['Associação em série',x`R_{eq}=R_1+R_2+R_3`,{Req:['R<sub>eq</sub>','resistência equivalente','Ω',30],R1:['R<sub>1</sub>','resistor 1','Ω',10],R2:['R<sub>2</sub>','resistor 2','Ω',15],R3:['R<sub>3</sub>','resistor 3','Ω',5]},o=>o.Req-(o.R1+o.R2+o.R3),'Req','Em série, a corrente é a mesma em todos.'],
-['Associação em paralelo',x`\dfrac{1}{R_{eq}}=\dfrac{1}{R_1}+\dfrac{1}{R_2}`,{Req:['R<sub>eq</sub>','resistência equivalente','Ω',4],R1:['R<sub>1</sub>','resistor 1','Ω',12],R2:['R<sub>2</sub>','resistor 2','Ω',6]},o=>1/o.Req-1/o.R1-1/o.R2,'Req','Em paralelo, a tensão é a mesma em todos; para dois resistores, R_eq = produto ÷ soma.'],
-['Equação do gerador',x`U=\varepsilon-r\,i`,{U:['U','tensão nos terminais','V',10],eps:['ε','força eletromotriz','V',12],r:['r','resistência interna','Ω',1],i:['i','corrente','A',2]},o=>o.U-(o.eps-o.r*o.i),'U'],
-['Lei de Pouillet',x`i=\dfrac{\varepsilon}{R+r}`,{i:['i','corrente','A',2],eps:['ε','força eletromotriz','V',12],R:['R','resistência externa','Ω',5],r:['r','resistência interna','Ω',1]},o=>o.i*(o.R+o.r)-o.eps,'i'],
-['Equação do receptor',x`U=\varepsilon'+r'\,i`,{U:['U','tensão no receptor','V',14],eps:['ε′','força contraeletromotriz','V',12],r:['r′','resistência interna','Ω',1],i:['i','corrente','A',2]},o=>o.U-(o.eps+o.r*o.i),'U']]},
-{id:'magnetismo',n:'Magnetismo e indução',b:'Correntes criam campos magnéticos, campos exercem força em cargas em movimento, e fluxo variável gera corrente.',f:[
-['Força magnética numa carga',x`F=|q|\,v\,B\,\sin\theta`,{F:['F','força magnética','N',1.6e-14],q:['q','carga','C',1.6e-19],v:['v','velocidade','m/s',1e5],B:['B','campo magnético','T',1],th:['θ','ângulo entre v e B','°',90]},o=>o.F-o.q*o.v*o.B*S(o.th),'F','Sentido pela regra da mão direita (tapa). Carga parada ou paralela ao campo: força nula.'],
-['Força magnética num fio',x`F=B\,i\,L\,\sin\theta`,{F:['F','força magnética','N',1],B:['B','campo magnético','T',.5],i:['i','corrente','A',4],L:['L','comprimento do fio no campo','m',.5],th:['θ','ângulo entre fio e B','°',90]},o=>o.F-o.B*o.i*o.L*S(o.th),'F'],
-['Campo de fio retilíneo',x`B=\dfrac{\mu_0\,i}{2\pi\,d}`,{B:['B','campo magnético','T',2e-5],mu:['μ₀','permeabilidade do vácuo','T·m/A',4*PI*1e-7],i:['i','corrente','A',10],d:['d','distância ao fio','m',.1]},o=>o.B*2*PI*o.d-o.mu*o.i,'B'],
-['Campo no centro da espira',x`B=\dfrac{\mu_0\,i}{2R}`,{B:['B','campo magnético','T',6.28e-5],mu:['μ₀','permeabilidade do vácuo','T·m/A',4*PI*1e-7],i:['i','corrente','A',10],R:['R','raio da espira','m',.1]},o=>o.B*2*o.R-o.mu*o.i,'B'],
-['Campo no solenoide',x`B=\dfrac{\mu_0\,N\,i}{L}`,{B:['B','campo magnético','T',.0126],mu:['μ₀','permeabilidade do vácuo','T·m/A',4*PI*1e-7],N:['N','número de espiras','',1000],i:['i','corrente','A',2],L:['L','comprimento','m',.2]},o=>o.B*o.L-o.mu*o.N*o.i,'B'],
-['Raio da trajetória no campo',x`R=\dfrac{m\,v}{|q|\,B}`,{R:['R','raio do movimento circular','m',5.7e-6],m:['m','massa (elétron)','kg',9.11e-31],v:['v','velocidade','m/s',1e6],q:['q','carga','C',1.6e-19],B:['B','campo magnético','T',1]},o=>o.R*o.q*o.B-o.m*o.v,'R'],
-['Fluxo magnético',x`\Phi=B\,A\,\cos\theta`,{Phi:['Φ','fluxo magnético','Wb',.1],B:['B','campo magnético','T',.5],A:['A','área da espira','m²',.2],th:['θ','ângulo entre B e a normal','°',0]},o=>o.Phi-o.B*o.A*C(o.th),'Phi'],
-['Lei de Faraday-Lenz',x`\varepsilon=-\dfrac{\Delta\Phi}{\Delta t}`,{eps:['|ε|','fem induzida','V',2],dPhi:['ΔΦ','variação do fluxo','Wb',.1],dt:['Δt','intervalo de tempo','s',.05]},o=>o.eps*o.dt-o.dPhi,'eps','O sinal negativo é a lei de Lenz: a corrente induzida se opõe à variação do fluxo.'],
-['Fem na barra móvel',x`\varepsilon=B\,L\,v`,{eps:['ε','fem induzida','V',1],B:['B','campo magnético','T',.5],L:['L','comprimento da barra','m',.4],v:['v','velocidade da barra','m/s',5]},o=>o.eps-o.B*o.L*o.v,'eps'],
-['Transformador',x`\dfrac{U_1}{U_2}=\dfrac{N_1}{N_2}`,{U1:['U<sub>1</sub>','tensão no primário','V',220],U2:['U<sub>2</sub>','tensão no secundário','V',11],N1:['N<sub>1</sub>','espiras no primário','',1000],N2:['N<sub>2</sub>','espiras no secundário','',50]},o=>o.U1*o.N2-o.U2*o.N1,'U2','Só funciona com corrente alternada. Num transformador ideal, U₁·i₁ = U₂·i₂.']]},
-{id:'moderna',n:'Física moderna',b:'Fótons, dualidade onda-partícula, relatividade e radioatividade.',f:[
-['Energia do fóton',x`E=h\,f`,{E:['E','energia do fóton','J',3.98e-19],h:['h','constante de Planck','J·s',6.63e-34],f:['f','frequência','Hz',6e14]},o=>o.E-o.h*o.f,'E'],
-['Energia do fóton pelo comprimento de onda',x`E=\dfrac{h\,c}{\lambda}`,{E:['E','energia do fóton','J',3.98e-19],h:['h','constante de Planck','J·s',6.63e-34],c:['c','velocidade da luz','m/s',3e8],la:['λ','comprimento de onda','m',5e-7]},o=>o.E*o.la-o.h*o.c,'E','Luz visível vai de cerca de 400 nm (violeta) a 700 nm (vermelho).'],
-['Efeito fotoelétrico',x`E_{c,max}=h\,f-W`,{Ec:['E<sub>c</sub>','energia cinética máxima','eV',1.84],h:['h','constante de Planck','eV·s',4.14e-15],f:['f','frequência da luz','Hz',1e15],W:['W','função trabalho do metal','eV',2.3]},o=>o.Ec-(o.h*o.f-o.W),'Ec','Abaixo da frequência de corte (f₀ = W/h), nenhum elétron sai, por mais intensa que seja a luz.'],
-['Comprimento de onda de De Broglie',x`\lambda=\dfrac{h}{m\,v}`,{la:['λ','comprimento de onda','m',7.3e-10],h:['h','constante de Planck','J·s',6.63e-34],m:['m','massa (elétron)','kg',9.11e-31],v:['v','velocidade','m/s',1e6]},o=>o.la*o.m*o.v-o.h,'la'],
-['Equivalência massa-energia',x`E=m\,c^2`,{E:['E','energia','J',9e13],m:['m','massa','kg',.001],c:['c','velocidade da luz','m/s',3e8]},o=>o.E-o.m*o.c*o.c,'E','Um grama de massa equivale a cerca de 21 mil toneladas de TNT.'],
-['Fator de Lorentz',x`\gamma=\dfrac{1}{\sqrt{1-\dfrac{v^2}{c^2}}}`,{gm:['γ','fator de Lorentz','',1.667],v:['v','velocidade','m/s',2.4e8],c:['c','velocidade da luz','m/s',3e8]},o=>o.gm*Math.sqrt(Math.max(0,1-(o.v/o.c)**2))-1,'gm'],
-['Dilatação do tempo',x`\Delta t=\gamma\,\Delta t_0`,{dt:['Δt','tempo para quem vê passar','s',10],gm:['γ','fator de Lorentz','',1.667],dt0:['Δt<sub>0</sub>','tempo próprio','s',6]},o=>o.dt-o.gm*o.dt0,'dt'],
-['Contração do comprimento',x`L=\dfrac{L_0}{\gamma}`,{L:['L','comprimento medido','m',60],L0:['L<sub>0</sub>','comprimento próprio','m',100],gm:['γ','fator de Lorentz','',1.667]},o=>o.L*o.gm-o.L0,'L'],
-['Decaimento radioativo (meia-vida)',x`m=\dfrac{m_0}{2^{\,t/T_{1/2}}}`,{m:['m','massa restante','g',25],m0:['m<sub>0</sub>','massa inicial','g',100],t:['t','tempo decorrido','anos',10],T:['T<sub>1/2</sub>','meia-vida','anos',5]},o=>o.m-o.m0/2**(o.t/o.T),'m','Exemplo: depois de 2 meias-vidas resta 1/4 da amostra.']]}
-];
-
-/* ---------- solucionador numérico: encontra qualquer variável ---------- */
-function solve(F,key,vals){
-  const r=v=>{const o={...vals,[key]:v};return F.r(o)};
-  const starts=[vals[key],1,10,.1,100,.01,1e3,-1,-10,1e6,1e-6,1e9,1e-9].filter(v=>isFinite(v)&&v!==0);
-  for(const x0 of starts){
-    let v=x0;
-    for(let i=0;i<100;i++){
-      const f=r(v);if(!isFinite(f))break;
-      const h=Math.abs(v)*1e-6||1e-9,d=(r(v+h)-f)/h;if(!isFinite(d)||d===0)break;
-      if(Math.abs(f)<=1e-10*Math.abs(d*v)||f===0)return v;
-      let nv=v-f/d;if(!isFinite(nv))break;
-      if(Math.abs(nv-v)<=1e-13*Math.abs(nv)){v=nv;const f2=r(v);if(Math.abs(f2)<=1e-8*Math.abs(d*v))return v;break}
-      v=nv;
-    }
-  }
-  return NaN;
-}
-const U=u=>u?(u==='°'?'°':' '+u):'';
-const sup=n=>String(n).replace('-','−');
-function fmt(v){
-  if(!isFinite(v))return'—';if(v===0)return'0';
-  const a=Math.abs(v);
-  if(a>=1e5||a<1e-3){const e=Math.floor(Math.log10(a));let m=v/10**e;m=+m.toPrecision(3);return `${String(m).replace('.',',')}×10<sup>${sup(e)}</sup>`}
-  return (+v.toPrecision(4)).toLocaleString('pt-BR',{maximumFractionDigits:6});
-}
-const fmtIn=v=>{const a=Math.abs(v);return(a!==0&&(a>=1e6||a<1e-3))?v.toExponential(3).replace(/\.?0+e/,'e'):String(+v.toPrecision(6))};
-const plain=s=>s.replace(/<[^>]+>/g,'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-
-/* ---------- simulações ---------- */
-const DEMOS={
-proj:{t:'Lançamento oblíquo',c:[['v0','Velocidade v₀','m/s',5,40,1,22],['ang','Ângulo θ','°',5,85,1,50],['g','Gravidade g','m/s²',1.6,25,.1,9.8]]},
-energy:{t:'Energia numa rampa',c:[['h','Altura inicial','m',1,10,.5,6],['m','Massa','kg',1,20,1,5],['mu','Atrito','',0,.6,.02,.06]]},
-gas:{t:'Gás ideal num pistão',c:[['n','Quantidade','mol',1,5,1,2],['T','Temperatura','K',100,900,10,300],['V','Volume','L',5,50,1,25]]},
-lens:{t:'Imagem numa lente',c:[['p','Distância do objeto p','cm',4,60,1,30],['f','Distância focal f (negativa = divergente)','cm',-30,30,1,12]]},
-wave:{t:'Onda numa corda',c:[['A','Amplitude','cm',1,10,.5,5],['f','Frequência f','Hz',.2,3,.1,1],['la','Comprimento de onda λ','m',.5,4,.1,2]]},
-circuit:{t:'Circuito com gerador',c:[['e','Força eletromotriz ε','V',1,24,.5,12],['R','Resistência externa R','Ω',1,30,.5,5],['r','Resistência interna r','Ω',0,5,.1,1]]}
-};
-function demoHTML(id){const D=DEMOS[id];return `<div class="demo" data-d="${id}"><div class="fig"><canvas aria-label="Simulação: ${D.t}"></canvas></div><div class="ctrl"><h3>${D.t}</h3>${D.c.map(([k,l,u,mn,mx,st,v])=>`<div class="sl"><label for="d-${id}-${k}">${l}<output id="o-${id}-${k}"></output></label><input type="range" id="d-${id}-${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></div>`).join('')}<div class="read"></div></div></div>`}
-
-/* ---------- monta a página ---------- */
-const FORMS=[];
-let html='',nav='';
-AREAS.forEach(A=>{
-  nav+=`<a href="#${A.id}" data-a="${A.id}">${A.n}</a>`;
-  const cards=A.f.map(([n,t,v,r,xk,note])=>{
-    const i=FORMS.length,F={n,t,v,r,xk};FORMS.push(F);
-    const vals={};for(const k in v)vals[k]=v[k][3];
-    const ans=solve(F,xk,vals);
-    const ex=Object.keys(v).filter(k=>k!==xk).map(k=>`${v[k][0]} = ${fmt(vals[k])}${U(v[k][2])}`).join(', ');
-    const ins=Object.entries(v).map(([k,[sym,nm,u,d]])=>`<label data-k="${k}"${k===xk?' hidden':''}><span>${sym}${u?` <small>(${u})</small>`:''}</span><input inputmode="decimal" value="${fmtIn(k===xk?ans:d)}" aria-label="${esc(nm)}"></label>`).join('');
-    const search=plain([n,A.n,note||'',...Object.values(v).map(a=>a[1]+' '+a[0])].join(' '));
-    return `<article class="card" data-i="${i}" data-s="${esc(search)}">
-<h3>${n}</h3>
-<div class="tex">\\[${t}\\]</div>
-<dl>${Object.values(v).map(([sym,nm,u])=>`<div><dt>${sym}</dt><dd>${nm}${u?` (${u})`:''}</dd></div>`).join('')}</dl>
-${note?`<p class="note">${note}</p>`:''}
-<p class="ex">Exemplo: com ${ex}, temos <b>${v[xk][0]} = ${fmt(ans)}${U(v[xk][2])}</b>.</p>
-<button class="open" type="button">Ver demonstração</button>
-<details class="calc"><summary>Calcular com meus valores</summary><div class="cg">
-<label class="pick">Encontrar <select>${Object.entries(v).map(([k,a])=>`<option value="${k}"${k===xk?' selected':''}>${a[0].replace(/<[^>]+>/g,'')}: ${a[1]}</option>`).join('')}</select></label>
-<div class="ins">${ins}</div><output class="res"></output></div></details>
-</article>`}).join('');
-  html+=`<section class="area" id="${A.id}"><div class="ah"><h2>${A.n}</h2><span>${A.f.length} fórmulas</span></div><p class="blurb">${A.b}</p>${A.demo?demoHTML(A.demo):''}<div class="grid">${cards}</div></section>`;
-});
-$('#nF').textContent=FORMS.length;$('#nA').textContent=AREAS.length;
-
-$('#main').innerHTML=html;$('#nav').innerHTML=nav;
-
-/* ---------- calculadora dos cartões ---------- */
-function calc(card){
-  const F=FORMS[+card.dataset.i],key=card.querySelector('select').value,vals={};let bad=false;
-  card.querySelectorAll('.ins label').forEach(l=>{const k=l.dataset.k;l.hidden=k===key;if(k===key)return;const v=parseFloat(l.querySelector('input').value.replace(',','.'));if(!isFinite(v))bad=true;vals[k]=v});
-  const out=card.querySelector('.res'),[sym,,u]=F.v[key];
-  if(bad){out.innerHTML='Preencha todos os campos com números.';return}
-  const r=solve(F,key,vals);
-  out.innerHTML=isFinite(r)?`${sym} = <b>${fmt(r)}</b>${U(u)}`:'Sem solução real para esses valores.';
-}
-$('#main').addEventListener('input',e=>{const c=e.target.closest('.card');if(c)calc(c)});
-$('#main').addEventListener('change',e=>{const c=e.target.closest('.card');if(c&&e.target.tagName==='SELECT')calc(c)});
-$$('.card').forEach(calc);
-
-/* ---------- busca ---------- */
-$('#q').addEventListener('input',e=>{
-  const q=plain(e.target.value.trim());let any=0;
-  $$('section.area').forEach(s=>{let n=0;s.querySelectorAll('.card').forEach(c=>{const ok=!q||q.split(/\s+/).every(w=>c.dataset.s.includes(w));c.hidden=!ok;if(ok)n++});s.hidden=n===0;const d=s.querySelector('.demo');if(d)d.hidden=!!q;any+=n});
-  $('#empty').hidden=any>0;
-});
-
-/* ---------- área ativa na navegação ---------- */
-const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.a===e.target.id));const a=$(`nav a[data-a="${e.target.id}"]`);if(a)a.scrollIntoView({block:'nearest',inline:'nearest'})}}),{rootMargin:'-30% 0px -65% 0px'});
-$$('section.area').forEach(s=>spy.observe(s));
-
-/* ---------- cores para o canvas ---------- */
-let CL={};
-function readColors(){const p=$('#probe');const get=v=>{p.style.color=`var(--${v})`;p.hidden=false;const c=getComputedStyle(p).color;p.hidden=true;return c};CL={ink:get('ink'),muted:get('muted'),line:get('line'),acc:get('acc'),red:get('red'),warm:get('warm'),green:get('green'),bg:get('bg'),panel:get('panel')}}
-readColors();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
-new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-
-function arrow(g,x1,y1,x2,y2,col,w=2.5){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<2)return;g.strokeStyle=g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const s=Math.min(10,L*.4);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-s*Math.cos(a-.4),y2-s*Math.sin(a-.4));g.lineTo(x2-s*Math.cos(a+.4),y2-s*Math.sin(a+.4));g.fill()}
-function label(g,t,x,y,col,al='left',bold){g.font=`${bold?'600 ':''}14px Inter,sans-serif`;g.textAlign=al;g.lineWidth=4;g.strokeStyle=CL.bg;g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
-const nf=(v,d=2)=>(+v.toFixed(d)).toLocaleString('pt-BR');
-const RD=(rows)=>rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
-
-const SIM={
-proj:{draw(g,W,H,s,v){
-  const th=v.ang*PI/180,vx=v.v0*Math.cos(th),vy=v.v0*Math.sin(th),T=2*vy/v.g,A=vx*T,Hm=vy*vy/(2*v.g);
-  const L=48,B=34,Tp=22,Rt=20,sc=Math.min((W-L-Rt)/(A*1.04),(H-B-Tp)/(Hm*1.12));
-  const X=a=>L+a*sc,Y=b=>H-B-b*sc;
-  g.strokeStyle=CL.line;g.lineWidth=1;const step=[1,2,5,10,20,25,50,100,200].find(k=>A/k<=8)||500;
-  for(let a=0;a<=A*1.04;a+=step){g.beginPath();g.moveTo(X(a),Y(0));g.lineTo(X(a),Tp);g.stroke();label(g,nf(a,0)+' m',X(a),H-12,CL.muted,'center')}
-  g.strokeStyle=CL.ink;g.lineWidth=2;g.beginPath();g.moveTo(L-10,Y(0));g.lineTo(W-6,Y(0));g.stroke();
-  g.setLineDash([6,5]);g.strokeStyle=CL.acc;g.lineWidth=2;g.beginPath();for(let i=0;i<=80;i++){const t=T*i/80;const px=X(vx*t),py=Y(vy*t-v.g*t*t/2);i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();
-  g.strokeStyle=CL.muted;g.lineWidth=1;g.beginPath();g.moveTo(X(A/2),Y(Hm));g.lineTo(X(A/2),Y(0));g.stroke();g.setLineDash([]);
-  label(g,'H = '+nf(Hm,1)+' m',X(A/2)+8,Y(Hm/2),CL.muted);
-  label(g,'A = '+nf(A,1)+' m',X(A),Y(0)-10,CL.red,'right',true);
-  const t=Math.min(T,s.t%(T+1.2)),bx=vx*t,by=vy*t-v.g*t*t/2,vyy=vy-v.g*t,k=Math.min(2.2,40/v.v0);
-  arrow(g,X(bx),Y(by),X(bx)+vx*k,Y(by),CL.green);arrow(g,X(bx),Y(by),X(bx),Y(by)-vyy*k,CL.warm);
-  g.fillStyle=CL.red;g.beginPath();g.arc(X(bx),Y(by),8,0,7);g.fill();
-  label(g,'vₓ constante',X(bx)+vx*k+6,Y(by)+20,CL.green);label(g,'vᵧ = '+nf(vyy,1)+' m/s',X(bx)-14,Y(by)-vyy*k*.5-6,CL.warm,'right');
-  return RD([['Alcance A',nf(A,1)+' m'],['Altura máxima H',nf(Hm,1)+' m'],['Tempo de voo',nf(T,2)+' s'],['vₓ = v₀·cos θ',nf(vx,1)+' m/s']]);
-}},
-energy:{init(s,v){s.x=-4;s.vx=0;s.E0=v.m*9.8*v.h},step(s,v,dt){const Lh=4,k=v.h/(Lh*Lh);for(let i=0;i<20;i++){const h=dt/20,yp=2*k*s.x,ypp=2*k;const ax=-(9.8*yp+yp*ypp*s.vx*s.vx)/(1+yp*yp)-v.mu*s.vx;s.vx+=ax*h;s.x+=s.vx*h}},
- draw(g,W,H,s,v){
-  const Lh=4,k=v.h/(Lh*Lh),bw=Math.min(150,W*.3),tw=W-bw-30,L=20,B=26,sc=Math.min(tw/(2*Lh*1.08),(H-B-30)/(v.h*1.1+.3));
-  const cx=L+tw/2,X=a=>cx+a*sc,Y=b=>H-B-b*sc;
-  g.fillStyle=CL.panel;g.beginPath();g.moveTo(X(-Lh*1.05),Y(0)+B);for(let i=0;i<=60;i++){const a=-Lh*1.05+2.1*Lh*i/60;g.lineTo(X(a),Y(k*a*a))}g.lineTo(X(Lh*1.05),Y(0)+B);g.fill();
-  g.strokeStyle=CL.ink;g.lineWidth=3;g.beginPath();for(let i=0;i<=60;i++){const a=-Lh*1.05+2.1*Lh*i/60;i?g.lineTo(X(a),Y(k*a*a)):g.moveTo(X(a),Y(k*a*a))}g.stroke();
-  const y=k*s.x*s.x,yp=2*k*s.x,nx=-yp/Math.hypot(1,yp),ny=1/Math.hypot(1,yp);
-  g.fillStyle=CL.red;g.beginPath();g.arc(X(s.x)+nx*11,Y(y)-ny*11,11,0,7);g.fill();
-  g.setLineDash([5,5]);g.strokeStyle=CL.muted;g.lineWidth=1;g.beginPath();g.moveTo(X(-Lh),Y(v.h));g.lineTo(X(Lh),Y(v.h));g.stroke();g.setLineDash([]);
-  label(g,'h₀ = '+nf(v.h,1)+' m',X(-Lh)+4,Y(v.h)-8,CL.muted);
-  const v2=s.vx*s.vx*(1+yp*yp),Ec=v.m*v2/2,Ep=v.m*9.8*y,Ed=Math.max(0,s.E0-Ec-Ep);
-  const bx=W-bw-8,bh=H-B-40,bars=[['Ep',Ep,CL.acc],['Ec',Ec,CL.green],['Calor',Ed,CL.warm]],w=(bw-16)/3;
-  bars.forEach(([n,e,c],i)=>{const hh=bh*e/s.E0;g.fillStyle=c;g.fillRect(bx+i*(w+8),H-B-hh,w,hh);label(g,n,bx+i*(w+8)+w/2,H-8,CL.ink,'center')});
-  g.strokeStyle=CL.line;g.strokeRect(bx-4,H-B-bh,bw,bh);label(g,'Energia total',bx+bw/2-4,H-B-bh-8,CL.muted,'center');
-  return RD([['Energia potencial',nf(Ep,0)+' J'],['Energia cinética',nf(Ec,0)+' J'],['Dissipada (atrito)',nf(Ed,0)+' J'],['Velocidade',nf(Math.sqrt(v2),2)+' m/s']]);
-}},
-gas:{init(s,v){const N=Math.round(v.n*22);s.P=[];for(let i=0;i<N;i++){const a=Math.random()*PI*2;s.P.push([Math.random(),Math.random(),Math.cos(a),Math.sin(a)])}},
- step(s,v,dt){const sp=.35*Math.sqrt(v.T/300),wb=v.V/50;s.P.forEach(p=>{p[0]+=p[2]*sp*dt/wb*.5;p[1]+=p[3]*sp*dt;if(p[0]<0){p[0]=-p[0];p[2]*=-1}if(p[0]>1){p[0]=2-p[0];p[2]*=-1}if(p[1]<0){p[1]=-p[1];p[3]*=-1}if(p[1]>1){p[1]=2-p[1];p[3]*=-1}})},
- draw(g,W,H,s,v){
-  const p=v.n*8.31*v.T/(v.V*1e-3),pad=24,bh=H-2*pad-10,maxW=W-2*pad-60,bw=maxW*(v.V/50),x0=pad,y0=pad;
-  const tc=(v.T-100)/800,hot=`hsl(${220-220*tc},80%,55%)`;
-  g.fillStyle=CL.panel;g.fillRect(x0,y0,bw,bh);g.strokeStyle=CL.ink;g.lineWidth=3;g.beginPath();g.moveTo(x0+bw,y0);g.lineTo(x0,y0);g.lineTo(x0,y0+bh);g.lineTo(x0+bw,y0+bh);g.stroke();
-  g.fillStyle=CL.muted;g.fillRect(x0+bw,y0-6,12,bh+12);g.fillRect(x0+bw+12,y0+bh/2-5,maxW-bw+40,10);
-  g.fillStyle=hot;s.P.forEach(q=>{g.beginPath();g.arc(x0+8+q[0]*(bw-16),y0+8+q[1]*(bh-16),5,0,7);g.fill()});
-  label(g,'V = '+v.V+' L',x0+bw/2,y0+bh+20,CL.ink,'center',true);
-  arrow(g,x0+bw+70,y0+30,x0+bw+20,y0+30,CL.red,3);label(g,'p = '+nf(p/1.013e5,2)+' atm',x0+bw+76,y0+35,CL.red,'left',true);
-  return RD([['Pressão (pV = nRT)',nf(p/1000,1)+' kPa'],['Em atmosferas',nf(p/1.013e5,2)+' atm'],['Energia interna (3/2 nRT)',nf(1.5*v.n*8.31*v.T,0)+' J'],['Velocidade média das partículas','∝ √T']]);
-}},
-lens:{draw(g,W,H,s,v){
-  const f=v.f||1,p=v.p,pp=1/(1/f-1/p),ho=5,inf=!isFinite(pp)||Math.abs(pp)>1e4,hi=inf?0:-pp/p*ho;
-  const xmin=-Math.max(p,Math.abs(f))*1.25-4,xmax=Math.max(inf?40:Math.abs(pp),Math.abs(f),20)*1.2;
-  const xm=Math.min(xmax,140),sx=(W-40)/(xm-xmin),hm=Math.max(ho,Math.min(Math.abs(hi),30))*1.25,sy=(H/2-24)/hm;
-  const X=a=>20+(a-xmin)*sx,Y=b=>H/2-b*sy;
-  g.strokeStyle=CL.line;g.lineWidth=1;g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();
-  [[f,'F′'],[-f,'F'],[2*f,'2F′'],[-2*f,'2F']].forEach(([a,n])=>{if(X(a)<4||X(a)>W-4)return;g.fillStyle=CL.ink;g.beginPath();g.arc(X(a),Y(0),3.5,0,7);g.fill();label(g,n,X(a),Y(0)+20,CL.muted,'center')});
-  g.strokeStyle=CL.acc;g.lineWidth=3;g.beginPath();g.moveTo(X(0),Y(hm*.92));g.lineTo(X(0),Y(-hm*.92));g.stroke();
-  const tip=(yy,up)=>{const d=(f>0?1:-1)*(up?1:-1)*9;g.beginPath();g.moveTo(X(0)-8,Y(yy)+d);g.lineTo(X(0),Y(yy));g.lineTo(X(0)+8,Y(yy)+d);g.stroke()};tip(hm*.92,true);tip(-hm*.92,false);
-  arrow(g,X(-p),Y(0),X(-p),Y(ho),CL.ink,3);
-  const y3=-ho*f/(p-f),rays=[ho,0,y3],cols=[CL.warm,CL.green,CL.red];
-  rays.forEach((yL,i)=>{if(!isFinite(yL)||Math.abs(yL)>hm*3)return;g.strokeStyle=cols[i];g.lineWidth=1.8;g.setLineDash([]);
-    g.beginPath();g.moveTo(X(-p),Y(ho));g.lineTo(X(0),Y(yL));
-    let dx,dy;if(inf){dx=p;dy=-ho}else if(pp>0){dx=pp;dy=hi-yL}else{dx=-pp;dy=yL-hi}
-    const t=(xm-0)/dx;g.lineTo(X(dx*t),Y(yL+dy*t));g.stroke();
-    if(!inf&&pp<0){g.setLineDash([4,4]);g.beginPath();g.moveTo(X(0),Y(yL));g.lineTo(X(pp),Y(hi));g.stroke();g.setLineDash([])}});
-  if(!inf){g.globalAlpha=pp<0?.55:1;arrow(g,X(pp),Y(0),X(pp),Y(hi),CL.red,3);g.globalAlpha=1;label(g,'imagem',X(pp),Y(hi)+(hi>0?-10:20),CL.red,'center',true)}
-  label(g,'objeto',X(-p),Y(ho)-10,CL.ink,'center',true);
-  const nat=inf?'imprópria (no infinito)':`${pp>0?'real':'virtual'}, ${hi*ho<0?'invertida':'direita'}, ${Math.abs(hi)>ho?'maior':'menor'}`;
-  return RD([['Lente',f>0?'convergente':'divergente'],["Imagem p′",inf?'∞':nf(pp,1)+' cm'],['Aumento A',inf?'—':nf(-pp/p,2)],['Natureza',nat]]);
-}},
-wave:{draw(g,W,H,s,v){
-  const Lw=8,X=a=>20+a*(W-40)/Lw,amp=v.A/10*(H*.36),Y=y=>H/2-y;
-  const yv=a=>amp*Math.sin(2*PI*(a/v.la-v.f*s.t));
-  g.strokeStyle=CL.line;g.lineWidth=1;g.beginPath();g.moveTo(10,H/2);g.lineTo(W-10,H/2);g.stroke();
-  g.strokeStyle=CL.acc;g.lineWidth=3;g.beginPath();for(let i=0;i<=240;i++){const a=Lw*i/240;i?g.lineTo(X(a),Y(yv(a))):g.moveTo(X(a),Y(yv(a)))}g.stroke();
-  g.fillStyle=CL.acc;for(let a=0;a<=Lw;a+=Lw/32){g.beginPath();g.arc(X(a),Y(yv(a)),3,0,7);g.fill()}
-  const mx=Math.min(2,Lw-.1);g.fillStyle=CL.red;g.beginPath();g.arc(X(mx),Y(yv(mx)),8,0,7);g.fill();
-  let c0=((v.f*s.t+.25)*v.la)%v.la;if(c0<.2)c0+=v.la;
-  if(c0+v.la<=Lw){const yy=Y(amp)-18;g.strokeStyle=CL.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(X(c0),yy);g.lineTo(X(c0+v.la),yy);g.moveTo(X(c0),yy-6);g.lineTo(X(c0),yy+6);g.moveTo(X(c0+v.la),yy-6);g.lineTo(X(c0+v.la),yy+6);g.stroke();label(g,'λ = '+nf(v.la,1)+' m',X(c0+v.la/2),yy-8,CL.ink,'center',true)}
-  label(g,'cada ponto só sobe e desce',X(mx)+14,Y(yv(mx))+5,CL.red);
-  for(let a=0;a<=Lw;a+=2)label(g,a+' m',X(a),H-10,CL.muted,'center');
-  return RD([['Velocidade v = λ·f',nf(v.la*v.f,2)+' m/s'],['Período T = 1/f',nf(1/v.f,2)+' s'],['Amplitude',nf(v.A,1)+' cm'],['Cristas em 8 m',nf(8/v.la,1)]]);
-}},
-circuit:{init(s){s.u=0},step(s,v,dt){s.u=(s.u+dt*v.e/(v.R+v.r)*.03)%1},
- draw(g,W,H,s,v){
-  const i=v.e/(v.R+v.r),U=v.e-v.r*i,P=v.R*i*i;
-  const m=Math.min(60,W*.12),x0=m,y0=40,x1=W-m,y1=H-40,w=x1-x0,h=y1-y0,per=2*(w+h);
-  g.strokeStyle=CL.ink;g.lineWidth=3;g.strokeRect(x0,y0,w,h);
-  const by=(y0+y1)/2;g.fillStyle=CL.bg;g.fillRect(x0-14,by-18,28,36);g.lineWidth=3;g.beginPath();g.moveTo(x0-16,by-8);g.lineTo(x0+16,by-8);g.stroke();g.lineWidth=6;g.beginPath();g.moveTo(x0-8,by+8);g.lineTo(x0+8,by+8);g.stroke();
-  label(g,'+',x0+24,by-4,CL.red,'left',true);label(g,'ε = '+nf(v.e,1)+' V',x0+24,by+18,CL.ink,'left');
-  const rx=(x0+x1)/2,rw=Math.min(140,w*.4);g.fillStyle=CL.bg;g.fillRect(rx-rw/2,y0-12,rw,24);g.strokeStyle=CL.warm;g.lineWidth=3;g.beginPath();g.moveTo(rx-rw/2,y0);for(let k=0;k<=8;k++)g.lineTo(rx-rw/2+rw*k/8,y0+(k%2?-10:10)*(k>0&&k<8?1:0));g.lineTo(rx+rw/2,y0);g.stroke();
-  label(g,'R = '+nf(v.R,1)+' Ω  ·  P = '+nf(P,1)+' W',rx,y0-20,CL.warm,'center',true);
-  const glow=Math.min(1,P/60);g.fillStyle=`rgba(255,190,40,${.15+glow*.6})`;g.beginPath();g.arc(rx,y0,rw*.32+glow*16,0,7);g.fill();
-  const pos=u=>{let d=((u%1)+1)%1*per;if(d<h/2)return[x0,by-d];d-=h/2;if(d<w)return[x0+d,y0];d-=w;if(d<h)return[x1,y0+d];d-=h;if(d<w)return[x1-d,y1];d-=w;return[x0,y1-d]};
-  g.fillStyle=CL.acc;for(let k=0;k<26;k++){const[px,py]=pos(s.u+k/26);g.beginPath();g.arc(px,py,4,0,7);g.fill()}
-  label(g,'i = '+nf(i,2)+' A',(x0+x1)/2,y1+24,CL.acc,'center',true);
-  return RD([['Corrente (Pouillet)',nf(i,2)+' A'],['Tensão nos terminais U',nf(U,2)+' V'],['Potência no resistor',nf(P,1)+' W'],['Rendimento do gerador',nf(100*U/v.e,0)+'%']]);
-}}
-};
-const live=[];
-$$('.demo').forEach(el=>{
-  const id=el.dataset.d,sim=SIM[id],D=DEMOS[id],st={t:0,vis:false},vals={};
-  const sync=()=>{el.querySelectorAll('input[type=range]').forEach(inp=>{const k=inp.dataset.k;vals[k]=+inp.value;const c=D.c.find(a=>a[0]===k);el.querySelector('#o-'+id+'-'+k).textContent=(+inp.value).toLocaleString('pt-BR')+U(c[2])});if(sim.init)sim.init(st,vals)};
-  el.addEventListener('input',sync);sync();
-  live.push({el,cv:el.querySelector('canvas'),read:el.querySelector('.read'),sim,st,vals,last:''});
-});
-const vis=new IntersectionObserver(es=>es.forEach(e=>{const d=live.find(l=>l.el===e.target);if(d)d.st.vis=e.isIntersecting}));
-live.forEach(d=>vis.observe(d.el));
+const EXP=window.EXPLICA||{},DIA=window.DIA||{},CEN=window.CENAS;CEN.readColors();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let prev=performance.now();
-function frame(now){
-  const dt=Math.min(.05,(now-prev)/1000);prev=now;
-  live.forEach(d=>{
-    if(!d.st.vis&&d.last)return;
-    const r=d.cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),W=r.width,H=r.height;if(W<10||H<10)return;
-    if(d.cv.width!==Math.round(W*dpr)||d.cv.height!==Math.round(H*dpr)){d.cv.width=Math.round(W*dpr);d.cv.height=Math.round(H*dpr)}
-    const g=d.cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-    const step=still?0:dt;d.st.t+=step;if(d.sim.step&&step)d.sim.step(d.st,d.vals,step);
-    const out=d.sim.draw(g,W,H,d.st,d.vals);if(out!==d.last){d.read.innerHTML=out;d.last=out}
-  });
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
+const COLORS={cinematica:'#e4572e',dinamica:'#d1495b',energia:'#e0912f',impulso:'#b8577a',gravitacao:'#4f5bd5',hidrostatica:'#2f80ed',termologia:'#eb5e28',termodinamica:'#a8551f',optica:'#8e44ad',ondulatoria:'#139a9a',eletrostatica:'#c99700',eletrodinamica:'#2e9e5b',magnetismo:'#c0392b',moderna:'#5b4bdb'};
+const IC={
+cinematica:'<path d="M9 31h30l-4-9H17l-5 9z"/><path d="M19 22l3-6h8l4 6"/><circle cx="16" cy="33" r="3.5"/><circle cx="32" cy="33" r="3.5"/><path d="M2 21h8M4 26h6"/>',
+dinamica:'<rect x="5" y="19" width="16" height="15" rx="2"/><path d="M23 26.5h19M36 20.5l6 6-6 6"/><path d="M3 37h42"/>',
+energia:'<path d="M27 4 11 27h12l-3 17 17-25H25z"/>',
+impulso:'<circle cx="15" cy="25" r="8"/><circle cx="35" cy="25" r="6"/><path d="M1 21h4M2 29h3M25 17l3 3M25 33l3-3"/>',
+gravitacao:'<circle cx="24" cy="24" r="8"/><ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(-20 24 24)"/><circle cx="41" cy="16" r="3"/>',
+hidrostatica:'<path d="M24 5c7 10 12 16 12 23a12 12 0 0 1-24 0c0-7 5-13 12-23z"/><path d="M18 30a6 6 0 0 0 6 6"/>',
+termologia:'<path d="M20 30V9a4 4 0 0 1 8 0v21a8 8 0 1 1-8 0z"/><path d="M24 15v20"/><path d="M32 12h5M32 18h5M32 24h5"/>',
+termodinamica:'<rect x="11" y="5" width="26" height="24" rx="2"/><path d="M11 17h26M24 17V8"/><path d="M24 45c-5 0-7-4-5-8 1 2 3 2 3 0 0-3 2-5 4-6 0 3 4 5 4 9 0 3-2 5-6 5z"/>',
+optica:'<path d="M24 5c5 6 5 32 0 38c-5-6-5-32 0-38z"/><path d="M2 15h22l21 9M2 33h22l21-9"/>',
+ondulatoria:'<path d="M2 24c5-14 9-14 11 0s6 14 11 0 6-14 11 0 6 14 11 0"/>',
+eletrostatica:'<circle cx="13" cy="24" r="9"/><path d="M9 24h8M13 20v8"/><circle cx="35" cy="24" r="9"/><path d="M31 24h8"/>',
+eletrodinamica:'<path d="M18 31a11 11 0 1 1 12 0v5H18z"/><path d="M19 40h10M21 44h6M21 22l3 3 3-3M24 25v6"/>',
+magnetismo:'<path d="M11 6v18a13 13 0 0 0 26 0V6h-8v18a5 5 0 0 1-10 0V6z"/><path d="M11 13h8M29 13h8"/>',
+moderna:'<circle cx="24" cy="24" r="3"/><ellipse cx="24" cy="24" rx="20" ry="7"/><ellipse cx="24" cy="24" rx="20" ry="7" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="20" ry="7" transform="rotate(-60 24 24)"/>'};
+const icon=id=>`<span class="ico" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IC[id]||''}</svg></span>`;
 
-/* ---------- janela de demonstração ---------- */
-const EXP=window.EXPLICA||{},CEN=window.CENAS;CEN.readColors();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',CEN.readColors);
-new MutationObserver(CEN.readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-const dlg=$('#dlg'),CONSTK=/constante|permeabilidade|permissividade|velocidade da luz|carga elementar|limiar/;
+/* índices */
+const FORMS=[];AREAS.forEach(A=>A.f.forEach(([n,t,v,r,xk,note],j)=>FORMS.push({n,t,v,r,xk,note,A,j})));
+$('#nA').textContent=AREAS.length;$('#nF').textContent=FORMS.length;
+const findF=(aid,j)=>FORMS.find(F=>F.A.id===aid&&F.j===j);
+const tx=s=>s.replace(/<[^>]+>/g,'');
+const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);return MathJax.typesetPromise([el]).catch(()=>{})}};
+
+/* ---------- início: janelas ---------- */
+$('#wins').innerHTML=AREAS.map(A=>`<a class="win" href="#a-${A.id}" style="--c:${COLORS[A.id]}"><div class="tb"><i></i><i></i><i></i><span>${A.n}</span></div><div class="wb">${icon(A.id)}<h2>${A.n}</h2><span class="n">${A.f.length} tópicos</span><ul>${A.f.slice(0,3).map(f=>`<li>${f[0].replace(/:.*$/,'')}</li>`).join('')}${A.f.length>3?`<li>+${A.f.length-3}</li>`:''}</ul></div></a>`).join('');
+$('#q').addEventListener('input',e=>{
+  const q=plain(e.target.value.trim());const R=$('#results');
+  if(!q){R.hidden=true;$('#wins').hidden=false;$('#empty').hidden=true;return}
+  const hits=FORMS.filter(F=>{const s=plain([F.n,F.A.n,F.note||'',DIA[F.n]||'',...Object.values(F.v).map(a=>a[1])].join(' '));return q.split(/\s+/).every(w=>s.includes(w))});
+  $('#wins').hidden=true;R.hidden=!hits.length;$('#empty').hidden=!!hits.length;
+  R.innerHTML=hits.map(F=>`<a href="#t-${F.A.id}-${F.j}" style="--c:${COLORS[F.A.id]}"><span><b>${F.n}</b></span><small>${F.A.n}</small></a>`).join('');
+});
+
+/* ---------- assunto ---------- */
+function showArea(A){
+  document.documentElement.style.setProperty('--c',COLORS[A.id]);
+  $('#vArea').innerHTML=`<div class="ahead">${icon(A.id)}<div><h1>${A.n}</h1><p>${A.b} ${A.f.length} tópicos.</p></div></div>
+  <div class="topics">${A.f.map((f,j)=>`<a class="tp" href="#t-${A.id}-${j}"><h3>${f[0]}</h3><div class="tex">\\[${f[1]}\\]</div><p>${DIA[f[0]]||''}</p><b>Abrir tópico →</b></a>`).join('')}</div>`;
+  $('#crumb').innerHTML=`› <a href="#a-${A.id}">${A.n}</a>`;
+  typeset($('#vArea'));
+}
+
+/* ---------- tópico ---------- */
+const CONSTK=/constante|permeabilidade|permissividade|velocidade da luz|carga elementar|limiar/;
 const niceS=x=>{const m=10**Math.floor(Math.log10(x));return[1,2,5,10].map(k=>k*m).find(k=>k>=x)};
 function rangeFor(a){const[,nm,u,d]=a;if(u==='°')return[0,90,.5];if(/harmônico/.test(nm))return[1,9,1];if(d>0){const hi=d*3;return[0,hi,niceS(hi/300)]}if(d<0)return[d*3,-d*3,niceS(-d*6/300)];return[-10,10,.1]}
-let cur=null;
 function texSteps(d){const it=[];(d||[]).forEach(x=>{if(typeof x==='string')it.push({t:x,m:[]});else{if(!it.length)it.push({t:'',m:[]});it[it.length-1].m.push(x.m)}});return it.map(i=>`<li>${i.t?`<p>${i.t}</p>`:''}${i.m.map(m=>`<div class="tex">\\[${m}\\]</div>`).join('')}</li>`).join('')}
-function openF(i){
-  const F=FORMS[i],ex=EXP[F.n]||{},card=$(`.card[data-i="${i}"]`),vals={};
-  card.querySelectorAll('.ins label').forEach(l=>{const v=parseFloat(l.querySelector('input').value.replace(',','.'));vals[l.dataset.k]=isFinite(v)?v:F.v[l.dataset.k][3]});
-  cur={F,i,ex,vals,key:card.querySelector('select').value,st:{t:0}};
-  $('#dA').textContent=AREAS.find(A=>A.f.some(f=>f[0]===F.n)).n;$('#dT').textContent=F.n;$('#dF').innerHTML=`\\[${F.t}\\]`;
-  $('#dK').innerHTML=Object.entries(F.v).map(([k,a])=>`<option value="${k}"${k===cur.key?' selected':''}>${a[0].replace(/<[^>]+>/g,'')}: ${a[1]}</option>`).join('');
+let cur=null;
+function showTopic(F){
+  const ex=EXP[F.n]||{},A=F.A,vals={};for(const k in F.v)vals[k]=F.v[k][3];
+  cur={F,ex,vals,key:F.xk,st:{t:0}};
+  document.documentElement.style.setProperty('--c',COLORS[A.id]);
+  $('#crumb').innerHTML=`› <a href="#a-${A.id}">${A.n}</a> › <span>${F.n}</span>`;
+  $('#tA').innerHTML=`<a href="#a-${A.id}" style="text-decoration:none">${A.n}</a> · tópico ${F.j+1} de ${A.f.length}`;
+  $('#tT').textContent=F.n;$('#tF').innerHTML=`\\[${F.t}\\]`;
+  $('#tDia').innerHTML=`<b>No dia a dia:</b> ${DIA[F.n]||''}`;
+  $('#dK').innerHTML=Object.entries(F.v).map(([k,a])=>`<option value="${k}"${k===F.xk?' selected':''}>${tx(a[0])}: ${a[1]}</option>`).join('');
   $('#dI').innerHTML=Object.entries(F.v).map(([k,a])=>{const[lo,hi,st]=rangeFor(a);return`<div class="vr" data-k="${k}"><label for="r-${k}">${a[0]} <span>${a[1]}${a[2]?' ('+a[2]+')':''}</span></label><div class="vrow"><input type="range" id="r-${k}" min="${lo}" max="${hi}" step="${st}"><input type="text" inputmode="decimal" aria-label="${esc(a[1])}"></div></div>`}).join('');
-  $('#dD').innerHTML=texSteps(ex.d)||'<li>Demonstração indisponível.</li>';$('#dO').innerHTML=`<p>${ex.o||''}</p>`;
-  fillX();recompute();
-  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
-  if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([dlg]);MathJax.typesetPromise([dlg]).catch(()=>{})}
+  $('#tL').innerHTML=Object.values(F.v).map(([s,n,u])=>`<div><dt>${s}</dt><dd>${n}${u?` (${u})`:''}</dd></div>`).join('');
+  const steps=ex.d||[],first=steps.find(s=>typeof s==='string');
+  $('#tN').innerHTML=(first?`<p class="ex" style="margin-bottom:8px">${first}</p>`:'')+(F.note?`<p class="note">${F.note}</p>`:'');
+  const ans=solve(F,F.xk,vals),others=Object.keys(F.v).filter(k=>k!==F.xk);
+  $('#tE').innerHTML=`Com ${others.map(k=>`${F.v[k][0]} = ${fmt(vals[k])}${U(F.v[k][2])}`).join(', ')}, temos <b>${F.v[F.xk][0]} = ${fmt(ans)}${U(F.v[F.xk][2])}</b>.`;
+  $('#tD').innerHTML=texSteps(steps)||'<li>Demonstração indisponível.</li>';$('#tO').textContent=ex.o||'';
+  const prev=findF(A.id,F.j-1)||null,next=findF(A.id,F.j+1)||null;
+  $('#pn').innerHTML=(prev?`<a href="#t-${A.id}-${F.j-1}"><small>← tópico anterior</small>${prev.n}</a>`:`<a href="#a-${A.id}"><small>← voltar</small>Todos os tópicos de ${A.n}</a>`)+(next?`<a class="nx" href="#t-${A.id}-${F.j+1}"><small>próximo tópico →</small>${next.n}</a>`:`<a class="nx" href="#"><small>fim do assunto →</small>Todos os assuntos</a>`);
+  fillX();recompute();typeset($('#vTopic'));
 }
-function fillX(){const F=cur.F,ks=Object.keys(F.v).filter(k=>k!==cur.key),pref=ks.find(k=>!CONSTK.test(F.v[k][1]))||ks[0];$('#gX').innerHTML=ks.map(k=>`<option value="${k}"${k===pref?' selected':''}>${F.v[k][0].replace(/<[^>]+>/g,'')}: ${F.v[k][1]}</option>`).join('');$('#gY').innerHTML=F.v[cur.key][0]+' ('+F.v[cur.key][1]+')'}
+function fillX(){const F=cur.F,ks=Object.keys(F.v).filter(k=>k!==cur.key),pref=ks.find(k=>/^(t|dt|T)$/.test(k))||ks.find(k=>!CONSTK.test(F.v[k][1])&&!/0$/.test(k))||ks.find(k=>!CONSTK.test(F.v[k][1]))||ks[0];$('#gX').innerHTML=ks.map(k=>`<option value="${k}"${k===pref?' selected':''}>${tx(F.v[k][0])}: ${F.v[k][1]}</option>`).join('');$('#gY').innerHTML=F.v[cur.key][0]+' ('+F.v[cur.key][1]+')'}
+const params=()=>{try{return cur.ex.p?cur.ex.p(cur.vals):cur.vals}catch(e){return{}}};
 function recompute(skip){
   const{F,key,vals}=cur;vals[key]=solve(F,key,vals);
-  $$('#dI .vr').forEach(r=>{const k=r.dataset.k,unk=k===key,[rg,tx]=r.querySelectorAll('input');r.classList.toggle('unk',unk);rg.disabled=tx.disabled=unk;if(isFinite(vals[k]))rg.value=vals[k];if(tx!==skip)tx.value=isFinite(vals[k])?fmtIn(vals[k]):'—'});
+  $$('#dI .vr').forEach(r=>{const k=r.dataset.k,unk=k===key,[rg,t]=r.querySelectorAll('input');r.classList.toggle('unk',unk);rg.disabled=t.disabled=unk;if(isFinite(vals[k]))rg.value=vals[k];if(t!==skip)t.value=isFinite(vals[k])?fmtIn(vals[k]):'—'});
   const[sym,,u]=F.v[key];$('#dR').innerHTML=isFinite(vals[key])?`${sym} = <b>${fmt(vals[key])}</b>${U(u)}`:'Sem solução real para esses valores.';
   const sc=CEN.SC[cur.ex.s];if(sc&&sc.init){try{sc.init(cur.st,params())}catch(e){}}
   drawGraph();
 }
-const params=()=>{try{return cur.ex.p?cur.ex.p(cur.vals):cur.vals}catch(e){return{}}};
 $('#dI').addEventListener('input',e=>{if(!cur)return;const r=e.target.closest('.vr'),k=r.dataset.k;let v;if(e.target.type==='range')v=+e.target.value;else{v=parseFloat(e.target.value.replace(',','.'));if(!isFinite(v))return}cur.vals[k]=v;recompute(e.target.type==='text'?e.target:null)});
 $('#dK').addEventListener('change',e=>{cur.key=e.target.value;fillX();recompute()});
 $('#gX').addEventListener('change',drawGraph);
-$('#dX').addEventListener('click',()=>dlg.close());
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-$('#main').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c||e.target.closest('details'))return;openF(+c.dataset.i)});
+$$('.jump a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('#'+a.dataset.j).scrollIntoView({behavior:still?'auto':'smooth'})}));
+
 function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=r.width,H=r.height;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);return{g,W,H}}
 function drawGraph(){
-  if(!cur)return;const cv=$('#gc'),{g,W,H}=fitCanvas(cv);if(W<20)return;const{F,key,vals}=cur,xk=$('#gX').value;if(!xk)return;
+  if(!cur||$('#vTopic').hidden)return;const{g,W,H}=fitCanvas($('#gc'));if(W<20)return;const{F,key,vals}=cur,xk=$('#gX').value;if(!xk)return;
   let[lo,hi]=rangeFor(F.v[xk]);const xv=vals[xk];if(isFinite(xv)){hi=Math.max(hi,xv*1.2);if(xv<lo)lo=xv*1.2}if(lo===0)lo=hi/100;
-  const pts=[];for(let i=0;i<=80;i++){const x=lo+(hi-lo)*i/80,y=solve(F,key,{...vals,[xk]:x});if(isFinite(y))pts.push([x,y])}
-  const C=CEN.CL,nf=CEN.nf,L=82,Rm=16,T=14,B=34;if(pts.length<2){g.fillStyle=C.muted;g.font='14px Inter';g.fillText('Sem pontos válidos nesse intervalo',L,H/2);return}
+  const pts=[];for(let i=0;i<=90;i++){const xx=lo+(hi-lo)*i/90,y=solve(F,key,{...vals,[xk]:xx});if(isFinite(y))pts.push([xx,y])}
+  const C=CEN.CL,nf=CEN.nf,L=84,Rm=18,T=16,B=40;g.font='13px Inter,sans-serif';
+  if(pts.length<2){g.fillStyle=C.muted;g.fillText('Sem pontos válidos nesse intervalo',L,H/2);$('#gN').textContent='';return}
   let ylo=Math.min(...pts.map(p=>p[1])),yhi=Math.max(...pts.map(p=>p[1]));if(ylo>0&&ylo<yhi*.5)ylo=0;if(yhi-ylo<1e-12*Math.max(1,Math.abs(yhi))){ylo-=Math.abs(ylo)*.1+1e-9;yhi+=Math.abs(yhi)*.1+1e-9}
-  const X=x=>L+(x-lo)/(hi-lo)*(W-L-Rm),Y=y=>H-B-(y-ylo)/(yhi-ylo)*(H-B-T);
-  g.strokeStyle=C.line;g.lineWidth=1;g.font='13px Inter,sans-serif';g.fillStyle=C.muted;
-  for(let i=0;i<=4;i++){const yv=ylo+(yhi-ylo)*i/4,yy=Y(yv);g.beginPath();g.moveTo(L,yy);g.lineTo(W-Rm,yy);g.stroke();g.textAlign='right';g.fillText(nf(yv,2),L-6,yy+4)}
-  for(let i=0;i<=4;i++){const xx=lo+(hi-lo)*i/4;g.textAlign='center';g.fillText(nf(xx,2),X(xx),H-B+18)}
-  g.strokeStyle=C.acc;g.lineWidth=2.5;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();
+  const X=v=>L+(v-lo)/(hi-lo)*(W-L-Rm),Y=v=>H-B-(v-ylo)/(yhi-ylo)*(H-B-T),nt=W<520?3:5;
+  g.strokeStyle=C.line;g.lineWidth=1;g.fillStyle=C.muted;
+  for(let i=0;i<=4;i++){const yv=ylo+(yhi-ylo)*i/4,yy=Y(yv);g.beginPath();g.moveTo(L,yy);g.lineTo(W-Rm,yy);g.stroke();g.textAlign='right';g.fillText(nf(yv,2),L-8,yy+4)}
+  for(let i=0;i<=nt;i++){const xx=lo+(hi-lo)*i/nt;g.textAlign='center';g.fillText(nf(xx,2),X(xx),H-B+18)}
+  const col=getComputedStyle(document.documentElement).getPropertyValue('--c').trim()||C.acc;
+  g.strokeStyle=col.startsWith('#')?col:C.acc;g.lineWidth=3;g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(X(a),Y(b)):g.moveTo(X(a),Y(b)));g.stroke();
   const yv=vals[key];if(isFinite(xv)&&isFinite(yv)&&xv>=lo&&xv<=hi){g.setLineDash([4,4]);g.strokeStyle=C.muted;g.beginPath();g.moveTo(X(xv),H-B);g.lineTo(X(xv),Y(yv));g.lineTo(L,Y(yv));g.stroke();g.setLineDash([]);g.fillStyle=C.red;g.beginPath();g.arc(X(xv),Y(yv),6,0,7);g.fill()}
-  g.fillStyle=C.ink;g.textAlign='right';g.fillText(F.v[xk][0].replace(/<[^>]+>/g,'')+(F.v[xk][2]?' ('+F.v[xk][2]+')':''),W-Rm,H-4);
+  g.fillStyle=C.ink;g.textAlign='right';g.fillText(tx(F.v[xk][0])+(F.v[xk][2]?' ('+F.v[xk][2]+')':''),W-Rm,H-6);
+  const first=pts[0][1],last=pts[pts.length-1][1],mid=pts[pts.length>>1][1],xm=pts[pts.length>>1][0],x0=pts[0][0],x1=pts[pts.length-1][0];
+  const lin=Math.abs((mid-first)/(xm-x0)-(last-mid)/(x1-xm))<1e-6*Math.max(Math.abs((last-first)/(x1-x0)),1e-300);
+  $('#gN').textContent=`Mantendo os outros valores fixos, ${tx(F.v[key][0])} ${Math.abs(last-first)<1e-12*Math.abs(last)?'não muda':last>first?'cresce':'diminui'} quando ${tx(F.v[xk][0])} aumenta${lin?', em linha reta (relação linear)':', em curva (relação não linear)'}. O ponto vermelho é a situação atual.`;
 }
-new ResizeObserver(()=>{if(dlg.open)drawGraph()}).observe($('#gc'));
-let dprev=performance.now();
-function dframe(now){const dt=Math.min(.05,(now-dprev)/1000);dprev=now;
-  if(dlg.open&&cur){const fc=fitCanvas($('#cv')),g=fc.g,W=fc.W,TOP=72,H=fc.H-TOP;g.translate(0,TOP);if(W>20){const sc=CEN.SC[cur.ex.s],P=params();const step=still?0:dt;cur.st.t+=step;
-    try{if(!sc){g.fillStyle=CEN.CL.muted;g.font='15px Inter';g.textAlign='center';g.fillText('Veja o gráfico logo abaixo',W/2,H/2)}else if(typeof sc==='function')sc(g,W,H,cur.st,P);else{if(sc.step&&step)sc.step(cur.st,P,step);sc.draw(g,W,H,cur.st,P)}}catch(err){g.fillStyle=CEN.CL.red;g.font='14px Inter';g.fillText('Não foi possível desenhar com esses valores',20,30)}}}
-  requestAnimationFrame(dframe)}
-requestAnimationFrame(dframe);
-if(location.hash.startsWith('#f-')){}
+new ResizeObserver(()=>drawGraph()).observe($('#gc'));
+let prev=performance.now();
+function frame(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  if(cur&&!$('#vTopic').hidden){const fc=fitCanvas($('#cv')),g=fc.g,W=fc.W,TOP=72,H=fc.H-TOP;g.translate(0,TOP);
+    if(W>20){const sc=CEN.SC[cur.ex.s],P=params(),step=still?0:dt;cur.st.t+=step;
+      try{if(!sc){g.fillStyle=CEN.CL.muted;g.font='15px Inter';g.textAlign='center';g.fillText('Veja o gráfico abaixo',W/2,H/2)}else if(typeof sc==='function')sc(g,W,H,cur.st,P);else{if(sc.step&&step)sc.step(cur.st,P,step);sc.draw(g,W,H,cur.st,P)}}catch(err){g.fillStyle=CEN.CL.red;g.font='14px Inter';g.fillText('Não foi possível desenhar com esses valores',20,30)}}}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
 
-/* fórmulas em TeX */
-const typeset=()=>window.MathJax&&MathJax.typesetPromise&&MathJax.typesetPromise([$('#main')]).catch(()=>{});
-if(window.MathJax&&MathJax.startup&&MathJax.startup.promise)MathJax.startup.promise.then(typeset);else addEventListener('load',typeset);
+/* ---------- rotas ---------- */
+function route(){
+  const h=location.hash.slice(1);let m;
+  $('#hero').hidden=!!h;$('#bar').hidden=!h;$('#vHome').hidden=!!h;$('#vArea').hidden=true;$('#vTopic').hidden=true;
+  if((m=h.match(/^t-([a-z]+)-(\d+)$/))){const F=findF(m[1],+m[2]);if(F){$('#vTopic').hidden=false;showTopic(F);scrollTo(0,0);return}}
+  if((m=h.match(/^a-([a-z]+)$/))){const A=AREAS.find(a=>a.id===m[1]);if(A){$('#vArea').hidden=false;showArea(A);scrollTo(0,0);return}}
+  $('#hero').hidden=false;$('#bar').hidden=true;$('#vHome').hidden=false;document.documentElement.style.removeProperty('--c');cur=null;
+}
+addEventListener('hashchange',route);
+const refresh=()=>{CEN.readColors();drawGraph()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',refresh);
+new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+route();
+if(window.MathJax&&MathJax.startup&&MathJax.startup.promise)MathJax.startup.promise.then(()=>{const v=['#vArea','#vTopic'].map(s=>$(s)).find(e=>!e.hidden);if(v)typeset(v)});
 }
 </script>
