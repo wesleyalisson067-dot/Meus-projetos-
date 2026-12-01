@@ -441,7 +441,9 @@ function mini(now){requestAnimationFrame(mini);
     const cv=sp.firstChild,dpr=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height,id=sp.dataset.a,VW=VH*w/h;
     if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
     const g=cv.getContext('2d');g.setTransform(dpr*w/VW,0,0,dpr*h/VH,0,0);g.clearRect(0,0,VW,VH);g.lineCap='round';g.lineJoin='round';
-    NOTXT=true;try{S1[id](g,VW,VH,still?.8:now/1000+id.length,COLORS[id])}catch(e){}NOTXT=false})}
+    const win=sp.closest('.win'),live=!win||win.matches(':hover')||win.matches(':focus-visible');
+    if(sp._t===undefined)sp._t=id.length+.8;if(live&&!still)sp._t+=Math.min(.05,(now-(sp._n||now))/1000);sp._n=now;
+    NOTXT=true;try{S1[id](g,VW,VH,sp._t,COLORS[id])}catch(e){}NOTXT=false})}
 requestAnimationFrame(mini);
 }
 
