@@ -1,0 +1,52 @@
+# Ashen Wild: resumo do projeto (para continuar em outra conversa)
+
+## O que é
+Jogo de sobrevivência 2D em pixel art, feito a partir do "Documento Mestre" do usuário
+(Wesley). Começou em Godot 4, mas o Godot não roda no PC dele (placa de vídeo sem
+OpenGL 3.3), então o jogo jogável é uma **versão web em HTML/JavaScript (canvas)**.
+
+## Onde está
+- Repositório: `wesleyalisson067-dot/Meus-projetos-`, branch **`ccr-ed528719-slj1pf`**
+- Jogo web (fonte principal): `web/ashen-wild.html`, um arquivo só, com CSS e JS embutidos
+- Página pública: `web/index.html` (cópia de `ashen-wild.html` com `<!doctype>`/`<head>`).
+  **Sempre regenerar depois de editar o `ashen-wild.html`** (trocar o conteúdo entre `<body>` e `</body>`).
+- Arte: `web/assets/atlas.png` (sprites recortados das imagens de conceito do usuário),
+  `web/assets/heroi_spritesheet.png` + `.json` (10 poses do herói), `web/logo.png`, `web/biomes.jpg`
+- Scripts que geram o atlas: `web/assets/build_assets.py`, `web/assets/seg.py`
+- Versão Godot antiga (não usada): `project.godot`, `scripts/`, `data/`, `scenes/`, `tests/`
+
+## Links
+- **Público (WhatsApp):** https://wesleyalisson067-dot.github.io/Meus-projetos-/
+  (GitHub Pages ativado pelo usuário a partir da branch acima, pasta raiz)
+- Artifact no Claude (privado): https://claude.ai/artifact/4DVr92Nf4wrJq8JWL6Np9n
+  (publicar com a ferramenta Artifact usando `file_path` = `web/ashen-wild.html` e
+  `files` com `assets/atlas.png` quando o atlas mudar)
+
+## Sistemas prontos
+- Mundo procedural infinito por seed, com chunks e biomas grandes: floresta, campos,
+  floresta sombria, pântano, montanhas, deserto, neve, vulcão e místico. Ruínas com tesouro.
+- Herói com a arte do usuário e 10 animações; armaduras recolorem o sprite (ficam no corpo).
+- Criação de personagem (cabelo, pele, roupa, cachecol) ao iniciar um novo jogo.
+- 6 espaços de save no `localStorage`, com nomes personalizados (Nomear/Renomear).
+- Sobrevivência: vida, fome, sede e energia; dia e noite (15/8 min); monstros noturnos.
+- Coleta, inventário de 20 espaços, fabricação por estação (mãos, bancada, fogueira, forja, bigorna).
+- Ferramentas e armas de pedra, ferro, ouro, diamante e Cinzarita (minério do vulcão);
+  lança, adaga, clava, martelo, arco, besta, livro de fogo.
+- Armaduras de couro, ferro, ouro, mística, sombria, diamante e cinzarita.
+- Criaturas com IA e mais de 30 tipos, incluindo chefes: dragão, golem de lava, lich e rainha aranha.
+- Vilas: praça, poço (água doce), tochas, casas com interior e camas, lojas
+  (Mercearia, Ferreiro, Armazém) com preços realistas em moedas, guardas, ancião com missões.
+- Casa própria com interior, baú e melhoria até o nível 3; cama de lã; dormir no chão (Z).
+- Plantação (enxada, sementes de trigo e cenoura, colheita, pão); balde, água salgada, panela.
+- Menu no tema da capa (logo grande, fundo da arte desfocado).
+
+## Como testar
+Servir a pasta com `python3 -m http.server` e abrir com Playwright (Chromium já instalado).
+O jogo expõe `window.__aw` para testes (`S` = estado, `R` = runtime, `gen`, `primary`, `interact`...).
+Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
+
+## Observações
+- Commits sem identificador de modelo; terminar com `Claude-Session: <link>`.
+- O usuário fala português e prefere respostas simples, passo a passo, com fotos da tela.
+- Ideias ainda não feitas: perspectiva isométrica (exigiria arte nova), tosquiar ovelhas,
+  mais poderes/magias, casas e torres extras, ilha celestial, costa com palmeiras.
