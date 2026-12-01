@@ -18,15 +18,14 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .hero{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:36px;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:end}
-.big{font:700 clamp(96px,19vw,236px)/.82 'Space Grotesk',Inter,sans-serif;letter-spacing:-.06em;margin:0;color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.hero .find{max-width:620px}
+.big{font:800 clamp(96px,19vw,236px)/.9 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:0;color:#fff}
 .big span{color:#ffd34d}
 .tag{margin:18px 0 0;font-size:18px;max-width:46ch;color:#dfe6ff}
 .find{display:grid;gap:12px;padding-bottom:8px}
 .find input{width:100%;font:17px Inter,sans-serif;padding:15px 18px;border-radius:14px;border:0;background:#fff;color:#14171c}
 .find input:focus{outline:3px solid #ffd34d}
-.stats{display:flex;gap:24px;flex-wrap:wrap;font-size:14px;color:#dfe6ff}
-.stats b{font:700 26px 'Space Grotesk',sans-serif;color:#fff;margin-right:5px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
 .bar .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
@@ -140,11 +139,9 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
   <div class="wrap">
     <div>
       <h1 class="big">Física<span>.</span></h1>
-      <p class="tag">Todo o conteúdo do ensino médio, assunto por assunto. Cada tópico tem um gráfico, uma cena do dia a dia e a explicação de onde a fórmula veio.</p>
     </div>
     <div class="find">
       <input id="q" type="search" placeholder="Buscar tópico: Torricelli, empuxo, lente…" aria-label="Buscar tópico" autocomplete="off">
-      <div class="stats"><span><b id="nA">14</b>assuntos</span><span><b id="nF">126</b>tópicos</span><span><b>41</b>cenas animadas</span></div>
     </div>
   </div>
 </header>
@@ -218,7 +215,7 @@ const icon=id=>`<span class="ico" aria-hidden="true"><svg viewBox="0 0 48 48" fi
 
 /* índices */
 const FORMS=[];AREAS.forEach(A=>A.f.forEach(([n,t,v,r,xk,note],j)=>FORMS.push({n,t,v,r,xk,note,A,j})));
-$('#nA').textContent=AREAS.length;$('#nF').textContent=FORMS.length;
+
 const findF=(aid,j)=>FORMS.find(F=>F.A.id===aid&&F.j===j);
 const tx=s=>s.replace(/<[^>]+>/g,'');
 const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);return MathJax.typesetPromise([el]).catch(()=>{})}};
