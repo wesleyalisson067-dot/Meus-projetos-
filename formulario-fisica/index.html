@@ -25,6 +25,37 @@ a{color:inherit}
 .find{display:grid;gap:12px;padding-bottom:8px}
 .find input{width:100%;font:17px Inter,sans-serif;padding:15px 18px;border-radius:14px;border:0;background:#fff;color:#14171c}
 .find input:focus{outline:3px solid #ffd34d}
+.qrow{display:flex;gap:8px}
+.qrow input{flex:1}
+#askBtn{flex:none;font:600 15px Inter,sans-serif;border:0;border-radius:14px;padding:0 18px;background:#ffd34d;color:#1a1400;cursor:pointer}
+#askBtn:hover{filter:brightness(1.06)}
+.qhint{margin:0;font-size:14px;color:#c9cdd6}
+.barask{margin-left:auto;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+.barask:hover{border-color:var(--acc)}
+#chat{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:30;width:min(430px,calc(100vw - 24px));height:min(640px,calc(100dvh - 24px));display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden}
+#chat[hidden]{display:none!important}
+.ch{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ch b{font:700 17px 'Space Grotesk',sans-serif;margin-right:auto}
+.ch button{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:6px 10px;cursor:pointer;min-height:34px}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:92%;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.m p{margin:0 0 8px}
+.m p:last-child{margin-bottom:0}
+.m ul{margin:0 0 8px;padding-left:20px}
+.m.u{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.m.a{align-self:flex-start;background:var(--panel)}
+.m mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.m .tl{color:var(--acc);font-weight:600}
+.think{color:var(--muted)}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.sugs button{font:13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 10px;cursor:pointer;text-align:left}
+.sugs button:hover{border-color:var(--acc)}
+#cf{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+#ci{flex:1;font:16px Inter,sans-serif;resize:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+#cs{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:0 16px;background:var(--acc);color:#fff;cursor:pointer}
+.cn{margin:0;padding:0 14px 10px;font-size:13px;color:var(--muted)}
+.m .cn{padding:0;margin-top:6px}
+@media(max-width:700px){#chat{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0;padding-top:env(safe-area-inset-top,0px)}}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
 .bar .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
@@ -140,11 +171,13 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
       <h1 class="big">Física</h1>
     </div>
     <div class="find">
-      <input id="q" type="search" placeholder="Buscar tópico: Torricelli, empuxo, lente…" aria-label="Buscar tópico" autocomplete="off">
+      <div class="qrow"><input id="q" type="search" placeholder="Buscar tópico ou fazer uma pergunta…" aria-label="Buscar tópico ou perguntar ao assistente" autocomplete="off"><button id="askBtn" type="button" hidden>Perguntar</button></div>
+      <p class="qhint" id="qhint" hidden>Digite para filtrar os tópicos, ou aperte Enter para perguntar ao assistente virtual.</p>
     </div>
   </div>
 </header>
-<nav class="bar gut" id="bar" hidden><div class="wrap"><a class="brand" href="#">Física</a><div class="crumb" id="crumb"></div></div></nav>
+<nav class="bar gut" id="bar" hidden><div class="wrap"><a class="brand" href="#">Física</a><div class="crumb" id="crumb"></div><button class="barask" id="barAsk" type="button" hidden>Tirar dúvida</button></div></nav>
+<aside id="chat" hidden aria-label="Assistente de física"><div class="ch"><b>Assistente de física</b><button id="chatNew" type="button">Nova conversa</button><button id="chatX" type="button" aria-label="Fechar">✕</button></div><div id="msgs" aria-live="polite"></div><div class="sugs" id="sugs"></div><form id="cf"><textarea id="ci" rows="2" placeholder="Escreva sua dúvida…" aria-label="Sua dúvida"></textarea><button id="cs" type="submit">Enviar</button></form><p class="cn">Respostas geradas por IA usando a sua conta do Claude. Podem conter erros.</p></aside>
 
 <main class="gut"><div class="wrap">
   <section id="vHome">
@@ -320,7 +353,54 @@ function route(){
   if((m=h.match(/^a-([a-z]+)$/))){const A=AREAS.find(a=>a.id===m[1]);if(A){$('#vArea').hidden=false;showArea(A);scrollTo(0,0);return}}
   $('#hero').hidden=false;$('#bar').hidden=true;$('#vHome').hidden=false;document.documentElement.style.removeProperty('--c');cur=null;
 }
-addEventListener('hashchange',route);
+
+/* ---------- assistente virtual ---------- */
+const chat=$('#chat'),msgs=$('#msgs'),ci=$('#ci');let sampler=null,turns=[],ctl=null,busy=false;
+const TOPICS=FORMS.map(F=>F.n);
+const RULES=`Você é o assistente de um site de estudo chamado “Física”, para alunos do ensino médio no Brasil. Responda sempre em português do Brasil, como um bom professor: claro, direto e correto.
+Regras:
+- Respostas curtas (até cerca de 180 palavras), a não ser que o aluno peça mais detalhes.
+- Em exercícios de cálculo, mostre o passo a passo e as unidades do SI.
+- Escreva fórmulas em LaTeX entre \\( e \\) na linha, ou entre \\[ e \\] quando destacadas.
+- Use **negrito** para termos importantes e listas começando com "- ".
+- Quando um tópico do site ajudar, cite-o exatamente como [[Nome do tópico]] (no máximo 2 citações). Nomes válidos: ${TOPICS.join('; ')}.
+- Se a pergunta não for sobre física (ou matemática usada na física), diga com gentileza que você só ajuda com física.`;
+const ERR={not_granted:'O assistente não foi autorizado nesta visualização.',sampling_disabled:'O assistente não está disponível para esta conta.',rate_limited:'Muitas perguntas seguidas. Espere um pouco e tente de novo.',session_expired:'Sua sessão expirou. Entre novamente na sua conta.',refused:'Não consigo responder essa pergunta. Tente reformular.',empty_completion:'Não veio resposta. Tente perguntar de outro jeito.',prompt_too_large:'A conversa ficou longa demais. Clique em “Nova conversa”.'};
+function md(t){
+  let h=esc(t).replace(/>/g,'&gt;');
+  h=h.replace(/\[\[([^\]]+)\]\]/g,(m,n)=>{const F=FORMS.find(f=>plain(f.n)===plain(n.trim()));return F?`<a href="#t-${F.A.id}-${F.j}" class="tl">${esc(F.n)}</a>`:esc(n)});
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  return h.split(/\n{2,}/).map(b=>{const L=b.split('\n');if(L.every(l=>/^\s*[-•]\s+/.test(l)))return'<ul>'+L.map(l=>'<li>'+l.replace(/^\s*[-•]\s+/,'')+'</li>').join('')+'</ul>';return'<p>'+L.join('<br>')+'</p>'}).join('');
+}
+function bubble(role,html){const d=document.createElement('div');d.className='m '+role;d.innerHTML=html;msgs.append(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function context(){const h=location.hash.slice(1);let m;if((m=h.match(/^t-([a-z]+)-(\d+)$/))){const F=findF(m[1],+m[2]);if(F)return`O aluno está vendo agora o tópico “${F.n}” (${F.A.n}), fórmula ${F.t}.`}if((m=h.match(/^a-([a-z]+)$/))){const A=AREAS.find(a=>a.id===m[1]);if(A)return`O aluno está vendo agora o assunto ${A.n}.`}return'O aluno está na tela inicial.'}
+function sugs(){const h=location.hash.slice(1),m=h.match(/^t-([a-z]+)-(\d+)$/),F=m&&findF(m[1],+m[2]);const list=F?[`Me explica ${F.n} de um jeito simples`,`Me dá um exercício de ${F.n} com resolução`,`Quais erros comuns em ${F.n}?`]:['Qual a diferença entre MRU e MRUV?','Por que um navio de aço flutua?','Como calcular a conta de luz de um chuveiro?'];$('#sugs').innerHTML=list.map(s=>`<button type="button">${esc(s)}</button>`).join('')}
+function openChat(q){chat.hidden=false;sugs();if(!turns.length&&!msgs.children.length)bubble('a','<p>Olá! Pode perguntar qualquer dúvida de física: conceitos, fórmulas ou exercícios.</p>');if(q)ask(q);else ci.focus()}
+async function ask(q){
+  q=q.trim();if(!q||busy||!sampler)return;busy=true;$('#sugs').innerHTML='';
+  bubble('u',esc(q));turns.push({role:'user',content:q});const b=bubble('a','<p class="think">Pensando…</p>');
+  ctl=new AbortController();$('#cs').textContent='Parar';
+  try{
+    const input=[{role:'user',content:RULES+'\n\n'+context()},...turns.slice(-10)];
+    const r=await sampler(input,{cache:false,signal:ctl.signal,onText:({text})=>{b.innerHTML=md(text);msgs.scrollTop=msgs.scrollHeight}});
+    b.innerHTML=md(r.text)+(r.truncated?'<p class="cn">Resposta cortada. Peça para continuar.</p>':'');turns.push({role:'assistant',content:r.text});typeset(b);
+  }catch(e){
+    if(e.code==='cancelled'){b.innerHTML=e.text?md(e.text):'<p class="cn">Interrompido.</p>';if(e.text)turns.push({role:'assistant',content:e.text})}
+    else{b.innerHTML=(e.text&&e.code!=='refused'?md(e.text):'')+`<p class="cn">${ERR[e.code]||'Falha de conexão. Tente de novo.'}</p>`;if(e.code==='not_granted'||e.code==='sampling_disabled'){$('#askBtn').hidden=$('#barAsk').hidden=true}}
+  }finally{busy=false;ctl=null;$('#cs').textContent='Enviar';msgs.scrollTop=msgs.scrollHeight}
+}
+$('#cf').addEventListener('submit',e=>{e.preventDefault();if(busy){ctl&&ctl.abort();return}const q=ci.value;ci.value='';ask(q)});
+ci.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#cf').requestSubmit()}});
+$('#sugs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+$('#chatX').addEventListener('click',()=>{chat.hidden=true});
+$('#chatNew').addEventListener('click',()=>{if(ctl)ctl.abort();turns=[];msgs.innerHTML='';openChat()});
+$('#askBtn').addEventListener('click',()=>openChat($('#q').value));
+$('#barAsk').addEventListener('click',()=>openChat());
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&sampler){e.preventDefault();openChat($('#q').value)}});
+msgs.addEventListener('click',e=>{if(e.target.closest('a.tl')&&matchMedia('(max-width:700px)').matches)chat.hidden=true});
+if(window.claude&&claude.use)claude.use('sample').then(s=>{if(!s)return;sampler=s;$('#askBtn').hidden=false;$('#barAsk').hidden=false;$('#qhint').hidden=false}).catch(()=>{});
+
+addEventListener('hashchange',()=>{route();if(!chat.hidden&&!busy)sugs()});
 const refresh=()=>{CEN.readColors();drawGraph()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',refresh);
 new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
