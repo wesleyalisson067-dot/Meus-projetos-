@@ -143,6 +143,7 @@ h1{font-size:28px}
     <h3>Opções</h3>
     <label class="check"><input type="checkbox" id="fly"> Modo voo</label>
     <label class="check"><input type="checkbox" id="follow" checked> Câmera segue o boneco</label>
+    <label class="check"><input type="checkbox" id="auraOn"> Aura no Super Saiyajin</label>
     <label class="check"><input type="checkbox" id="bolts" checked> Raios elétricos no Super Saiyajin</label>
     <label class="check"><input type="checkbox" id="gridOn" checked> Mostrar grade do chão</label>
     <div class="btns"><button class="btn" id="recenter">Voltar ao centro</button><button class="btn" id="camReset">Câmera de frente</button></div>
@@ -194,13 +195,16 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 /* ---------- materiais e cores ---------- */
-const COL={hairBase:'#1c1c22',hairSsj:'#ffd23a',browSsj:'#ffc928',eyeBase:'#2a2a31',eyeSsj:'#18b49a',aura:'#ffd84a',gi:'#9c2a29',shirt:'#47474d',leather:'#56575d',gold:'#c99a3e',belt:'#5a5b61',skin:'#f1c09a'};
+const COL={hairBase:'#1c1c22',hairSsj:'#f5c843',browSsj:'#d9a12a',eyeBase:'#2a2a31',eyeSsj:'#2f9a62',aura:'#ffd84a',gi:'#8e2c2b',shirt:'#4a4a4f',leather:'#55565c',gold:'#c49a48',belt:'#5b5b60',skin:'#f0c3a2'};
 const colors={...COL};
+const cv=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const ribTex=cv(128,4,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#8a8a8a';for(let x=0;x<w;x+=4)g.fillRect(x,0,1.5,h)});ribTex.repeat.set(6,1);
+const weave=cv(64,64,(g,w,h)=>{const d=g.createImageData(w,h);for(let i=0;i<w*h;i++){const x=i%w,y=(i/w)|0,v=128+(((x>>1)+(y>>1))%2?45:-45)+(Math.random()-.5)*40;d.data.set([v,v,v,255],i*4)}g.putImageData(d,0,0)});weave.repeat.set(12,12);
 const std=(c,r=.75,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
 const mats={
-  skin:std(COL.skin,.62),gi:std(COL.gi,.88),giD:std(COL.gi,.88,0,{side:THREE.DoubleSide}),shirt:std(COL.shirt,.95),
+  skin:std(COL.skin,.62),gi:std(COL.gi,.88,0,{bumpMap:weave,bumpScale:.07}),giD:std(COL.gi,.88,0,{side:THREE.DoubleSide}),shirt:std(COL.shirt,.95,0,{map:ribTex}),bronze:std('#9c7838',.4,.6),
   leather:std(COL.leather,.6,.15),pad:std(COL.leather,.5,.25,{side:THREE.DoubleSide}),gold:std(COL.gold,.38,.65),
-  rope:std('#9b7b4c',.95),belt:std(COL.belt,.9),hair:std(COL.hairBase,.45),brow:std(COL.hairBase,.6),
+  rope:std('#9b7b4c',.95),belt:std(COL.belt,.9),hair:std(COL.hairBase,.45,0,{vertexColors:true}),brow:std(COL.hairBase,.6),
   eyeW:std('#ffffff',.35),iris:std(COL.eyeBase,.25),pupil:std('#060606',.3),hl:new THREE.MeshBasicMaterial({color:0xffffff}),
   fold:std(COL.gi,.95),mouth:std('#4d1a1a',.85),teeth:std('#ffffff',.4),line:std('#3a1f18',.7)
 };
@@ -222,13 +226,13 @@ const BODY_Y=.99;
 const root=grp(scene);
 const body=grp(root,[0,BODY_Y,0]);body.rotation.order='XYZ';
 add(body,Cyl(.2,.21,.2,22),mats.gi);
-add(body,Tor(.215,.038,8,32),mats.belt,[0,.1,0],[PI/2,0,0],[1,.82,1]);
-add(body,Sph(.05),mats.belt,[0,.1,.18],[0,0,0],[1.35,1,.7]);
+add(body,Tor(.215,.045,8,32),mats.belt,[0,.1,0],[PI/2,0,0],[1,.82,1]);
+add(body,Sph(.06),mats.belt,[0,.1,.185],[0,0,0],[1.5,1.1,.8]);
 const tails=grp(body,[0,.085,.19]);
-const tail1=grp(tails,[-.03,0,0]);add(tail1,Box(.07,.36,.018),mats.belt,[0,-.18,0]);
-const tail2=grp(tails,[.035,0,.006]);tail2.rotation.z=.12;add(tail2,Box(.065,.3,.018),mats.belt,[0,-.15,0]);
-const flapF=grp(body,[0,0,.19]);add(flapF,Box(.34,.3,.02),mats.gi,[0,-.15,0]);
-const flapB=grp(body,[0,0,-.19]);add(flapB,Box(.34,.28,.02),mats.gi,[0,-.14,0]);
+const tail1=grp(tails,[-.03,0,0]);add(tail1,Box(.085,.56,.02),mats.belt,[0,-.28,0]);
+const tail2=grp(tails,[.035,0,.006]);tail2.rotation.z=.12;add(tail2,Box(.075,.46,.02),mats.belt,[0,-.23,0]);
+const flapF=grp(body,[0,0,.19]);add(flapF,Box(.4,.38,.02),mats.gi,[0,-.19,0]);
+const flapB=grp(body,[0,0,-.19]);add(flapB,Box(.4,.36,.02),mats.gi,[0,-.18,0]);
 
 const spine=grp(body,[0,.08,0]);spine.rotation.order='YXZ';
 add(spine,Cyl(.205,.2,.28,22),mats.gi,[0,.12,0],[0,0,0],[1,1,.78]);
@@ -240,13 +244,17 @@ add(chest,Cyl(.28,.21,.42,26),mats.gi,[0,.2,0],[0,0,0],[1,1,.68]);
 });
 const fold=(pts,r=.006)=>add(chest,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([th,y])=>{const R=.213+.07*((y+.01)/.42);return new V3(R*Math.sin(th),y,R*Math.cos(th)*.68)})),32,r,12),mats.fold);
 [1,-1].forEach(sx=>{fold([[.95*sx,.04],[.8*sx,.15],[.62*sx,.27]]);fold([[1.25*sx,.06],[1.12*sx,.2],[1.0*sx,.33]]);fold([[2.5*sx,.05],[2.6*sx,.2],[2.75*sx,.3]])});
-const front=grp(chest,[0,.2,.176]);front.rotation.x=.112;
-{
-  const s=new THREE.Shape();s.moveTo(-.12,.205);s.lineTo(.12,.205);s.lineTo(0,-.13);s.closePath();
-  add(front,new THREE.ShapeGeometry(s),mats.shirt,[0,0,.004]);
-  [1,-1].forEach(sx=>add(front,Box(.034,.36,.012),mats.belt,[.062*sx,.04,.008],[0,0,-.36*sx]));
-  add(front,Cyl(.042,.042,.012,24),mats.gold,[.14,.08,.004],[PI/2,0,0]);
-  add(front,Cyl(.028,.028,.014,3),mats.gi,[.14,.075,.008],[PI/2,0,PI]);
+{ /* gola em V, lapelas e brasão colados na curva do peito */
+  const rY=y=>.21+.07*((y+.01)/.42),onC=(x,y,o)=>.68*Math.sqrt(Math.max(0,rY(y)**2-x*x))+o;
+  const patch=(fx,y0,y1,o,M=24,N=24)=>{const g=new THREE.PlaneGeometry(1,1,M,N),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=p.getY(i)+.5,y=lerp(y0,y1,v),[x0,x1]=fx(y),x=lerp(x0,x1,p.getX(i)+.5);p.setXYZ(i,x,y,onC(x,y,o))}g.computeVertexNormals();return g};
+  const hw=y=>.15*clamp((y-.02)/.39,0,1);
+  add(chest,patch(y=>[-hw(y),hw(y)],.02,.415,.003),mats.shirt);
+  [1,-1].forEach(sx=>add(chest,patch(y=>sx>0?[hw(y)-.005,hw(y)+.042]:[-hw(y)-.042,-hw(y)+.005],0,.415,.007,6,30),mats.belt));
+  const ex=.175,ey=.28,ez=onC(ex,ey,0),emb=grp(chest,[ex,ey,ez+.002]);emb.rotation.set(.11,Math.atan2(ex/rY(ey)**2,ez/(.68*rY(ey))**2),0);
+  const shield=(w,h)=>{const q=new THREE.Shape();q.moveTo(-w,h);q.lineTo(w,h);q.lineTo(w,0);q.quadraticCurveTo(w,-h*.8,0,-h*1.25);q.quadraticCurveTo(-w,-h*.8,-w,0);q.closePath();return new THREE.ExtrudeGeometry(q,{depth:.005,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:4,curveSegments:32})};
+  add(emb,shield(.04,.035),mats.gold);add(emb,shield(.027,.023),mats.gi,[0,.002,.006]);
+  add(emb,new THREE.ConeGeometry(.014,.03,3),mats.gold,[0,-.004,.014],[0,0,PI]);
+  [1,-1].forEach(sx=>add(emb,new THREE.ConeGeometry(.008,.026,3),mats.gold,[.014*sx,.008,.014],[0,0,sx*1.9]));
 }
 const neck=grp(chest,[0,.42,0]);
 add(neck,Cyl(.072,.085,.15,16),mats.skin,[0,.05,0]);
@@ -268,8 +276,8 @@ const headC=grp(head,[0,.16,0]);
 }
 [1,-1].forEach(sx=>add(headC,Sph(.045,12,10),mats.skin,[.188*sx,-.01,0],[0,0,0],[.5,1,.7]));
 add(headC,new THREE.ConeGeometry(.017,.05,28,6),mats.skin,[0,-.035,.205],[1.85,0,0]);
-add(headC,Tor(.19,.019,8,44),mats.leather,[0,.088,0],[PI/2,0,0],[.95,1,1]);
-add(headC,Box(.11,.042,.016),mats.gold,[0,.088,.188],[-.4,0,0]);
+add(headC,Tor(.19,.019,8,44),mats.bronze,[0,.088,0],[PI/2,0,0],[.95,1,1]);
+add(headC,Box(.12,.046,.016),mats.gold,[0,.088,.188],[-.4,0,0]);
 
 /* olhos, sobrancelhas, boca */
 const face={eyes:[],brows:[]};
@@ -297,19 +305,19 @@ let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const coneGeo=new THREE.ConeGeometry(1,1,32,14);coneGeo.translate(0,.5,0);
 const UPV=new V3(0,1,0);
 function orient(dir,hint){const y=dir.clone().normalize(),z=hint.clone().normalize();z.sub(y.clone().multiplyScalar(z.dot(y)));if(z.lengthSq()<1e-4)z.set(0,0,1);z.normalize().negate();const x=new V3().crossVectors(y,z);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
-function lockGeo(b){const g=coneGeo.clone(),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i)*.6,tw=y*.6;p.setXYZ(i,x*Math.cos(tw)-z*Math.sin(tw),y,x*Math.sin(tw)+z*Math.cos(tw)-b*y*y)}g.computeVertexNormals();return g}
+function lockGeo(b){const g=coneGeo.clone(),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i)*.6,tw=y*.6;p.setXYZ(i,x*Math.cos(tw)-z*Math.sin(tw),y,x*Math.sin(tw)+z*Math.cos(tw)-b*y*y)}g.computeVertexNormals();const c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const v=.62+.38*Math.min(1,p.getY(i)*1.5);c[i*3]=c[i*3+1]=c[i*3+2]=v}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g}
 function spike(p,db,ds,w,lb,ls,hint){const g=grp(hairG,p.toArray());const m=add(g,lockGeo(.28*ls/w),mats.hair);g.userData={qB:orient(db,hint||new V3(db.x*.4,-.35,-1)),qS:orient(ds,hint||new V3(ds.x*.4,-.2,-1)),w,lb,ls,m,ph:rnd()*6};spikes.push(g)}
-for(let i=0;i<48;i++){
+for(let i=0;i<72;i++){
   const az=rnd()*PI*2,el=.15+rnd()*1.35;
   const d=new V3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
   if(d.z>.28&&d.y<.82)continue;
   const j=()=>(rnd()-.5)*.4;
-  spike(d.clone().multiply(new V3(.17,.19,.17)),d.clone().add(new V3(j(),.25,-.25+j())),d.clone().multiplyScalar(.55).add(new V3(j()*.6,1.25,-.12)),.06+rnd()*.045,.16+rnd()*.12,.34+rnd()*.26+d.y*.3);
+  spike(d.clone().multiply(new V3(.17,.19,.17)),d.clone().add(new V3(j(),.25,-.25+j())),d.clone().multiplyScalar(1.1).add(new V3(j()*.6,.85,-.15)),.1+rnd()*.06,.16+rnd()*.12,.32+rnd()*.24+d.y*.18);
 }
-for(let i=0;i<10;i++){
-  const az=PI+(rnd()-.5)*2.2,el=(rnd()-.3)*.6;
+for(let i=0;i<22;i++){
+  const az=PI+(rnd()-.5)*2.9,el=(rnd()-.3)*.6;
   const d=new V3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
-  spike(d.clone().multiplyScalar(.16),new V3(d.x*.5,-1,-.45),new V3(d.x*.7,-1,-.8),.075+rnd()*.03,.22+rnd()*.1,.6+rnd()*.35);
+  spike(d.clone().multiplyScalar(.16),new V3(d.x*.5,-1,-.45),new V3(d.x*1.1,-1,-.55),.11+rnd()*.05,.22+rnd()*.1,.65+rnd()*.4);
 }
 [[-.1,0],[-.05,0],[0,1],[.05,0],[.1,0]].forEach(([x,c])=>spike(new V3(x,.15,.13),new V3(x*2.5,-.45,.85),c?new V3(.1,-.7,.65):new V3(x*3,.6,.75),.045,.13,c?.2:.19,c?new V3(0,-.3,1):undefined));
 [1,-1].forEach(sx=>spike(new V3(.16*sx,.06,.06),new V3(.35*sx,-1,.25),new V3(.4*sx,-1,.2),.05,.16,.21,new V3(0,0,1)));
@@ -348,6 +356,8 @@ const arms={l:buildArm(false),r:buildArm(true)};
   });
 }
 
+[.29,.325].forEach(x=>add(arms.l.sh,Tor(.08,.011,6,20),mats.rope,[x,0,0],[0,PI/2,0]));
+
 /* ---------- pernas ---------- */
 function buildLeg(isRight){
   const holder=grp(body);if(isRight)holder.scale.x=-1;
@@ -355,13 +365,14 @@ function buildLeg(isRight){
   add(hip,Sph(.11),mats.gi,[0,-.02,0]);
   add(hip,new THREE.LatheGeometry(new THREE.SplineCurve([[0,.02],[.1,0],[.118,-.08],[.128,-.2],[.124,-.32],[.105,-.41],[.085,-.47],[0,-.48]].map(([r,y])=>new THREE.Vector2(r,y))).getPoints(60),dq(32)),mats.gi,[0,-.02,0],[0,0,0],[1,1,1.05]);
   [[-.2,.1,.129],[-.3,-.12,.125],[-.37,.08,.113],[-.43,-.06,.097]].forEach(([y,t,r])=>add(hip,Tor(r,.007,6,40),mats.fold,[0,y,0],[PI/2+t,0,t*.5],[1,1.05,1]));
-  [0,1,2].forEach(i=>{add(hip,Box(.035,.075,.15),mats.gi,[.135,-.09-i*.08,0],[0,0,.12]);add(hip,Box(.039,.012,.155),mats.gold,[.135,-.052-i*.08,0],[0,0,.12])});
+  [0,1,2].forEach(i=>{add(hip,Box(.042,.085,.17),mats.gi,[.15,-.09-i*.085,0],[0,0,.12]);add(hip,Box(.046,.014,.175),mats.gold,[.15,-.048-i*.085,0],[0,0,.12])});
   const kn=grp(hip,[0,-.46,0]);
   add(kn,Sph(.085),mats.gi);
-  add(kn,Cyl(.08,.08,.035,8),mats.gold,[0,0,.072],[PI/2,0,PI/8]);
-  add(kn,Cyl(.058,.058,.04,8),mats.gi,[0,0,.078],[PI/2,0,PI/8]);
-  add(kn,Cyl(.088,.072,.36,18),mats.gi,[0,-.21,0]);
-  add(kn,Tor(.086,.012,6,22),mats.gold,[0,-.05,0],[PI/2,0,0]);
+  add(kn,Cyl(.102,.102,.03,6),mats.leather,[0,0,.07],[PI/2,0,0]);
+  add(kn,Cyl(.093,.093,.04,6),mats.gold,[0,0,.075],[PI/2,0,0]);
+  add(kn,Cyl(.06,.07,.052,6),mats.gold,[0,0,.08],[PI/2,0,0]);
+  add(kn,Cyl(.098,.074,.36,18),mats.gi,[0,-.21,0]);
+  add(kn,Tor(.096,.013,6,22),mats.gold,[0,-.05,0],[PI/2,0,0]);
   add(kn,Tor(.074,.01,6,22),mats.gold,[0,-.375,0],[PI/2,0,0]);
   add(kn,Box(.03,.28,.012),mats.gold,[0,-.21,.082],[.044,0,0]);
   const an=grp(kn,[0,-.41,0]);
@@ -369,6 +380,7 @@ function buildLeg(isRight){
   add(an,Sph(.064,16,10),mats.leather,[0,-.026,.14],[0,0,0],[.95,.7,1]);
   add(an,Box(.128,.026,.07),mats.gold,[0,0,.01]);
   add(an,Box(.126,.02,.27),mats.belt,[0,-.062,.045]);
+  add(an,Box(.1,.018,.09),mats.gold,[0,.02,.1],[-.35,0,0]);
   return{hip,kn,an};
 }
 const legs={l:buildLeg(false),r:buildLeg(true)};
@@ -401,9 +413,10 @@ beamG.add(beamOuter,beamCore);
 
 /* ---------- pose ---------- */
 const DEF={headYaw:0,headPitch:0,headTilt:0,torsoTwist:0,torsoBend:0,torsoSide:0,bodyY:0,bodyPitch:0,
-  lShLift:-72,lShFwd:4,lShYaw:0,lElbow:14,lWrist:0,lHand:.35,rShLift:-72,rShFwd:4,rShYaw:0,rElbow:14,rWrist:0,rHand:.35,
-  lHipFwd:0,lHipSide:5,lKnee:3,lAnkle:0,rHipFwd:0,rHipSide:5,rKnee:3,rAnkle:0,
+  lShLift:0,lShFwd:0,lShYaw:0,lElbow:0,lWrist:0,lHand:0,rShLift:0,rShFwd:0,rShYaw:0,rElbow:0,rWrist:0,rHand:0,
+  lHipFwd:0,lHipSide:11,lKnee:0,lAnkle:0,rHipFwd:0,rHipSide:11,rKnee:0,rAnkle:0,
   eyeX:0,eyeY:0,blink:0,mouth:0,smile:.15,brow:0};
+const RELAX={lShLift:-72,lShFwd:4,lElbow:14,lHand:.35,rShLift:-72,rShFwd:4,rElbow:14,rHand:.35,lHipSide:5,rHipSide:5,lKnee:3,rKnee:3};
 const armDefs=(s)=>[[s+'ShLift','Ombro: levantar ↕',-85,170],[s+'ShFwd','Ombro: girar para frente/trás',-90,120],[s+'ShYaw','Ombro: abrir ↔ fechar',-60,120],[s+'Elbow','Cotovelo',0,150],[s+'Wrist','Pulso',-70,70],[s+'Hand','Fechar a mão',0,1,.01]];
 const legDefs=(s)=>[[s+'HipFwd','Quadril: frente/trás',-40,120],[s+'HipSide','Quadril: abrir a perna',-10,80],[s+'Knee','Joelho',0,150],[s+'Ankle','Tornozelo',-40,40]];
 const BODY_GROUPS=[
@@ -412,7 +425,7 @@ const BODY_GROUPS=[
   ['Braço esquerdo',armDefs('l')],['Braço direito',armDefs('r')],['Perna esquerda',legDefs('l')],['Perna direita',legDefs('r')]];
 const FACE_DEFS=[['eyeX','Olhar para os lados',-1,1,.01],['eyeY','Olhar para cima/baixo',-1,1,.01],['blink','Fechar os olhos',0,1,.01],['mouth','Abrir a boca',0,1,.01],['smile','Sorriso ↔ boca fechada',-1,1,.01],['brow','Sobrancelhas: surpresa ↔ raiva',-1,1,.01]];
 
-const state={pose:{...DEF},anim:'none',animT:0,speed:1,ssj:0,ssjTarget:0,trans:-1,fly:false,follow:true,autoBlink:true,talk:false,bolts:true,loco:0,phase:0,aura:0,shake:0,blinkT:2.5,blinkK:0};
+const state={pose:{...DEF},anim:'none',animT:0,speed:1,ssj:1,ssjTarget:1,auraOn:false,trans:-1,fly:false,follow:true,autoBlink:true,talk:false,bolts:true,loco:0,phase:0,aura:0,shake:0,blinkT:2.5,blinkK:0};
 const SM={...DEF};
 
 function mixIn(P,o,k){for(const key in o)P[key]=lerp(P[key],o[key],k)}
@@ -420,7 +433,7 @@ const GUARD={lShLift:-60,lShFwd:75,lShYaw:10,lElbow:125,lHand:1,lWrist:0,rShLift
 const CHARGE={lShLift:-55,rShLift:-55,lShFwd:-25,rShFwd:-25,lShYaw:0,rShYaw:0,lElbow:80,rElbow:80,lHand:1,rHand:1,lWrist:-20,rWrist:-20,lHipFwd:28,rHipFwd:28,lHipSide:22,rHipSide:22,lKnee:55,rKnee:55,lAnkle:27,rAnkle:27,bodyY:-.1,torsoBend:-6,headPitch:22,mouth:.85,brow:1};
 const GATHER={rShLift:-70,rShFwd:-30,rShYaw:0,rElbow:95,rWrist:30,rHand:.25,lShLift:-65,lShFwd:30,lShYaw:70,lElbow:110,lWrist:30,lHand:.25,torsoTwist:-35,lHipFwd:25,lKnee:35,lAnkle:10,rHipFwd:-15,rKnee:15,rAnkle:5,bodyY:-.06,brow:1,headYaw:30};
 const FIRE={rShLift:-60,rShFwd:90,rShYaw:18,rElbow:0,rWrist:75,rHand:0,lShLift:-60,lShFwd:90,lShYaw:18,lElbow:0,lWrist:75,lHand:0,torsoTwist:0,lHipFwd:28,lKnee:35,lAnkle:7,rHipFwd:-18,rKnee:12,rAnkle:5,bodyY:-.06,brow:1,mouth:.9,headYaw:0};
-function walkCycle(P,ph,w){const s=Math.sin(ph),c=Math.cos(ph);
+function walkCycle(P,ph,w){mixIn(P,RELAX,Math.min(1,w));const s=Math.sin(ph),c=Math.cos(ph);
   P.lHipFwd+=s*30*w;P.rHipFwd-=s*30*w;P.lKnee+=(Math.max(0,c)*50+5)*w;P.rKnee+=(Math.max(0,-c)*50+5)*w;
   P.lShFwd-=s*26*w;P.rShFwd+=s*26*w;P.lElbow+=18*w;P.rElbow+=18*w;P.torsoTwist+=s*7*w;P.bodyY-=Math.abs(s)*.03*w}
 const ANIMS={
@@ -431,7 +444,7 @@ const ANIMS={
     mixIn(P,{[s+'ShLift']:-60,[s+'ShFwd']:90,[s+'ShYaw']:25,[s+'Elbow']:0},e);P.torsoTwist=lerp(P.torsoTwist,i?28:-28,e);P.mouth=Math.max(P.mouth,e*.4);P.brow=.9}},
   kick:{name:'Chute',dur:1.6,fn:(t,P)=>{mixIn(P,GUARD,1);const lift=sm(t/.3)*(1-sm((t-1.1)/.3)),ex=sm((t-.3)/.15)*(1-sm((t-.9)/.25));
     mixIn(P,{rHipFwd:95,rHipSide:10,rKnee:115*(1-ex)+5*ex,rAnkle:-10,torsoBend:-15,lKnee:12,lAnkle:5,mouth:.5*ex},lift)}},
-  wave:{name:'Acenar',fn:(t,P)=>mixIn(P,{rShLift:15,rShFwd:90,rShYaw:-10,rElbow:95+Math.sin(t*9)*28,rHand:0,rWrist:0,smile:.85,headTilt:8,brow:-.2},1)},
+  wave:{name:'Acenar',fn:(t,P)=>mixIn(P,{lShLift:-72,lElbow:14,lHand:.35,rShLift:15,rShFwd:90,rShYaw:-10,rElbow:95+Math.sin(t*9)*28,rHand:0,rWrist:0,smile:.85,headTilt:8,brow:-.2},1)},
   dance:{name:'Dançar',fn:(t,P)=>{const b=t*6,s=Math.sin(b);mixIn(P,{lShLift:40+s*70,rShLift:40-s*70,lElbow:60,rElbow:60,lShFwd:30,rShFwd:30,torsoSide:Math.sin(b/2)*12,headTilt:Math.sin(b/2)*-10,lKnee:20+Math.max(0,s)*35,rKnee:20+Math.max(0,-s)*35,lHipFwd:10+Math.max(0,s)*28,rHipFwd:10+Math.max(0,-s)*28,bodyY:-.05-Math.abs(s)*.05,smile:.9,lHand:.6,rHand:.6},1)}},
   charge:{name:'Carregar energia',fn:(t,P)=>{mixIn(P,CHARGE,1);P.headYaw+=(Math.random()-.5)*2.5;P.torsoTwist+=(Math.random()-.5)*2}},
   blast:{name:'Rajada de energia',dur:3.7,fn:(t,P)=>{mixIn(P,GATHER,1);mixIn(P,FIRE,sm((t-1.5)/.18))}},
@@ -477,8 +490,8 @@ $('#animBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]')
 $('#speed').addEventListener('input',e=>{state.speed=+e.target.value;$('#speedOut').textContent=state.speed.toFixed(1)+'×'});
 
 const POSES={
-  'Relaxado':{},
-  'Pose T':{lShLift:0,rShLift:0,lShFwd:0,rShFwd:0,lElbow:0,rElbow:0,lHand:0,rHand:0,lHipSide:12,rHipSide:12,lKnee:0,rKnee:0},
+  'Como na foto':{},
+  'Relaxado':RELAX,
   'Guarda':GUARD,
   'Meditar':{lHipFwd:85,rHipFwd:85,lHipSide:50,rHipSide:50,lKnee:145,rKnee:145,lShLift:-72,rShLift:-72,lShFwd:30,rShFwd:30,lElbow:45,rElbow:45,lHand:.3,rHand:.3,bodyY:.1,blink:.85,smile:.1},
   'Braço erguido':{rShLift:150,rElbow:10,rHand:1,smile:.6},
@@ -515,7 +528,8 @@ $('#resetColors').onclick=()=>{Object.assign(colors,COL);syncColors();applyColor
 const flashEl=$('#flash');
 function flash(o){flashEl.style.transition='none';flashEl.style.opacity=o;requestAnimationFrame(()=>requestAnimationFrame(()=>{flashEl.style.transition='opacity .7s ease-out';flashEl.style.opacity=0}))}
 function ssjUI(){const on=state.ssjTarget===1,b=$('#ssj');b.classList.toggle('on',on);b.innerHTML=state.trans>=0?'Transformando…':on?'Voltar ao normal <small>(T)</small>':'Transformar em Super Saiyajin <small>(T)</small>';const p=$('#formPill');p.textContent=on?'Super Saiyajin':'Forma normal';p.classList.toggle('ssj',on)}
-function toggleSSJ(){if(state.trans>=0)return;if(state.ssjTarget===0)state.trans=0;else{state.ssjTarget=0;flash(.35)}ssjUI()}
+function setAura(v){state.auraOn=v;$('#auraOn').checked=v}
+function toggleSSJ(){if(state.trans>=0)return;if(state.ssjTarget===0){state.trans=0;setAura(true)}else{state.ssjTarget=0;flash(.35)}ssjUI()}
 $('#ssj').onclick=toggleSSJ;
 
 /* movimento */
@@ -544,6 +558,7 @@ $$('.acts button').forEach(b=>{const a=b.dataset.act;
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>held[a]=false))});
 $('#fly').onchange=e=>setFly(e.target.checked);
 $('#follow').onchange=e=>state.follow=e.target.checked;
+$('#auraOn').onchange=e=>setAura(e.target.checked);
 $('#bolts').onchange=e=>state.bolts=e.target.checked;
 $('#gridOn').onchange=e=>{grid.visible=ring.visible=e.target.checked};
 $('#recenter').onclick=()=>{root.position.set(0,0,0);root.rotation.y=0;vel.set(0,0,0)};
@@ -603,7 +618,7 @@ function update(dt){
 
   /* aura */
   const charging=state.anim==='charge'||state.anim==='blast'||state.trans>=0;
-  const auraT=Math.max(k,charging?.8:0);
+  const auraT=Math.max(state.auraOn?k:0,charging?.8:0);
   state.aura+=(auraT-state.aura)*(1-Math.exp(-dt*5));
   const av=state.aura;auraG.visible=av>.01;auraCol.set(colors.aura);
   if(auraG.visible){
@@ -616,7 +631,7 @@ function update(dt){
     pGeo.attributes.position.needsUpdate=true;pMat.color.copy(auraCol);pMat.opacity=.9*av;
   }
   auraLight.color.copy(auraCol);auraLight.intensity=av*.55;
-  bolts.forEach(l=>{if(l.visible){l.userData.life-=dt;if(l.userData.life<=0)l.visible=false}else if(state.bolts&&k>.85&&Math.random()<.06)zap(l)});
+  bolts.forEach(l=>{if(l.visible){l.userData.life-=dt;if(l.userData.life<=0)l.visible=false}else if(state.bolts&&state.auraOn&&k>.85&&Math.random()<.06)zap(l)});
 
   /* esfera e rajada */
   const bt=state.anim==='blast'?state.animT:-1;
