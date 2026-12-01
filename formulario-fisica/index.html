@@ -17,7 +17,7 @@ html{scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto}
 .gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-header{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:32px}
+header.gut{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:32px}
 .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 40px;align-items:end}
 h1{font:700 clamp(36px,5vw,54px)/1.03 'Space Grotesk',Inter,sans-serif;letter-spacing:-.025em;margin:0 0 12px}
 .lead{margin:0;font-size:17px;max-width:56ch;color:#dfe6ff}
@@ -73,6 +73,38 @@ details.calc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--a
 .res b{color:var(--red)}
 .empty{padding:40px 0;color:var(--muted);font-size:17px}
 footer{padding-block:32px 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:36px}
+.card{cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:var(--acc)}
+.open{align-self:flex-start;margin-top:4px;font:600 14px Inter,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:9px;padding:8px 12px;cursor:pointer}
+dialog#dlg{width:min(1180px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);overflow:auto}
+dialog#dlg::backdrop{background:rgba(8,12,20,.6)}
+.dh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dh span{font-size:13px;color:var(--muted)}
+.dh h2{font-size:clamp(22px,3vw,30px)}
+#dX{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.dg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.dv{border-right:1px solid var(--line);min-width:0}
+.fig.big{min-height:440px}
+.gw{border-top:1px solid var(--line);padding:10px 16px 12px}
+.gh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.gh select,#dK{font:15px Inter,sans-serif;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+.fig.gr{min-height:230px;margin-top:6px}
+.dc{padding:14px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.dc .tex{font-size:1.35em;background:var(--panel);border-radius:12px;padding:6px}
+.vr label{display:block;font-size:14px;font-weight:600}
+.vr label span{font-weight:400;color:var(--muted)}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center}
+.vrow input[type=range]{accent-color:var(--acc);width:100%}
+.vrow input[type=text]{font:15px Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.vr.unk .vrow input{opacity:.6}
+.vr.unk label::after{content:" · calculado";color:var(--red)}
+.dd{padding:18px 20px;border-top:1px solid var(--line)}
+.dd h3{font:700 22px 'Space Grotesk',sans-serif;margin:0 0 10px}
+#dD{margin:0;padding-left:22px;display:grid;gap:12px;max-width:82ch}
+#dD li p{margin:0}
+#dD .tex{justify-content:flex-start;min-height:0}
+#dO p{margin:0;max-width:82ch}
+@media(max-width:860px){dialog#dlg{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0;border:0}.dg{grid-template-columns:minmax(0,1fr)}.dv{border-right:0}.fig.big{min-height:300px}.dh{padding-top:calc(12px + env(safe-area-inset-top,0px))}}
 @media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.demo{grid-template-columns:minmax(0,1fr)}.ctrl{border-left:0;border-top:1px solid var(--line)}.fig{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.fig canvas{animation:none}}
 </style>
@@ -93,11 +125,23 @@ footer{padding-block:32px 48px;color:var(--muted);font-size:14px;border-top:1px 
 <main class="gut"><div class="wrap" id="main"></div><div class="wrap empty" id="empty" hidden>Nenhuma fórmula encontrada. Tente outra palavra, como “velocidade” ou “calor”.</div></main>
 <footer class="gut"><div class="wrap">Valores usuais: g ≈ 9,8 m/s² (muitas provas usam 10), k = 9×10⁹ N·m²/C², G = 6,67×10⁻¹¹ N·m²/kg², c = 3×10⁸ m/s, h = 6,63×10⁻³⁴ J·s, R = 8,31 J/(mol·K), μ₀ = 4π×10⁻⁷ T·m/A. Ângulos das calculadoras em graus.</div></footer>
 
+<dialog id="dlg" aria-labelledby="dT"><div>
+  <header class="dh"><div><span id="dA"></span><h2 id="dT"></h2></div><button id="dX" aria-label="Fechar">✕</button></header>
+  <div class="dg">
+    <div class="dv"><div class="fig big"><canvas id="cv" aria-label="Demonstração visual"></canvas></div>
+      <div class="gw"><div class="gh"><b id="gY"></b><label>em função de <select id="gX"></select></label></div><div class="fig gr"><canvas id="gc" aria-label="Gráfico da fórmula"></canvas></div></div></div>
+    <div class="dc"><div class="tex" id="dF"></div><label class="pick" style="display:flex;gap:8px;align-items:center;font-size:14px">Encontrar <select id="dK"></select></label><div id="dI" style="display:grid;gap:10px"></div><output class="res" id="dR"></output></div>
+  </div>
+  <section class="dd"><h3>Demonstração matemática</h3><ol id="dD"></ol></section>
+  <section class="dd"><h3>De onde veio</h3><div id="dO"></div></section>
+</div></dialog>
 <span id="probe" hidden></span>
 <script>
 window.MathJax={svg:{fontCache:'global'},options:{enableMenu:false},startup:{typeset:false}};
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<script src="cenas.js"></script>
+<script src="explica.js"></script>
 <script>
 {
 const PI=Math.PI,S=d=>Math.sin(d*PI/180),C=d=>Math.cos(d*PI/180),x=String.raw;
@@ -307,6 +351,7 @@ AREAS.forEach(A=>{
 <dl>${Object.values(v).map(([sym,nm,u])=>`<div><dt>${sym}</dt><dd>${nm}${u?` (${u})`:''}</dd></div>`).join('')}</dl>
 ${note?`<p class="note">${note}</p>`:''}
 <p class="ex">Exemplo: com ${ex}, temos <b>${v[xk][0]} = ${fmt(ans)}${U(v[xk][2])}</b>.</p>
+<button class="open" type="button">Ver demonstração</button>
 <details class="calc"><summary>Calcular com meus valores</summary><div class="cg">
 <label class="pick">Encontrar <select>${Object.entries(v).map(([k,a])=>`<option value="${k}"${k===xk?' selected':''}>${a[0].replace(/<[^>]+>/g,'')}: ${a[1]}</option>`).join('')}</select></label>
 <div class="ins">${ins}</div><output class="res"></output></div></details>
@@ -473,6 +518,66 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* ---------- janela de demonstração ---------- */
+const EXP=window.EXPLICA||{},CEN=window.CENAS;CEN.readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',CEN.readColors);
+new MutationObserver(CEN.readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const dlg=$('#dlg'),CONSTK=/constante|permeabilidade|permissividade|velocidade da luz|carga elementar|limiar/;
+const niceS=x=>{const m=10**Math.floor(Math.log10(x));return[1,2,5,10].map(k=>k*m).find(k=>k>=x)};
+function rangeFor(a){const[,nm,u,d]=a;if(u==='°')return[0,90,.5];if(/harmônico/.test(nm))return[1,9,1];if(d>0){const hi=d*3;return[0,hi,niceS(hi/300)]}if(d<0)return[d*3,-d*3,niceS(-d*6/300)];return[-10,10,.1]}
+let cur=null;
+function texSteps(d){const it=[];(d||[]).forEach(x=>{if(typeof x==='string')it.push({t:x,m:[]});else{if(!it.length)it.push({t:'',m:[]});it[it.length-1].m.push(x.m)}});return it.map(i=>`<li>${i.t?`<p>${i.t}</p>`:''}${i.m.map(m=>`<div class="tex">\\[${m}\\]</div>`).join('')}</li>`).join('')}
+function openF(i){
+  const F=FORMS[i],ex=EXP[F.n]||{},card=$(`.card[data-i="${i}"]`),vals={};
+  card.querySelectorAll('.ins label').forEach(l=>{const v=parseFloat(l.querySelector('input').value.replace(',','.'));vals[l.dataset.k]=isFinite(v)?v:F.v[l.dataset.k][3]});
+  cur={F,i,ex,vals,key:card.querySelector('select').value,st:{t:0}};
+  $('#dA').textContent=AREAS.find(A=>A.f.some(f=>f[0]===F.n)).n;$('#dT').textContent=F.n;$('#dF').innerHTML=`\\[${F.t}\\]`;
+  $('#dK').innerHTML=Object.entries(F.v).map(([k,a])=>`<option value="${k}"${k===cur.key?' selected':''}>${a[0].replace(/<[^>]+>/g,'')}: ${a[1]}</option>`).join('');
+  $('#dI').innerHTML=Object.entries(F.v).map(([k,a])=>{const[lo,hi,st]=rangeFor(a);return`<div class="vr" data-k="${k}"><label for="r-${k}">${a[0]} <span>${a[1]}${a[2]?' ('+a[2]+')':''}</span></label><div class="vrow"><input type="range" id="r-${k}" min="${lo}" max="${hi}" step="${st}"><input type="text" inputmode="decimal" aria-label="${esc(a[1])}"></div></div>`}).join('');
+  $('#dD').innerHTML=texSteps(ex.d)||'<li>Demonstração indisponível.</li>';$('#dO').innerHTML=`<p>${ex.o||''}</p>`;
+  fillX();recompute();
+  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+  if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([dlg]);MathJax.typesetPromise([dlg]).catch(()=>{})}
+}
+function fillX(){const F=cur.F,ks=Object.keys(F.v).filter(k=>k!==cur.key),pref=ks.find(k=>!CONSTK.test(F.v[k][1]))||ks[0];$('#gX').innerHTML=ks.map(k=>`<option value="${k}"${k===pref?' selected':''}>${F.v[k][0].replace(/<[^>]+>/g,'')}: ${F.v[k][1]}</option>`).join('');$('#gY').innerHTML=F.v[cur.key][0]+' ('+F.v[cur.key][1]+')'}
+function recompute(skip){
+  const{F,key,vals}=cur;vals[key]=solve(F,key,vals);
+  $$('#dI .vr').forEach(r=>{const k=r.dataset.k,unk=k===key,[rg,tx]=r.querySelectorAll('input');r.classList.toggle('unk',unk);rg.disabled=tx.disabled=unk;if(isFinite(vals[k]))rg.value=vals[k];if(tx!==skip)tx.value=isFinite(vals[k])?fmtIn(vals[k]):'—'});
+  const[sym,,u]=F.v[key];$('#dR').innerHTML=isFinite(vals[key])?`${sym} = <b>${fmt(vals[key])}</b>${U(u)}`:'Sem solução real para esses valores.';
+  const sc=CEN.SC[cur.ex.s];if(sc&&sc.init){try{sc.init(cur.st,params())}catch(e){}}
+  drawGraph();
+}
+const params=()=>{try{return cur.ex.p?cur.ex.p(cur.vals):cur.vals}catch(e){return{}}};
+$('#dI').addEventListener('input',e=>{if(!cur)return;const r=e.target.closest('.vr'),k=r.dataset.k;let v;if(e.target.type==='range')v=+e.target.value;else{v=parseFloat(e.target.value.replace(',','.'));if(!isFinite(v))return}cur.vals[k]=v;recompute(e.target.type==='text'?e.target:null)});
+$('#dK').addEventListener('change',e=>{cur.key=e.target.value;fillX();recompute()});
+$('#gX').addEventListener('change',drawGraph);
+$('#dX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('#main').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c||e.target.closest('details'))return;openF(+c.dataset.i)});
+function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=r.width,H=r.height;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);return{g,W,H}}
+function drawGraph(){
+  if(!cur)return;const cv=$('#gc'),{g,W,H}=fitCanvas(cv);if(W<20)return;const{F,key,vals}=cur,xk=$('#gX').value;if(!xk)return;
+  let[lo,hi]=rangeFor(F.v[xk]);const xv=vals[xk];if(isFinite(xv)){hi=Math.max(hi,xv*1.2);if(xv<lo)lo=xv*1.2}if(lo===0)lo=hi/100;
+  const pts=[];for(let i=0;i<=80;i++){const x=lo+(hi-lo)*i/80,y=solve(F,key,{...vals,[xk]:x});if(isFinite(y))pts.push([x,y])}
+  const C=CEN.CL,nf=CEN.nf,L=82,Rm=16,T=14,B=34;if(pts.length<2){g.fillStyle=C.muted;g.font='14px Inter';g.fillText('Sem pontos válidos nesse intervalo',L,H/2);return}
+  let ylo=Math.min(...pts.map(p=>p[1])),yhi=Math.max(...pts.map(p=>p[1]));if(ylo>0&&ylo<yhi*.5)ylo=0;if(yhi-ylo<1e-12*Math.max(1,Math.abs(yhi))){ylo-=Math.abs(ylo)*.1+1e-9;yhi+=Math.abs(yhi)*.1+1e-9}
+  const X=x=>L+(x-lo)/(hi-lo)*(W-L-Rm),Y=y=>H-B-(y-ylo)/(yhi-ylo)*(H-B-T);
+  g.strokeStyle=C.line;g.lineWidth=1;g.font='13px Inter,sans-serif';g.fillStyle=C.muted;
+  for(let i=0;i<=4;i++){const yv=ylo+(yhi-ylo)*i/4,yy=Y(yv);g.beginPath();g.moveTo(L,yy);g.lineTo(W-Rm,yy);g.stroke();g.textAlign='right';g.fillText(nf(yv,2),L-6,yy+4)}
+  for(let i=0;i<=4;i++){const xx=lo+(hi-lo)*i/4;g.textAlign='center';g.fillText(nf(xx,2),X(xx),H-B+18)}
+  g.strokeStyle=C.acc;g.lineWidth=2.5;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();
+  const yv=vals[key];if(isFinite(xv)&&isFinite(yv)&&xv>=lo&&xv<=hi){g.setLineDash([4,4]);g.strokeStyle=C.muted;g.beginPath();g.moveTo(X(xv),H-B);g.lineTo(X(xv),Y(yv));g.lineTo(L,Y(yv));g.stroke();g.setLineDash([]);g.fillStyle=C.red;g.beginPath();g.arc(X(xv),Y(yv),6,0,7);g.fill()}
+  g.fillStyle=C.ink;g.textAlign='right';g.fillText(F.v[xk][0].replace(/<[^>]+>/g,'')+(F.v[xk][2]?' ('+F.v[xk][2]+')':''),W-Rm,H-4);
+}
+new ResizeObserver(()=>{if(dlg.open)drawGraph()}).observe($('#gc'));
+let dprev=performance.now();
+function dframe(now){const dt=Math.min(.05,(now-dprev)/1000);dprev=now;
+  if(dlg.open&&cur){const fc=fitCanvas($('#cv')),g=fc.g,W=fc.W,TOP=72,H=fc.H-TOP;g.translate(0,TOP);if(W>20){const sc=CEN.SC[cur.ex.s],P=params();const step=still?0:dt;cur.st.t+=step;
+    try{if(!sc){g.fillStyle=CEN.CL.muted;g.font='15px Inter';g.textAlign='center';g.fillText('Veja o gráfico logo abaixo',W/2,H/2)}else if(typeof sc==='function')sc(g,W,H,cur.st,P);else{if(sc.step&&step)sc.step(cur.st,P,step);sc.draw(g,W,H,cur.st,P)}}catch(err){g.fillStyle=CEN.CL.red;g.font='14px Inter';g.fillText('Não foi possível desenhar com esses valores',20,30)}}}
+  requestAnimationFrame(dframe)}
+requestAnimationFrame(dframe);
+if(location.hash.startsWith('#f-')){}
 
 /* fórmulas em TeX */
 const typeset=()=>window.MathJax&&MathJax.typesetPromise&&MathJax.typesetPromise([$('#main')]).catch(()=>{});
