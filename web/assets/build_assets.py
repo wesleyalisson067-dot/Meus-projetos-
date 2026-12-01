@@ -5,9 +5,9 @@ SRC='/root/.claude/uploads/372c355f-c64a-507f-946d-5e2acff61444/0d26d5a6-image.p
 img=Image.open(SRC).convert('RGB');A=np.array(img).astype(int)
 B=json.load(open('seg/boxes.json'))
 def box(reg,i):return B[reg]['boxes'][i]
-def key_out(x0,y0,x1,y1,bg,tol=24,pad=3):
+def key_out(x0,y0,x1,y1,bg,tol=24,pad=3,src=None):
     x0-=pad;y0-=pad;x1+=pad;y1+=pad
-    a=A[y0:y1+1,x0:x1+1];H,W,_=a.shape
+    a=(A if src is None else src)[y0:y1+1,x0:x1+1];H,W,_=a.shape
     bord=np.concatenate([a[0],a[-1],a[:,0],a[:,-1]]);bg=np.median(bord,axis=0)
     d=np.sqrt(((a-np.array(bg))**2).sum(-1));near=d<tol
     vis=np.zeros((H,W),bool);q=deque()
@@ -69,6 +69,11 @@ C={'slime':('creatures',0,None,24),'wolf':('creatures',1,None,30),'boar':('creat
  'chicken':('creatures',13,None,20),'bear':('creatures',14,1,44),'dragon':('creatures',15,None,84),'shroom':('creatures',16,None,30),
  'ghost':('creatures',17,None,36),'spider_boss':('bosses',0,0,58),'serpent':('bosses',0,1,80),'lava_golem':('bosses',1,None,80),'lich':('bosses',2,None,78)}
 for k,(r,i,p,h) in C.items():S['c_'+k]=fit(clean(get(r,i,p)),h=h)
+A5=np.array(Image.open('/root/.claude/uploads/372c355f-c64a-507f-946d-5e2acff61444/db7f0c3c-image.png').convert('RGB')).astype(int)
+B5=json.load(open('seg/boxes5.json'))['cre5']
+for k,i,h in [('boar2',2,30),('demon',8,48),('blood_spider',9,40),('bat',10,30),('bone_golem',7,58)]:
+    S['c_'+k]=fit(clean(key_out(*B5['boxes'][i],B5['bg'],src=A5)),h=h)
+S['c_eagle']=fit(clean(get('creatures',14,0)),h=34)
 # itens (ícones 32)
 I={'wood':('items',0),'plank':('items',1),'stone':('items',2),'crystal':('items',3),'herb':('items',4),'fiber':('items',5),'blueberry':('items',6),
  'berry':('items',7),'diamond':('items',8),'clay':('items',9),'cooked_meat':('items',10),'raw_meat':('items',11),'flower':('items',13),
