@@ -59,6 +59,16 @@ main{padding-block:28px 56px}
 .ahead .ico svg{width:60px;height:60px}
 h1{font:700 clamp(34px,5vw,54px)/1.03 'Space Grotesk',sans-serif;letter-spacing:-.025em;margin:0}
 .ahead p{margin:6px 0 0;color:var(--muted);max-width:70ch}
+.intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 32px;margin-bottom:30px}
+.intro .def{font:500 clamp(20px,2.2vw,25px)/1.35 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em;margin:0 0 14px;padding-left:16px;border-left:4px solid var(--c)}
+.intro .txt p{margin:0 0 12px;max-width:68ch}
+.intro h2,.sec{font:700 20px 'Space Grotesk',sans-serif;margin:0 0 10px}
+.kc{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel);align-self:start}
+.kc dl{gap:10px}
+.kc dl div{grid-template-columns:minmax(0,1fr);gap:0}
+.kc dt{font:600 15px Inter,sans-serif;font-style:normal;color:var(--c)}
+.kc dd{font-size:14.5px;color:var(--ink)}
+.tp .calc{font-size:14px;color:var(--muted);margin:0}
 .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .tp{display:flex;flex-direction:column;gap:6px;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
 .tp:hover{border-color:var(--c)}
@@ -122,7 +132,7 @@ ol.steps .tex{justify-content:flex-start;min-height:0}
 .pn .nx{text-align:right}
 .empty{color:var(--muted);font-size:17px;padding:24px 0}
 footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
-@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.ilu,.exp{grid-template-columns:minmax(0,1fr)}.ctl{border-left:0;border-top:1px solid var(--line)}.exp>div+div{border-left:0;border-top:1px solid var(--line)}.fig.sc{min-height:340px}.thead{grid-template-columns:minmax(0,1fr)}.thead .tex{min-width:0}}
+@media(max-width:860px){.intro{grid-template-columns:minmax(0,1fr)}.hero .wrap{grid-template-columns:minmax(0,1fr)}.ilu,.exp{grid-template-columns:minmax(0,1fr)}.ctl{border-left:0;border-top:1px solid var(--line)}.exp>div+div{border-left:0;border-top:1px solid var(--line)}.fig.sc{min-height:340px}.thead{grid-template-columns:minmax(0,1fr)}.thead .tex{min-width:0}}
 @media(max-width:520px){.wb{grid-template-columns:60px minmax(0,1fr)}.ico{width:60px;height:60px}.ahead{grid-template-columns:64px minmax(0,1fr);padding:16px}.ahead .ico{width:64px;height:64px}.ahead .ico svg{width:42px;height:42px}.pn{grid-template-columns:minmax(0,1fr)}}
 </style>
 
@@ -182,6 +192,7 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
 <script src="cenas.js"></script>
 <script src="explica.js"></script>
 <script src="dia.js"></script>
+<script src="intro.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -225,14 +236,19 @@ $('#q').addEventListener('input',e=>{
 /* ---------- assunto ---------- */
 function showArea(A){
   document.documentElement.style.setProperty('--c',COLORS[A.id]);
-  $('#vArea').innerHTML=`<div class="ahead">${icon(A.id)}<div><h1>${A.n}</h1><p>${A.b} ${A.f.length} tópicos.</p></div></div>
-  <div class="topics">${A.f.map((f,j)=>`<a class="tp" href="#t-${A.id}-${j}"><h3>${f[0]}</h3><div class="tex">\\[${f[1]}\\]</div><p>${DIA[f[0]]||''}</p><b>Abrir tópico →</b></a>`).join('')}</div>`;
+  const I=(window.INTRO||{})[A.id]||{def:A.b,p:[],k:[]};
+  const calcTxt=f=>{const v=f[2],xk=f[4],o=Object.keys(v).filter(k=>k!==xk&&!CONSTK.test(v[k][1]));return `Calcula <b>${v[xk][1]}</b> a partir de ${o.map(k=>v[k][1]).join(', ').replace(/, ([^,]*)$/,' e $1')}.`};
+  $('#vArea').innerHTML=`<div class="ahead">${icon(A.id)}<div><h1>${A.n}</h1><p>${A.f.length} tópicos neste assunto</p></div></div>
+  <section class="intro"><div class="txt"><h2>Introdução</h2><p class="def">${I.def}</p>${I.p.map(t=>`<p>${t}</p>`).join('')}</div>
+  <aside class="kc"><h2>Conceitos principais</h2><dl>${I.k.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></aside></section>
+  <h2 class="sec">Tópicos de ${A.n}</h2>
+  <div class="topics">${A.f.map((f,j)=>`<a class="tp" href="#t-${A.id}-${j}"><h3>${f[0]}</h3><div class="tex">\\[${f[1]}\\]</div><p class="calc">${calcTxt(f)}</p><b>Abrir tópico →</b></a>`).join('')}</div>`;
   $('#crumb').innerHTML=`› <a href="#a-${A.id}">${A.n}</a>`;
   typeset($('#vArea'));
 }
 
 /* ---------- tópico ---------- */
-const CONSTK=/constante|permeabilidade|permissividade|velocidade da luz|carga elementar|limiar/;
+const CONSTK=/^constante (gravitacional|eletrostática|dos gases|de Planck)|permeabilidade|permissividade|velocidade da luz|carga elementar|limiar/;
 const niceS=x=>{const m=10**Math.floor(Math.log10(x));return[1,2,5,10].map(k=>k*m).find(k=>k>=x)};
 function rangeFor(a){const[,nm,u,d]=a;if(u==='°')return[0,90,.5];if(/harmônico/.test(nm))return[1,9,1];if(d>0){const hi=d*3;return[0,hi,niceS(hi/300)]}if(d<0)return[d*3,-d*3,niceS(-d*6/300)];return[-10,10,.1]}
 function texSteps(d){const it=[];(d||[]).forEach(x=>{if(typeof x==='string')it.push({t:x,m:[]});else{if(!it.length)it.push({t:'',m:[]});it[it.length-1].m.push(x.m)}});return it.map(i=>`<li>${i.t?`<p>${i.t}</p>`:''}${i.m.map(m=>`<div class="tex">\\[${m}\\]</div>`).join('')}</li>`).join('')}
