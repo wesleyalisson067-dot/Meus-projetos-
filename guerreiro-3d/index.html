@@ -202,10 +202,10 @@ const mats={
   leather:std(COL.leather,.6,.15),pad:std(COL.leather,.5,.25,{side:THREE.DoubleSide}),gold:std(COL.gold,.38,.65),
   rope:std('#9b7b4c',.95),belt:std(COL.belt,.9),hair:std(COL.hairBase,.45),brow:std(COL.hairBase,.6),
   eyeW:std('#ffffff',.35),iris:std(COL.eyeBase,.25),pupil:std('#060606',.3),hl:new THREE.MeshBasicMaterial({color:0xffffff}),
-  mouth:std('#4d1a1a',.85),teeth:std('#ffffff',.4),line:std('#3a1f18',.7)
+  fold:std(COL.gi,.95),mouth:std('#4d1a1a',.85),teeth:std('#ffffff',.4),line:std('#3a1f18',.7)
 };
 function applyColors(){
-  mats.skin.color.set(colors.skin);mats.gi.color.set(colors.gi);mats.giD.color.set(colors.gi);mats.shirt.color.set(colors.shirt);
+  mats.skin.color.set(colors.skin);mats.gi.color.set(colors.gi);mats.giD.color.set(colors.gi);mats.fold.color.set(colors.gi).multiplyScalar(.7);mats.shirt.color.set(colors.shirt);
   mats.leather.color.set(colors.leather);mats.pad.color.set(colors.leather);mats.gold.color.set(colors.gold);mats.belt.color.set(colors.belt);
 }
 
@@ -234,6 +234,12 @@ const spine=grp(body,[0,.08,0]);spine.rotation.order='YXZ';
 add(spine,Cyl(.205,.2,.28,22),mats.gi,[0,.12,0],[0,0,0],[1,1,.78]);
 const chest=grp(spine,[0,.26,0]);chest.rotation.order='YXZ';
 add(chest,Cyl(.28,.21,.42,26),mats.gi,[0,.2,0],[0,0,0],[1,1,.68]);
+[1,-1].forEach(sx=>{
+  add(chest,Sph(.1,32,24),mats.gi,[.2*sx,.2,-.02],[0,0,.2*sx],[.6,1.5,.9]);   /* dorsal */
+  add(chest,Sph(.08,24,18),mats.gi,[.15*sx,.4,-.01],[0,0,-.4*sx],[1.4,.55,1]); /* trapézio */
+});
+const fold=(pts,r=.006)=>add(chest,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([th,y])=>{const R=.213+.07*((y+.01)/.42);return new V3(R*Math.sin(th),y,R*Math.cos(th)*.68)})),32,r,12),mats.fold);
+[1,-1].forEach(sx=>{fold([[.95*sx,.04],[.8*sx,.15],[.62*sx,.27]]);fold([[1.25*sx,.06],[1.12*sx,.2],[1.0*sx,.33]]);fold([[2.5*sx,.05],[2.6*sx,.2],[2.75*sx,.3]])});
 const front=grp(chest,[0,.2,.176]);front.rotation.x=.112;
 {
   const s=new THREE.Shape();s.moveTo(-.12,.205);s.lineTo(.12,.205);s.lineTo(0,-.13);s.closePath();
@@ -244,10 +250,22 @@ const front=grp(chest,[0,.2,.176]);front.rotation.x=.112;
 }
 const neck=grp(chest,[0,.42,0]);
 add(neck,Cyl(.072,.085,.15,16),mats.skin,[0,.05,0]);
+[1,-1].forEach(sx=>add(neck,Cyl(.016,.02,.15,12),mats.skin,[.035*sx,.05,.06],[-.3,0,-.3*sx]));
 const head=grp(neck,[0,.1,0]);head.rotation.order='YXZ';
 const headC=grp(head,[0,.16,0]);
-add(headC,Sph(.2,32,24),mats.skin,[0,0,0],[0,0,0],[.95,1.08,1]);
-add(headC,Sph(.15,24,16),mats.skin,[0,-.09,.045],[0,0,0],[.88,.82,.9]);
+{ /* cabeça esculpida: queixo afinado, arco da sobrancelha, maçãs do rosto e órbitas */
+  const g=Sph(.2,48,36),p=g.attributes.position,G=(a,b,w)=>Math.exp(-(((a-b)/w)**2));
+  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const nx=x/.2,ny=y/.2,nz=z/.2,f=Math.max(0,nz);
+    if(ny<0){const j=(-ny)**1.4;x*=1-.3*j*(nz>-.2?1:.6);z+=.035*j*f*f;y-=.015*j*f}
+    z+=.02*G(ny,-.78,.14)*f*f;
+    z+=.009*G(ny,.3,.09)*f**4;
+    z+=.012*G(Math.abs(nx),.5,.12)*G(ny,-.18,.12)*f;
+    z-=.008*G(Math.abs(nx),.37,.1)*G(ny,.03,.08)*f;
+    if(Math.abs(nx)>.6)x*=1-.05*(Math.abs(nx)-.6);
+    p.setXYZ(i,x,y,z)}
+  g.computeVertexNormals();add(headC,g,mats.skin,[0,0,0],[0,0,0],[.95,1.08,1]);
+  add(headC,Sph(.014),mats.skin,[0,-.005,.196],[0,0,0],[.7,2.6,.8]); /* ponte do nariz */
+}
 [1,-1].forEach(sx=>add(headC,Sph(.045,12,10),mats.skin,[.188*sx,-.01,0],[0,0,0],[.5,1,.7]));
 add(headC,new THREE.ConeGeometry(.017,.05,28,6),mats.skin,[0,-.035,.205],[1.85,0,0]);
 add(headC,Tor(.19,.019,8,44),mats.leather,[0,.088,0],[PI/2,0,0],[.95,1,1]);
@@ -267,7 +285,7 @@ const face={eyes:[],brows:[]};
   face.eyes.push({g:eg,iris:ir});
   const b=grp(headC,[.075*sx,.072,.18]);b.rotation.y=.36*sx;add(b,Box(.088,.017,.014),mats.brow);face.brows.push(b);
 });
-const mouthG=grp(headC,[0,-.1,.172]);
+const mouthG=grp(headC,[0,-.1,.186]);
 const smileG=grp(mouthG);
 add(smileG,Tor(.035,.0055,6,20,1.9),mats.line,[0,0,0],[0,0,-PI/2-.95]);
 face.inner=add(mouthG,Sph(.032,16,12),mats.mouth,[0,-.012,-.004],[0,0,0],[1.1,.3,.35]);
@@ -278,8 +296,9 @@ const hairG=grp(headC);const spikes=[];
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const coneGeo=new THREE.ConeGeometry(1,1,32,14);coneGeo.translate(0,.5,0);
 const UPV=new V3(0,1,0);
-const quat=v=>new THREE.Quaternion().setFromUnitVectors(UPV,v.clone().normalize());
-function spike(p,db,ds,w,lb,ls){const g=grp(hairG,p.toArray());const m=add(g,coneGeo,mats.hair);g.userData={qB:quat(db),qS:quat(ds),w,lb,ls,m,ph:rnd()*6};spikes.push(g)}
+function orient(dir,hint){const y=dir.clone().normalize(),z=hint.clone().normalize();z.sub(y.clone().multiplyScalar(z.dot(y)));if(z.lengthSq()<1e-4)z.set(0,0,1);z.normalize().negate();const x=new V3().crossVectors(y,z);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
+function lockGeo(b){const g=coneGeo.clone(),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i)*.6,tw=y*.6;p.setXYZ(i,x*Math.cos(tw)-z*Math.sin(tw),y,x*Math.sin(tw)+z*Math.cos(tw)-b*y*y)}g.computeVertexNormals();return g}
+function spike(p,db,ds,w,lb,ls,hint){const g=grp(hairG,p.toArray());const m=add(g,lockGeo(.28*ls/w),mats.hair);g.userData={qB:orient(db,hint||new V3(db.x*.4,-.35,-1)),qS:orient(ds,hint||new V3(ds.x*.4,-.2,-1)),w,lb,ls,m,ph:rnd()*6};spikes.push(g)}
 for(let i=0;i<48;i++){
   const az=rnd()*PI*2,el=.15+rnd()*1.35;
   const d=new V3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
@@ -292,8 +311,8 @@ for(let i=0;i<10;i++){
   const d=new V3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
   spike(d.clone().multiplyScalar(.16),new V3(d.x*.5,-1,-.45),new V3(d.x*.7,-1,-.8),.075+rnd()*.03,.22+rnd()*.1,.6+rnd()*.35);
 }
-[[-.1,0],[-.05,0],[0,1],[.05,0],[.1,0]].forEach(([x,c])=>spike(new V3(x,.15,.13),new V3(x*2.5,-.45,.85),c?new V3(.1,-.7,.65):new V3(x*3,.6,.75),.045,.13,c?.2:.19));
-[1,-1].forEach(sx=>spike(new V3(.16*sx,.06,.06),new V3(.35*sx,-1,.25),new V3(.4*sx,-1,.2),.05,.16,.21));
+[[-.1,0],[-.05,0],[0,1],[.05,0],[.1,0]].forEach(([x,c])=>spike(new V3(x,.15,.13),new V3(x*2.5,-.45,.85),c?new V3(.1,-.7,.65):new V3(x*3,.6,.75),.045,.13,c?.2:.19,c?new V3(0,-.3,1):undefined));
+[1,-1].forEach(sx=>spike(new V3(.16*sx,.06,.06),new V3(.35*sx,-1,.25),new V3(.4*sx,-1,.2),.05,.16,.21,new V3(0,0,1)));
 
 /* ---------- braços (o direito é o esquerdo espelhado) ---------- */
 function buildArm(isRight){
@@ -301,9 +320,13 @@ function buildArm(isRight){
   const sh=grp(holder,[.29,.33,0]);sh.rotation.order='YXZ';
   add(sh,Sph(.095),mats.skin,[0,0,0],[0,0,0],[1.1,1,1]);
   add(sh,Cap(.075,.2),mats.skin,[.2,0,0],[0,0,PI/2]);
+  add(sh,Sph(.07,24,18),mats.skin,[.07,.02,0],[0,0,-.25],[1.5,1.1,1.25]);   /* deltoide */
+  add(sh,Sph(.06,24,18),mats.skin,[.21,.005,.035],[0,0,0],[1.9,1,1.05]);    /* bíceps */
+  add(sh,Sph(.06,24,18),mats.skin,[.2,.01,-.03],[0,0,0],[2.1,1.05,.95]);    /* tríceps */
   const el=grp(sh,[.39,0,0]);
   add(el,Sph(.066),mats.skin);
   add(el,Cap(.063,.2),mats.skin,[.16,0,0],[0,0,PI/2]);
+  add(el,Sph(.055,24,18),mats.skin,[.07,.012,.01],[0,0,0],[1.6,1.05,1.15]); /* antebraço */
   add(el,Cyl(.075,.068,.2,18),mats.leather,[.21,0,0],[0,0,PI/2]);
   [.14,.2,.26].forEach(x=>add(el,Tor(.076,.011,6,20),mats.rope,[x,0,0],[0,PI/2,0]));
   add(el,Tor(.071,.008,6,20),mats.gold,[.31,0,0],[0,PI/2,0]);
@@ -330,7 +353,8 @@ function buildLeg(isRight){
   const holder=grp(body);if(isRight)holder.scale.x=-1;
   const hip=grp(holder,[.11,-.05,0]);hip.rotation.order='XZY';
   add(hip,Sph(.11),mats.gi,[0,-.02,0]);
-  add(hip,Cap(.11,.26),mats.gi,[0,-.23,0],[0,0,0],[1,1,1.05]);
+  add(hip,new THREE.LatheGeometry(new THREE.SplineCurve([[0,.02],[.1,0],[.118,-.08],[.128,-.2],[.124,-.32],[.105,-.41],[.085,-.47],[0,-.48]].map(([r,y])=>new THREE.Vector2(r,y))).getPoints(60),dq(32)),mats.gi,[0,-.02,0],[0,0,0],[1,1,1.05]);
+  [[-.2,.1,.129],[-.3,-.12,.125],[-.37,.08,.113],[-.43,-.06,.097]].forEach(([y,t,r])=>add(hip,Tor(r,.007,6,40),mats.fold,[0,y,0],[PI/2+t,0,t*.5],[1,1.05,1]));
   [0,1,2].forEach(i=>{add(hip,Box(.035,.075,.15),mats.gi,[.135,-.09-i*.08,0],[0,0,.12]);add(hip,Box(.039,.012,.155),mats.gold,[.135,-.052-i*.08,0],[0,0,.12])});
   const kn=grp(hip,[0,-.46,0]);
   add(kn,Sph(.085),mats.gi);
@@ -575,7 +599,7 @@ function update(dt){
   cA.set(colors.hairBase);cB.set(colors.hairSsj);mats.hair.color.lerpColors(cA,cB,k);mats.hair.emissive.copy(cB).multiplyScalar(.3*k);
   cB.set(colors.browSsj);mats.brow.color.lerpColors(cA,cB,k);mats.brow.emissive.copy(cB).multiplyScalar(.2*k);
   cA.set(colors.eyeBase);cB.set(colors.eyeSsj);mats.iris.color.lerpColors(cA,cB,k);mats.iris.emissive.copy(cB).multiplyScalar(.25*k);
-  spikes.forEach(g=>{const u=g.userData;g.quaternion.slerpQuaternions(u.qB,u.qS,k);const L=lerp(u.lb,u.ls,k)*(1+Math.sin(T*18+u.ph)*.025*k);u.m.scale.set(u.w*(1+k*.15),L,u.w*.85)});
+  spikes.forEach(g=>{const u=g.userData;g.quaternion.slerpQuaternions(u.qB,u.qS,k);const L=lerp(u.lb,u.ls,k)*(1+Math.sin(T*18+u.ph)*.025*k);u.m.scale.set(u.w*(1+k*.15),L,u.w)});
 
   /* aura */
   const charging=state.anim==='charge'||state.anim==='blast'||state.trans>=0;
