@@ -1,4 +1,4 @@
-// "A história da escada" — ~35 s, bonecos em 3D. Mesma cadeia de acabamento do Santos Dumont.
+// "A história da escada" — ~61 s, 8 cenas, bonecos em 3D. Mesma cadeia de acabamento do Santos Dumont.
 // Mesma cadeia de acabamento da Torre de Pisa: contorno -> lente (pré + principal) -> [bloom, tone map NEUTRAL, cor].
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";

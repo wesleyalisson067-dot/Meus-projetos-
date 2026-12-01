@@ -9,7 +9,25 @@ from scipy import signal, ndimage
 import sfx_gen as G
 import instruments as I
 
-FPS, TOTAL = 30, 1060
+FPS, TOTAL = 30, 1840
+# tempos novos (narração de 60 s) e rt(): leva um instante da primeira versão (35 s) pro tempo novo — igual a scene.ts
+T0 = dict(telhado=0.88, mas1=1.41, cai=1.85, hospital=2.56, calma=3.29, construir=4.36, escada1=6.52, tudo=6.96, alcancar=8.67, altos=9.45,
+  arvores=9.93, abrigos=10.36, primeira=10.88, troncos=12.15, inclinados=12.89, mas3=13.52, instaveis=14.04, dificeis=14.59, entao=15.53,
+  entalhes=16.84, apoios=18.01, pes=18.6, mas4=18.96, irregulares=19.65, desconf=20.32, solucao=21.13, duas=22.03, pequenas=23.28, madeira=23.99,
+  agora=24.35, verdade=25.52, mas5=26.09, escorregar=26.81, tombar=27.32, com=27.89, escadas=28.73, metal=30.17, pedra=31.47, concreto=31.73,
+  mas6=32.25, seguranca=33.47, praticidade=34.08)
+T = dict(telhado=1.1, mas1=1.733, cai=2.3, hospital=3.267, calma=4.35, construir=5.617, escada1=8.25, tudo=8.833, alcancar=10.9, altos=11.9,
+  arvores=12.5, abrigos=13.033, primeira=13.717, troncos=15.317, inclinados=16.183, mas3=17.2, instaveis=17.817, dificeis=18.517, entao=19.9,
+  entalhes=21.6, apoios=23.067, pes=23.633, mas4=24.15, irregulares=25.05, desconf=25.85, solucao=27.1, duas=28.233, pequenas=29.633, madeira=30.5,
+  agora=31.25, verdade=32.717, mas5=33.6, escorregar=34.4, tombar=35.1, com=35.617, escadas=36.65, metal=38.417, pedra=40.1, concreto=40.433,
+  mas6=41.183, seguranca=42.783, praticidade=43.45, assim=44.5, dobraveis=45.7, extensiveis=46.467, modernas=47.867, degraus=48.4,
+  corrimaos=49.733, superficies=50.4, efoi=52.017, humanidade=56.45, parabens=57.383, voce2=58.217, escada2=59.45)
+ANC = sorted([(0.0, 0.0), (35.3, 44.43)] + [(T0[k], T[k]) for k in T0])
+def rt(x):
+    for (a0, a1), (b0, b1) in zip(ANC, ANC[1:]):
+        if x <= b0: return a1 + (x - a0) * (b1 - a1) / (b0 - a0)
+    (a0, a1), (b0, b1) = ANC[-2], ANC[-1]
+    return a1 + (x - a0) * (b1 - a1) / (b0 - a0)
 DUR = TOTAL / FPS
 N = ns(DUR)
 r = rng(7)
@@ -57,68 +75,97 @@ def put(x, t, g=1.0, p=0.0):
     place(fx, pan(x, p) if x.ndim == 1 else x, t, g)
 
 # cena 1: caixotes rangendo, "uoa", queda
-put(G.creak(1.2, r, 120, 190), 0.2, 0.5, 0.2)
-put(G.whoa(r, 140, 0.45), 1.45, 0.8, 0.1)
-put(G.push_thump(r), 1.85, 1.2, 0.1)
-put(G.hammer_hit(r, 0.5), 1.88, 0.5, 0.3)
-put(G.oof(r, "oof", 135), 1.9, 0.9, 0.1)
+put(G.creak(1.2, r, 120, 190), 0.3, 0.5, 0.2)
+put(G.whoa(r, 140, 0.45), T['mas1'] + 0.04, 0.8, 0.1)
+put(G.push_thump(r), T['cai'], 1.2, 0.1)
+put(G.hammer_hit(r, 0.5), T['cai'] + 0.03, 0.5, 0.3)
+put(G.oof(r, "oof", 135), T['cai'] + 0.05, 0.9, 0.1)
 # transições (flash): whoosh
-for t in (2.03, 6.85, 27.8):
-    put(G.whoosh(0.4, r, 0.25), t, 0.55)
+for f in (87, 263, 1068, 1333):
+    put(G.whoosh(0.4, r, 0.25), f / FPS - 0.07, 0.55)
 # cena 2: a escada aparece com um pop + brilho
-put(G.clink(r, 1800, 0.15, 1.2), 6.46, 0.7, -0.3)
+put(G.clink(r, 1800, 0.15, 1.2), T['escada1'] - 0.06, 0.7, -0.3)
 for i, m in enumerate([84, 88, 91, 96]):
-    put(I.glock(I.m2f(m), 0.4, r, 0.9), 6.46 + i * 0.05, 0.6, -0.2)
-# pré-história: passarinhos e brisa de fundo
+    put(I.glock(I.m2f(m), 0.4, r, 0.9), T['escada1'] - 0.06 + i * 0.05, 0.6, -0.2)
+# ambiente: passarinhos e brisa (pré-história), menos na tarde e no dia moderno
 amb = np.zeros((2, N))
-seg = (6.95, 27.89)
-place(amb, widen(G.bird_chirps(seg[1] - seg[0], r, 0.5), r), seg[0], 0.25)
-place(amb, G.breeze(seg[1] - seg[0], r, 0.6), seg[0], 0.35)
-place(amb, widen(G.bird_chirps(DUR - 27.89, r, 0.35), r), 27.89, 0.18)
-for a, b in [seg, (27.89, DUR)]:
-    i, j = ns(a), ns(b); ramp_n = ns(0.25)
-    amb[:, i:i + ramp_n] *= np.linspace(0, 1, ramp_n)[None, :]
-    amb[:, j - ramp_n:j] *= np.linspace(1, 0, ramp_n)[None, :]
+segs = [((263 / FPS, 1068 / FPS), 0.25, 0.35, 0.5), ((1068 / FPS, 1333 / FPS), 0.18, 0.0, 0.35), ((1333 / FPS, DUR), 0.2, 0.2, 0.45)]
+for (a0, b0), gb, gw, dens in segs:
+    seg = np.zeros((2, N))
+    place(seg, widen(G.bird_chirps(b0 - a0, r, dens), r), a0, gb)
+    if gw: place(seg, G.breeze(b0 - a0, r, 0.6), a0, gw)
+    i, j = ns(a0), min(N, ns(b0)); ramp_n = ns(0.25)
+    seg[:, i:i + ramp_n] *= np.linspace(0, 1, ramp_n)[None, :]
+    seg[:, j - ramp_n:j] *= np.linspace(1, 0, ramp_n)[None, :]
+    amb += seg
 fx += amb
 # cena 3: pulinhos
-for t in (8.90, 9.39):
+for t in (rt(8.90), rt(9.39)):
     put(G.stroll_step(r, 0.3), t, 0.7)
 # cena 4: arrasta o tronco, encosta, sobe, balança, cai
-put(G.creak(0.7, r, 70, 110, scale=1.6), 12.15, 0.45)
-put(G.push_thump(r), 12.89, 0.9)
-put(G.creak(0.6, r, 90, 150), 14.04, 0.6)
-put(G.whoa(r, 120, 0.4), 14.55, 0.8)
-put(G.push_thump(r), 14.89, 1.2)
-put(G.oof(r, "ugh", 115), 14.9, 0.9)
+put(G.creak(0.7, r, 70, 110, scale=1.6), T['troncos'], 0.45)
+put(G.push_thump(r), T['inclinados'], 0.9)
+put(G.creak(0.6, r, 90, 150), T['instaveis'], 0.6)
+put(G.whoa(r, 120, 0.4), T['instaveis'] + 0.5, 0.8)
+put(G.push_thump(r), T['instaveis'] + 0.85, 1.2)
+put(G.oof(r, "ugh", 115), T['instaveis'] + 0.86, 0.9)
 # cena 5: machadadas, tronco em pé, passos, escorregão, "ai"
 for t in (16.25, 16.62, 16.98, 17.3, 17.55, 17.8):
-    put(G.hammer_hit(r, 0.55), t, 0.75, 0.15)
-put(G.push_thump(r), 18.08, 0.8)
+    put(G.hammer_hit(r, 0.55), rt(t), 0.75, 0.15)
+put(G.push_thump(r), rt(17.85) + 0.2, 0.8)
 for k in range(4):
-    put(G.stroll_step(r, 0.2), 18.0 + k * 0.24, 0.6)
-put(G.creak(0.4, r, 140, 220), 19.6, 0.6)
-put(G.whoa(r, 125, 0.35), 19.62, 0.6)
-put(G.oof(r, "ow", 125), 20.25, 0.9)
+    put(G.stroll_step(r, 0.2), T['apoios'] + k * (T['mas4'] - T['apoios']) / 4, 0.6)
+put(G.creak(0.4, r, 140, 220), T['irregulares'] - 0.05, 0.6)
+put(G.whoa(r, 125, 0.35), T['irregulares'] - 0.03, 0.6)
+put(G.oof(r, "ow", 125), T['desconf'] - 0.07, 0.9)
 # cena 6: trilhos chegando, degraus aparecendo, subida, escorregada, tombo
-put(G.whoosh(0.5, r, 0.2, 500, 1800), 21.95, 0.45, -0.5)
-put(G.whoosh(0.5, r, 0.2, 500, 1800), 22.0, 0.45, 0.5)
+put(G.whoosh(0.5, r, 0.2, 500, 1800), T['duas'] - 0.08, 0.45, -0.5)
+put(G.whoosh(0.5, r, 0.2, 500, 1800), T['duas'] - 0.03, 0.45, 0.5)
 for i in range(6):
-    put(G.hammer_hit(r, 0.35), 23.28 + i * 0.13, 0.5, -0.2 + i * 0.08)
-    put(I.pluck(I.m2f(67 + [0, 2, 4, 5, 7, 9][i]), 0.35, r, 0.4, 0.7), 23.28 + i * 0.13, 0.5)
-put(G.creak(1.0, r, 100, 160), 24.4, 0.4)
+    put(G.hammer_hit(r, 0.35), T['pequenas'] + i * 0.13, 0.5, -0.2 + i * 0.08)
+    put(I.pluck(I.m2f(67 + [0, 2, 4, 5, 7, 9][i]), 0.35, r, 0.4, 0.7), T['pequenas'] + i * 0.13, 0.5)
+put(G.creak(1.0, r, 100, 160), T['agora'] + 0.05, 0.4)
 for i, m in enumerate([72, 76, 79, 84]):
-    put(I.glock(I.m2f(m), 0.35, r, 1.0), 25.48 + i * 0.06, 0.5)
-put(G.creak(0.65, r, 60, 40, scale=1.8, rough=0.3), 26.81, 0.6)
-put(G.whoa(r, 130, 0.5), 26.9, 0.8)
-put(G.wood_crack(r), 27.45, 0.7)
-put(G.oof(r, "oof", 120), 27.5, 0.9)
+    put(I.glock(I.m2f(m), 0.35, r, 1.0), T['verdade'] - 0.04 + i * 0.06, 0.5)
+put(G.creak(0.65, r, 60, 40, scale=1.8, rough=0.3), T['escorregar'], 0.6)
+put(G.whoa(r, 130, 0.5), T['escorregar'] + 0.09, 0.8)
+put(G.wood_crack(r), T['tombar'] + 0.13, 0.7)
+put(G.oof(r, "oof", 120), T['tombar'] + 0.18, 0.9)
 # cena 7: metal, pedra, concreto; a ideia
-put(G.clink(r, 1500, 0.25, 1.0), 30.13, 0.8, -0.2)
-put(G.clink(r, 2300, 0.2, 1.2), 30.17, 0.5, 0.2)
-put(G.push_thump(r), 31.43, 1.0, 0.2)
-put(G.push_thump(r), 31.7, 1.0, -0.2)
-put(G.whoosh(0.3, r, 0.15), 32.12, 0.4)
-put(I.triangle(0.5, r, 1.4), 33.42, 0.6)
+put(G.clink(r, 1500, 0.25, 1.0), T['metal'] - 0.04, 0.8, -0.2)
+put(G.clink(r, 2300, 0.2, 1.2), T['metal'], 0.5, 0.2)
+put(G.push_thump(r), T['pedra'] - 0.04, 1.0, 0.2)
+put(G.push_thump(r), T['concreto'] - 0.03, 1.0, -0.2)
+put(G.whoosh(0.3, r, 0.15), rt(32.2) - 0.08, 0.4)
+put(I.triangle(0.5, r, 1.4), T['seguranca'] - 0.05, 0.6)
+# cena 8: dobrável abre (pop + clack), extensível sobe (catraca), degraus, corrimão, antiderrapante
+put(G.clink(r, 1600, 0.15, 1.1), T['dobraveis'] - 0.08, 0.6, -0.3)
+put(G.clink(r, 900, 0.2, 0.9), T['dobraveis'] + 0.53, 0.8, -0.3)
+put(G.push_thump(r), T['dobraveis'] + 0.55, 0.6, -0.3)
+for i in range(7):
+    put(G.clink(r, 2600 + i * 120, 0.06, 1.4), T['extensiveis'] + 0.1 + i * 0.1, 0.4, 0.35)
+put(G.whoosh(0.35, r, 0.15), T['modernas'] - 0.6, 0.4)
+for i in range(4):
+    put(G.clink(r, 1400, 0.12, 1.0), T['degraus'] - 0.05 + i * 0.24, 0.55)
+    put(I.pluck(I.m2f(72 + [0, 4, 7, 12][i]), 0.3, r, 0.4, 0.7), T['degraus'] - 0.05 + i * 0.24, 0.45)
+put(G.clink(r, 1100, 0.25, 0.8), T['corrimaos'] - 0.06, 0.7)
+for i, m in enumerate([84, 88, 91, 96, 100]):
+    put(I.glock(I.m2f(m), 0.35, r, 0.9), T['superficies'] + 0.05 + i * 0.1, 0.5, 0.1)
+# cena 9: subida segura (passos nos degraus), pulinho pro telhado, parabéns (confete + aplausos), escada!
+for k in range(6):
+    put(G.stroll_step(r, 0.25), 52.1 + (k + 0.6) * 0.4, 0.55, 0.3)
+    put(G.clink(r, 1700, 0.05, 1.3), 52.1 + (k + 0.6) * 0.4, 0.2, 0.3)
+put(G.stroll_step(r, 0.35), 55.1, 0.8, 0.2)
+for t0 in (T['parabens'] - 0.06, T['escada2'] - 0.06):
+    put(G.whoosh(0.3, r, 0.2, 800, 3000), t0 - 0.05, 0.4)
+    for i in range(30):
+        put(G.clink(r, 2000 + (i * 397) % 2500, 0.03, 1.6), t0 + 0.02 + i * 0.035, 0.12, ((i * 37) % 11) / 5.5 - 1)
+# aplausos: muitas palmas curtas
+for i in range(80):
+    tt = T['parabens'] + (i * 0.6180339 % 1) * 3.6
+    put(G.stroll_step(r, 0.12), tt, 0.35 * (1 - (tt - T['parabens']) / 4.2), ((i * 53) % 11) / 5.5 - 1)
+for i, m in enumerate([72, 76, 79, 84, 88]):
+    put(I.glock(I.m2f(m), 0.5, r, 1.0), T['escada2'] + i * 0.07, 0.6)
 
 def limiter(x, ceil_db=-1.2, look=0.003, rel=0.08):
     """4x-oversampled peak detection, look-ahead min filter, release one-pole, centred smoothing -> gain curve"""

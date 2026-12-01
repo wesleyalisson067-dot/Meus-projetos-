@@ -1,17 +1,32 @@
-// "A história da escada" — short de ~35 s, bonecos em 3D (01/12/2026).
+// "A história da escada" — short de ~61 s, 8 cenas, bonecos em 3D (01/12/2026).
 // Partiu de templates/dumont3d. Quatro lugares num mundo só: a casa do Zé (origem), o hospital (x + 300),
 // a pré-história (x + 1000, árvore e tronco) e a cabana (x + 1020, escada de madeira).
-// Os tempos das palavras saem de voz/words.json (narração ElevenLabs, pausas cortadas, 1,5x).
+// Os tempos das palavras saem de voz/words.json (narração ElevenLabs, pausas cortadas, 1,2x).
 import * as THREE from "three";
 import { Char, toon, Pose } from "../dumont3d/chars";
 import { NOINK } from "../pisa/ink";
 
 export const FPS = 30;
-export const TOTAL = 1060; // 35,3 s (voz termina em 34,75 s)
+export const TOTAL = 1840; // 61,3 s (voz termina em 60,05 s)
 export const warpF = (f: number) => f; // a coreografia já foi feita no tempo desta narração
 
-// palavras (s) — de voz/words.json
+// palavras (s) — de voz/words.json (narração das 8 cenas, pausas cortadas, 1,2x)
 export const T = {
+  telhado: 1.1, mas1: 1.733, cai: 2.3, hospital: 3.267, calma: 4.35, construir: 5.617, escada1: 8.25,
+  tudo: 8.833, alcancar: 10.9, altos: 11.9, arvores: 12.5, abrigos: 13.033,
+  primeira: 13.717, troncos: 15.317, inclinados: 16.183, mas3: 17.2, instaveis: 17.817, dificeis: 18.517,
+  entao: 19.9, entalhes: 21.6, apoios: 23.067, pes: 23.633, mas4: 24.15, irregulares: 25.05, desconf: 25.85,
+  solucao: 27.1, duas: 28.233, pequenas: 29.633, madeira: 30.5, agora: 31.25, verdade: 32.717, mas5: 33.6,
+  escorregar: 34.4, tombar: 35.1,
+  com: 35.617, escadas: 36.65, metal: 38.417, pedra: 40.1, concreto: 40.433, mas6: 41.183, seguranca: 42.783, praticidade: 43.45,
+  assim: 44.5, dobraveis: 45.7, extensiveis: 46.467, modernas: 47.867, degraus: 48.4, padronizados: 48.733, corrimaos: 49.733,
+  superficies: 50.4, antiderrap: 51.067,
+  efoi: 52.017, simples: 53.05, necessidade: 53.317, transformou: 54.383, invencoes: 55.117, uteis: 56.117, humanidade: 56.45,
+  parabens: 57.383, voce2: 58.217, construir2: 58.983, escada2: 59.45,
+};
+// tempos da primeira versão (narração de 35 s): a coreografia das cenas 1-7 foi feita nesses tempos;
+// rt() leva um instante antigo pro instante correspondente da narração nova (linear entre as palavras-chave)
+const T0: Partial<Record<keyof typeof T, number>> = {
   telhado: 0.88, mas1: 1.41, cai: 1.85, hospital: 2.56, calma: 3.29, construir: 4.36, escada1: 6.52,
   tudo: 6.96, alcancar: 8.67, altos: 9.45, arvores: 9.93, abrigos: 10.36,
   primeira: 10.88, troncos: 12.15, inclinados: 12.89, mas3: 13.52, instaveis: 14.04, dificeis: 14.59,
@@ -20,19 +35,28 @@ export const T = {
   escorregar: 26.81, tombar: 27.32,
   com: 27.89, escadas: 28.73, metal: 30.17, pedra: 31.47, concreto: 31.73, mas6: 32.25, seguranca: 33.47, praticidade: 34.08,
 };
+const ANC: [number, number][] = ([[0, 0]] as [number, number][]).concat(Object.entries(T0).map(([k, v]) => [v as number, T[k as keyof typeof T]] as [number, number]), [[35.3, 44.43]]).sort((a, b) => a[0] - b[0]);
+export const rt = (x: number) => {
+  let i = 0;
+  while (i < ANC.length - 2 && x > ANC[i + 1][0]) i++;
+  const [a0, a1] = ANC[i], [b0, b1] = ANC[i + 1];
+  return a1 + ((x - a0) * (b1 - a1)) / (b0 - a0);
+};
 export type Light = "day" | "golden";
 export type Shot = { id: number; a: number; b: number; light: Light };
 export const SHOTS: Shot[] = [
-  { id: 1, a: 0, b: 63, light: "day" },      // tenta subir no telhado e cai
-  { id: 2, a: 63, b: 208, light: "day" },    // hospital; a escada aparece
-  { id: 3, a: 208, b: 326, light: "day" },   // pré-história: lugares altos
-  { id: 4, a: 326, b: 466, light: "day" },   // tronco inclinado, instável
-  { id: 5, a: 466, b: 634, light: "day" },   // entalhes no tronco
-  { id: 6, a: 634, b: 836, light: "day" },   // escada de madeira; escorrega e tomba
-  { id: 7, a: 836, b: TOTAL + 999, light: "golden" }, // metal, pedra, concreto; e agora?
+  { id: 1, a: 0, b: 87, light: "day" },        // tenta subir no telhado e cai
+  { id: 2, a: 87, b: 263, light: "day" },      // hospital; a escada aparece
+  { id: 3, a: 263, b: 410, light: "day" },     // pré-história: lugares altos
+  { id: 4, a: 410, b: 596, light: "day" },     // tronco inclinado, instável
+  { id: 5, a: 596, b: 812, light: "day" },     // entalhes no tronco
+  { id: 6, a: 812, b: 1068, light: "day" },    // escada de madeira; escorrega e tomba
+  { id: 7, a: 1068, b: 1333, light: "golden" }, // metal, pedra, concreto; e agora?
+  { id: 8, a: 1333, b: 1558, light: "day" },   // dobrável, extensível, moderna (degraus, corrimão, antiderrapante)
+  { id: 9, a: 1558, b: TOTAL + 999, light: "day" }, // o Zé sobe no telhado com segurança; parabéns!
 ];
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
-export const FLASHES = [63, 208, 836];
+export const FLASHES = [87, 263, 1068, 1333];
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const sm = (x: number) => { const u = clamp01(x); return u * u * u * (u * (6 * u - 15) + 10); };
@@ -109,6 +133,72 @@ const stepLadder = (col = "#c9d0d8") => {
   }
   g.add(mesh(box(0.58, 0.08, 0.3), toon("#e0663b"), V(0, 1.98, 0), { cast: true }));
   return g;
+};
+/** escada dobrável: as duas pernas giram no topo (pivô em y = 1.95); open = 0 fechada, 1 aberta */
+const foldLadder = (col = "#d7dce2") => {
+  const g = new THREE.Group(), top = new THREE.Group(); top.position.y = 1.95; g.add(top);
+  const m = toon(col), feet = toon("#2a2f3a");
+  const front = new THREE.Group(), rear = new THREE.Group(); top.add(front, rear);
+  for (const s of [-1, 1]) {
+    front.add(stick(V(0.24 * s, 0, 0.02), V(0.32 * s, -1.95, 0.42), 0.04, m));
+    front.add(mesh(box(0.1, 0.05, 0.12), feet, V(0.32 * s, -1.925, 0.42)));
+    rear.add(stick(V(0.24 * s, 0, -0.02), V(0.32 * s, -1.95, -0.5), 0.035, m));
+    rear.add(mesh(box(0.1, 0.05, 0.12), feet, V(0.32 * s, -1.925, -0.5)));
+  }
+  for (let i = 0; i < 4; i++) {
+    const y = 0.45 + i * 0.42, z = 0.42 - (0.4 * y) / 1.95;
+    front.add(mesh(box(0.56 - i * 0.03, 0.05, 0.16), m, V(0, y - 1.95, z), { cast: true }));
+  }
+  top.add(mesh(box(0.58, 0.08, 0.3), toon("#2f8fd8"), V(0, 0.03, 0), { cast: true }));
+  const setOpen = (k: number) => { front.rotation.x = (1 - k) * 0.202; rear.rotation.x = -(1 - k) * 0.26; };
+  setOpen(1);
+  return { g, setOpen };
+};
+/** escada moderna de plataforma: degraus iguais, corrimãos e faixas antiderrapantes (cada parte aparece numa palavra) */
+const modernLadder = () => {
+  const g = new THREE.Group();
+  const rail = toon("#e8742c"), alu = toon("#cfd5dc"), dark = toon("#2a2f3a");
+  const frame = new THREE.Group(); g.add(frame);
+  for (const s of [-1, 1]) {
+    frame.add(stick(V(0.36 * s, 0, 0.55), V(0.3 * s, 2.0, 0.0), 0.045, rail));
+    frame.add(stick(V(0.36 * s, 0, -0.6), V(0.3 * s, 2.0, -0.05), 0.04, rail));
+    frame.add(mesh(box(0.12, 0.06, 0.14), dark, V(0.36 * s, 0.03, 0.55)));
+    frame.add(mesh(box(0.12, 0.06, 0.14), dark, V(0.36 * s, 0.03, -0.6)));
+  }
+  const steps: THREE.Group[] = [], grips: THREE.Mesh[] = [];
+  for (let i = 0; i < 4; i++) {
+    const y = 0.4 * (i + 1), z = 0.55 - (0.55 * y) / 2.0;
+    const st = new THREE.Group(); st.position.set(0, y, z);
+    st.add(mesh(box(0.6 - i * 0.02, 0.06, 0.22), alu, V(0, 0, 0), { cast: true }));
+    // faixa antiderrapante: preta com riscas amarelas
+    const tex = canvasTex(128, 32, (c) => { c.fillStyle = "#1d1f24"; c.fillRect(0, 0, 128, 32); c.fillStyle = "#ffd23a"; for (let k = -2; k < 12; k++) { c.beginPath(); c.moveTo(k * 14, 32); c.lineTo(k * 14 + 7, 32); c.lineTo(k * 14 + 19, 0); c.lineTo(k * 14 + 12, 0); c.fill(); } });
+    const gp = mesh(new THREE.PlaneGeometry(0.54 - i * 0.02, 0.15).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), V(0, 0.032, 0.01), { noink: true });
+    st.add(gp); grips.push(gp);
+    g.add(st); steps.push(st);
+  }
+  const platform = mesh(box(0.62, 0.07, 0.36), alu, V(0, 2.0, -0.02), { cast: true }); g.add(platform);
+  const tpTex = canvasTex(128, 64, (c) => { c.fillStyle = "#1d1f24"; c.fillRect(0, 0, 128, 64); c.fillStyle = "#ffd23a"; for (let k = -3; k < 12; k++) { c.beginPath(); c.moveTo(k * 14, 64); c.lineTo(k * 14 + 7, 64); c.lineTo(k * 14 + 30, 0); c.lineTo(k * 14 + 23, 0); c.fill(); } });
+  const tg = mesh(new THREE.PlaneGeometry(0.56, 0.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tpTex, toneMapped: false }), V(0, 2.04, -0.02), { noink: true }); g.add(tg); grips.push(tg);
+  // corrimãos: sobem do trilho da frente e fazem um arco atrás da plataforma
+  const rails = new THREE.Group();
+  for (const s of [-1, 1]) {
+    rails.add(stick(V(0.34 * s, 1.0, 0.28), V(0.3 * s, 2.85, -0.05), 0.035, rail));
+    rails.add(stick(V(0.3 * s, 2.85, -0.05), V(0.3 * s, 2.85, -0.25), 0.035, rail));
+    rails.add(stick(V(0.3 * s, 2.85, -0.25), V(0.3 * s, 2.0, -0.25), 0.035, rail));
+  }
+  rails.add(stick(V(-0.3, 2.85, -0.25), V(0.3, 2.85, -0.25), 0.035, rail));
+  g.add(rails);
+  return { g, frame, steps, grips, platform, rails };
+};
+/** escada extensível encostada na parede: pivô no pé; a parte de cima desliza (slide em m) */
+const extLadder = () => {
+  const g = new THREE.Group();
+  const low = straightLadder(2.4, 0.5, "#c9d0d8", 6), up = straightLadder(2.4, 0.42, "#e0663b", 6);
+  low.g.rotation.y = Math.PI / 2; up.g.rotation.y = Math.PI / 2;
+  const upG = new THREE.Group(); upG.add(up.g); upG.position.z = 0.08;
+  g.add(low.g, upG);
+  for (const s of [-1, 1]) g.add(mesh(box(0.12, 0.06, 0.16), toon("#2a2f3a"), V(0.25 * s, 0.03, 0)));
+  return { g, upG };
 };
 /** escada de degraus maciços (pedra ou concreto) com n degraus subindo em -z */
 const solidStairs = (n: number, cols: string[], rail?: string) => {
@@ -197,6 +287,9 @@ const LOG_L = 4.3, LOG_R = 0.17, LOG_X = PX - 0.1, LOG_Z = -3;
 const LEAN = Math.acos(1.9 / LOG_L); // ~64°
 // escada da cena 6: encosta na parede da cabana (x = WALL_X)
 const LAD_L = 3.6, WALL_X = CX + 1.75;
+// escada extensível das cenas 8-9: pé em (EXT_X, 0, EXT_Z), encostada na beira do telhado da casa do Zé
+const EXT_X = 3.4, EXT_Z = -1.2, EXT_LEAN = 0.252;
+const ROOF = V(3.2, 3.55, -2.65); // onde o Zé pisa no telhado
 
 // ------------------------------------------------------------------ o mundo
 export class EscadaWorld {
@@ -215,6 +308,10 @@ export class EscadaWorld {
   metal: THREE.Group; stone: THREE.Group; concrete: THREE.Group;
   fire: THREE.Mesh[] = [];
   fruits: THREE.Mesh[] = [];
+  fold: { g: THREE.Group; setOpen: (k: number) => void };
+  ext: { g: THREE.Group; upG: THREE.Group };
+  modern: THREE.Group; mod: ReturnType<typeof modernLadder>;
+  confetti: { m: THREE.Mesh; v: THREE.Vector3; w: THREE.Vector3; burst: number }[] = [];
 
   constructor() {
     const R = this.root;
@@ -250,6 +347,20 @@ export class EscadaWorld {
     this.metal = stepLadder(); this.metal.position.set(3.1, 0, -0.9); this.metal.rotation.y = 1.2; R.add(this.metal);
     this.stone = solidStairs(5, ["#a59a8a", "#8f8576", "#b8ad98"]); this.stone.position.set(1.0, 0, -1.0); this.stone.rotation.y = Math.PI / 2 + 0.25; R.add(this.stone);
     this.concrete = solidStairs(5, ["#c8c9c4"], "#3a404c"); this.concrete.position.set(-1.3, 0, -1.1); this.concrete.rotation.y = Math.PI / 2 + 0.2; R.add(this.concrete);
+    // cenas 8-9: dobrável, extensível (encostada na parede) e a moderna de plataforma
+    this.fold = foldLadder(); this.fold.g.position.set(-1.35, 0, 0.1); this.fold.g.rotation.y = 0.45; R.add(this.fold.g);
+    this.ext = extLadder(); this.ext.g.position.set(EXT_X, 0, EXT_Z); this.ext.g.rotation.x = -EXT_LEAN; R.add(this.ext.g);
+    this.mod = modernLadder(); this.modern = this.mod.g; this.modern.position.set(1.25, 0, -0.45); this.modern.rotation.y = 0.5; R.add(this.modern);
+    // confete (dois estouros: "Parabéns!" e "escada!")
+    const cc = ["#ff4f5e", "#ffd23a", "#3ec46d", "#3a8dff", "#ff8a2a", "#c45cff", "#ffffff"];
+    let sd = 11;
+    const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 260; i++) {
+      const m = mesh(new THREE.PlaneGeometry(0.07, 0.11), new THREE.MeshBasicMaterial({ color: cc[i % cc.length], side: THREE.DoubleSide, toneMapped: false }), V(0, 0, 0), { noink: true, recv: false });
+      const a = rnd() * Math.PI * 2, sp = 1.5 + rnd() * 3.2;
+      this.confetti.push({ m, v: V(Math.cos(a) * sp, 3.2 + rnd() * 4.2, Math.sin(a) * sp * 0.7 + 1.2), w: V(rnd() * 14 - 7, rnd() * 14 - 7, rnd() * 10 - 5), burst: i % 2 });
+      m.visible = false; R.add(m);
+    }
 
     // ============ HOSPITAL (x + 300) ============
     const tiles = canvasTex(256, 256, (g) => {
@@ -391,14 +502,18 @@ export class EscadaWorld {
 
     const Z = this.ze, N = this.nurse, C = this.cave, W = this.cavewoman;
     const pre = s.id >= 3 && s.id <= 6;
-    Z.root.visible = !pre && (s.id !== 7 || t >= 32.2); N.root.visible = s.id === 2;
-    C.root.visible = pre; W.root.visible = pre;
-    for (const ch of [Z, C, W]) { ch.root.rotation.set(0, 0, 0); ch.root.position.y = 0; }
+    Z.root.visible = !pre && (s.id !== 7 || t >= rt(32.2)); N.root.visible = s.id === 2 || (s.id === 9 && t >= T.parabens - 0.12);
+    C.root.visible = pre || (s.id === 9 && t >= T.parabens - 0.12); W.root.visible = pre;
+    for (const ch of [Z, C, W, N]) { ch.root.rotation.set(0, 0, 0); ch.root.position.y = 0; ch.root.scale.setScalar(1); }
     this.cast.visible = s.id === 2; this.bandage.visible = s.id === 2 || s.id === 7;
+    const late = s.id >= 8;
+    this.fold.g.visible = late; this.ext.g.visible = late; this.modern.visible = late;
+    this.cave.hold.visible = !late;
+    this.confetti.forEach((c) => (c.m.visible = false));
     this.crates.forEach((cr) => (cr.visible = s.id === 1));
     this.popLadder.visible = false;
     this.metal.visible = this.stone.visible = this.concrete.visible = false;
-    this.axe.visible = s.id === 5 && t < 17.85;
+    this.axe.visible = s.id === 5 && t < rt(17.85);
     this.log.g.visible = s.id === 4 || s.id === 5;
     this.wood.g.visible = s.id === 6;
     const flick = 1 + Math.sin(t * 23) * 0.12 + Math.sin(t * 37) * 0.08;
@@ -486,8 +601,8 @@ export class EscadaWorld {
       }
     } else if (s.id === 5) {
       // entalhes: machadadas no tronco deitado, aparecem os degraus; tronco em pé; sobe; escorrega num degrau torto
-      const hits = [16.25, 16.62, 16.98, 17.3, 17.55, 17.8];
-      const upT = clamp01((t - 17.85) / 0.25);
+      const hits = [16.25, 16.62, 16.98, 17.3, 17.55, 17.8].map(rt);
+      const upT = clamp01((t - rt(17.85)) / 0.25);
       const ang = lerp(0, LEAN, sm(upT));
       this.log.g.position.set(LOG_X, LOG_R * (1 - sm(upT)), LOG_Z);
       const slip = t >= T.irregulares - 0.05;
@@ -498,7 +613,7 @@ export class EscadaWorld {
         n.rotation.z = (i % 2 ? 0.25 : -0.2) * (i === 3 ? 2 : 1); // degraus tortos de propósito
         n.position.y = LOG_R * (0.9 + (i % 3) * 0.08);
       });
-      if (t < 17.95) {
+      if (t < rt(17.95)) {
         // ajoelhado ao lado do tronco, batendo com o machado
         const near = hits.reduce((a, h) => (t >= h - 0.22 && t < h + 0.14 ? h : a), -1);
         const sw = near < 0 ? 0 : t < near ? -sm((t - near + 0.22) / 0.22) : sm(1 - (t - near) / 0.14);
@@ -571,13 +686,100 @@ export class EscadaWorld {
       const ig = gest(T.seguranca - 0.05, 0.3);
       const looking = !thinking && !idea && t > T.com + 1.9;
       const lookAt = t < T.pedra ? -0.2 : t < T.concreto + 0.2 ? 0.4 : 0.8;
-      Z.pose({ t, face: idea ? "talk" : thinking ? "neutral" : looking ? (t > T.metal ? "grin" : "smile") : "smile", mouth: idea ? flap(T.seguranca - 0.05, 34.9) : 0, blink: blink(1),
+      Z.pose({ t, face: idea ? "talk" : thinking ? "neutral" : looking ? (t > T.metal ? "grin" : "smile") : "smile", mouth: idea ? flap(T.seguranca - 0.05, rt(34.9)) : 0, blink: blink(1),
         fwdR: thinking ? 2.1 : idea ? 0.4 + ig * 2.3 : 0, elbowR: thinking ? 2.3 : idea ? 0.3 : 0.25, fwdL: thinking ? 1.0 : 0, elbowL: thinking ? 1.6 : 0.25, armR: idea ? 0.25 : 0.18,
         tilt: thinking ? 0.18 + Math.sin(t * 3) * 0.03 : looking ? lookAt * 0.15 : 0, nod: thinking ? 0.08 : 0, hop: idea && t < T.seguranca + 0.3 ? Math.sin(((t - T.seguranca + 0.05) / 0.35) * Math.PI) * 0.06 : 0 });
       if (looking) Z.head.rotation.y = -1.0 + lookAt * 0.4; else Z.head.rotation.y = 0;
       pop(this.metal, T.metal - 0.06);
       pop(this.stone, T.pedra - 0.06);
       pop(this.concrete, T.concreto - 0.04);
+    }
+    else if (s.id === 8) {
+      // dobrável (abre num estalo), extensível (a parte de cima sobe) e a moderna (degraus, corrimão, antiderrapante)
+      const close = t >= 47.35;
+      pop(this.fold.g, T.dobraveis - 0.08, 0.3);
+      this.fold.setOpen(sm((t - T.dobraveis - 0.2) / 0.35));
+      this.ext.upG.position.y = lerp(0.12, 1.25, sm((t - T.extensiveis - 0.05) / 0.75));
+      const M = this.mod;
+      pop(M.frame, T.modernas - 0.5, 0.3); pop(M.platform, T.modernas - 0.4, 0.3);
+      M.steps.forEach((st, i) => pop(st, T.degraus - 0.05 + i * 0.24, 0.22));
+      pop(M.rails, T.corrimaos - 0.06, 0.35);
+      M.grips.forEach((gp, i) => { const k = clamp01((t - (T.superficies + 0.05 + i * 0.1)) / 0.12); gp.visible = k > 0; gp.scale.set(1, 1, Math.max(0.001, k)); });
+      if (t < T.modernas - 0.55) { M.frame.visible = false; M.platform.visible = false; }
+      if (!close) {
+        Z.root.position.set(0.25, 0, 0.95); Z.root.rotation.y = 0.35;
+        const pl = gest(T.dobraveis - 0.1, 0.3) * (t < T.extensiveis - 0.2 ? 1 : Math.max(0, 1 - (t - T.extensiveis + 0.2) / 0.25));
+        const pr = gest(T.extensiveis - 0.05, 0.3);
+        Z.pose({ t, face: t < T.dobraveis - 0.1 ? "smile" : "grin", blink: blink(1), armL: 0.2 + pl * 1.1, fwdL: pl * 0.7, elbowL: 0.25,
+          armR: 0.18 + pr * 0.7, fwdR: pr * 2.0, elbowR: 0.2, tilt: pl * 0.12 - pr * 0.1, nod: -pr * 0.15 });
+        Z.head.rotation.y = -pl * 0.5 + pr * 0.45;
+      } else {
+        // ao lado da moderna: apresenta, mostra o corrimão, faz joinha no antiderrapante
+        Z.root.position.set(0.4, 0, 0.35); Z.root.rotation.y = 0.75;
+        const pres = gest(T.modernas - 0.1, 0.3) * (t < T.corrimaos - 0.2 ? 1 : 0);
+        const hr = gest(T.corrimaos - 0.05, 0.3) * (t < T.superficies - 0.1 ? 1 : 0);
+        const ok = t >= T.superficies + 0.1;
+        const og = gest(T.superficies + 0.1, 0.3);
+        Z.pose({ t, face: ok ? "proud" : hr ? "grin" : "smile", blink: blink(1), armR: 0.18 + pres * 0.9, fwdR: ok ? og * 1.6 : pres * 0.9 + hr * 2.4, elbowR: ok ? 0.2 + og * 1.4 : 0.25,
+          armL: 0.18 + pres * 0.6, fwdL: pres * 0.6, elbowL: 0.25, tilt: ok ? 0.12 : 0, hop: ok && t < T.superficies + 0.45 ? Math.sin(((t - T.superficies - 0.1) / 0.35) * Math.PI) * 0.05 : 0 });
+        Z.head.rotation.y = ok ? 0.0 : -0.4;
+      }
+    } else if (s.id === 9) {
+      // o Zé sobe a extensível degrau por degrau, pisa no telhado, e comemora; a enfermeira e o homem das cavernas aplaudem
+      this.fold.setOpen(1); this.fold.g.scale.setScalar(1); this.ext.upG.position.y = 1.25;
+      const M = this.mod;
+      for (const o of [M.frame, M.platform, M.rails, ...M.steps]) { o.visible = true; o.scale.setScalar(1); }
+      M.grips.forEach((gp) => { gp.visible = true; gp.scale.set(1, 1, 1); });
+      const dir = V(0, Math.cos(EXT_LEAN), -Math.sin(EXT_LEAN)), nrm = V(0, Math.sin(EXT_LEAN), Math.cos(EXT_LEAN));
+      const base = V(EXT_X, 0, EXT_Z);
+      const t0 = 52.1, t1 = 54.5, nSteps = 6;
+      const k = clamp01((t - t0) / (t1 - t0)) * nSteps, ki = Math.min(nSteps - 1, Math.floor(k)), kf = k >= nSteps ? 1 : k - ki;
+      const sAlong = 0.42 + 0.36 * (ki + sm(kf * 1.5));
+      const hopT = (t - 54.6) / 0.5;
+      const cheer = t >= T.parabens - 0.05, point = t >= T.voce2 - 0.05 && t < T.escada2 - 0.1, fin = t >= T.escada2 - 0.08;
+      if (hopT < 0) {
+        Z.root.position.copy(base).addScaledVector(dir, sAlong).addScaledVector(nrm, 0.22);
+        Z.root.rotation.set(-EXT_LEAN * 0.7, Math.PI, 0);
+        const ph = kf;
+        const up = Math.sin(ph * Math.PI);
+        Z.pose({ t, face: t > 53.2 ? "proud" : "smile", blink: blink(1), fwdL: 2.7 + (ki % 2 ? up : -up) * 0.25, fwdR: 2.7 - (ki % 2 ? up : -up) * 0.25, elbowL: 0.5, elbowR: 0.5, lean: -0.05, nod: -0.25 });
+        Z.legL.root.rotation.x = ki % 2 ? -0.9 * up : -0.2; Z.legL.mid.rotation.x = ki % 2 ? 1.1 * up + 0.1 : 0.2;
+        Z.legR.root.rotation.x = ki % 2 ? -0.2 : -0.9 * up; Z.legR.mid.rotation.x = ki % 2 ? 0.2 : 1.1 * up + 0.1;
+      } else {
+        const p0 = base.clone().addScaledVector(dir, 0.42 + 0.36 * 6).addScaledVector(nrm, 0.22);
+        const u = sm(hopT);
+        Z.root.position.lerpVectors(p0, ROOF, u); Z.root.position.y += Math.sin(clamp01(hopT) * Math.PI) * 0.35;
+        const turn = sm((t - 55.05) / 0.45);
+        Z.root.rotation.set(0, lerp(Math.PI, 0.45, turn), 0);
+        const landed = hopT >= 1, bt = t - 55.1;
+        const hips = !cheer && t > 55.5;
+        const cg = gest(T.parabens - 0.05, 0.3), eg = gest(T.escada2 - 0.08, 0.3), pg = gest(T.voce2 - 0.05, 0.3);
+        Z.pose({ t, face: cheer ? (point ? "talk" : fin ? "laugh" : "cheer") : landed ? "proud" : "shock", mouth: point ? Math.abs(Math.sin(t * 15)) : 0, blink: blink(1),
+          armL: hips ? 0.6 : cheer && !point ? 0.25 + (fin ? eg : cg) * 2.3 : landed ? 0.3 : 1.0, armR: hips ? 0.6 : point ? 0.2 : cheer ? 0.25 + (fin ? eg : cg) * 2.3 : landed ? 0.3 : 1.0,
+          elbowL: hips ? 1.9 : 0.25, elbowR: hips ? 1.9 : point ? 0.1 : 0.25, fwdL: hips ? -0.2 : point ? 0.2 : 0, fwdR: hips ? -0.2 : point ? 0.3 + pg * 1.2 : 0,
+          squash: landed && bt < 0.3 ? 0.12 * (1 - bt / 0.3) : 0, hop: (cheer && !point && t < T.parabens + 0.9) || (fin && t < T.escada2 + 1.0) ? Math.max(0, Math.sin((t - (fin ? T.escada2 : T.parabens)) * 9)) * 0.06 : 0,
+          tilt: hips ? Math.sin(t * 2) * 0.06 : 0, lean: hips ? 0.05 : 0 });
+      }
+      // a plateia lá embaixo
+      const clap = (ch: Char, x: number, z: number, ry: number, ph: number) => {
+        ch.root.position.set(x, 0, z); ch.root.rotation.y = ry;
+        const k2 = backOut((t - T.parabens + 0.12) / 0.3); ch.root.scale.setScalar(Math.max(0.001, k2));
+        const c2 = Math.abs(Math.sin(t * 11 + ph));
+        ch.pose({ t, face: "laugh", blink: blink(5), fwdL: 1.3, fwdR: 1.3, elbowL: 0.7, elbowR: 0.7, armL: -0.25 + c2 * 0.45, armR: -0.25 + c2 * 0.45, nod: -0.25, hop: Math.max(0, Math.sin(t * 5.5 + ph)) * 0.04, lean: 0.12 });
+      };
+      if (N.root.visible) clap(N, 3.0, 2.4, 0.4, 0);
+      if (C.root.visible) clap(C, 5.1, 0.9, -0.15, 1.3);
+      // confete
+      this.confetti.forEach((c) => {
+        const tb = c.burst ? T.escada2 - 0.05 : T.parabens - 0.05, a = t - tb;
+        if (a < 0 || a > 3.6) return;
+        const o = c.burst ? V(3.2, 4.3, -2.2) : V(3.2, 4.6, -2.4);
+        const kd = 2.2, e = (1 - Math.exp(-kd * a)) / kd;
+        c.m.visible = true;
+        c.m.position.set(o.x + c.v.x * e, o.y + c.v.y * e - 1.6 * a - 0.9 * a * a * 0.2, o.z + c.v.z * e);
+        c.m.position.x += Math.sin(a * 4 + c.w.x) * 0.08;
+        c.m.rotation.set(c.w.x * a, c.w.y * a, c.w.z * a);
+      });
     }
     if (s.id !== 7) Z.head.rotation.y = 0;
     return focus;
@@ -587,7 +789,8 @@ export class EscadaWorld {
 // ------------------------------------------------------------------ câmera
 type Cam = { pos: THREE.Vector3; look: THREE.Vector3; fov: number; roll: number };
 type Key = { t: number; pos: [number, number, number]; look: [number, number, number]; fov: number; roll?: number };
-const KEYS: Record<number, Key[]> = {
+// cenas 1-7: chaves no tempo da primeira versão (convertidas com rt logo abaixo)
+const KEYS_OLD: Record<number, Key[]> = {
   1: [
     { t: 0.0, pos: [5.0, 2.1, 3.4], look: [1.4, 2.2, -2.0], fov: 46 },
     { t: 1.4, pos: [4.4, 2.0, 2.7], look: [1.5, 2.1, -1.9], fov: 42 },
@@ -633,9 +836,36 @@ const KEYS: Record<number, Key[]> = {
     { t: 35.4, pos: [6.5, 1.58, 2.7], look: [4.3, 1.4, 1.8], fov: 36, roll: 0.03 },
   ],
 };
+const KEYS: Record<number, Key[]> = {
+  ...Object.fromEntries(Object.entries(KEYS_OLD).map(([id, ks]) => [id, ks.map((k) => ({ ...k, t: rt(k.t) }))])),
+  8: [
+    // plano aberto: o Zé apresenta a dobrável (esquerda) e a extensível (direita, na parede)
+    { t: 44.43, pos: [2.6, 1.7, 7.6], look: [-0.5, 1.15, 0.3], fov: 46 },
+    { t: 45.6, pos: [2.3, 1.65, 7.0], look: [-0.6, 1.1, 0.3], fov: 45 },
+    { t: 46.2, pos: [2.4, 1.65, 6.9], look: [-0.5, 1.1, 0.3], fov: 45 },
+    { t: 46.75, pos: [4.6, 1.9, 6.6], look: [3.1, 1.9, -1.4], fov: 48 },
+    { t: 47.3, pos: [4.7, 2.0, 6.3], look: [3.1, 2.1, -1.5], fov: 46 },
+    // escada moderna: degraus, corrimão, antiderrapante
+    { t: 47.35, pos: [4.4, 1.75, 5.6], look: [0.95, 1.2, -0.15], fov: 40 },
+    { t: 49.6, pos: [4.1, 1.8, 5.1], look: [0.95, 1.35, -0.2], fov: 39 },
+    { t: 50.35, pos: [3.95, 1.65, 4.6], look: [0.95, 1.0, -0.2], fov: 38 },
+    { t: 52.0, pos: [3.8, 1.6, 4.4], look: [0.9, 1.0, -0.2], fov: 36, roll: 0.03 },
+  ],
+  9: [
+    // o Zé sobe a extensível com segurança e pisa no telhado
+    { t: 51.93, pos: [6.4, 1.35, 2.6], look: [3.4, 1.5, -1.4], fov: 46 },
+    { t: 54.5, pos: [6.6, 3.1, 2.4], look: [3.3, 3.3, -1.9], fov: 44 },
+    { t: 55.6, pos: [6.1, 3.6, 1.7], look: [3.1, 4.1, -2.6], fov: 40 },
+    { t: 56.35, pos: [5.9, 3.65, 1.5], look: [3.1, 4.15, -2.6], fov: 38 },
+    // corte: plano aberto de baixo, a casa, o Zé lá em cima, a escada; parabéns!
+    { t: 56.4, pos: [9.6, 1.45, 10.8], look: [2.3, 2.9, -2.4], fov: 46 },
+    { t: 57.4, pos: [9.1, 1.55, 9.9], look: [2.5, 2.95, -2.4], fov: 44 },
+    { t: 61.5, pos: [7.4, 2.1, 7.0], look: [3.0, 3.4, -2.4], fov: 37, roll: -0.02 },
+  ],
+};
 /** cortes secos dentro da cena */
-const CUTS = new Set([18.0, 32.2]);
-const KICKS = [T.cai, T.escada1, T.dificeis + 0.32, T.irregulares + 0.1, T.tombar + 0.15, T.metal, T.pedra, T.concreto];
+const CUTS = new Set([rt(18.0), rt(32.2), 47.35, 56.4]);
+const KICKS = [T.cai, T.escada1, T.instaveis + 0.85, T.irregulares + 0.1, T.tombar + 0.15, T.metal, T.pedra, T.concreto, T.dobraveis + 0.55, T.parabens];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), ks = KEYS[s.id];
   let i = 0;
@@ -654,13 +884,16 @@ export const focusAt = (f: number, world: EscadaWorld): THREE.Vector3 => {
   const s = shotAt(f);
   const head = (ch: Char) => ch.head.getWorldPosition(new THREE.Vector3());
   if (s.id >= 3 && s.id <= 6) return head(world.cave);
+  if (s.id === 8 && f / FPS >= 47.35) return world.modern.getWorldPosition(new THREE.Vector3()).add(V(0, 1.0, 0));
   return head(world.ze);
 };
 /** desfoque de fundo por cena (px a 1080 de largura) */
 export const cInfAt = (f: number) => {
   const s = shotAt(f), t = f / FPS;
-  if (s.id === 3 && t > 9.6) return 2;
-  if (s.id === 7) return t >= 32.2 ? 12 : 5;
+  if (s.id === 3 && t > rt(9.6)) return 2;
+  if (s.id === 7) return t >= rt(32.2) ? 12 : 5;
+  if (s.id === 8) return t >= 47.35 ? 11 : 7;
+  if (s.id === 9) return t >= 56.4 ? 5 : 9;
   return ({ 1: 7, 2: 10, 3: 8, 4: 8, 5: 10, 6: 7 } as Record<number, number>)[s.id] ?? 8;
 };
 export type { Pose };
