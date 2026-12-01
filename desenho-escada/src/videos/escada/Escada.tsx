@@ -48,7 +48,16 @@ const Inner: React.FC = () => {
   }, [gl, scene, camera, fx]);
   useEffect(() => { composer.setSize(size.width, size.height); }, [composer, size]);
   useEffect(() => () => { composer.removeAllPasses(); }, [composer]);
-  useFrame((_, dt) => { if (nopost) gl.render(scene, camera); else composer.render(dt); }, 1);
+  const dbs = useMemo(() => new THREE.Vector2(), []);
+  useFrame((_, dt) => {
+    if (nopost) { gl.render(scene, camera); return; }
+    // conserto: alguns quadros eram capturados com os buffers do composer num tamanho velho (mosaico repetido);
+    // confere o tamanho real do canvas antes de cada render
+    gl.getSize(dbs);
+    const ib = composer.inputBuffer;
+    if (ib.width !== Math.round(dbs.x * gl.getPixelRatio()) || ib.height !== Math.round(dbs.y * gl.getPixelRatio())) composer.setSize(dbs.x, dbs.y);
+    composer.render(dt);
+  }, 1);
   const cam = camera as THREE.PerspectiveCamera;
   world.update(f, cam, scene);
   noInkFallback(world.root);
