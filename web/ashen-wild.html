@@ -79,8 +79,8 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 .eq img{width:36px;height:36px;image-rendering:pixelated;background:#0006;border:1px solid #3b2c21;border-radius:4px}
 #bigmap{width:min(100%,480px);aspect-ratio:1;image-rendering:pixelated;border:2px solid var(--edge);border-radius:6px;display:block;margin:6px auto 0;background:#000}
 #menu .card{width:min(620px,100%)}
-.hero-row{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
-#heroBig{width:96px;image-rendering:pixelated}
+.hero-row{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap}
+#heroBig{width:186px;height:160px;image-rendering:pixelated}
 #logo{display:block;width:min(230px,100%);image-rendering:auto;border-radius:6px}
 #banner{display:block;width:100%;border-radius:6px;border:2px solid var(--edge);margin:10px 0 8px}
 #menu input{font:16px system-ui;padding:9px 10px;border-radius:5px;border:2px solid var(--edge);background:#0007;color:var(--ink);width:100%;margin:4px 0 10px}
@@ -102,7 +102,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 #acts button:active{background:#ff8a3d66}
 #acts .big{background:#ff8a3d55;border-color:#ffb27f}
 @media(pointer:coarse){#keys{display:none}}
-@media(max-width:600px){#stats{width:min(220px,54vw);padding:6px 8px;gap:3px 6px}#portrait{width:40px;height:40px}.bar{grid-template-columns:38px 1fr 22px;font-size:11px}.slot{width:44px;height:44px}.slot img{width:30px;height:30px}.grid{grid-template-columns:repeat(5,44px)}#clock{font-size:12px;max-width:44vw}#mini{width:76px;height:76px}#topbtns{flex-direction:column;align-items:flex-end}#topbtns .btn{min-height:32px;padding:3px 8px;font-size:12px}#toast{top:calc(32% + env(safe-area-inset-top,0px))}#boss{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px));width:60vw}#heroBig{width:64px}}
+@media(max-width:600px){#stats{width:min(220px,54vw);padding:6px 8px;gap:3px 6px}#portrait{width:40px;height:40px}.bar{grid-template-columns:38px 1fr 22px;font-size:11px}.slot{width:44px;height:44px}.slot img{width:30px;height:30px}.grid{grid-template-columns:repeat(5,44px)}#clock{font-size:12px;max-width:44vw}#mini{width:76px;height:76px}#topbtns{flex-direction:column;align-items:flex-end}#topbtns .btn{min-height:32px;padding:3px 8px;font-size:12px}#toast{top:calc(32% + env(safe-area-inset-top,0px))}#boss{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px));width:60vw}#heroBig{width:120px;height:103px}}
 </style>
 
 <div id="app">
@@ -148,7 +148,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
   <div id="menu" class="modal">
     <div class="card">
       <div class="hero-row">
-        <img id="heroBig" alt="O herói de Ashen Wild">
+        <canvas id="heroBig" width="72" height="62" aria-label="O herói de Ashen Wild fazendo movimentos do jogo"></canvas>
         <div><img id="logo" src="logo.png" alt="Ashen Wild"></div>
       </div>
       <img id="banner" src="biomes.jpg" alt="Biomas: floresta, montanhas, deserto, floresta sombria, pântano, neve e vulcão">
@@ -173,7 +173,11 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 'use strict';
 // ================================================================ constantes e arte
 const TILE=16, CHUNK=16, LOAD_R=2, DAY=900, NIGHT=480, D=2;
-const slotKey=n=>n===1?'ashenwild.save.v1':'ashenwild.slot.'+n;let curSlot=1,pendingDel=0;
+const slotKey=n=>n===1?'ashenwild.save.v1':'ashenwild.slot.'+n;let curSlot=1,pendingDel=0,renaming=0;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function slotNames(){try{return JSON.parse(localStorage.getItem('ashenwild.slotnames')||'{}')||{}}catch(e){return{}}}
+function slotName(n){return slotNames()[n]||`Save ${n}`}
+function setSlotName(n,name){const m=slotNames();if(name)m[n]=name;else delete m[n];try{localStorage.setItem('ashenwild.slotnames',JSON.stringify(m))}catch(e){}}
 const ATLAS={"hero_big":[0,0,70,150],"s_windmill":[72,0,64,99],"s_house":[138,0,112,98],"s_cabin":[252,0,112,92],"s_tower":[366,0,72,86],"c_dragon":[440,0,124,84],"s_watchtower":[566,0,44,84],"c_serpent":[612,0,67,80],"c_lava_golem":[681,0,68,80],"c_lich":[751,0,41,78],"s_hut":[794,0,76,76],"c_golem":[872,0,56,64],"s_farm":[0,152,96,63],"c_spider_boss":[98,152,67,58],"c_bone_golem":[167,152,82,58],"portrait":[251,152,56,56],"hero_jump":[309,152,31,53],"hero_idle":[342,152,31,52],"hero_walk":[375,152,30,51],"hero_run":[407,152,37,51],"c_deer":[446,152,39,50],"hero_build":[487,152,40,48],"c_demon":[529,152,53,48],"hero_attack":[584,152,54,47],"hero_gather":[640,152,30,47],"c_skeleton":[672,152,31,46],"c_zombie":[705,152,33,46],"s_furnace":[740,152,45,46],"c_bear":[787,152,58,44],"s_door":[847,152,32,44],"c_blood_spider":[881,152,59,40],"s_wall":[942,152,32,40],"s_stonewall":[976,152,33,40],"hero_sleep":[0,217,49,39],"hero_hurt":[51,217,31,36],"c_cow":[84,217,43,36],"c_ghost":[129,217,27,36],"c_eagle":[158,217,42,34],"c_panther":[202,217,43,32],"i_crystal":[247,217,26,32],"i_herb":[275,217,30,32],"i_fiber":[307,217,30,32],"i_blueberry":[339,217,30,32],"i_diamond":[371,217,32,32],"i_flower":[405,217,31,32],"i_sword_i":[438,217,25,32],"i_pickaxe_i":[465,217,26,32],"i_bow":[493,217,24,32],"i_crossbow":[519,217,23,32],"i_spear":[544,217,24,32],"i_club":[570,217,25,32],"i_dagger":[597,217,24,32],"i_hammer":[623,217,22,32],"i_book":[647,217,22,32],"i_helm_iron":[671,217,31,32],"i_helm_magic":[704,217,31,32],"i_helm_shadow":[737,217,30,32],"i_potion_red":[769,217,23,32],"i_potion_blue":[794,217,24,32],"i_potion_green":[820,217,25,32],"i_potion_purple":[847,217,24,32],"i_fx_fire":[873,217,25,32],"i_fx_shield":[900,217,29,32],"i_fx_ice":[931,217,29,32],"i_fx_bolt":[962,217,23,32],"i_fx_skull":[987,217,32,32],"i_fx_leaf":[0,258,29,32],"i_fx_swirl":[31,258,30,32],"i_wood":[63,258,32,31],"i_stone":[97,258,32,31],"i_clay":[131,258,32,31],"i_gold_ore":[165,258,32,31],"i_ice":[199,258,32,31],"i_coin":[233,258,32,31],"i_axe_i":[267,258,32,31],"i_fx_heart":[301,258,32,31],"c_wolf":[335,258,45,30],"c_boar":[382,258,37,30],"c_snake":[421,258,28,30],"c_shroom":[451,258,29,30],"c_boar2":[482,258,38,30],"c_bat":[522,258,39,30],"i_berry":[563,258,32,30],"i_cooked_meat":[597,258,32,30],"i_raw_meat":[631,258,32,30],"i_quartz":[665,258,32,30],"i_helm_gold":[699,258,32,30],"s_workbench":[733,258,36,30],"i_plank":[771,258,32,29],"i_iron_ore":[805,258,32,29],"i_copper_ore":[839,258,32,29],"s_spikes":[873,258,32,29],"s_fence":[907,258,36,29],"hero_dead":[945,258,48,28],"i_mushroom":[0,292,32,28],"i_helm_leather":[34,292,32,28],"i_gold":[68,292,32,27],"i_clover":[102,292,32,27],"c_spider":[136,292,36,26],"i_body_leather":[174,292,32,25],"i_body_gold":[208,292,32,25],"i_body_magic":[242,292,32,25],"s_chest":[276,292,30,25],"c_slime":[308,292,30,24],"i_body_iron":[340,292,32,24],"i_body_shadow":[374,292,32,24],"c_fox":[408,292,24,22],"s_anvil":[434,292,32,22],"c_chicken":[468,292,17,20],"s_campfire":[487,292,30,15],"s_bed":[519,292,40,14]};
 const atlas=new Image();let atlasReady=false;
 const FACE={c_wolf:-1,c_boar:1,c_fox:1,c_snake:-1,c_panther:-1,c_deer:1,c_cow:1,c_chicken:1,c_bear:1,c_dragon:1,c_boar2:1,c_eagle:1};
@@ -1382,7 +1386,7 @@ function renderPanel(){
     h+=head('Mapa')+`<p>Só aparece o que você já explorou. Vermelho: você · amarelo: respawn · branco: construções · lilás: ruínas · vermelho grande: chefes · laranja: vilas.</p><canvas id="bigmap" width="400" height="400"></canvas>${Object.values(S.found).length?`<p>Vilas encontradas: ${Object.values(S.found).map(f=>f.name).join(', ')}.</p>`:'<p>Nenhuma vila encontrada ainda. Há uma bem perto do ponto onde você começou.</p>'}`;
   }
   else if(panel.name==='pause'){
-    h+=`<h2>Pausa</h2><p>Save ${curSlot} · mundo ${S.seed} · Dia ${S.day}. O progresso fica salvo neste navegador, no espaço Save ${curSlot}.</p><div class="row">`;
+    h+=`<h2>Pausa</h2><p>${esc(slotName(curSlot))} · mundo ${S.seed} · Dia ${S.day}. O progresso fica salvo neste navegador, nesse espaço de save.</p><div class="row">`;
     h+=`<button class="btn main" data-a="close">Continuar</button><button class="btn" data-a="save">Salvar</button><button class="btn" data-a="sound">Som: ${soundOn?'ligado':'desligado'}</button><button class="btn" data-a="menu">Menu principal</button></div>`;
   }
   c.innerHTML=h;
@@ -1432,7 +1436,7 @@ $('#panel').addEventListener('click',e=>{
 // ================================================================ salvar / carregar
 function save(quiet){
   if(!S||mode!=='play')return;
-  try{S.slot=curSlot;S.savedAt=Date.now();localStorage.setItem(slotKey(curSlot),JSON.stringify(S));if(!quiet)toast(`Jogo salvo no Save ${curSlot}`)}
+  try{S.slot=curSlot;S.savedAt=Date.now();localStorage.setItem(slotKey(curSlot),JSON.stringify(S));if(!quiet)toast(`Jogo salvo em “${slotName(curSlot)}”`)}
   catch(e){if(!quiet)toast('Não foi possível salvar neste navegador')}
 }
 function migrate(d){
@@ -1444,13 +1448,16 @@ function loadSave(n=curSlot){try{const t=localStorage.getItem(slotKey(n));return
 function renderSlots(){
   let h='';
   for(let n=1;n<=6;n++){const d=loadSave(n);
+    const nm=esc(slotName(n));
+    if(renaming===n){h+=`<div class="slotcard"><div><b>Nome do save ${n}</b><input id="slotname" maxlength="24" value="${esc(slotNames()[n]||'')}" placeholder="Ex.: Mundo do Davi" autocomplete="off" style="margin:6px 0 0"></div><div class="row"><button class="btn sm main" data-a="nameok" data-n="${n}">Salvar nome</button><button class="btn sm" data-a="nameno">Cancelar</button></div></div>`;continue}
     if(d){const when=d.savedAt?new Date(d.savedAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-      h+=`<div class="slotcard"><div><b>Save ${n}</b><br><small>Dia ${d.day} · Nível ${d.p.lvl} · mundo ${d.seed}${when?`<br>último jogo ${when}`:''}</small></div><div class="row">`+
+      h+=`<div class="slotcard"><div><b>${nm}</b><br><small>Dia ${d.day} · Nível ${d.p.lvl} · mundo ${d.seed}${when?`<br>último jogo ${when}`:''}</small></div><div class="row">`+
         (pendingDel===n?`<button class="btn sm main" data-a="delok" data-n="${n}">Confirmar apagar</button><button class="btn sm" data-a="delno">Cancelar</button>`
-        :`<button class="btn sm main" data-a="play" data-n="${n}">Continuar</button><button class="btn sm" data-a="del" data-n="${n}">Apagar</button>`)+`</div></div>`}
-    else h+=`<div class="slotcard empty"><div><b>Save ${n}</b><br><small>Vazio</small></div><div class="row"><button class="btn sm" data-a="new" data-n="${n}">Novo jogo</button></div></div>`;
+        :`<button class="btn sm main" data-a="play" data-n="${n}">Continuar</button><button class="btn sm" data-a="ren" data-n="${n}">Renomear</button><button class="btn sm" data-a="del" data-n="${n}">Apagar</button>`)+`</div></div>`}
+    else h+=`<div class="slotcard empty"><div><b>${nm}</b><br><small>Vazio</small></div><div class="row"><button class="btn sm" data-a="new" data-n="${n}">Novo jogo</button><button class="btn sm" data-a="ren" data-n="${n}">Nomear</button></div></div>`;
   }
   $('#slots').innerHTML=h;
+  const inp=$('#slotname');if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){setSlotName(renaming,inp.value.trim());renaming=0;renderSlots()}else if(e.key==='Escape'){renaming=0;renderSlots()}})}
 }
 window.claude?.hot?.snapshot?.(()=>mode==='play'?S:null);
 
@@ -1508,23 +1515,36 @@ function start(state){
 $('#slots').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,n=+b.dataset.n;
   if(a==='new'){const v=$('#seed').value.trim(),seed=v===''?(Math.random()*2**31)>>>0:/^\d+$/.test(v)?(+v>>>0):strSeed(v);
-    curSlot=n;start(freshState(seed));toast(`Save ${n}: colete galhos, pedras e fibras para fabricar um machado`);save(true);beep(440,.1,'triangle')}
-  else if(a==='play'){const d=loadSave(n);if(d){curSlot=n;start(d);toast(`Save ${n}: bem-vindo de volta`)}}
-  else if(a==='del'){pendingDel=n;renderSlots()}
+    curSlot=n;start(freshState(seed));toast(`${slotName(n)}: colete galhos, pedras e fibras para fabricar um machado`);save(true);beep(440,.1,'triangle')}
+  else if(a==='play'){const d=loadSave(n);if(d){curSlot=n;start(d);toast(`${slotName(n)}: bem-vindo de volta`)}}
+  else if(a==='ren'){renaming=n;pendingDel=0;renderSlots()}
+  else if(a==='nameok'){setSlotName(n,($('#slotname').value||'').trim().slice(0,24));renaming=0;renderSlots()}
+  else if(a==='nameno'){renaming=0;renderSlots()}
+  else if(a==='del'){pendingDel=n;renaming=0;renderSlots()}
   else if(a==='delno'){pendingDel=0;renderSlots()}
-  else if(a==='delok'){try{localStorage.removeItem(slotKey(n))}catch(err){}pendingDel=0;renderSlots()}
+  else if(a==='delok'){try{localStorage.removeItem(slotKey(n))}catch(err){}setSlotName(n,'');pendingDel=0;renderSlots()}
 });
 addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});
 addEventListener('resize',resize);
+// herói do menu repetindo os movimentos do jogo: andar, correr, atacar, minerar, construir, pegar, pular
+const MENU_SEQ=['idle','idle','walk','idle','walk','idle','run','walk','run','walk','attack','attack','attack','idle','build','build','gather','gather','jump','jump','idle'];
+const mh=$('#heroBig'),mhx=mh.getContext('2d');let mhLast=-1;
+function menuHero(now){
+  const i=Math.floor(now/170)%MENU_SEQ.length;if(i===mhLast||!atlasReady)return;mhLast=i;
+  const fr=MENU_SEQ[i],art=sprCanvas(HERO[fr]);if(!art)return;
+  mhx.clearRect(0,0,mh.width,mh.height);mhx.imageSmoothingEnabled=false;
+  mhx.fillStyle='rgba(0,0,0,.35)';mhx.beginPath();mhx.ellipse(36,58,16,3,0,0,Math.PI*2);mhx.fill();
+  const lift=fr==='jump'?(i%2?6:3):0;mhx.drawImage(art,Math.round(36-art.width/2),Math.round(59-art.height-lift));
+}
 function onAtlas(){
   atlasReady=true;for(const k in iconUrl)delete iconUrl[k];hotSig='';
-  try{const p=sprCanvas('portrait');if(p)$('#portrait').src=p.toDataURL();const hb=sprCanvas('hero_big');if(hb)$('#heroBig').src=hb.toDataURL()}catch(e){}
+  try{const p=sprCanvas('portrait');if(p)$('#portrait').src=p.toDataURL();}catch(e){}
 }
 function frame(now){
   const dt=Math.min(.05,(now-(R?R.last:now))/1000);if(R)R.last=now;
   if(S){
     if(mode==='play'&&!panel)update(dt);
-    else if(mode==='menu'){for(const c of [...R.creatures])updateCreature(c,dt);R.parts=R.parts.filter(p=>(p.t-=dt)>0)}
+    else if(mode==='menu'){for(const c of [...R.creatures])updateCreature(c,dt);R.parts=R.parts.filter(p=>(p.t-=dt)>0);menuHero(now)}
     draw(now/1000);
     if(mode==='play'){R.hudT-=dt;if(R.hudT<=0){R.hudT=.1;updateHud()}}
   }
