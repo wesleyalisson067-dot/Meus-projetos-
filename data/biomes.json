@@ -1,0 +1,23 @@
+{
+  "forest": {"name": "Floresta Verdejante", "ground": "#3d7a3a", "danger": 1,
+    "resources": {"tree": 0.05, "bush": 0.02, "rock": 0.008, "mushroom": 0.015},
+    "creatures": {"rabbit": 0.03, "slime": 0.008}},
+  "field": {"name": "Campos Abertos", "ground": "#7cb342", "danger": 1,
+    "resources": {"bush": 0.05, "fiber": 0.06, "tree": 0.008},
+    "creatures": {"rabbit": 0.04, "boar": 0.01}},
+  "dark_forest": {"name": "Floresta Sombria", "ground": "#1f3b2d", "danger": 2,
+    "resources": {"tree_dark": 0.10, "mushroom": 0.03},
+    "creatures": {"slime": 0.03, "wolf": 0.015}},
+  "desert": {"name": "Deserto", "ground": "#d9b56b", "danger": 2,
+    "resources": {"rock": 0.02, "cactus": 0.01},
+    "creatures": {"slime": 0.005}},
+  "frozen": {"name": "Terras Congeladas", "ground": "#dfeaf2", "danger": 2,
+    "resources": {"tree_frozen": 0.03, "rock": 0.02},
+    "creatures": {"wolf": 0.015}},
+  "volcanic": {"name": "Terras Vulcânicas", "ground": "#4a3b3b", "danger": 3,
+    "resources": {"rock": 0.04},
+    "creatures": {"slime": 0.02}},
+  "mystic": {"name": "Terras Místicas", "ground": "#4b3d7a", "danger": 3,
+    "resources": {"crystal": 0.02, "rock": 0.01},
+    "creatures": {"slime": 0.02}}
+}

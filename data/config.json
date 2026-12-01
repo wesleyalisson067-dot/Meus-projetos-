@@ -1,0 +1,36 @@
+{
+  "time": {
+    "day_seconds": 900,
+    "night_seconds": 480
+  },
+  "player": {
+    "max_health": 100,
+    "speed": 70,
+    "sprint_multiplier": 1.6,
+    "sprint_energy_per_second": 12,
+    "energy_regen_per_second": 8,
+    "energy_regen_delay": 0.8,
+    "base_damage": 2,
+    "attack_range": 22,
+    "attack_cooldown": 0.4,
+    "interact_range": 26,
+    "build_reach": 48,
+    "dodge_energy_cost": 25,
+    "dodge_distance": 220,
+    "dodge_time": 0.2,
+    "dodge_iframes": 0.35,
+    "respawn_delay": 2.5,
+    "death_loss_ratio": 0.1
+  },
+  "survival": {
+    "hunger_per_second": 0.02,
+    "thirst_per_second": 0.03,
+    "starvation_damage_per_second": 0.5,
+    "vitality_health_bonus": 10
+  },
+  "world": {
+    "load_radius_chunks": 2,
+    "creature_attempts_per_chunk": 3,
+    "safe_spawn_radius_tiles": 12
+  }
+}

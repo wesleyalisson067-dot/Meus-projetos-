@@ -1,0 +1,13 @@
+[
+  {"id": "improvised_axe", "result": "improvised_axe", "count": 1, "station": "hand", "ingredients": {"branch": 2, "stone": 3, "fiber": 2}},
+  {"id": "improvised_pickaxe", "result": "improvised_pickaxe", "count": 1, "station": "hand", "ingredients": {"branch": 3, "stone": 4, "fiber": 2}},
+  {"id": "improvised_sword", "result": "improvised_sword", "count": 1, "station": "hand", "ingredients": {"branch": 2, "stone": 5}},
+  {"id": "campfire", "result": "campfire", "count": 1, "station": "hand", "ingredients": {"branch": 5, "stone": 4}},
+  {"id": "workbench", "result": "workbench", "count": 1, "station": "hand", "ingredients": {"wood": 10, "stone": 4}},
+  {"id": "chest", "result": "chest", "count": 1, "station": "hand", "ingredients": {"wood": 12}},
+  {"id": "bed", "result": "bed", "count": 1, "station": "hand", "ingredients": {"fiber": 12, "wood": 6}},
+  {"id": "rope", "result": "rope", "count": 1, "station": "hand", "ingredients": {"fiber": 5}},
+  {"id": "torch", "result": "torch", "count": 1, "station": "hand", "ingredients": {"branch": 2, "fiber": 1}},
+  {"id": "wall_wood", "result": "wall_wood", "count": 1, "station": "workbench", "ingredients": {"wood": 4}},
+  {"id": "cooked_meat", "result": "cooked_meat", "count": 1, "station": "campfire", "ingredients": {"raw_meat": 1}}
+]

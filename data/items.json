@@ -1,0 +1,27 @@
+{
+  "wood": {"name": "Madeira", "category": "resource", "stack": 50, "color": "#8b5a2b", "description": "Tronco aparado. Base para construções."},
+  "branch": {"name": "Galho", "category": "resource", "stack": 50, "color": "#6b4a2a", "description": "Galho seco e leve."},
+  "stone": {"name": "Pedra", "category": "resource", "stack": 50, "color": "#8a8a8a", "description": "Pedra comum."},
+  "fiber": {"name": "Fibra", "category": "resource", "stack": 99, "color": "#c8c46b", "description": "Fibra vegetal resistente."},
+  "rope": {"name": "Corda", "category": "resource", "stack": 20, "color": "#d7ccc8", "description": "Corda trançada de fibras."},
+  "leather": {"name": "Couro", "category": "resource", "stack": 30, "color": "#a1887f", "description": "Couro de criaturas."},
+  "bone": {"name": "Osso", "category": "resource", "stack": 30, "color": "#efebe9", "description": "Osso de criatura."},
+  "crystal": {"name": "Cristal Místico", "category": "material", "stack": 20, "color": "#b388ff", "description": "Cristal com energia sobrenatural."},
+
+  "berry": {"name": "Frutas Silvestres", "category": "food", "stack": 20, "color": "#c2185b", "description": "Frutas doces.", "food": {"hunger": 12, "thirst": 4}},
+  "mushroom": {"name": "Cogumelo", "category": "food", "stack": 20, "color": "#e0c3a0", "description": "Cuidado: nem todo cogumelo é seguro.", "food": {"hunger": 6}},
+  "raw_meat": {"name": "Carne Crua", "category": "food", "stack": 20, "color": "#b03a2e", "description": "Carne sem preparo.", "food": {"hunger": 15}},
+  "cooked_meat": {"name": "Carne Assada", "category": "food", "stack": 20, "color": "#7b3f00", "description": "Carne preparada na fogueira.", "food": {"hunger": 40, "health": 10, "energy": 10}},
+  "water": {"name": "Água Purificada", "category": "consumable", "stack": 10, "color": "#3a86ff", "description": "Água tratada.", "food": {"thirst": 40}},
+
+  "improvised_axe": {"name": "Machado Improvisado", "category": "tool", "stack": 1, "color": "#9e9e9e", "description": "Corta árvores.", "tool": {"type": "axe", "damage": 4, "speed": 1.0, "durability": 40, "tier": 0}},
+  "improvised_pickaxe": {"name": "Picareta Improvisada", "category": "tool", "stack": 1, "color": "#9e9e9e", "description": "Quebra pedras.", "tool": {"type": "pickaxe", "damage": 4, "speed": 1.0, "durability": 40, "tier": 0}},
+  "improvised_sword": {"name": "Espada Improvisada", "category": "weapon", "stack": 1, "color": "#bdbdbd", "description": "Arma básica de combate.", "weapon": {"damage": 5, "range": 26, "cooldown": 0.5}},
+
+  "campfire": {"name": "Fogueira", "category": "building", "stack": 5, "color": "#ff7043", "description": "Aquece e permite cozinhar.", "place": "campfire"},
+  "workbench": {"name": "Bancada", "category": "building", "stack": 5, "color": "#8d6e63", "description": "Estação de fabricação avançada.", "place": "workbench"},
+  "chest": {"name": "Baú", "category": "building", "stack": 5, "color": "#a1887f", "description": "Armazena itens (12 slots).", "place": "chest"},
+  "bed": {"name": "Cama", "category": "building", "stack": 5, "color": "#c62828", "description": "Descanse e defina seu ponto de respawn.", "place": "bed"},
+  "wall_wood": {"name": "Parede de Madeira", "category": "building", "stack": 20, "color": "#8d8d8d", "description": "Bloco de proteção.", "place": "wall"},
+  "torch": {"name": "Tocha", "category": "building", "stack": 10, "color": "#ffb300", "description": "Iluminação portátil.", "place": "torch"}
+}

@@ -1,0 +1,20 @@
+{
+  "tree": {"name": "Árvore", "shape": "tree", "hp": 30, "tool": "axe", "color": "#2e7d32", "trunk": "#6d4c41",
+    "drops": [{"item": "wood", "min": 3, "max": 4, "chance": 1.0}, {"item": "branch", "min": 1, "max": 2, "chance": 0.8}]},
+  "tree_dark": {"name": "Árvore Sombria", "shape": "tree", "hp": 40, "tool": "axe", "color": "#1b3a26", "trunk": "#3e2723",
+    "drops": [{"item": "wood", "min": 4, "max": 6, "chance": 1.0}, {"item": "branch", "min": 1, "max": 3, "chance": 0.9}]},
+  "tree_frozen": {"name": "Árvore Congelada", "shape": "tree", "hp": 36, "tool": "axe", "color": "#a5d6e8", "trunk": "#5d4037",
+    "drops": [{"item": "wood", "min": 2, "max": 3, "chance": 1.0}, {"item": "branch", "min": 1, "max": 1, "chance": 0.6}]},
+  "rock": {"name": "Pedra", "shape": "rock", "hp": 40, "tool": "pickaxe", "color": "#7b7b7b",
+    "drops": [{"item": "stone", "min": 2, "max": 4, "chance": 1.0}]},
+  "bush": {"name": "Arbusto de Frutas", "shape": "bush", "hp": 3, "tool": "", "color": "#2e7d32",
+    "drops": [{"item": "berry", "min": 1, "max": 3, "chance": 1.0}]},
+  "mushroom": {"name": "Cogumelos", "shape": "plant", "hp": 2, "tool": "", "color": "#e0c3a0",
+    "drops": [{"item": "mushroom", "min": 1, "max": 2, "chance": 1.0}]},
+  "fiber": {"name": "Planta de Fibra", "shape": "plant", "hp": 2, "tool": "", "color": "#c8c46b",
+    "drops": [{"item": "fiber", "min": 1, "max": 3, "chance": 1.0}]},
+  "cactus": {"name": "Cacto", "shape": "cactus", "hp": 10, "tool": "", "color": "#4caf50",
+    "drops": [{"item": "fiber", "min": 1, "max": 2, "chance": 1.0}]},
+  "crystal": {"name": "Cristal Místico", "shape": "crystal", "hp": 30, "tool": "pickaxe", "color": "#b388ff",
+    "drops": [{"item": "crystal", "min": 1, "max": 2, "chance": 1.0}]}
+}
