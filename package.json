@@ -1,0 +1,17 @@
+{
+  "name": "anuncios-video",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Anuncio out/anuncio.mp4 --codec=h264 --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.380",
+    "@remotion/google-fonts": "^4.0.380",
+    "@types/react": "^18.3.32",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.380",
+    "typescript": "^5.9.3"
+  }
+}
