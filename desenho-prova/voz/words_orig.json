@@ -1,0 +1,1474 @@
+{
+"words": [
+{
+"text": "Você",
+"start": 0.0,
+"end": 0.28,
+"type": "word"
+},
+{
+"text": "está",
+"start": 0.28,
+"end": 0.56,
+"type": "word"
+},
+{
+"text": "no",
+"start": 0.56,
+"end": 0.74,
+"type": "word"
+},
+{
+"text": "quarto",
+"start": 0.74,
+"end": 1.1,
+"type": "word"
+},
+{
+"text": "da",
+"start": 1.1,
+"end": 1.32,
+"type": "word"
+},
+{
+"text": "sua",
+"start": 1.32,
+"end": 1.5,
+"type": "word"
+},
+{
+"text": "casa.",
+"start": 1.5,
+"end": 1.92,
+"type": "word"
+},
+{
+"text": "São",
+"start": 2.34,
+"end": 2.5,
+"type": "word"
+},
+{
+"text": "10",
+"start": 2.5,
+"end": 2.84,
+"type": "word"
+},
+{
+"text": "horas",
+"start": 2.84,
+"end": 3.18,
+"type": "word"
+},
+{
+"text": "da",
+"start": 3.18,
+"end": 3.36,
+"type": "word"
+},
+{
+"text": "noite",
+"start": 3.36,
+"end": 3.7,
+"type": "word"
+},
+{
+"text": "e",
+"start": 3.7,
+"end": 4.2,
+"type": "word"
+},
+{
+"text": "a",
+"start": 4.2,
+"end": 4.28,
+"type": "word"
+},
+{
+"text": "prova",
+"start": 4.28,
+"end": 4.5,
+"type": "word"
+},
+{
+"text": "de",
+"start": 4.5,
+"end": 4.66,
+"type": "word"
+},
+{
+"text": "matemática",
+"start": 4.66,
+"end": 5.2,
+"type": "word"
+},
+{
+"text": "é",
+"start": 5.2,
+"end": 5.38,
+"type": "word"
+},
+{
+"text": "amanhã.",
+"start": 5.38,
+"end": 5.88,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 6.38,
+"end": 6.74,
+"type": "word"
+},
+{
+"text": "tenta",
+"start": 6.74,
+"end": 7.04,
+"type": "word"
+},
+{
+"text": "aprender",
+"start": 7.04,
+"end": 7.34,
+"type": "word"
+},
+{
+"text": "o",
+"start": 7.34,
+"end": 7.48,
+"type": "word"
+},
+{
+"text": "conteúdo",
+"start": 7.48,
+"end": 7.86,
+"type": "word"
+},
+{
+"text": "todo",
+"start": 7.86,
+"end": 8.26,
+"type": "word"
+},
+{
+"text": "da",
+"start": 8.26,
+"end": 8.48,
+"type": "word"
+},
+{
+"text": "prova,",
+"start": 8.48,
+"end": 8.86,
+"type": "word"
+},
+{
+"text": "mas",
+"start": 9.08,
+"end": 9.32,
+"type": "word"
+},
+{
+"text": "nada",
+"start": 9.32,
+"end": 9.76,
+"type": "word"
+},
+{
+"text": "entra",
+"start": 9.76,
+"end": 10.12,
+"type": "word"
+},
+{
+"text": "na",
+"start": 10.12,
+"end": 10.26,
+"type": "word"
+},
+{
+"text": "cabeça.",
+"start": 10.26,
+"end": 10.62,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 11.18,
+"end": 11.48,
+"type": "word"
+},
+{
+"text": "entra",
+"start": 11.48,
+"end": 11.7,
+"type": "word"
+},
+{
+"text": "em",
+"start": 11.7,
+"end": 11.86,
+"type": "word"
+},
+{
+"text": "desespero.",
+"start": 11.86,
+"end": 12.66,
+"type": "word"
+},
+{
+"text": "Já",
+"start": 13.16,
+"end": 13.38,
+"type": "word"
+},
+{
+"text": "é",
+"start": 13.38,
+"end": 13.48,
+"type": "word"
+},
+{
+"text": "final",
+"start": 13.48,
+"end": 13.7,
+"type": "word"
+},
+{
+"text": "de",
+"start": 13.7,
+"end": 13.96,
+"type": "word"
+},
+{
+"text": "ano",
+"start": 13.96,
+"end": 14.18,
+"type": "word"
+},
+{
+"text": "e",
+"start": 14.18,
+"end": 14.44,
+"type": "word"
+},
+{
+"text": "você",
+"start": 14.44,
+"end": 14.62,
+"type": "word"
+},
+{
+"text": "precisa",
+"start": 14.62,
+"end": 15.24,
+"type": "word"
+},
+{
+"text": "tirar",
+"start": 15.24,
+"end": 15.56,
+"type": "word"
+},
+{
+"text": "um",
+"start": 15.56,
+"end": 15.76,
+"type": "word"
+},
+{
+"text": "oito",
+"start": 15.76,
+"end": 16.04,
+"type": "word"
+},
+{
+"text": "na",
+"start": 16.04,
+"end": 16.18,
+"type": "word"
+},
+{
+"text": "prova.",
+"start": 16.18,
+"end": 16.52,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 17.1,
+"end": 17.42,
+"type": "word"
+},
+{
+"text": "começa",
+"start": 17.42,
+"end": 17.7,
+"type": "word"
+},
+{
+"text": "a",
+"start": 17.7,
+"end": 17.88,
+"type": "word"
+},
+{
+"text": "pensar",
+"start": 17.88,
+"end": 18.14,
+"type": "word"
+},
+{
+"text": "que",
+"start": 18.14,
+"end": 18.4,
+"type": "word"
+},
+{
+"text": "não",
+"start": 18.4,
+"end": 18.64,
+"type": "word"
+},
+{
+"text": "vai",
+"start": 18.64,
+"end": 18.94,
+"type": "word"
+},
+{
+"text": "conseguir,",
+"start": 18.94,
+"end": 19.4,
+"type": "word"
+},
+{
+"text": "que",
+"start": 20.0,
+"end": 20.12,
+"type": "word"
+},
+{
+"text": "vai",
+"start": 20.12,
+"end": 20.26,
+"type": "word"
+},
+{
+"text": "repetir",
+"start": 20.26,
+"end": 20.78,
+"type": "word"
+},
+{
+"text": "de",
+"start": 20.78,
+"end": 21.02,
+"type": "word"
+},
+{
+"text": "ano.",
+"start": 21.02,
+"end": 21.22,
+"type": "word"
+},
+{
+"text": "E",
+"start": 21.76,
+"end": 21.94,
+"type": "word"
+},
+{
+"text": "começa",
+"start": 21.94,
+"end": 22.18,
+"type": "word"
+},
+{
+"text": "a",
+"start": 22.18,
+"end": 22.36,
+"type": "word"
+},
+{
+"text": "pensar",
+"start": 22.36,
+"end": 22.6,
+"type": "word"
+},
+{
+"text": "em",
+"start": 22.6,
+"end": 22.8,
+"type": "word"
+},
+{
+"text": "como",
+"start": 22.8,
+"end": 23.1,
+"type": "word"
+},
+{
+"text": "poderia",
+"start": 23.1,
+"end": 23.6,
+"type": "word"
+},
+{
+"text": "ter",
+"start": 23.6,
+"end": 23.74,
+"type": "word"
+},
+{
+"text": "evitado",
+"start": 23.74,
+"end": 24.22,
+"type": "word"
+},
+{
+"text": "essa",
+"start": 24.22,
+"end": 24.4,
+"type": "word"
+},
+{
+"text": "situação.",
+"start": 24.4,
+"end": 24.92,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 25.62,
+"end": 25.88,
+"type": "word"
+},
+{
+"text": "lembra",
+"start": 25.88,
+"end": 26.16,
+"type": "word"
+},
+{
+"text": "das",
+"start": 26.16,
+"end": 26.38,
+"type": "word"
+},
+{
+"text": "tardes",
+"start": 26.38,
+"end": 26.82,
+"type": "word"
+},
+{
+"text": "depois",
+"start": 26.82,
+"end": 27.08,
+"type": "word"
+},
+{
+"text": "da",
+"start": 27.08,
+"end": 27.24,
+"type": "word"
+},
+{
+"text": "escola",
+"start": 27.24,
+"end": 27.64,
+"type": "word"
+},
+{
+"text": "que",
+"start": 27.64,
+"end": 27.82,
+"type": "word"
+},
+{
+"text": "passou",
+"start": 27.82,
+"end": 28.1,
+"type": "word"
+},
+{
+"text": "jogando",
+"start": 28.1,
+"end": 28.46,
+"type": "word"
+},
+{
+"text": "videogame?",
+"start": 28.46,
+"end": 29.08,
+"type": "word"
+},
+{
+"text": "Das",
+"start": 29.08,
+"end": 29.68,
+"type": "word"
+},
+{
+"text": "aulas",
+"start": 29.68,
+"end": 30.12,
+"type": "word"
+},
+{
+"text": "em",
+"start": 30.12,
+"end": 30.3,
+"type": "word"
+},
+{
+"text": "que",
+"start": 30.3,
+"end": 30.4,
+"type": "word"
+},
+{
+"text": "não",
+"start": 30.4,
+"end": 30.52,
+"type": "word"
+},
+{
+"text": "prestou",
+"start": 30.52,
+"end": 30.84,
+"type": "word"
+},
+{
+"text": "atenção?",
+"start": 30.84,
+"end": 31.22,
+"type": "word"
+},
+{
+"text": "Das",
+"start": 31.74,
+"end": 31.98,
+"type": "word"
+},
+{
+"text": "noites",
+"start": 31.98,
+"end": 32.42,
+"type": "word"
+},
+{
+"text": "que",
+"start": 32.42,
+"end": 32.58,
+"type": "word"
+},
+{
+"text": "passou",
+"start": 32.58,
+"end": 32.84,
+"type": "word"
+},
+{
+"text": "assistindo",
+"start": 32.84,
+"end": 33.32,
+"type": "word"
+},
+{
+"text": "série?",
+"start": 33.32,
+"end": 33.76,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 34.42,
+"end": 34.6,
+"type": "word"
+},
+{
+"text": "percebe",
+"start": 34.6,
+"end": 35.12,
+"type": "word"
+},
+{
+"text": "que",
+"start": 35.12,
+"end": 35.28,
+"type": "word"
+},
+{
+"text": "não",
+"start": 35.28,
+"end": 35.5,
+"type": "word"
+},
+{
+"text": "tem",
+"start": 35.5,
+"end": 35.8,
+"type": "word"
+},
+{
+"text": "como",
+"start": 35.8,
+"end": 36.04,
+"type": "word"
+},
+{
+"text": "voltar",
+"start": 36.04,
+"end": 36.38,
+"type": "word"
+},
+{
+"text": "no",
+"start": 36.38,
+"end": 36.54,
+"type": "word"
+},
+{
+"text": "tempo.",
+"start": 36.54,
+"end": 36.9,
+"type": "word"
+},
+{
+"text": "Então,",
+"start": 37.5,
+"end": 37.86,
+"type": "word"
+},
+{
+"text": "de",
+"start": 38.3,
+"end": 38.48,
+"type": "word"
+},
+{
+"text": "repente,",
+"start": 38.48,
+"end": 38.92,
+"type": "word"
+},
+{
+"text": "aparece",
+"start": 39.22,
+"end": 39.58,
+"type": "word"
+},
+{
+"text": "um",
+"start": 39.58,
+"end": 39.82,
+"type": "word"
+},
+{
+"text": "portal",
+"start": 39.82,
+"end": 40.14,
+"type": "word"
+},
+{
+"text": "mágico.",
+"start": 40.14,
+"end": 40.78,
+"type": "word"
+},
+{
+"text": "Você,",
+"start": 41.26,
+"end": 41.64,
+"type": "word"
+},
+{
+"text": "curioso",
+"start": 41.98,
+"end": 42.52,
+"type": "word"
+},
+{
+"text": "e",
+"start": 42.52,
+"end": 42.58,
+"type": "word"
+},
+{
+"text": "despreocupado,",
+"start": 42.58,
+"end": 43.34,
+"type": "word"
+},
+{
+"text": "atravessa",
+"start": 43.58,
+"end": 44.14,
+"type": "word"
+},
+{
+"text": "o",
+"start": 44.14,
+"end": 44.28,
+"type": "word"
+},
+{
+"text": "portal",
+"start": 44.28,
+"end": 44.6,
+"type": "word"
+},
+{
+"text": "e",
+"start": 44.6,
+"end": 45.38,
+"type": "word"
+},
+{
+"text": "aparece",
+"start": 45.38,
+"end": 45.68,
+"type": "word"
+},
+{
+"text": "na",
+"start": 45.68,
+"end": 45.94,
+"type": "word"
+},
+{
+"text": "sua",
+"start": 45.94,
+"end": 46.12,
+"type": "word"
+},
+{
+"text": "cadeira,",
+"start": 46.12,
+"end": 46.68,
+"type": "word"
+},
+{
+"text": "na",
+"start": 46.76,
+"end": 46.84,
+"type": "word"
+},
+{
+"text": "sala",
+"start": 46.84,
+"end": 47.12,
+"type": "word"
+},
+{
+"text": "de",
+"start": 47.12,
+"end": 47.34,
+"type": "word"
+},
+{
+"text": "aula.",
+"start": 47.34,
+"end": 47.6,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 48.22,
+"end": 48.56,
+"type": "word"
+},
+{
+"text": "estranha",
+"start": 48.56,
+"end": 49.16,
+"type": "word"
+},
+{
+"text": "tudo",
+"start": 49.16,
+"end": 49.32,
+"type": "word"
+},
+{
+"text": "aquilo",
+"start": 49.32,
+"end": 49.66,
+"type": "word"
+},
+{
+"text": "e",
+"start": 49.66,
+"end": 50.1,
+"type": "word"
+},
+{
+"text": "percebe",
+"start": 50.1,
+"end": 50.52,
+"type": "word"
+},
+{
+"text": "algo",
+"start": 50.52,
+"end": 50.7,
+"type": "word"
+},
+{
+"text": "estranho.",
+"start": 50.7,
+"end": 51.28,
+"type": "word"
+},
+{
+"text": "A",
+"start": 51.72,
+"end": 51.88,
+"type": "word"
+},
+{
+"text": "professora",
+"start": 51.88,
+"end": 52.42,
+"type": "word"
+},
+{
+"text": "de",
+"start": 52.42,
+"end": 52.56,
+"type": "word"
+},
+{
+"text": "matemática",
+"start": 52.56,
+"end": 53.16,
+"type": "word"
+},
+{
+"text": "está",
+"start": 53.16,
+"end": 53.44,
+"type": "word"
+},
+{
+"text": "ensinando",
+"start": 53.44,
+"end": 53.88,
+"type": "word"
+},
+{
+"text": "o",
+"start": 53.88,
+"end": 54.0,
+"type": "word"
+},
+{
+"text": "assunto",
+"start": 54.0,
+"end": 54.34,
+"type": "word"
+},
+{
+"text": "que",
+"start": 54.34,
+"end": 54.52,
+"type": "word"
+},
+{
+"text": "você",
+"start": 54.52,
+"end": 54.76,
+"type": "word"
+},
+{
+"text": "estava",
+"start": 54.76,
+"end": 55.08,
+"type": "word"
+},
+{
+"text": "tentando",
+"start": 55.08,
+"end": 55.62,
+"type": "word"
+},
+{
+"text": "aprender",
+"start": 55.62,
+"end": 56.0,
+"type": "word"
+},
+{
+"text": "para",
+"start": 56.0,
+"end": 56.26,
+"type": "word"
+},
+{
+"text": "a",
+"start": 56.26,
+"end": 56.36,
+"type": "word"
+},
+{
+"text": "prova.",
+"start": 56.36,
+"end": 56.72,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 56.72,
+"end": 57.54,
+"type": "word"
+},
+{
+"text": "pergunta",
+"start": 57.54,
+"end": 57.86,
+"type": "word"
+},
+{
+"text": "a",
+"start": 57.86,
+"end": 58.16,
+"type": "word"
+},
+{
+"text": "data",
+"start": 58.16,
+"end": 58.36,
+"type": "word"
+},
+{
+"text": "para",
+"start": 58.36,
+"end": 58.56,
+"type": "word"
+},
+{
+"text": "o",
+"start": 58.56,
+"end": 58.62,
+"type": "word"
+},
+{
+"text": "seu",
+"start": 58.62,
+"end": 58.72,
+"type": "word"
+},
+{
+"text": "amigo.",
+"start": 58.72,
+"end": 59.04,
+"type": "word"
+},
+{
+"text": "Ele",
+"start": 59.36,
+"end": 59.52,
+"type": "word"
+},
+{
+"text": "te",
+"start": 59.52,
+"end": 59.7,
+"type": "word"
+},
+{
+"text": "diz",
+"start": 59.7,
+"end": 60.02,
+"type": "word"
+},
+{
+"text": "e",
+"start": 60.02,
+"end": 60.42,
+"type": "word"
+},
+{
+"text": "você",
+"start": 60.42,
+"end": 60.6,
+"type": "word"
+},
+{
+"text": "percebe.",
+"start": 60.6,
+"end": 61.2,
+"type": "word"
+},
+{
+"text": "Foi",
+"start": 61.62,
+"end": 61.78,
+"type": "word"
+},
+{
+"text": "teleportado",
+"start": 61.78,
+"end": 62.66,
+"type": "word"
+},
+{
+"text": "para",
+"start": 62.66,
+"end": 62.86,
+"type": "word"
+},
+{
+"text": "a",
+"start": 62.86,
+"end": 63.0,
+"type": "word"
+},
+{
+"text": "semana",
+"start": 63.0,
+"end": 63.26,
+"type": "word"
+},
+{
+"text": "passada.",
+"start": 63.26,
+"end": 64.02,
+"type": "word"
+},
+{
+"text": "Vendo",
+"start": 64.66,
+"end": 65.02,
+"type": "word"
+},
+{
+"text": "que",
+"start": 65.02,
+"end": 65.18,
+"type": "word"
+},
+{
+"text": "ganhou",
+"start": 65.18,
+"end": 65.46,
+"type": "word"
+},
+{
+"text": "uma",
+"start": 65.46,
+"end": 65.62,
+"type": "word"
+},
+{
+"text": "segunda",
+"start": 65.62,
+"end": 65.88,
+"type": "word"
+},
+{
+"text": "chance,",
+"start": 65.88,
+"end": 66.46,
+"type": "word"
+},
+{
+"text": "você",
+"start": 66.7,
+"end": 66.92,
+"type": "word"
+},
+{
+"text": "não",
+"start": 66.92,
+"end": 67.26,
+"type": "word"
+},
+{
+"text": "vai",
+"start": 67.26,
+"end": 67.48,
+"type": "word"
+},
+{
+"text": "fazer",
+"start": 67.48,
+"end": 67.84,
+"type": "word"
+},
+{
+"text": "como",
+"start": 67.84,
+"end": 68.04,
+"type": "word"
+},
+{
+"text": "da",
+"start": 68.04,
+"end": 68.18,
+"type": "word"
+},
+{
+"text": "última",
+"start": 68.18,
+"end": 68.4,
+"type": "word"
+},
+{
+"text": "vez.",
+"start": 68.4,
+"end": 68.74,
+"type": "word"
+},
+{
+"text": "Depois",
+"start": 69.26,
+"end": 69.56,
+"type": "word"
+},
+{
+"text": "do",
+"start": 69.56,
+"end": 69.74,
+"type": "word"
+},
+{
+"text": "recreio,",
+"start": 69.74,
+"end": 70.28,
+"type": "word"
+},
+{
+"text": "você",
+"start": 70.46,
+"end": 70.62,
+"type": "word"
+},
+{
+"text": "presta",
+"start": 70.62,
+"end": 71.06,
+"type": "word"
+},
+{
+"text": "atenção",
+"start": 71.06,
+"end": 71.44,
+"type": "word"
+},
+{
+"text": "nas",
+"start": 71.44,
+"end": 71.68,
+"type": "word"
+},
+{
+"text": "aulas",
+"start": 71.68,
+"end": 72.02,
+"type": "word"
+},
+{
+"text": "e",
+"start": 72.02,
+"end": 72.26,
+"type": "word"
+},
+{
+"text": "faz",
+"start": 72.26,
+"end": 72.46,
+"type": "word"
+},
+{
+"text": "anotações.",
+"start": 72.46,
+"end": 73.14,
+"type": "word"
+},
+{
+"text": "Chega",
+"start": 73.68,
+"end": 73.98,
+"type": "word"
+},
+{
+"text": "em",
+"start": 73.98,
+"end": 74.1,
+"type": "word"
+},
+{
+"text": "casa",
+"start": 74.1,
+"end": 74.44,
+"type": "word"
+},
+{
+"text": "e,",
+"start": 74.44,
+"end": 74.82,
+"type": "word"
+},
+{
+"text": "em",
+"start": 74.9,
+"end": 74.96,
+"type": "word"
+},
+{
+"text": "vez",
+"start": 74.96,
+"end": 75.16,
+"type": "word"
+},
+{
+"text": "de",
+"start": 75.16,
+"end": 75.3,
+"type": "word"
+},
+{
+"text": "jogar",
+"start": 75.3,
+"end": 75.52,
+"type": "word"
+},
+{
+"text": "videogame,",
+"start": 75.52,
+"end": 76.1,
+"type": "word"
+},
+{
+"text": "revise",
+"start": 76.4,
+"end": 76.8,
+"type": "word"
+},
+{
+"text": "o",
+"start": 76.8,
+"end": 76.98,
+"type": "word"
+},
+{
+"text": "conteúdo",
+"start": 76.98,
+"end": 77.3,
+"type": "word"
+},
+{
+"text": "que",
+"start": 77.3,
+"end": 77.56,
+"type": "word"
+},
+{
+"text": "a",
+"start": 77.56,
+"end": 77.64,
+"type": "word"
+},
+{
+"text": "professora",
+"start": 77.64,
+"end": 78.06,
+"type": "word"
+},
+{
+"text": "passou",
+"start": 78.06,
+"end": 78.5,
+"type": "word"
+},
+{
+"text": "e",
+"start": 78.5,
+"end": 78.74,
+"type": "word"
+},
+{
+"text": "resolve",
+"start": 78.74,
+"end": 79.12,
+"type": "word"
+},
+{
+"text": "questões.",
+"start": 79.12,
+"end": 79.66,
+"type": "word"
+},
+{
+"text": "E",
+"start": 80.18,
+"end": 80.28,
+"type": "word"
+},
+{
+"text": "quando",
+"start": 80.28,
+"end": 80.46,
+"type": "word"
+},
+{
+"text": "tem",
+"start": 80.46,
+"end": 80.68,
+"type": "word"
+},
+{
+"text": "dúvida,",
+"start": 80.68,
+"end": 81.14,
+"type": "word"
+},
+{
+"text": "estuda",
+"start": 81.42,
+"end": 81.78,
+"type": "word"
+},
+{
+"text": "melhor",
+"start": 81.78,
+"end": 82.14,
+"type": "word"
+},
+{
+"text": "o",
+"start": 82.14,
+"end": 82.34,
+"type": "word"
+},
+{
+"text": "assunto",
+"start": 82.34,
+"end": 82.76,
+"type": "word"
+},
+{
+"text": "até",
+"start": 82.76,
+"end": 83.18,
+"type": "word"
+},
+{
+"text": "conseguir",
+"start": 83.18,
+"end": 83.66,
+"type": "word"
+},
+{
+"text": "resolver.",
+"start": 83.66,
+"end": 84.12,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 84.12,
+"end": 84.9,
+"type": "word"
+},
+{
+"text": "faz",
+"start": 84.9,
+"end": 85.14,
+"type": "word"
+},
+{
+"text": "isso",
+"start": 85.14,
+"end": 85.42,
+"type": "word"
+},
+{
+"text": "todo",
+"start": 85.42,
+"end": 85.78,
+"type": "word"
+},
+{
+"text": "dia",
+"start": 85.78,
+"end": 86.2,
+"type": "word"
+},
+{
+"text": "até",
+"start": 86.2,
+"end": 86.48,
+"type": "word"
+},
+{
+"text": "a",
+"start": 86.48,
+"end": 86.62,
+"type": "word"
+},
+{
+"text": "prova",
+"start": 86.62,
+"end": 87.0,
+"type": "word"
+},
+{
+"text": "e",
+"start": 87.0,
+"end": 87.54,
+"type": "word"
+},
+{
+"text": "consegue",
+"start": 87.54,
+"end": 87.98,
+"type": "word"
+},
+{
+"text": "tirar",
+"start": 87.98,
+"end": 88.34,
+"type": "word"
+},
+{
+"text": "10.",
+"start": 88.34,
+"end": 88.76,
+"type": "word"
+},
+{
+"text": "Parabéns!",
+"start": 89.44,
+"end": 90.16,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 90.2,
+"end": 90.46,
+"type": "word"
+},
+{
+"text": "passou",
+"start": 90.46,
+"end": 91.02,
+"type": "word"
+},
+{
+"text": "de",
+"start": 91.02,
+"end": 91.28,
+"type": "word"
+},
+{
+"text": "ano!",
+"start": 91.28,
+"end": 91.58,
+"type": "word"
+}
+]
+}
