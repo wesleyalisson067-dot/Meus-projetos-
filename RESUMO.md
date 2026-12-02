@@ -93,3 +93,7 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
 - Árvores, arbustos e pedras agora usam o Idylwild's Foliage Pack (CC0), recoloridas por bioma; créditos em web/assets/music/CREDITOS.txt.
 - Chão com flores, cogumelos e pedras pequenas; água com espuma na margem, vitórias-régias, peixes saltando, borboletas e pássaros.
 - O item pendente do mundo 3D foi descartado: o jogo continua em 2D.
+
+
+## Livro do Sobrevivente
+- Botão Livro (ou tecla B): capa de couro, páginas de papel, índice clicável e páginas que viram. Conteúdo gerado das receitas e itens reais do jogo (bancadas, comida, armas, construções, poderes, biomas, vilas, criaturas).

@@ -146,6 +146,42 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 #acts .small{grid-column:1/3;width:auto;height:34px;border-radius:17px;font-size:12px}
 @media(pointer:coarse){#keys{display:none}}
 @media(max-width:600px){#stats{width:min(220px,54vw);padding:6px 8px;gap:3px 6px}#portrait{width:40px;height:40px}.bar{grid-template-columns:38px 1fr 22px;font-size:11px}.slot{width:44px;height:44px}.slot img{width:30px;height:30px}.grid{grid-template-columns:repeat(5,44px)}#clock{font-size:12px;max-width:44vw}#mini{width:76px;height:76px}#topbtns{flex-direction:column;align-items:flex-end}#topbtns .btn{min-height:32px;padding:3px 8px;font-size:12px}#toast{top:calc(32% + env(safe-area-inset-top,0px))}#boss{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px));width:60vw}#heroBig{width:120px;height:103px}}
+.card.bookcard{width:min(980px,100%);background:var(--leather) #4a2a12;background-size:256px;padding:14px;border:3px solid #2b1608;box-shadow:0 10px 40px #000a,inset 0 0 40px #0008;overflow:hidden;display:flex;flex-direction:column;gap:10px;max-height:100%}
+.card.bookcard.cov{width:min(460px,100%);padding:10px}
+.bookcard .bk{perspective:1600px;flex:1;min-height:0}
+.bookcard .spread{display:grid;grid-template-columns:1fr;height:min(560px,calc(100dvh - 130px));border-radius:6px;box-shadow:0 0 0 3px #2b1608,0 6px 18px #000a;overflow:hidden;position:relative}
+.bookcard .spread.two{grid-template-columns:1fr 1fr}
+.bookcard .spread.two::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:30px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#3a240a40 42%,#2a1604a0 50%,#3a240a40 58%,transparent);pointer-events:none}
+.pg{background:var(--paper) #ead9ae;background-size:360px;color:#3a2a16;position:relative;display:flex;flex-direction:column;min-height:0;box-shadow:inset 0 0 40px #8a5a1e55}
+.pg.l{box-shadow:inset -22px 0 30px -10px #5a3a1255,inset 0 0 40px #8a5a1e55}
+.pg.r{box-shadow:inset 22px 0 30px -10px #5a3a1255,inset 0 0 40px #8a5a1e55}
+.pg .in{flex:1;min-height:0;overflow-y:auto;padding:22px 26px 6px;font:15px/1.45 Georgia,'Times New Roman',serif}
+.pg footer{padding:4px 20px 10px;font:12px Georgia,serif;color:#7a5a30;text-align:center}
+.pg h3{font:700 22px var(--px);color:#5a2c0c;margin:0 0 8px;border-bottom:2px solid #a8844a66;padding-bottom:4px}
+.pg h3 em{font-size:13px;color:#8a6a3a;font-style:normal;font-weight:400}
+.pg p{color:#3a2a16;margin:.4em 0 .7em}.pg b{color:#2a1a08}
+.pg .tip{background:#c9a35c33;border-left:3px solid #a8741e;padding:6px 8px;font-size:13.5px;border-radius:2px}
+.pg .rc{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding-bottom:10px;border-bottom:1px dashed #a8844a66}
+.pg .rc>img{width:38px;height:38px;image-rendering:pixelated;flex:none;background:#8a5a1e22;border-radius:4px;padding:3px;border:1px solid #a8844a66}
+.pg .rc.sm{margin-bottom:8px;padding-bottom:6px}
+.pg .rc.sm>img{width:32px;height:32px}
+.pg .rc small{display:block;color:#6a4a22;font-size:13px}
+.pg .ings{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
+.pg .ig{display:inline-flex;align-items:center;gap:3px;font-size:13px;background:#a8741e1f;border:1px solid #a8844a66;border-radius:4px;padding:1px 6px 1px 2px}
+.pg .ig img{width:18px;height:18px;image-rendering:pixelated}.pg .ig.keep{background:#4a7a3a22}
+.pg .kb{display:grid;grid-template-columns:max-content 1fr;gap:6px 10px;align-items:center;font-size:14px}
+.pg kbd{font:600 12px var(--px);background:#fff8e0;border:1px solid #8a6a3a;border-bottom-width:2px;border-radius:4px;padding:2px 6px;color:#3a2a16;white-space:nowrap}
+.pg .bm{margin:0 0 12px;padding:8px 10px;background:#a8741e18;border:1px solid #a8844a55;border-radius:5px}.pg .bm small{display:block;color:#5a3c18;font-size:13.5px;margin-top:2px}.pg .bm b{font-size:16px}
+.pg img.pw{width:36px;height:36px;image-rendering:pixelated;flex:none;background:#8a5a1e22;border:1px solid #a8844a66;border-radius:4px;padding:3px}.pg canvas.cr{flex:none;background:#8a5a1e22;border:1px solid #a8844a66;border-radius:4px;padding:3px}
+.toc{display:grid;gap:2px}.toc button{display:flex;justify-content:space-between;background:none;border:0;border-bottom:1px dotted #8a6a3a88;font:600 16px Georgia,serif;color:#4a2a0c;padding:7px 4px;cursor:pointer;text-align:left}.toc button:hover{background:#c9a35c44;color:#8a2c0c}.toc i{color:#8a6a3a;font-style:normal}
+.bknav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}.bknav span{font:13px Georgia,serif;color:#e8d6aa;min-width:80px;text-align:center}
+.turn-n{animation:turnN .38s ease-out;transform-origin:left center}.turn-p{animation:turnP .38s ease-out;transform-origin:right center}
+@keyframes turnN{from{transform:rotateY(-80deg);opacity:.3;filter:brightness(.7)}to{transform:none;opacity:1;filter:none}}
+@keyframes turnP{from{transform:rotateY(80deg);opacity:.3;filter:brightness(.7)}to{transform:none;opacity:1;filter:none}}
+.cover{background:var(--leather) #4a2a12;background-size:256px;border-radius:8px;padding:34px 20px;text-align:center;color:#e8c46a;border:3px solid #2b1608;box-shadow:inset 0 0 0 8px #3a200c,inset 0 0 0 10px #c9a24a88,inset 0 0 60px #000a;position:relative;min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:auto}
+.cover small{font:600 16px var(--px);letter-spacing:.3em;text-transform:uppercase;color:#d4b25a}.cover h1{font:800 clamp(34px,7vw,56px)/1 var(--px);margin:6px 0;color:#f0cf74;text-shadow:0 2px 0 #3a200c,0 0 12px #c9a24a66}.cover .orn{font-size:18px;letter-spacing:.4em;margin:8px 0;color:#c9a24a}.cover span{font:600 13px var(--px);letter-spacing:.5em;color:#b8964a}
+.clasp{position:absolute;right:-8px;top:50%;width:18px;height:60px;margin-top:-30px;background:linear-gradient(90deg,#8a6a22,#e8c46a,#8a6a22);border-radius:4px;box-shadow:0 2px 6px #000a}
+@media(max-width:759px){.pg .in{padding:16px 18px 4px;font-size:14.5px}.bookcard{padding:8px}.card.bookcard{border-radius:6px}.bookcard .spread{height:calc(100dvh - 176px)}}
 </style>
 
 <div id="app">
@@ -168,6 +204,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
       <div id="topbtns">
         <button class="btn sm" data-ui="inv">Inventário</button>
         <button class="btn sm" data-ui="char">Personagem</button>
+        <button class="btn sm" data-ui="book">Livro</button>
         <button class="btn sm" data-ui="pause">Pausa</button>
       </div>
     </div>
@@ -201,7 +238,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
         <kbd>Clique dir.</kbd><span>usar o item na mão (comida, poção, armadura)</span>
         <kbd>E</kbd><span>interagir e falar com moradores, mercador e ancião</span>
         <kbd>Espaço</kbd><span>pulo de esquiva</span>
-        <kbd>Tab · C · M · Esc</kbd><span>inventário · personagem · mapa · pausa</span>
+        <kbd>Tab · C · M · B · Esc</kbd><span>inventário · personagem · mapa · livro · pausa</span>
         <kbd>1–5 · X · Z</kbd><span>atalhos · remover construção · dormir no chão</span>
       </div>
     </div>
@@ -2051,6 +2088,7 @@ function itemDesc(d){
 }
 function renderPanel(){
   if(!panel)return;const c=$('#pcard'),P=S.p;let h='';
+  if(panel.name==='book'){renderBook();return}
   if(panel.name==='inv'){
     h+=head('Inventário')+`<p>Toque num item para ver as ações. Os 5 primeiros espaços são a barra de atalhos.</p><div class="grid">${S.inv.map((s,i)=>slotHtml(s,i,i===S.sel,'inv',i<5?i+1:'')).join('')}</div>`;
     const s=pick!=null?S.inv[pick]:null;h+='<div class="detail">';
@@ -2178,7 +2216,7 @@ function renderPanel(){
     h+=`<h2>Pausa</h2><p>${esc(slotName(curSlot))} · mundo ${S.seed} · Dia ${S.day}. O progresso fica salvo neste navegador, nesse espaço de save.</p><div class="row">`;
     h+=`<button class="btn main" data-a="close">Continuar</button><button class="btn" data-a="save">Salvar</button><button class="btn" data-a="ground">Dormir no chão (Z)</button><button class="btn" data-a="sound">Som: ${soundOn?'ligado':'desligado'}</button><button class="btn" data-a="menu">Menu principal</button></div>`;
   }
-  c.innerHTML=h;
+  c.className='card';c.style.cssText='';c.innerHTML=h;
   if(panel.name==='create'){createPrev=-1;const inp=$('#heroName');if(inp)inp.addEventListener('input',()=>{panel.heroName=inp.value})}
   if(panel.name==='map')drawMap($('#bigmap').getContext('2d'),400,200);
 }
@@ -2207,6 +2245,10 @@ $('#panel').addEventListener('click',e=>{
     case 'tab':panel.tab=b.dataset.k;panel.forced=true;break;
     case 'pickup':if(panel.k)pickUpStruct(panel.k);return;
     case 'vfound':{const [x,y]=unkey(panel.k),nm=(($('#vname')||{}).value||'').trim().slice(0,20)||'Vila Nova';S.myVillage={x,y,name:nm,seed:(S.seed^Math.imul(x,73856093)^Math.imul(y,19349663))>>>0,pop:0,nextT:S.clock+25,builds:[],plan:0,res:[],dep:{wood:0,stone:0,food:4,seed:2},lastDay:S.day,hap:55,queue:[],nextRid:0};registerMyVillage();closePanel();toast(`${nm} fundada! O primeiro morador chega em instantes. Guarde comida, madeira e pedra na bandeira.`);beep(523,.15,'triangle',.06);setTimeout(()=>beep(784,.2,'triangle',.06),180);save(true);return}
+    case 'bko':bookGo(0,'n');return;
+    case 'bkn':bookGo((panel.pg||0)+(innerWidth>=760?2:1),'n');return;
+    case 'bkp':bookGo(Math.max(0,(panel.pg||0)-(innerWidth>=760?2:1)),'p');return;
+    case 'bkc':{const n=+b.dataset.n;bookGo(n,n>(panel.pg||0)?'n':'p');return}
     case 'vhelp':villageHelp();break;
     case 'vdep':villageDeposit(b.dataset.k);break;
     case 'vwd':villageWithdraw(b.dataset.k);break;
@@ -2277,6 +2319,90 @@ function renderSlots(){
 }
 window.claude?.hot?.snapshot?.(()=>mode==='play'?S:null);
 
+// ================================================================ livro do sobrevivente (guia dentro do jogo)
+const BOOK={pages:null,chap:[],tex:null};
+function bookTextures(){
+  if(BOOK.tex)return BOOK.tex;
+  let sd=1234567;const rnd=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};
+  const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c.toDataURL('image/png')};
+  const paper=mk(360,360,(g,w,h)=>{
+    g.fillStyle='#ead9ae';g.fillRect(0,0,w,h);
+    for(let i=0;i<26;i++){const x=rnd()*w,y=rnd()*h,r=30+rnd()*70,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${150+rnd()*40|0},${110+rnd()*30|0},50,${.05+rnd()*.07})`);gr.addColorStop(1,'rgba(150,110,50,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
+    const im=g.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*20;d[i]+=n;d[i+1]+=n;d[i+2]+=n*1.2}g.putImageData(im,0,0);
+    g.lineWidth=1;for(let i=0;i<260;i++){const x=rnd()*w,y=rnd()*h,a=rnd()*6.28,l=3+rnd()*9;g.strokeStyle=`rgba(${rnd()<.5?'90,60,25':'255,248,220'},${.06+rnd()*.08})`;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+  });
+  const leather=mk(256,256,(g,w,h)=>{
+    g.fillStyle='#5b3518';g.fillRect(0,0,w,h);
+    const im=g.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*34;d[i]+=n;d[i+1]+=n*.8;d[i+2]+=n*.6}g.putImageData(im,0,0);
+    for(let i=0;i<340;i++){const x=rnd()*w,y=rnd()*h,r=1+rnd()*2.5;g.fillStyle=`rgba(${rnd()<.5?'30,15,5':'140,90,45'},${.12+rnd()*.12})`;g.beginPath();g.arc(x,y,r,0,6.3);g.fill()}
+    g.strokeStyle='rgba(25,12,4,.18)';for(let i=0;i<90;i++){const x=rnd()*w,y=rnd()*h;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+rnd()*14-7,y+rnd()*14-7,x+rnd()*18-9,y+rnd()*18-9);g.stroke()}
+  });
+  return BOOK.tex={paper,leather};
+}
+const RES_LBL={tree:'árvores',tree_autumn:'árvores de outono',tree_dark:'árvores escuras',pine:'pinheiros',tree_frozen:'árvores geladas',dead_tree:'árvores secas',bush:'arbustos de frutinhas',twig:'galhos',pebble:'pedrinhas',rock:'pedras',mushroom:'cogumelos',fiber:'fibras',herb:'ervas',reeds:'juncos',cactus:'cactos',ore_coal:'carvão',ore_iron:'ferro',ore_gold:'ouro',ore_diamond:'diamante',ore_ash:'cinzarita'};
+function buildBook(){
+  const ing=o=>Object.entries(o).map(([id,n])=>`<span class="ig"><img src="${icon(id)}" alt="">${n}× ${esc(ITEMS[id].name)}</span>`).join('');
+  const rec=r=>`<div class="rc"><img src="${icon(r.out)}" alt=""><div><b>${esc(ITEMS[r.out].name)}${r.n>1?' ×'+r.n:''}</b><small>${esc(itemDesc(ITEMS[r.out])||'')}</small><div class="ings">${ing(r.ing)}${(r.keep||[]).map(id=>`<span class="ig keep"><img src="${icon(id)}" alt="">${esc(ITEMS[id].name)} (não gasta)</span>`).join('')}</div></div></div>`;
+  const line=id=>{const d=ITEMS[id];return`<div class="rc sm"><img src="${icon(id)}" alt=""><div><b>${esc(d.name)}</b><small>${esc(itemDesc(d)||'')}</small></div></div>`};
+  const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+  const chap=[],pages=[];
+  const add=(title,list)=>{chap.push({title,p:pages.length});list.forEach((h,i)=>pages.push({ch:chap.length-1,h:`<h3>${esc(title)}${list.length>1?` <em>(${i+1}/${list.length})</em>`:''}</h3>${h}`}))};
+  add('Primeiros passos',[
+    `<p>Você acorda sozinho num mundo selvagem. Colete, construa, cozinhe e sobreviva. Este livro mostra tudo o que dá para fazer.</p>
+     <div class="kb"><kbd>W A S D</kbd><span>mover · <b>Shift</b> corre (gasta energia)</span><kbd>Clique esq.</kbd><span>atacar, coletar, atirar, construir</span><kbd>Clique dir.</kbd><span>usar o item na mão (comer, beber, vestir)</span><kbd>E</kbd><span>interagir: baús, bancadas, moradores</span><kbd>Espaço</kbd><span>pulo de esquiva</span></div>`,
+    `<div class="kb"><kbd>Tab</kbd><span>inventário</span><kbd>C</kbd><span>personagem (pontos de atributo)</span><kbd>M</kbd><span>mapa grande (ou toque no minimapa)</span><kbd>B</kbd><span>este livro</span><kbd>1–5 / roda</kbd><span>escolher item da barra</span><kbd>X</kbd><span>desmontar construção</span><kbd>Z</kbd><span>dormir no chão</span><kbd>Q R T G</kbd><span>poderes (liberados com o nível)</span></div>
+     <p><b>No celular:</b> use o direcional para andar e os botões <i>Ação</i>, <i>Usar</i> e <i>Recolher</i>. Os poderes aparecem acima dos botões.</p>`]);
+  add('Sobrevivência',[
+    `<p>Quatro barras mandam no seu destino:</p><p><b style="color:#a33">Vida</b> · se chegar a zero você cai.<br><b style="color:#b8741a">Fome</b> · coma carne, pão, frutas ou legumes.<br><b style="color:#2a6fb0">Sede</b> · beba água.<br><b style="color:#6a9a1e">Energia</b> · gasta ao correr, esquivar e usar poderes; volta sozinha quando você descansa.</p><p>Com fome ou sede zeradas você perde vida aos poucos.</p>`,
+    `<p><b>Água:</b> use o <i>Balde</i> num lago para pegar água. Água <b>doce</b> pode ser bebida na hora. Água <b>salgada</b> precisa ferver na fogueira com a <i>Panela</i> no inventário: rende 3 águas e devolve o balde.</p><p><b>Noite:</b> a escuridão traz perigo. Faça uma fogueira ou tochas e durma numa <i>cama</i> dentro de um abrigo (cabana, casa, chalé).</p><p><b>Nível:</b> matar criaturas e fabricar dá XP. Cada nível dá pontos em <i>Vitalidade, Força, Agilidade, Resistência</i> e <i>Energia</i> (tecla C).</p>`]);
+  add('Coleta e ferramentas',[
+    `<p>Bata com a ferramenta certa em cada recurso:</p><div class="rc sm"><img src="${icon('axe')}" alt=""><div><b>Machado</b><small>árvores: madeira e galhos</small></div></div><div class="rc sm"><img src="${icon('pickaxe')}" alt=""><div><b>Picareta</b><small>pedras e minérios (carvão, ferro, ouro, diamante, cinzarita)</small></div></div><div class="rc sm"><img src="${icon('hoe')}" alt=""><div><b>Enxada</b><small>ara a terra para plantar</small></div></div><p>Sem ferramenta, as mãos pegam fibras, galhos, pedrinhas, ervas, cogumelos e frutinhas.</p>`,
+    `<p>Cada minério pede uma picareta mais forte:</p><p>Pedra → <b>carvão</b> e <b>ferro</b> · Ferro → <b>ouro</b> · Ouro → <b>diamante</b> · Diamante → <b>cinzarita</b>.</p><p>Ferramentas e armas têm <b>durabilidade</b>: quando acabam, quebram. Leve reservas.</p><p>Minérios brutos viram barras na <b>Forja</b>, e as barras viram equipamentos na <b>Bigorna</b>.</p>`]);
+  const biomes=Object.values(BIOMES).map(b=>{
+    const rs=Object.entries(b.res).sort((a,c)=>c[1]-a[1]).map(([k])=>RES_LBL[k]).filter(Boolean),cs=Object.keys(b.cr).map(k=>CREA[k]&&CREA[k].name).filter(Boolean);
+    return`<div class="bm"><b style="color:${b.g==='#e3edf3'?'#4a6a7a':b.g}">${esc(b.name)}</b><small><i>Recursos:</i> ${esc(rs.join(', '))}</small><small><i>Criaturas:</i> ${esc(cs.join(', '))}</small></div>`});
+  add('Biomas e minérios',chunk(biomes,3).map(a=>a.join('')));
+  const labels={hand:'Criar com as mãos',campfire:'Fogueira (cozinhar)',workbench:'Bancada',furnace:'Forja (fundir)',anvil:'Bigorna (forjar)'};
+  const info={hand:'<p class="tip">As primeiras coisas, feitas só com recursos do chão. Abra o inventário para criar.</p>',campfire:'<p class="tip">Chegue perto da fogueira e aperte E. Cozinha comida e prepara poções.</p>',workbench:'<p class="tip">Faça a Bancada com as mãos. Ela constrói móveis, defesas e casas simples.</p>',furnace:'<p class="tip">Funde minérios em barras. Gasta carvão.</p>',anvil:'<p class="tip">Forja armas, ferramentas e armaduras, e casas maiores.</p>'};
+  for(const st of Object.keys(labels)){const rs=RECIPES.filter(r=>r.st===st&&ITEMS[r.out]);add(labels[st],chunk(rs,4).map((a,i)=>(i?'':info[st])+a.map(rec).join('')))}
+  const foods=Object.keys(ITEMS).filter(id=>ITEMS[id].cat==='food');
+  add('Comida e poções',[...chunk(foods,7).map(a=>a.map(line).join('')),
+    `<p><b>Plantação:</b> faça uma <i>Enxada</i>, are a terra, segure uma semente e clique na terra arada. O trigo leva uns 4 minutos e a cenoura uns 5. Colete (E) e replante: as sementes voltam.</p><p><b>Caça:</b> carne crua vira <i>Carne Assada</i> na fogueira. Trigo vira <i>Pão</i>.</p><p><b>Poções:</b> misture ervas, cogumelos e frutinhas com água na fogueira para cura, energia, velocidade ou força.</p>`]);
+  const gear=(f)=>Object.keys(ITEMS).filter(id=>f(ITEMS[id]));
+  add('Armas',chunk(gear(d=>d.weapon),8).map(a=>a.map(line).join('')));
+  add('Ferramentas',chunk(gear(d=>d.tool),8).map(a=>a.map(line).join('')));
+  add('Armaduras e capacetes',[...chunk(gear(d=>d.armor),5).map(a=>a.map(line).join('')),`<p>Cada <b>capacete</b> dá um bônus extra além da defesa:</p>`+Object.entries(HELM_BONUS).map(([id,t])=>`<div class="rc sm"><img src="${icon(id)}" alt=""><div><b>${esc(ITEMS[id].name)}</b><small>${esc(t)}</small></div></div>`).join('')]);
+  add('Poderes',[`<p>Ao subir de nível você aprende poderes. Eles ficam mais fortes com o seu nível e gastam energia.</p>`+POWERS.map(p=>`<div class="rc sm"><img class="pw" src="${powerIcon(p.id)}" alt=""><div><b>${esc(p.name)}</b> · tecla ${p.k} · nível ${p.lvl}<small>${esc(p.desc)} · custa ${p.en} de energia, recarga ${p.cd}s</small></div></div>`).join('')]);
+  const blds=Object.keys(ITEMS).filter(id=>ITEMS[id].cat==='building');
+  add('Construção',[`<p>Segure a construção na barra de atalhos e <b>clique no chão</b> perto de você para colocar. Para pegar de volta, chegue perto e use <b>Recolher</b> (ou a tecla X). Bancadas, fogueiras e baús voltam inteiros ao inventário.</p><p><b>Baú:</b> guarda itens, aperte E. <b>Cama:</b> pula a noite. <b>Portas e portões</b> abrem com E. <b>Espinhos</b> ferem invasores. <b>Torres</b> revelam o mapa ao redor.</p><p><b>Casa própria:</b> a Cabana pode evoluir para Casa de Pedra e depois Casa Grande, e todas protegem você dos monstros.</p>`,...chunk(blds,8).map(a=>a.map(line).join(''))]);
+  add('Vilas e moradores',[
+    `<p>Ao lado da sua casa fica uma <b>bandeira</b>. Toque nela e <b>funde a sua vila</b>. Aos poucos chegam moradores que constroem casas, plantação, poço, moinho, lojas e torre, nessa ordem.</p><p>Aperte E nos moradores para <b>ajudar nas obras</b>: cada obra é erguida em etapas, com as ferramentas aparecendo.</p>`,
+    `<p><b>Profissões:</b> escolha a de cada um no painel da vila.</p><div class="bm"><small><b>Agricultor</b> planta e colhe · <b>Construtor</b> ergue as obras · <b>Lenhador</b> corta árvores · <b>Minerador</b> traz pedra e minério · <b>Ferreiro</b> trabalha na forja</small></div><p><b>Depósito:</b> guarde madeira, pedra, comida e sementes na bandeira. Moradores usam o depósito para trabalhar.</p><p><b>Fome e felicidade:</b> moradores comem todo dia. Sem comida e sem casa para todos, a felicidade cai e eles vão embora.</p>`,
+    `<p><b>Vilas do mundo:</b> há aldeias com <b>Mercearia</b>, <b>Ferreiro</b> e <b>Armazém</b>. Venda o que sobra por <b>moedas de ouro</b> e compre o que falta.</p><p>O <b>Ancião</b> dá missões de coletar recursos ou caçar monstros. Volte a ele quando terminar.</p>`]);
+  add('Criaturas',[...chunk(Object.entries(CREA),8).map(a=>a.map(([k,c])=>`<div class="rc sm"><canvas class="cr" width="40" height="32" data-k="${k}"></canvas><div><b>${esc(c.name)}</b><small>${c.beh==='passive'?'pacífica · dá carne e couro':c.beh==='boss'?'chefe':'hostil'} · vida ${c.hp}${c.dmg?' · dano '+c.dmg:''}</small></div></div>`).join(''))]);
+  add('Dicas',[`<p>• Primeira fogueira: 5 galhos + 4 pedras.<br>• Faça a <b>bancada</b> logo (10 madeiras, 4 pedras).<br>• Guarde tudo num <b>baú</b> perto da casa.<br>• Leve comida e água para as montanhas.<br>• Use <b>esquiva</b> contra monstros grandes.<br>• Dê boas-vindas às vilas: lá tem comida e moedas.<br>• Capacete de ouro e bolas de fogo derrubam chefes.<br>• Explore os biomas: cada um tem seus minérios.</p>`]);
+  BOOK.chap=chap;BOOK.pages=pages;
+  // índice vai no começo (vira a página 0)
+  const idx=`<h3>Índice</h3><div class="toc">${chap.map((c,i)=>`<button data-a="bkc" data-n="${c.p+1}"><span>${esc(c.title)}</span><i>${c.p+2}</i></button>`).join('')}</div>`;
+  pages.unshift({ch:-1,h:idx});
+}
+function renderBook(){
+  const c=$('#pcard');if(!BOOK.pages)buildBook();const T=bookTextures(),P=BOOK.pages,wide=innerWidth>=760;
+  let v=panel.pg??-1;
+  c.className='card bookcard';
+  if(v<0){
+    c.className='card bookcard cov';
+    c.style.cssText=`--paper:url(${T.paper});--leather:url(${T.leather})`;
+    c.innerHTML=`<div class="cover"><div class="clasp"></div><div class="ctitle"><small>Guia do</small><h1>Sobrevivente</h1><div class="orn">❖ ❖ ❖</div><span>WILDSWORN</span></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn main" data-a="bko">Abrir o livro</button><button class="btn" data-a="close">Fechar</button></div></div>`;return}
+  if(wide)v&=~1;if(v>=P.length)v=wide?(P.length-1)&~1:P.length-1;panel.pg=v;
+  c.style.cssText=`--paper:url(${T.paper});--leather:url(${T.leather})`;
+  const pg=(i,side)=>{const p=P[i];return p?`<section class="pg ${side}${panel.flip&&((panel.flip==='n'&&side==='r')||(panel.flip==='p'&&side==='l'))?' turn-'+panel.flip:''}"><div class="in">${p.h}</div><footer>${p.ch>=0?esc(BOOK.chap[p.ch].title)+' · ':''}${i+1}</footer></section>`:`<section class="pg ${side} blank"><div class="in"></div></section>`};
+  c.innerHTML=`<div class="bk"><div class="spread${wide?' two':''}">${wide?pg(v,'l')+pg(v+1,'r'):pg(v,'r')}</div></div>
+    <div class="bknav"><button class="btn sm" data-a="bkp"${v<=0?' disabled':''}>◀ Anterior</button><button class="btn sm" data-a="bkc" data-n="0">Índice</button><span>${wide?`${v+1}–${Math.min(v+2,P.length)}`:v+1} de ${P.length}</span><button class="btn sm" data-a="bkn"${v+(wide?2:1)>=P.length?' disabled':''}>Próxima ▶</button><button class="btn sm" data-a="close">Fechar</button></div>`;
+  panel.flip=null;
+  c.querySelectorAll('canvas.cr').forEach(cv=>{const k=cv.dataset.k,cd=CREA[k];try{const im=sprCanvas(cd.spr);if(im){const g=cv.getContext('2d');g.imageSmoothingEnabled=false;const s=Math.min(40/im.width,32/im.height,2),w=im.width*s,h=im.height*s;g.drawImage(im,(40-w)/2,(32-h)/2,w,h);cv.style.width='48px';cv.style.height='38px';cv.style.imageRendering='pixelated'}}catch(e){}});
+}
+function bookGo(n,dir){panel.pg=n;panel.flip=dir||null;renderBook();beep(dir?300:360,.04,'triangle',.03)}
 // ================================================================ entrada
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||mode!=='play')return;
@@ -2285,6 +2411,8 @@ addEventListener('keydown',e=>{
   if(c==='Escape'){panel?closePanel():openPanel('pause');return}
   if(c==='KeyC'){panel?.name==='char'?closePanel():openPanel('char');return}
   if(c==='KeyM'){panel?.name==='map'?closePanel():openPanel('map');return}
+  if(c==='KeyB'){panel?.name==='book'?closePanel():openPanel('book');return}
+  if(panel?.name==='book'&&panel.pg>=0){if(c==='ArrowRight'||c==='KeyD')document.querySelector('#pcard [data-a=bkn]')?.click();else if(c==='ArrowLeft'||c==='KeyA')document.querySelector('#pcard [data-a=bkp]')?.click();return}
   if(panel)return;
   input.keys.add(c);
   if(c.startsWith('Digit')){const n=+c.slice(5);if(n>=1&&n<=5)S.sel=n-1}
