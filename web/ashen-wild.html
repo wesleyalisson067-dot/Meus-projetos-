@@ -445,7 +445,7 @@ function ih(x,y,s){let h=Math.imul(x,374761393)+Math.imul(y,668265263)+s|0;h=Mat
 
 // ================================================================ geração do mundo
 // onde cada minério pode nascer: [recurso, biomas, chance de a área ter um veio]
-const ORE_ZONES=[['ore_diamond',['mountain','volcanic'],.2],['ore_gold',['mountain','desert'],.3],['ore_iron',['mountain','frozen'],.55],['ore_coal',['mountain','volcanic','frozen'],.7]];
+const ORE_ZONES=[['ore_diamond',['mountain','volcanic'],.06],['ore_gold',['mountain','desert'],.16],['ore_iron',['mountain','frozen'],.4],['ore_coal',['mountain','volcanic','frozen'],.6]];
 function makeGen(seed){
   const nh=makeNoise(seed),nt=makeNoise(seed+101),nm=makeNoise(seed+202),ny=makeNoise(seed+303);
   const cache=new Map();
@@ -551,7 +551,7 @@ function makeGen(seed){
     const r=inRuin(x,y);
     if(r){const d=Math.max(Math.abs(x-r.x),Math.abs(y-r.y));if(d===0)return 'ruin_chest';if(d===3&&hash(x,y,55)<.5)return 'ruin';return ''}
     if(i.lava)return '';
-    if(i.vol==='rim'&&hash(x,y,470)<.34)return 'ore_ash';
+    if(i.vol==='rim'){const vo=volcanoAt(x,y);const ang=hash(vo.x,vo.y,500)*6.283,ax=vo.x+Math.cos(ang)*5.5,ay=vo.y+Math.sin(ang)*5.5;if(Math.hypot(x-ax,y-ay)<1.9&&hash(x,y,470)<.5)return 'ore_ash'}
     const ov=oreAt(x,y);if(ov)return ov;
     const roll=hash(x,y,7);let acc=0;
     for(const [k,c] of Object.entries(BIOMES[i.biome].res)){acc+=c;if(roll<acc)return k}
