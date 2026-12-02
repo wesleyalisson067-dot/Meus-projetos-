@@ -791,9 +791,9 @@ const LINES={
   merchant:['Tenho de tudo um pouco. Moedas na mesa e é seu!','Compro o que você trouxer da mata. Preço justo!','Poções fresquinhas, feitas hoje.'],
   elder:['A vila precisa de ajuda. Você parece capaz.','Ajude nosso povo e será bem recompensado.','Nossos antepassados ergueram estas casas pedra por pedra.']};
 const PRICE={berry:2,carrot:3,mushroom:2,wheat:2,bread:6,raw_meat:8,cooked_meat:12,water:3,bucket_fresh:8,wheat_seed:3,carrot_seed:4,potion:45,potion_energy:30,potion_speed:60,potion_strength:80,
-  wood:2,branch:1,stone:1,fiber:1,rope:6,wool:6,leather:10,bone:3,coal:4,herb:3,crystal:50,iron_ore:8,iron:20,gold_ore:25,gold:60,diamond:220,ash_ore:300,ashenite:650,arrow:2,
-  axe:7,pickaxe:7,sword:10,iron_axe:16,iron_pickaxe:16,iron_sword:19,gold_axe:21,gold_pickaxe:21,gold_sword:25,diamond_axe:29,diamond_pickaxe:29,diamond_sword:37,ash_axe:2600,ash_pickaxe:2600,ash_sword:3200,
-  spear:11,dagger:7,club:13,hammer:16,bow:13,crossbow:31,staff:500,leather_helmet:8,leather_armor:10,iron_helmet:25,iron_armor:28,gold_helmet:31,gold_armor:35,diamond_helmet:41,diamond_armor:45,magic_helmet:900,magic_armor:1600,
+  wood:2,branch:1,stone:1,fiber:1,rope:6,wool:6,leather:10,bone:3,coal:4,herb:3,crystal:50,iron_ore:8,iron:20,gold_ore:25,gold:60,diamond:220,ash_ore:300,ashenite:650,arrow:3,
+  axe:20,pickaxe:20,sword:28,iron_axe:60,iron_pickaxe:60,iron_sword:75,gold_axe:130,gold_pickaxe:130,gold_sword:160,diamond_axe:260,diamond_pickaxe:260,diamond_sword:320,ash_axe:2600,ash_pickaxe:2600,ash_sword:3200,
+  spear:35,dagger:22,club:40,hammer:60,bow:40,crossbow:120,staff:500,leather_helmet:22,leather_armor:30,iron_helmet:90,iron_armor:110,gold_helmet:190,gold_armor:230,diamond_helmet:380,diamond_armor:450,magic_helmet:900,magic_armor:1600,
   torch:5,campfire:20,bed:120,chest:40,bucket:25,pot:60,hoe:30,fence:6,gate:15,door:20,wall:8,stonewall:8,workbench:50};
 const sellPrice=id=>PRICE[id]?Math.max(1,Math.floor(PRICE[id]*.4)):0;
 const SHOPS=[{id:'grocery',title:'Mercearia',stock:['berry','carrot','mushroom','bread','raw_meat','cooked_meat','water','wheat_seed','carrot_seed','potion','potion_energy','potion_speed','potion_strength']},
