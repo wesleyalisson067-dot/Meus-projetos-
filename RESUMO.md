@@ -1,4 +1,4 @@
-# Ashen Wild: resumo do projeto (para continuar em outra conversa)
+# Wildsworn (antes "Ashen Wild"): resumo do projeto (para continuar em outra conversa)
 
 ## O que é
 Jogo de sobrevivência 2D em pixel art, feito a partir do "Documento Mestre" do usuário
@@ -38,7 +38,7 @@ OpenGL 3.3), então o jogo jogável é uma **versão web em HTML/JavaScript (can
   (Mercearia, Ferreiro, Armazém) com preços realistas em moedas, guardas, ancião com missões.
 - Casa própria com interior, baú e melhoria até o nível 3; cama de lã; dormir no chão (Z).
 - Plantação (enxada, sementes de trigo e cenoura, colheita, pão); balde, água salgada, panela.
-- Menu no tema da capa (logo grande, fundo da arte desfocado).
+- Menu no tema da capa. O nome do jogo agora é **Wildsworn** ("Jurado ao Selvagem"): logo em HTML (`logo_top.png` + texto) e `og.png` como prévia do WhatsApp.
 
 ## Como testar
 Servir a pasta com `python3 -m http.server` e abrir com Playwright (Chromium já instalado).
