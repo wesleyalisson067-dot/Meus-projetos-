@@ -81,3 +81,9 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
   com o tempo e constroem casas, plantação, poço, moinho, lojas e torre (`VPLAN`). Tartaruga nos pântanos.
 - Visual do mundo no estilo do vídeo de referência do usuário: grama verde-oliva pontilhada com manchas de terra,
   água verde-azulada escura com marquinhas de onda, praia de borda orgânica, árvores com folhagem texturizada e bétulas.
+- Sistema de vila completo (`S.myVillage`): moradores (`v.res`) com profissão (agricultor, construtor, lenhador,
+  minerador, ferreiro, guarda) escolhida no painel da bandeira; fome (1 comida/dia; 1 dia sem comer = devagar,
+  2 = para, 4 = vai embora); felicidade (comida, casas, poço, segurança); depósito temporário (60 de cada item,
+  400 com o Casarão); obras em etapas com materiais levados pelos construtores (`VPLAN`, `VCOST`, `workerAI`);
+  fila de expansão depois das 12 obras. Código do criador (`creatorGift`) vem da outra conversa: manter.
+- PENDENTE: o usuário pediu mundo 3D (voxel, câmera em 3ª pessoa). Isso exige reescrever o jogo (ex.: Three.js).

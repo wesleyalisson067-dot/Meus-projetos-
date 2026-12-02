@@ -966,9 +966,29 @@ const QUESTS=[{type:'collect',id:'wood',n:20},{type:'collect',id:'stone',n:20},{
   {type:'hunt',kind:'wolf',n:3},{type:'hunt',kind:'slime',n:5},{type:'hunt',kind:'spider',n:3},{type:'hunt',kind:'skeleton',n:3},{type:'hunt',kind:'zombie',n:3},{type:'hunt',kind:'boar',n:2}];
 function centerOf(type,ax,ay){const [w]=BUILD[type].sz,x0=ax-Math.floor((w-1)/2);return{x:(x0+w/2)*TILE,y:(ay+1)*TILE}}
 // ================================================================ a sua vila: bandeira, moradores chegando e construindo
-const VPLAN=[{type:'hut',need:1},{type:'farm',need:2},{type:'cabin',need:3},{type:'well',need:3},{type:'torch',need:3},{type:'house',need:4,shop:'grocery'},{type:'torch',need:4},
-  {type:'windmill',need:5},{type:'chalet',need:6},{type:'watchtower',need:6},{type:'tilehouse',need:7,shop:'smith'},{type:'farm',need:8},{type:'cabin',need:9},{type:'torch',need:9},{type:'manor',need:10,shop:'general'},{type:'chalet',need:11}];
-const VNAMES_SITE={hut:'Casa de Pedra Musgosa',farm:'Plantação',cabin:'Cabana',well:'Poço',torch:'Tocha',house:'Mercearia',windmill:'Moinho',chalet:'Chalé',watchtower:'Torre de Vigia',tilehouse:'Ferreiro',manor:'Armazém (Casarão)'};
+// ordem das obras da sua vila (a ordem pedida: casa, plantação, cabana, poço, tochas, mercearia, moinho, chalé, torre, ferreiro, casarão)
+const VPLAN=[{type:'hut'},{type:'farm'},{type:'cabin'},{type:'well'},{type:'torch'},{type:'torch'},{type:'house',shop:'grocery'},{type:'windmill'},{type:'chalet'},{type:'watchtower'},{type:'tilehouse',shop:'smith'},{type:'manor',shop:'general'}];
+const VNAMES_SITE={hut:'Casa',farm:'Plantação',cabin:'Cabana',well:'Poço',torch:'Tocha',house:'Mercearia',windmill:'Moinho',chalet:'Chalé',watchtower:'Torre de Vigia',tilehouse:'Ferreiro',manor:'Casarão (armazém)'};
+const VEXPAND=['hut','cabin','chalet','farm','torch','watchtower'];
+const VCOST=type=>{const b=BUILD[type],area=b.sz[0]*b.sz[1];return{wood:4*area,stone:3*area}};
+const PROFS={farmer:{n:'Agricultor',tool:'hoe',cloth:'c_green'},builder:{n:'Construtor',tool:'hammer',cloth:'c_tan'},lumber:{n:'Lenhador',tool:'axe',cloth:'c_red'},miner:{n:'Minerador',tool:'pickaxe',cloth:'c_white'},smith:{n:'Ferreiro',tool:'hammer',cloth:'c_black'},guard:{n:'Guarda',tool:'spear',cloth:'iron'}};
+const FOOD_VAL={berry:1,carrot:1,mushroom:1,wheat:1,raw_meat:1,bread:2,cooked_meat:2},SEED_IDS=['wheat_seed','carrot_seed'];
+const DEP_NAMES={wood:'Madeira',stone:'Pedra',food:'Comida',seed:'Sementes',coal:'Carvão',iron_ore:'Minério de ferro'};
+const SMITH_ITEMS=['iron_axe','iron_pickaxe','iron_sword','spear','dagger'];
+const vDone=(v,t)=>v.builds.some(b=>b.type===t&&b.prog>=1);
+const vCap=v=>vDone(v,'manor')?400:60;
+const vHousing=v=>2+2*v.builds.filter(b=>BUILD[b.type].rest&&b.prog>=1).length;
+function depAdd(v,id,n){const cap=id in DEP_NAMES?vCap(v):20,cur=v.dep[id]||0,add=Math.max(0,Math.min(n,cap-cur));v.dep[id]=cur+add;return add}
+function villageHap(v){
+  const n=v.res.length,hungry=v.res.filter(r=>r.hung>0).length,guards=v.res.filter(r=>r.prof==='guard').length,hs=vHousing(v);
+  let h=n?30*(1-hungry/n):30;h+=n?25*Math.min(1,hs/n):25;h+=vDone(v,'well')?20:0;h+=(guards>0?15:0)+(vDone(v,'watchtower')?10:0);return Math.round(h)
+}
+const workMul=(v,r)=>(r.hung>=2?0:r.hung===1?.5:1)*(.6+.4*(v.hap||50)/100);
+function profLook(r){const L={...r.look};if(r.prof){L.cloth=PROFS[r.prof].cloth;if(r.prof==='guard')L.helm='iron_helmet'}return L}
+function makeResident(v,i){
+  const rnd=mulberry((v.seed^Math.imul(i+1,2654435761))>>>0),pick=a=>a[Math.floor(rnd()*a.length)];
+  return{id:i,name:pick(NAMES),prof:null,hung:0,wt:0,busy:false,st:'Sem profissão',look:{hair:pick(['h_blond','h_black','h_gray','h_red','h_brown',null]),cloth:pick(['c_blue','c_green','c_tan','c_white','c_red','c_orange']),scarf:pick([null,'c_blue','c_green','c_tan','c_white'])}}
+}
 function tryFoundVillage(k){
   const [bx,by]=unkey(k);let home=false;for(const [kk,st] of Object.entries(S.structs)){const b=BUILD[st.type];if(!b.rest||st.type==='bed')continue;const [x,y]=unkey(kk);if(Math.hypot(x-bx,y-by)<=12)home=true}
   if(!home){toast('Coloque a bandeira perto (até 12 passos) da sua casa para fundar uma vila');return}
@@ -977,17 +997,26 @@ function tryFoundVillage(k){
 function myVillageRT(){return R.villages.get('my')}
 function registerMyVillage(){
   const v=S.myVillage;if(!v)return;
+  if(!v.res){v.res=[];for(let i=0;i<(v.pop||0);i++)v.res.push(makeResident(v,i));v.dep=v.dep||{wood:0,stone:0,food:4,seed:2};v.lastDay=S.day;v.hap=60;v.queue=[]}
+  v.pop=v.res.length;v.dep=v.dep||{};v.queue=v.queue||[];v.nextRid=v.nextRid||v.res.reduce((m,r)=>Math.max(m,r.id+1),0);
+  for(const b of v.builds){if(!b.need){b.need=VCOST(b.type);b.has=b.prog>=1?{...b.need}:{wood:Math.floor(b.need.wood*b.prog),stone:Math.floor(b.need.stone*b.prog)}}b.tr={wood:0,stone:0};if(b.prog>=1)b.fin=true}
   const rv={key:'my',x:v.x,y:v.y,name:v.name,seed:v.seed,builds:v.builds,mine:true,paths:new Set()};R.villages.set('my',rv);S.found.my={x:v.x,y:v.y,name:v.name};
   for(const b of v.builds)for(const [x,y] of footprint(b.type,b.ax,b.ay)){R.vocc.set(key(x,y),b);R.res.delete(key(x,y))}
-  R.npcs=R.npcs.filter(n=>n.v.key!=='my');for(let i=0;i<v.pop;i++)addSettler(rv,i,false);
+  R.npcs=R.npcs.filter(n=>n.v.key!=='my');for(const r of v.res)spawnResidentNpc(rv,r,false);
 }
-function addSettler(rv,i,arriving){
-  const r=mulberry((rv.seed^(i*2654435761))>>>0),pick=a=>a[Math.floor(r()*a.length)];
-  const role=i===3||i===8?'guard':'villager';
-  const look=role==='guard'?{hair:'h_brown',helm:'iron_helmet',cloth:'iron',scarf:'c_red'}:{hair:pick(['h_blond','h_black','h_gray','h_red','h_brown',null]),cloth:pick(['c_blue','c_green','c_tan','c_white','c_red','c_orange']),scarf:pick([null,'c_blue','c_green','c_tan','c_white'])};
-  const a=r()*6.283,rad=arriving?14:2+r()*4;let x=(rv.x+.5+Math.cos(a)*rad)*TILE,y=(rv.y+.5+Math.sin(a)*rad*.8)*TILE;
-  for(let k=0;k<12&&!boxFree(x,y,8,5);k++){x+=8;if(k%3===2)y+=8}
-  R.npcs.push({role,look,name:pick(NAMES),x,y,v:rv,t:arriving?0:r()*3,tx:(rv.x+.5)*TILE,ty:(rv.y+1.5)*TILE,face:1,walk:0,moving:false,cd:0,atk:0,talk:0,hidden:false});
+function spawnResidentNpc(rv,r,arriving){
+  const rnd=mulberry((rv.seed^Math.imul(r.id+7,40503))>>>0),a=rnd()*6.283,rad=arriving?14:2+rnd()*4;
+  let x=(rv.x+.5+Math.cos(a)*rad)*TILE,y=(rv.y+.5+Math.sin(a)*rad*.8)*TILE;for(let k=0;k<12&&!boxFree(x,y,8,5);k++){x+=8;if(k%3===2)y+=8}
+  R.npcs.push({role:r.prof==='guard'?'guard':'villager',look:profLook(r),name:r.name,r,x,y,v:rv,t:arriving?0:rnd()*3,tx:(rv.x+.5)*TILE,ty:(rv.y+1.5)*TILE,face:1,walk:0,moving:false,cd:0,atk:0,talk:0,hidden:false,carry:null});
+}
+function removeResident(v,r,why){
+  v.res=v.res.filter(x=>x!==r);v.pop=v.res.length;const i=R.npcs.findIndex(n=>n.r===r);if(i>=0){const n=R.npcs[i];if(n.carry)v.dep[n.carry.id]=(v.dep[n.carry.id]||0)+n.carry.q;R.npcs.splice(i,1)}
+  toast(why==='fome'?`${r.name} foi embora da vila: passou fome demais.`:`${r.name} foi embora: a vila está infeliz.`);beep(220,.2,'sawtooth',.04)
+}
+function setProf(i,p){
+  const v=S.myVillage,r=v.res[i];if(!r)return;const nv=p==='-'?null:p;if(r.prof===nv)return;
+  r.prof=nv;r.busy=false;r.wt=0;r.st=nv?'A caminho':'Sem profissão';const n=R.npcs.find(x=>x.r===r);if(n){if(n.carry){v.dep[n.carry.id]=(v.dep[n.carry.id]||0)+n.carry.q;const site=v.builds.find(b=>b.tr&&b.tr[n.carry.id]>0);if(site)site.tr[n.carry.id]=Math.max(0,site.tr[n.carry.id]-n.carry.q);n.carry=null}n.role=nv==='guard'?'guard':'villager';n.look=profLook(r);n.tgT=0}
+  v.hap=villageHap(v);toast(`${r.name} agora é ${nv?PROFS[nv].n:'sem profissão'}`);beep(500,.08,'triangle',.04)
 }
 function siteFree(type,ax,ay){
   for(const [x,y] of footprint(type,ax,ay)){const i=gen.info(x,y);if(i.terrain!=='land'||gen.villageOf(x,y)||gen.inRuin(x,y))return false;
@@ -996,27 +1025,116 @@ function siteFree(type,ax,ay){
   return true;
 }
 function startNextBuild(){
-  const v=S.myVillage,plan=VPLAN[v.plan||0];if(!plan||v.pop<plan.need)return;
-  for(let r=3;r<=13;r++)for(let k=0;k<20;k++){const a=k/20*6.283+r,ax=Math.round(v.x+Math.cos(a)*r*1.2),ay=Math.round(v.y+Math.sin(a)*r*.85);
+  const v=S.myVillage,fromPlan=(v.plan||0)<VPLAN.length,plan=fromPlan?VPLAN[v.plan]:v.queue.length?{type:v.queue[0]}:null;if(!plan||!v.res.length)return;
+  for(let r=3;r<=14;r++)for(let k=0;k<24;k++){const a=k/24*6.283+r,ax=Math.round(v.x+Math.cos(a)*r*1.2),ay=Math.round(v.y+Math.sin(a)*r*.85);
     if(!siteFree(plan.type,ax,ay))continue;
-    const b={type:plan.type,ax,ay,prog:0,dur:BUILD[plan.type].sz[0]*BUILD[plan.type].sz[1]*14+30};if(plan.shop)b.shop=plan.shop;
-    v.builds.push(b);v.plan=(v.plan||0)+1;
+    const c=VCOST(plan.type),b={type:plan.type,ax,ay,prog:0,dur:BUILD[plan.type].sz[0]*BUILD[plan.type].sz[1]*14+30,need:c,has:{wood:0,stone:0},tr:{wood:0,stone:0}};if(plan.shop)b.shop=plan.shop;
+    v.builds.push(b);if(fromPlan)v.plan++;else v.queue.shift();
     for(const [x,y] of footprint(b.type,ax,ay)){const kk=key(x,y);R.vocc.set(kk,b);if(R.res.has(kk)){R.res.delete(kk);S.removed[kk]=1}}
-    toast(`Os moradores começaram a construir: ${VNAMES_SITE[b.type]||ITEMS[b.type]?.name||b.type}`);return}
-  v.plan=(v.plan||0)+1;// sem espaço para este, tenta o próximo depois
+    toast(`Nova obra: ${VNAMES_SITE[b.type]}. Guarde ${c.wood} madeira e ${c.stone} pedra na bandeira.`);return}
+  if(fromPlan)v.plan++;else v.queue.shift();
+}
+function villageDay(v){
+  for(const r of v.res){if((v.dep.food||0)>=1){v.dep.food--;r.hung=0}else r.hung++}
+  for(const r of [...v.res])if(r.hung>=4)removeResident(v,r,'fome');
+  v.hap=villageHap(v);
+  if(v.hap<25&&v.res.length&&Math.random()<.4)removeResident(v,v.res[Math.floor(Math.random()*v.res.length)],'infeliz');
+  const hu=v.res.filter(r=>r.hung>0).length;if(hu)toast(`${hu} morador(es) com fome! Guarde comida na bandeira.`);
 }
 function updateMyVillage(dt){
   const v=S.myVillage;if(!v)return;const rv=myVillageRT();if(!rv){registerMyVillage();return}
-  if(S.clock>=v.nextT&&v.pop<12){v.pop++;v.nextT=S.clock+70+v.pop*18;addSettler(rv,v.pop-1,true);toast(`Um novo morador chegou a ${v.name}! (${v.pop} moradores)`);beep(587,.12,'triangle',.05);setTimeout(()=>beep(784,.15,'triangle',.05),140)}
+  if(v.lastDay!==S.day){v.lastDay=S.day;villageDay(v)}
+  v.hap=v.hap==null?villageHap(v):v.hap;if(((v.tk=(v.tk||0)+dt))>2){v.tk=0;v.hap=villageHap(v)}
+  if(S.clock>=v.nextT){
+    if(v.res.length<12&&v.res.length<vHousing(v)&&(v.dep.food||0)>=Math.max(1,v.res.length)&&v.hap>=50){
+      const r=makeResident(v,v.nextRid++);v.res.push(r);v.pop=v.res.length;spawnResidentNpc(rv,r,true);
+      toast(`${r.name} chegou à vila ${v.name}! Escolha a profissão na bandeira.`);beep(587,.12,'triangle',.05);setTimeout(()=>beep(784,.15,'triangle',.05),140);v.nextT=S.clock+Math.max(45,140-v.hap)
+    }else v.nextT=S.clock+30}
+  for(const b of v.builds)if(b.prog>=1&&!b.fin){b.fin=true;b.has={...b.need};toast(`Ficou pronta: ${VNAMES_SITE[b.type]}!`);const c=centerOf(b.type,b.ax,b.ay);burst(c.x,c.y-14,'#ffd54f',26);beep(660,.2,'triangle',.06);v.hap=villageHap(v);save(true)}
   const site=v.builds.find(b=>b.prog<1);
-  if(site){const workers=R.npcs.filter(n=>n.v===rv&&n.role==='villager'&&!n.hidden).length;site.prog=Math.min(1,site.prog+dt/site.dur*(.6+workers*.2));
-    if(site.prog>=1){toast(`Ficou pronto em ${v.name}: ${VNAMES_SITE[site.type]||site.type}!`);const c=centerOf(site.type,site.ax,site.ay);burst(c.x,c.y-14,'#ffd54f',26);beep(660,.2,'triangle',.06);save(true)}}
-  else startNextBuild();
+  if(site){
+    const bs=v.res.some(r=>r.prof==='builder'&&r.hung<2),mp=Math.min(site.need.wood?site.has.wood/site.need.wood:1,site.need.stone?site.has.stone/site.need.stone:1);
+    site.pause=!bs?'Sem construtor (escolha um morador como Construtor)':site.prog>=mp-.001&&mp<1&&!(site.tr.wood+site.tr.stone>0)&&!(site.need.wood>site.has.wood&&(v.dep.wood||0)>=1)&&!(site.need.stone>site.has.stone&&(v.dep.stone||0)>=1)?'Faltam materiais (guarde madeira e pedra na bandeira)':null
+  }else startNextBuild();
 }
 function villageHelp(){
   const v=S.myVillage,site=v&&v.builds.find(b=>b.prog<1);if(!site){toast('Não há obra agora');return}
-  if(invCount(S.inv,'wood')<20||invCount(S.inv,'stone')<10){toast('Precisa de 20 madeira e 10 pedra');return}
-  invRemove(S.inv,'wood',20);invRemove(S.inv,'stone',10);site.prog=Math.min(1,site.prog+.5);toast('Você ajudou na obra! Ela avançou bastante.');beep(520,.1,'triangle')
+  const w=Math.min(20,Math.max(0,site.need.wood-site.has.wood-site.tr.wood),invCount(S.inv,'wood')),st=Math.min(10,Math.max(0,site.need.stone-site.has.stone-site.tr.stone),invCount(S.inv,'stone'));
+  if(w+st<=0){toast(invCount(S.inv,'wood')+invCount(S.inv,'stone')?'A obra já tem esse material':'Você precisa de madeira e pedra no inventário');return}
+  if(w)invRemove(S.inv,'wood',w);if(st)invRemove(S.inv,'stone',st);site.has.wood+=w;site.has.stone+=st;toast(`Você entregou ${w} madeira e ${st} pedra na obra!`);beep(520,.1,'triangle')
+}
+function villageDeposit(kind){
+  const v=S.myVillage;if(!v)return;let n=0;
+  if(kind==='food'){for(const id in FOOD_VAL){const have=invCount(S.inv,id);if(!have)continue;const cap=vCap(v)-(v.dep.food||0);const take=Math.min(have,Math.floor(cap/FOOD_VAL[id]));if(take>0){invRemove(S.inv,id,take);depAdd(v,'food',take*FOOD_VAL[id]);n+=take}}}
+  else if(kind==='seed'){for(const id of SEED_IDS){const have=invCount(S.inv,id),take=Math.min(have,vCap(v)-(v.dep.seed||0));if(take>0){invRemove(S.inv,id,take);depAdd(v,'seed',take);n+=take}}}
+  else{const amt={wood:20,stone:20,coal:20,iron_ore:20}[kind]||20,have=Math.min(amt,invCount(S.inv,kind)),take=Math.min(have,vCap(v)-(v.dep[kind]||0));if(take>0){invRemove(S.inv,kind,take);depAdd(v,kind,take);n=take}}
+  toast(n?`Guardou ${n} no depósito da vila`:'Nada para guardar (ou o depósito está cheio)');if(n)beep(420,.06,'triangle')
+}
+function villageWithdraw(kind){
+  const v=S.myVillage;if(!v)return;let n=0;
+  if(kind==='tools'){for(const id of SMITH_ITEMS){const have=v.dep[id]||0;if(have>0){const left=invAdd(S.inv,id,have);v.dep[id]=left;n+=have-left}}}
+  else{const want=Math.min(20,v.dep[kind]||0);if(want>0){const left=invAdd(S.inv,kind,want);v.dep[kind]-=want-left;n=want-left}}
+  toast(n?`Pegou ${n} do depósito`:'Nada para pegar (ou inventário cheio)');if(n)beep(460,.06,'triangle')
+}
+// ---------- comportamento dos moradores com profissão ----------
+function goTo(n,tx,ty,dt,spd){
+  const d=Math.hypot(tx-n.x,ty-n.y);if(d<4){n.moving=false;n.stk=0;return true}
+  n.moving=true;npcStep(n,tx,ty,spd,dt);n.sk=(n.sk||0)+dt;
+  if(n.sk>1.5){n.sk=0;if(Math.hypot(n.x-(n.px??n.x),n.y-(n.py??n.y))<2){n.stk=(n.stk||0)+1;if(n.stk>=3){n.x=tx;n.y=ty;n.stk=0}}else n.stk=0;n.px=n.x;n.py=n.y}
+  return false
+}
+function nearestRes(n,v,shapes){
+  let best=null,bd=(20*TILE)**2;const cx=(v.x+.5)*TILE,cy=(v.y+.5)*TILE;
+  for(const r of R.res.values()){if(!shapes.includes(RES[r.kind].shape))continue;const dx=r.x-cx,dy=r.y-cy,d=dx*dx+dy*dy;if(d<bd){bd=d;best=r}}
+  return best
+}
+function swing(n,period){if(n.cd<=0){n.cd=period;n.atk=.25;if(Math.hypot(S.p.x-n.x,S.p.y-n.y)<180&&Math.random()<.35)beep(200+Math.random()*60,.03,'square',.015);return true}return false}
+function workerAI(n,dt){
+  const r=n.r,v=S.myVillage;if(!r||!v||S.t>=DAY)return false;
+  const mul=workMul(v,r),cx=(v.x+.5)*TILE,cy=(v.y+1.5)*TILE,prof=r.prof;
+  if(mul<=0){r.st='Com muita fome: parou de trabalhar';n.moving=false;return true}
+  const hungryTag=r.hung>0?' (com fome)':'';
+  if(prof==='builder'){
+    const site=v.builds.find(b=>b.prog<1);
+    if(!site){r.st='Sem obra no momento';if(!goTo(n,cx+((r.id%5)-2)*10,cy+6,dt,26))return true;return true}
+    const c=centerOf(site.type,site.ax,site.ay),mp=Math.min(site.need.wood?site.has.wood/site.need.wood:1,site.need.stone?site.has.stone/site.need.stone:1);
+    if(n.carry){r.st=`Levando ${DEP_NAMES[n.carry.id].toLowerCase()} para a obra`+hungryTag;if(goTo(n,c.x,c.y+8,dt,34*Math.max(.6,mul))){site.has[n.carry.id]+=n.carry.q;site.tr[n.carry.id]=Math.max(0,site.tr[n.carry.id]-n.carry.q);n.carry=null}return true}
+    const need=['wood','stone'].find(id=>site.has[id]+site.tr[id]<site.need[id]&&(v.dep[id]||0)>=1);
+    if(need&&(site.prog>=mp-.04||r.id%2===0)){r.st=`Buscando ${DEP_NAMES[need].toLowerCase()} no depósito`+hungryTag;
+      if(goTo(n,cx+12,cy+4,dt,34*Math.max(.6,mul))){const q=Math.min(4,site.need[need]-site.has[need]-site.tr[need],v.dep[need]);v.dep[need]-=q;site.tr[need]+=q;n.carry={id:need,q}}return true}
+    if(site.prog<mp){r.st='Construindo'+hungryTag;if(goTo(n,c.x+((r.id%3)-1)*9,c.y+9,dt,30)){n.face=Math.sign(c.x-n.x)||n.face;swing(n,.75);site.prog=Math.min(mp,site.prog+dt/site.dur*mul);if(mp>=1&&site.prog>=.999)site.prog=1;if(Math.random()<.05)burst(n.x+n.face*7,n.y-8,'#d7ccc8',3)}return true}
+    r.st='Aguardando material';goTo(n,cx+((r.id%5)-2)*10,cy+6,dt,26);return true
+  }
+  if(prof==='farmer'){
+    const farm=v.builds.filter(b=>b.type==='farm'&&b.prog>=1)[0];
+    if(!farm){r.st='Sem plantação pronta';goTo(n,cx,cy+8,dt,26);return true}
+    const c=centerOf(farm.type,farm.ax,farm.ay);
+    if(!goTo(n,c.x+((r.id%3)-1)*10,c.y+7,dt,28)){r.st='Indo para a plantação';return true}
+    if(!r.busy){if((v.dep.seed||0)>=1){v.dep.seed--;r.busy=true;r.wt=0}else{r.st='Sem sementes (guarde sementes na bandeira)';return true}}
+    r.st='Plantando e colhendo'+hungryTag;n.face=Math.sign(c.x-n.x)||n.face;swing(n,1.1);r.wt+=dt*mul;
+    if(r.wt>=200){r.wt=0;r.busy=false;const f=depAdd(v,'food',3);depAdd(v,'seed',1+(Math.random()<.5?1:0));if(Math.hypot(S.p.x-n.x,S.p.y-n.y)<200)floatText(n.x,n.y-24,f?'+3 comida':'depósito cheio','#a5d6a7')}
+    return true
+  }
+  if(prof==='lumber'||prof==='miner'){
+    const shapes=prof==='lumber'?['tree','pine','dead']:['rock'];n.tgT=(n.tgT||0)-dt;
+    if(!n.tg||n.tgT<=0||(n.tg&&!R.res.has(key(n.tg.tx,n.tg.ty)))){n.tg=nearestRes(n,v,shapes);n.tgT=12}
+    const tx=n.tg?n.tg.x-11:cx+(prof==='lumber'?-70:70),ty=n.tg?n.tg.y+7:cy+10;
+    if(!goTo(n,tx,ty,dt,28)){r.st=prof==='lumber'?'Indo até uma árvore':'Indo até as rochas';return true}
+    r.st=(prof==='lumber'?'Cortando madeira':'Quebrando pedra')+hungryTag;n.face=1;swing(n,.9);r.wt+=dt*mul;
+    const cyc=prof==='lumber'?20:25;
+    if(r.wt>=cyc){r.wt=0;const id=prof==='lumber'?'wood':'stone',got=depAdd(v,id,2);if(prof==='miner'&&Math.random()<.3)depAdd(v,Math.random()<.5?'coal':'iron_ore',1);if(Math.hypot(S.p.x-n.x,S.p.y-n.y)<200)floatText(n.x,n.y-24,got?'+'+got+' '+DEP_NAMES[id].toLowerCase():'depósito cheio','#ffe0b2')}
+    return true
+  }
+  if(prof==='smith'){
+    const sm=v.builds.find(b=>b.type==='tilehouse'&&b.prog>=1);
+    if(!sm){r.st='Sem ferraria pronta';goTo(n,cx,cy+8,dt,26);return true}
+    const c=centerOf(sm.type,sm.ax,sm.ay);if(!goTo(n,c.x+8,c.y+8,dt,28)){r.st='Indo para a ferraria';return true}
+    if(!r.busy){if((v.dep.iron_ore||0)>=3&&(v.dep.coal||0)>=1&&(v.dep.wood||0)>=2){v.dep.iron_ore-=3;v.dep.coal--;v.dep.wood-=2;r.busy=true;r.wt=0}else{r.st='Faltam materiais (3 minério de ferro, 1 carvão, 2 madeira)';return true}}
+    r.st='Forjando equipamento'+hungryTag;n.face=-1;swing(n,.6);r.wt+=dt*mul;
+    if(r.wt>=60){r.wt=0;r.busy=false;const id=SMITH_ITEMS[(v.smithN=(v.smithN||0)+1)%SMITH_ITEMS.length];depAdd(v,id,1);if(Math.hypot(S.p.x-n.x,S.p.y-n.y)<200)floatText(n.x,n.y-24,'+'+ITEMS[id].name,'#ffd54f')}
+    return true
+  }
+  return false
 }
 function registerVillages(){
   for(const v of gen.villagesNear(Math.floor(S.p.x/TILE),Math.floor(S.p.y/TILE))){
@@ -1047,13 +1165,12 @@ function updateNpc(n,dt){
   const night=S.t>=DAY+30&&S.t<DAY+NIGHT-30;n.hidden=n.role==='villager'&&night;if(n.hidden)return;
   const vx=(n.v.x+.5)*TILE,vy=(n.v.y+.5)*TILE;
   if(n.role==='guard'){
-    let tgt=null,bd=120;for(const c of R.creatures){if(c.beh==='passive'||c.d.dmg<=0)continue;const d=Math.hypot(c.x-n.x,c.y-n.y);if(d<bd&&Math.hypot(c.x-vx,c.y-vy)<300){bd=d;tgt=c}}
+    let tgt=null,bd=n.v.mine&&vDone(S.myVillage,'watchtower')?180:120;for(const c of R.creatures){if(c.beh==='passive'||c.d.dmg<=0)continue;const d=Math.hypot(c.x-n.x,c.y-n.y);if(d<bd&&Math.hypot(c.x-vx,c.y-vy)<300){bd=d;tgt=c}}
     if(tgt){n.moving=true;if(bd>18)npcStep(n,tgt.x,tgt.y,54,dt);else{n.face=Math.sign(tgt.x-n.x)||n.face;if(n.cd<=0){n.cd=.9;n.atk=.25;tgt.hp-=Math.max(1,11-tgt.d.def);tgt.flash=.15;burst(tgt.x,tgt.y-8,'#fff',3);beep(200,.04);if(tgt.hp<=0){R.creatures.splice(R.creatures.indexOf(tgt),1);burst(tgt.x,tgt.y-6,'#e0e0e0',10)}}}return}
   }
   if(n.talk>0){n.talk-=dt;n.moving=false;return}
-  const site=n.v.mine&&n.role==='villager'?n.v.builds.find(b=>b.prog<1):null;
-  if(site){const c=centerOf(site.type,site.ax,site.ay);if(n.t<=0){n.tx=c.x+(Math.random()*2-1)*BUILD[site.type].sz[0]*8;n.ty=c.y+6+Math.random()*6;n.t=2+Math.random()*3}
-    const d2=Math.hypot(n.tx-n.x,n.ty-n.y);n.moving=d2>2;if(n.moving)npcStep(n,n.tx,n.ty,28,dt);else{n.face=Math.sign(c.x-n.x)||n.face;if(n.cd<=0){n.cd=.7;n.atk=.25;if(Math.hypot(S.p.x-n.x,S.p.y-n.y)<200){burst(n.x+n.face*6,n.y-10,'#d7ccc8',3);if(Math.random()<.4)beep(220,.03,'square',.015)}}}return}
+  if(n.v.mine&&n.r&&n.r.prof&&n.r.prof!=='guard'){if(workerAI(n,dt))return;n.r.st=n.r.hung>1?'Com muita fome':'Descansando'}
+  else if(n.r)n.r.st=n.r.prof==='guard'?'Patrulhando':'Sem profissão';
   if(n.t<=0){const rad=n.role==='villager'?(night?2:10):n.role==='guard'?14:1.5;n.tx=vx+(Math.random()*2-1)*rad*TILE;n.ty=vy+(Math.random()*2-1)*rad*TILE*.8;n.t=3+Math.random()*5}
   const d=Math.hypot(n.tx-n.x,n.ty-n.y);n.moving=d>2;if(n.moving)npcStep(n,n.tx,n.ty,n.role==='guard'?30:24,dt);
 }
@@ -1061,9 +1178,12 @@ function drawNpc(n,t){
   const fr=n.atk>0?'run':n.moving?(Math.floor(n.walk)%2?'walk':'idle'):'idle',art=recolor(HERO[fr],n.look);if(!art)return;
   const flip=n.face<0,bob=n.moving&&Math.floor(n.walk)%2?-1:0,y=n.y+5+bob;shadow(n.x+2,n.y+3,9);blit(art,n.x,y,flip);
   if(n.role==='guard')drawWeapon('spear',n.x,y,flip,n.atk>0?1-n.atk/.25:-1,'attack',0);
+  else if(n.r&&n.r.prof&&PROFS[n.r.prof].tool)drawWeapon(PROFS[n.r.prof].tool,n.x,y,flip,n.atk>0?1-n.atk/.25:-1,'attack',0);
+  if(n.carry){const cc=n.carry.id==='wood'?'#8d6e43':'#9e9e9e';RC(n.x-4,n.y-19+(n.moving&&Math.floor(n.walk)%2?-1:0),8,5,'#000a');RC(n.x-3,n.y-18+(n.moving&&Math.floor(n.walk)%2?-1:0),6,3,cc)}
+  if(n.r&&n.r.hung>0){RC(n.x-1,n.y-31+Math.round(Math.sin(t*5)),2,4,'#e5484d');RC(n.x-1,n.y-26+Math.round(Math.sin(t*5)),2,2,'#e5484d')}
   if(n.role==='elder'){const q=S.quest,ready=q&&questDone();if(!q||ready){const c=ready?'#69f0ae':'#ffd54f',b=Math.round(Math.sin(t*4));RC(n.x-1,n.y-36+b,2,5,c);RC(n.x-1,n.y-29+b,2,2,c)}}
   if(n.role==='merchant'&&Math.sin(t*3)>.7)RC(n.x+5,n.y-30,2,2,'#ffd54f');
-  if(mode==='play'&&Math.hypot(n.x-S.p.x,n.y-S.p.y)<56){ctx.font='bold 9px "Pixelify Sans",monospace';ctx.textAlign='center';const tx=Math.round(n.x*D),ty=Math.round((n.y-27)*D);ctx.fillStyle='#000';ctx.fillText(n.name,tx+1,ty+1);ctx.fillStyle=n.role==='guard'?'#cfd8dc':n.role==='merchant'?'#ffd54f':n.role==='elder'?'#ffcc80':'#ffffff';ctx.fillText(n.name,tx,ty)}
+  if(mode==='play'&&Math.hypot(n.x-S.p.x,n.y-S.p.y)<56){ctx.font='bold 9px "Pixelify Sans",monospace';ctx.textAlign='center';const tx=Math.round(n.x*D),ty=Math.round((n.y-27)*D);ctx.fillStyle='#000';const lab=n.name+(n.r&&n.r.prof?' · '+PROFS[n.r.prof].n:'');ctx.fillText(lab,tx+1,ty+1);ctx.fillStyle=n.role==='guard'?'#cfd8dc':n.role==='merchant'?'#ffd54f':n.role==='elder'?'#ffcc80':'#ffffff';ctx.fillText(lab,tx,ty)}
 }
 function questText(q){return q.type==='collect'?`Traga ${q.n} ${ITEMS[q.id].name}`:`Derrote ${q.n} ${CREA[q.kind].name}`}
 function questProg(q){return q.type==='collect'?Math.min(q.n,invCount(S.inv,q.id)):q.prog}
@@ -1257,7 +1377,7 @@ function nightSpawns(dt){
     const a=Math.random()*Math.PI*2,d=160+Math.random()*60,x=S.p.x+Math.cos(a)*d,y=S.p.y+Math.sin(a)*d,tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);
     if(!tileFree(tx,ty)||gen.info(tx,ty).terrain!=='land')continue;
     let safe=false;for(const [k,st] of Object.entries(S.structs)){const b=BUILD[st.type],r=b.light?7:(b.safe||0)+((st.lvl||1)-1)*3;if(!r)continue;const [sx,sy]=unkey(k);if(Math.hypot(sx-tx,sy-ty)<r){safe=true;break}}
-    if(safe||gen.villageOf(tx,ty)||(S.myVillage&&Math.hypot(tx-S.myVillage.x,ty-S.myVillage.y)<16))continue;
+    if(safe||gen.villageOf(tx,ty)||(S.myVillage&&Math.hypot(tx-S.myVillage.x,ty-S.myVillage.y)<(vDone(S.myVillage,'watchtower')?24:16)))continue;
     const roll=Math.random(),biome=gen.info(tx,ty).biome;
     const kind=roll<.5?'skeleton':'zombie';
     spawnCreature(kind,tx*TILE+8,ty*TILE+8,key(fdiv(tx,CHUNK),fdiv(ty,CHUNK)),true);return;
@@ -1607,18 +1727,29 @@ function drawRes(r,t){
 }
 function drawStruct(k,st,t){drawBuildAt(st.type,structCenter(k),t,st)}
 function drawSite(type,c,t,st){
-  const b=BUILD[type],w=b.sz[0]*TILE,hgt=b.sz[0]*TILE*.8+12,p=st.prog,art=type==='well'?procStruct('well'):type==='torch'?fireArt('torch',0):sprCanvas(b.spr);
-  RC(c.x-w/2,c.y-3,w,4,'#6d4c41');RC(c.x-w/2,c.y-3,w,1,'#8d6e63');
-  if(art){const vis=Math.round(art.height*p);if(vis>0){const ix=Math.round(c.x*D-art.width/2),iy=Math.round(c.y*D);ctx.globalAlpha=.9;ctx.drawImage(art,0,art.height-vis,art.width,vis,ix,iy-vis,art.width,vis);ctx.globalAlpha=1}}
-  const posts=Math.max(2,b.sz[0]+1),ph=hgt*Math.min(1,p+.25);for(let i=0;i<posts;i++){const x=c.x-w/2+i*(w/(posts-1));RC(x-1,c.y-ph,2,ph,'#8d6e43');RC(x-1,c.y-ph,1,ph,'#b08a5a')}
-  for(let y=c.y-8;y>c.y-ph;y-=10){RC(c.x-w/2,y,w,2,'#a07a4a');RC(c.x-w/2,y,w,1,'#c9a26a')}
-  if(Math.random()<.08)R.parts.push({x:c.x+(Math.random()-.5)*w,y:c.y-ph*Math.random(),vx:(Math.random()-.5)*20,vy:-15,t:.4,col:'#d7ccc8'});
-  RC(c.x-12,c.y-ph-8,24,4,'#000a');RC(c.x-11,c.y-ph-7,22*p,2,'#ffd54f');
+  const b=BUILD[type],w=b.sz[0]*TILE,hgt=b.sz[0]*TILE*.8+12,p=st.prog,art=type==='well'?procStruct('well'):type==='torch'?fireArt('torch',0):sprCanvas(b.spr),stage=p<.15?0:p<.45?1:2;
+  // 1) terreno preparado
+  RC(c.x-w/2-3,c.y-6,w+6,7,'#4a3520');RC(c.x-w/2-1,c.y-5,w+2,5,'#6d4c34');for(let i=0;i<w;i+=4)RC(c.x-w/2+i,c.y-4+((i*7)%3),2,1,'#523a24');
+  if(stage===0){for(const sx of [-1,1])RC(c.x+sx*(w/2)-1,c.y-10,2,10,'#8d6e43');RC(c.x-w/2,c.y-9,w,1,'#e6dcc8');RC(c.x-w/2,c.y-5,w,1,'#e6dcc8')}
+  // 2) andaimes e 3) construção subindo
+  if(stage>=1){const f=Math.min(1,(p-.15)/.85);if(art&&f>0){const vis=Math.round(art.height*f);if(vis>0){const ix=Math.round(c.x*D-art.width/2),iy=Math.round(c.y*D);ctx.drawImage(art,0,art.height-vis,art.width,vis,ix,iy-vis,art.width,vis)}}
+    const posts=Math.max(2,b.sz[0]+1),ph=hgt*(stage===1?.35+p:1.05-(p-.45)*.5);for(let i=0;i<posts;i++){const x=c.x-w/2+i*(w/(posts-1));RC(x-1,c.y-ph,2,ph,'#8d6e43');RC(x-1,c.y-ph,1,ph,'#b08a5a')}
+    for(let y=c.y-9;y>c.y-ph;y-=11){RC(c.x-w/2,y,w,2,'#a07a4a');RC(c.x-w/2,y,w,1,'#c9a26a')}}
+  // pilhas de material já entregues
+  for(let i=0;i<Math.min(4,Math.ceil(st.has.wood/Math.max(1,st.need.wood)*4));i++){RC(c.x+w/2+3,c.y-3-i*2,8,2,'#000a');RC(c.x+w/2+4,c.y-3-i*2,6,1,'#9a7448')}
+  for(let i=0;i<Math.min(3,Math.ceil(st.has.stone/Math.max(1,st.need.stone)*3));i++){RC(c.x-w/2-9,c.y-3-i*3,6,3,'#000a');RC(c.x-w/2-8,c.y-3-i*3,4,2,'#a8a8a8')}
+  if(Math.random()<.08&&!st.pause)R.parts.push({x:c.x+(Math.random()-.5)*w,y:c.y-4,vx:(Math.random()-.5)*20,vy:-15,t:.4,col:'#d7ccc8'});
+  const top=c.y-hgt-12;RC(c.x-13,top,26,5,'#000a');RC(c.x-12,top+1,24*p,3,st.pause?'#e5484d':'#ffd54f');
+  ctx.font='bold 8px "Pixelify Sans",monospace';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(st.pause?'obra parada':stage===0?'preparando terreno':stage===1?'montando andaimes':'construindo',Math.round(c.x*D),Math.round((top-2)*D))
 }
 function drawBuildAt(type,c,t,st){
   const b=BUILD[type];if(st&&st.prog!=null&&st.prog<1){drawSite(type,c,t,st);return}
   if(type==='well'){blit(procStruct('well'),c.x,c.y);return}
-  if(type==='banner'){blit(procStruct('banner'),c.x,c.y);for(let r=0;r<13;r++){const w=7+Math.round(Math.sin(t*4+r*.5));RC(c.x-2,c.y-23+r,w,1,r%4===0?'#7a1414':'#a32222')}RC(c.x+1,c.y-21,1,8,'#ffd54f');RC(c.x-1,c.y-19,5,1,'#ffd54f');return}
+  if(type==='banner'){blit(procStruct('banner'),c.x,c.y);for(let r=0;r<13;r++){const w=7+Math.round(Math.sin(t*4+r*.5));RC(c.x-2,c.y-23+r,w,1,r%4===0?'#7a1414':'#a32222')}RC(c.x+1,c.y-21,1,8,'#ffd54f');RC(c.x-1,c.y-19,5,1,'#ffd54f');
+    if(S.myVillage){const vc=structCenter(key(S.myVillage.x,S.myVillage.y));if(Math.abs(vc.x-c.x)<2&&Math.abs(vc.y-c.y)<2){const d=S.myVillage.dep;RC(c.x+8,c.y-9,16,10,'#2a1a10');RC(c.x+9,c.y-8,14,8,'#8d6e43');RC(c.x+9,c.y-5,14,1,'#5d4037');RC(c.x+15,c.y-8,2,8,'#5d4037');
+      for(let i=0;i<Math.min(4,Math.ceil((d.wood||0)/15));i++){RC(c.x+26,c.y-3-i*2,9,2,'#000a');RC(c.x+27,c.y-3-i*2,7,1,'#9a7448')}
+      for(let i=0;i<Math.min(3,Math.ceil((d.stone||0)/20));i++){RC(c.x+27,c.y-11-i*3,6,3,'#000a');RC(c.x+28,c.y-11-i*3,4,2,'#a8a8a8')}
+      if((d.food||0)>0){RC(c.x+10,c.y-12,5,4,'#000a');RC(c.x+11,c.y-11,3,2,'#d4a04c')}}}return}
   if(type==='campfire'){blit(fireArt('camp',Math.floor(t*8+c.x)%3),c.x,c.y+3);if(Math.random()<.2)R.parts.push({x:c.x+(Math.random()*8-4),y:c.y-14,vx:(Math.random()-.5)*6,vy:-28,t:.5+Math.random()*.4,col:Math.random()<.3?'#ffcc80':'#8d8d8d'});return}
   if(type==='torch'){blit(fireArt('torch',Math.floor(t*9+c.x)%3),c.x,c.y+2);if(Math.random()<.06)R.parts.push({x:c.x,y:c.y-15,vx:0,vy:-20,t:.4,col:'#ffcc80'});return}
   if(type==='soil'){RC(c.x-8,c.y-16,16,16,'#4e3524');for(let i=0;i<4;i++)RC(c.x-8,c.y-15+i*4,16,1,'#3a2618');RC(c.x-8,c.y-16,16,1,'#6d4c34');const g=st&&st.crop?cropStage(st):-1;
@@ -1855,10 +1986,40 @@ function renderPanel(){
       <div class="row"><button class="btn main" data-a="vfound">Fundar vila</button><button class="btn" data-a="close">Agora não</button></div>`;
   }
   else if(panel.name==='village'){
-    const v=S.myVillage,site=v.builds.find(b=>b.prog<1),done=v.builds.filter(b=>b.prog>=1),next=VPLAN[v.plan||0];
-    h+=head(esc(/^vila /i.test(v.name)?v.name:'Vila '+v.name))+`<p><b>${v.pop}</b> morador(es)${v.pop<12?` · próximo chega em ${Math.max(0,Math.ceil(v.nextT-S.clock))} s`:' · a vila está cheia'}</p>`;
-    h+=site?`<p>Construindo agora: <b>${VNAMES_SITE[site.type]||site.type}</b> · ${Math.floor(site.prog*100)}%</p><div class="row"><button class="btn sm main" data-a="vhelp">Ajudar na obra (20 madeira, 10 pedra)</button></div>`:next?`<p>Próxima obra: <b>${VNAMES_SITE[next.type]||next.type}</b> (precisa de ${next.need} morador${next.need>1?'es':''})</p>`:'<p>Todas as obras planejadas estão prontas!</p>';
-    h+=`<h3>Prontos</h3><p>${done.length?done.map(b=>VNAMES_SITE[b.type]||b.type).join(', '):'nada ainda'}</p><p style="color:var(--mute);font-size:13px">Os moradores constroem sozinhos. Quanto mais moradores, mais rápido. A vila espanta os monstros da noite por perto.</p>`;
+    const v=S.myVillage,site=v.builds.find(b=>b.prog<1),done=v.builds.filter(b=>b.prog>=1),next=(v.plan||0)<VPLAN.length?VPLAN[v.plan]:null,cap=vCap(v),n=v.res.length,hs=vHousing(v);
+    const bar=(pct,col)=>`<span style="display:inline-block;width:70px;height:8px;background:#0008;border:1px solid #000;border-radius:3px;vertical-align:middle;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0,Math.min(100,pct))}%;background:${col}"></i></span>`;
+    h+=head(esc(/^vila /i.test(v.name)?v.name:'Vila '+v.name));
+    h+=`<p><b>${n}</b>/12 moradores · casas: ${hs} vagas · Felicidade ${bar(v.hap,v.hap>=60?'#8bc34a':v.hap>=35?'#ffb300':'#e5484d')} ${v.hap}%<br>Comida: ${v.dep.food||0} (gasto: ${n}/dia${n?` · dura ${Math.floor((v.dep.food||0)/n)} dia(s)`:''}) · Depósito: até ${cap} de cada item${cap>60?' (Casarão!)':' (temporário)'}</p>`;
+    // necessidades
+    const need=[];if(!n)need.push('Aguarde o primeiro morador chegar.');
+    if(n&&!v.res.some(r=>r.prof==='builder'))need.push('Escolha um Construtor para as obras andarem.');
+    if(n>=hs)need.push('Faltam casas: não chegam mais moradores sem vaga.');
+    if((v.dep.food||0)<Math.max(1,n))need.push('Falta comida: guarde alimentos (frutas, pão, carne, cenoura...).');
+    if(v.res.some(r=>r.prof==='farmer')&&!(v.dep.seed>=1))need.push('Os agricultores precisam de sementes (trigo ou cenoura).');
+    if(!vDone(v,'well'))need.push('Sem poço, a felicidade fica menor.');if(!v.res.some(r=>r.prof==='guard')&&n)need.push('Sem guardas, a vila não se sente segura.');
+    if(v.hap<50&&n<12)need.push('Felicidade abaixo de 50%: ninguém novo chega.');
+    h+=`<div style="margin:6px 0;padding:6px 8px;background:#0006;border-radius:6px;font-size:13px"><b>Necessidades</b><br>${need.length?need.map(x=>'• '+x).join('<br>'):'Tudo certo por enquanto.'}</div>`;
+    // obra
+    if(site){const st=site.prog<.15?'Preparando o terreno':site.prog<.45?'Montando andaimes':'Construindo',mat=`Madeira ${site.has.wood}/${site.need.wood} · Pedra ${site.has.stone}/${site.need.stone}`;
+      h+=`<h3>Obra: ${VNAMES_SITE[site.type]}</h3><p>${st} · ${Math.floor(site.prog*100)}% ${bar(site.prog*100,'#ffd54f')}<br>${mat}${site.pause?`<br><b style="color:#ff8a80">Parada: ${site.pause}</b>`:''}</p><div class="row"><button class="btn sm main" data-a="vhelp">Entregar 20 madeira e 10 pedra na obra</button></div>`}
+    else h+=`<h3>Obra</h3><p>${next?`Próxima: <b>${VNAMES_SITE[next.type]}</b> (${VCOST(next.type).wood} madeira, ${VCOST(next.type).stone} pedra)`:v.queue.length?`Na fila: ${v.queue.map(t=>VNAMES_SITE[t]).join(', ')}`:'Todas as obras planejadas estão prontas!'}</p>`;
+    h+=`<p style="color:var(--mute);font-size:13px">Prontos: ${done.length?done.map(b=>VNAMES_SITE[b.type]).join(', '):'nada ainda'}</p>`;
+    // depósito
+    h+=`<h3>Depósito</h3><p style="font-size:13px">${Object.entries(DEP_NAMES).map(([k,nm])=>`${nm}: <b>${v.dep[k]||0}</b>`).join(' · ')}${SMITH_ITEMS.some(i=>v.dep[i])?'<br>Equipamentos: '+SMITH_ITEMS.filter(i=>v.dep[i]).map(i=>ITEMS[i].name+' ×'+v.dep[i]).join(', '):''}</p>`;
+    const db=(a,k,t)=>`<button class="btn sm" data-a="${a}" data-k="${k}">${t}</button>`;
+    h+=`<div class="row" style="flex-wrap:wrap;gap:4px">${db('vdep','wood','Guardar madeira')}${db('vdep','stone','Guardar pedra')}${db('vdep','food','Guardar comida')}${db('vdep','seed','Guardar sementes')}${db('vdep','coal','Guardar carvão')}${db('vdep','iron_ore','Guardar minério de ferro')}</div>`;
+    h+=`<div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${db('vwd','wood','Pegar 20 madeira')}${db('vwd','stone','Pegar 20 pedra')}${db('vwd','coal','Pegar carvão')}${db('vwd','iron_ore','Pegar minério')}${db('vwd','tools','Pegar equipamentos')}</div>`;
+    // moradores
+    h+=`<h3>Moradores</h3>`;
+    if(!n)h+='<p style="color:var(--mute)">Ainda não há moradores.</p>';
+    v.res.forEach((r,i)=>{const hu=r.hung===0?'alimentado':r.hung===1?'com fome (trabalha devagar)':'com muita fome';
+      h+=`<div style="margin:6px 0;padding:6px 8px;background:#0005;border-radius:6px"><b style="font:600 14px var(--px)">${esc(r.name)}</b> · ${r.prof?PROFS[r.prof].n:'Sem profissão'} · <span style="color:${r.hung?'#ff8a80':'#a5d6a7'}">${hu}</span><br><span style="font-size:12px;color:var(--mute)">${esc(r.st||'')}${r.hung>=2||S.t>=DAY?'':''}</span><div class="row" style="flex-wrap:wrap;gap:3px;margin-top:4px">`
+        +[['-','Nenhuma']].concat(Object.entries(PROFS).map(([k,pf])=>[k,pf.n])).map(([k,nm])=>`<button class="btn sm${(r.prof||'-')===k?' main':''}" style="padding:2px 6px;font-size:12px" data-a="vprof" data-i="${i}" data-p="${k}">${nm}</button>`).join('')+`</div></div>`});
+    // expansão
+    h+=`<h3>Expandir a vila</h3>`;
+    if(next||site)h+=`<p style="color:var(--mute);font-size:13px">Termine as obras planejadas para poder pedir novas construções.</p>`;
+    else h+=`<div class="row" style="flex-wrap:wrap;gap:4px">${VEXPAND.map(t=>`<button class="btn sm" data-a="vexp" data-k="${t}" ${v.queue.length>=5?'disabled':''}>${VNAMES_SITE[t]} (${VCOST(t).wood}m/${VCOST(t).stone}p)</button>`).join('')}</div>${v.queue.length?`<p style="font-size:13px">Na fila: ${v.queue.map(t=>VNAMES_SITE[t]).join(', ')}</p>`:''}`;
+    h+=`<p style="color:var(--mute);font-size:12px;margin-top:8px">Cada morador come 1 de comida por dia. Moradores de dia trabalham; à noite descansam. Guardas e a torre de vigia protegem a vila.</p>`;
   }
   else if(panel.name==='chest'){
     const st=S.structs[panel.k];if(!st){closePanel();return}
@@ -1953,8 +2114,12 @@ $('#panel').addEventListener('click',e=>{
     case 'craft':openPanel('craft');return;
     case 'tab':panel.tab=b.dataset.k;panel.forced=true;break;
     case 'pickup':if(panel.k)pickUpStruct(panel.k);return;
-    case 'vfound':{const [x,y]=unkey(panel.k),nm=(($('#vname')||{}).value||'').trim().slice(0,20)||'Vila Nova';S.myVillage={x,y,name:nm,seed:(S.seed^Math.imul(x,73856093)^Math.imul(y,19349663))>>>0,pop:0,nextT:S.clock+25,builds:[],plan:0};registerMyVillage();closePanel();toast(`${nm} fundada! Em breve o primeiro morador chega.`);beep(523,.15,'triangle',.06);setTimeout(()=>beep(784,.2,'triangle',.06),180);save(true);return}
+    case 'vfound':{const [x,y]=unkey(panel.k),nm=(($('#vname')||{}).value||'').trim().slice(0,20)||'Vila Nova';S.myVillage={x,y,name:nm,seed:(S.seed^Math.imul(x,73856093)^Math.imul(y,19349663))>>>0,pop:0,nextT:S.clock+25,builds:[],plan:0,res:[],dep:{wood:0,stone:0,food:4,seed:2},lastDay:S.day,hap:55,queue:[],nextRid:0};registerMyVillage();closePanel();toast(`${nm} fundada! O primeiro morador chega em instantes. Guarde comida, madeira e pedra na bandeira.`);beep(523,.15,'triangle',.06);setTimeout(()=>beep(784,.2,'triangle',.06),180);save(true);return}
     case 'vhelp':villageHelp();break;
+    case 'vdep':villageDeposit(b.dataset.k);break;
+    case 'vwd':villageWithdraw(b.dataset.k);break;
+    case 'vprof':setProf(+b.dataset.i,b.dataset.p);break;
+    case 'vexp':{const v=S.myVillage;if(v.queue.length<5){v.queue.push(b.dataset.k);toast(`${VNAMES_SITE[b.dataset.k]} entrou na fila de obras`)}break}
     case 'make':{const ri=+b.dataset.r,r=RECIPES[ri];
       if(panel.crafting||!r||!stationsNear().has(r.st)||(r.keep||[]).some(id=>!invCount(S.inv,id))||Object.entries(r.ing).some(([id,n])=>invCount(S.inv,id)<n))break;
       if(!invFits(S.inv,r.out,r.n)&&!Object.keys(r.ing).length){toast('Inventário cheio');break}
@@ -2131,7 +2296,7 @@ function boot(data){
   atlas.onload=onAtlas;atlas.src='assets/atlas.png';
   S=freshState(20261201);R=freshRuntime();R.wasNight=false;rebuildOcc();S.t=200;refreshChunks(true);
   if(data&&data.v===1){curSlot=data.slot||1;start(data)}else showMenu();
-  window.__aw={get DATA(){return{ITEMS,RECIPES,RES,CREA,BIOMES,LOOT,SHOPS,QUESTS,PRICE,BUILD,fn:{musicState:()=>({on:MUS.on,list:MUS.list,src:MUS.el&&MUS.el.src.split('/').pop(),vol:MUS.el&&+MUS.el.volume.toFixed(2),paused:MUS.el&&MUS.el.paused}),useHeld,save,loadSave,die,addXp,sleepGround,makeQuest,usePower,closePanel,exitHouse}}},get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,get atlasReady(){return atlasReady}};
+  window.__aw={get DATA(){return{ITEMS,RECIPES,RES,CREA,BIOMES,LOOT,SHOPS,QUESTS,PRICE,BUILD,fn:{update,setProf,villageDeposit,villageWithdraw,villageHelp,villageHap,vHousing,vCap,musicState:()=>({on:MUS.on,list:MUS.list,src:MUS.el&&MUS.el.src.split('/').pop(),vol:MUS.el&&+MUS.el.volume.toFixed(2),paused:MUS.el&&MUS.el.paused}),useHeld,save,loadSave,die,addXp,sleepGround,makeQuest,usePower,closePanel,exitHouse}}},get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,get atlasReady(){return atlasReady}};
   requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
