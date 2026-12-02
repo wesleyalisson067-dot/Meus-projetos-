@@ -58,4 +58,7 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
 - Preços do Ferreiro rebalanceados (pedra ~15, ferro ~45-80, ouro ~95-165, diamante ~190-320).
 - Removidos: Terras Místicas, Cristal Místico, Elmo/Armadura Mística, Elmo Sombrio, Lich e espíritos (saves antigos são convertidos).
 - Minimapa abre o mapa ao tocar (sem botão Mapa). Ícones novos de couro, pão, corda, cenoura e sementes.
-- Ideia futura do usuário: personagens ganharem poderes/ataques ao longo do jogo.
+- Bônus dos capacetes (`HELM_BONUS`): couro +8% velocidade, ferro −10% dano corpo a corpo, ouro +15% crítico,
+  diamante −50% dano à distância, cinzarita −60% dano de fogo.
+- Poderes (`POWERS`), liberados por nível: Investida (nv 3, Q), Escudo de Energia (nv 5, R), Bola de Fogo (nv 8, T),
+  Onda de Choque (nv 12, G). Botões acima da barra (no celular, acima dos botões de ação). Dano cresce com o nível.
