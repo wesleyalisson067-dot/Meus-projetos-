@@ -1344,16 +1344,16 @@ function loadChunk(cx,cy){
   const rng=mulberry((S.seed^Math.imul(cx,73856093)^Math.imul(cy,19349663))>>>0);
   const nearSpawn=(tx,ty)=>Math.hypot(tx-S.spawn.x,ty-S.spawn.y)<18;
   const ruin=gen.ruinAt(cx,cy);
-  if(ruin&&!S.removed[key(ruin.x,ruin.y)]&&S.p.lvl>=CREA.skeleton.lvl)for(let i=0;i<2;i++)spawnCreature('skeleton',(ruin.x+(i?2:-2))*TILE+8,(ruin.y+1)*TILE+8,ck);
+  if(ruin&&!S.removed[key(ruin.x,ruin.y)])for(let i=0;i<2;i++)spawnCreature('skeleton',(ruin.x+(i?2:-2))*TILE+8,(ruin.y+1)*TILE+8,ck);
   // cada vulcão tem um chefe morando na cratera: Golem de Lava (nível 12) e, mais tarde, o Dragão (nível 15)
   {const vc=gen.volcanoCenter(cx,cy);
-   if(vc){const vx=vc.x,vy=vc.y,vk='v'+vx+','+vy,kind=S.p.lvl>=CREA.dragon.lvl&&gen.hash(vx,vy,90)<.5?'dragon':'lava_golem';
-     if(!S.removed[vk]&&S.p.lvl>=CREA[kind].lvl){spawnCreature(kind,(vx+5)*TILE+8,(vy+1)*TILE+8,ck);R.creatures[R.creatures.length-1].vk=vk}}}
+   if(vc){const vx=vc.x,vy=vc.y,vk='v'+vx+','+vy,kind=gen.hash(vx,vy,90)<.25?'dragon':'lava_golem';
+     if(!S.removed[vk]){spawnCreature(kind,(vx+5)*TILE+8,(vy+1)*TILE+8,ck);R.creatures[R.creatures.length-1].vk=vk}}}
   for(let a=0;a<3;a++){
     const tx=cx*CHUNK+Math.floor(rng()*CHUNK),ty=cy*CHUNK+Math.floor(rng()*CHUNK);
     if(!tileFree(tx,ty))continue;
     for(const [kind,ch] of Object.entries(BIOMES[gen.info(tx,ty).biome].cr)){
-      if(CREA[kind].lvl>S.p.lvl)continue;
+      if(CREA[kind].lvl>S.p.lvl&&rng()>.25)continue;
       if(rng()<ch*4){if(!((nearSpawn(tx,ty)||gen.villageOf(tx,ty))&&CREA[kind].beh!=='passive'))spawnCreature(kind,tx*TILE+8,ty*TILE+8,ck);break}
     }
   }
@@ -1485,8 +1485,10 @@ function miniChunk(ck){
 }
 
 // ================================================================ criaturas
+// criatura mais forte que você: pode aparecer, mas com muito mais vida e dano (quase impossível de vencer no começo)
+function creatureFor(kind){return CREA[kind]}
 function spawnCreature(kind,x,y,ck,night){
-  const d=CREA[kind];if(d.lvl>S.p.lvl)return;
+  const d=creatureFor(kind);
   R.creatures.push({kind,d,beh:d.beh,x,y,hx:x,hy:y,hp:d.hp,state:'idle',t:Math.random()*2,tx:x,ty:y,atk:0,hurt:0,flash:0,prov:false,lsx:0,lsy:0,ck,fx:1,night:!!night,walk:0,shootT:1+Math.random(),sumT:6,aggro:false});
 }
 function creatureMove(c,mx,my){
@@ -1550,7 +1552,7 @@ function nightSpawns(dt){
     let safe=false;for(const [k,st] of Object.entries(S.structs)){const b=BUILD[st.type],r=b.light?7:(b.safe||0)+((st.lvl||1)-1)*3;if(!r)continue;const [sx,sy]=unkey(k);if(Math.hypot(sx-tx,sy-ty)<r){safe=true;break}}
     if(safe||gen.villageOf(tx,ty)||(S.myVillage&&Math.hypot(tx-S.myVillage.x,ty-S.myVillage.y)<(vDone(S.myVillage,'watchtower')?24:16)))continue;
     const roll=Math.random(),biome=gen.info(tx,ty).biome;
-    const kind=roll<.5&&S.p.lvl>=CREA.skeleton.lvl?'skeleton':'zombie';
+    const kind=roll<.5?'skeleton':'zombie';
     spawnCreature(kind,tx*TILE+8,ty*TILE+8,key(fdiv(tx,CHUNK),fdiv(ty,CHUNK)),true);return;
   }
 }
@@ -1562,7 +1564,7 @@ function grant(id,n,x,y){
 }
 function addXp(n){
   const P=S.p;P.xp+=n;
-  while(P.xp>=50*P.lvl){P.xp-=50*P.lvl;P.lvl++;P.pts+=2;toast(`Nível ${P.lvl}! +2 pontos de atributo (C)`);{const nc=Object.values(CREA).filter(c=>c.lvl===P.lvl&&c.name);if(nc.length)setTimeout(()=>toast('Novas criaturas passam a aparecer: '+nc.map(c=>c.name).join(', ')),2600)}{const nw=POWERS.find(p=>p.lvl===P.lvl);if(nw)setTimeout(()=>toast(`✦ Novo poder: ${nw.name}! Use com ${input.touch?'o botão acima da barra':'a tecla '+nw.k}`),1600)}beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
+  while(P.xp>=50*P.lvl){P.xp-=50*P.lvl;P.lvl++;P.pts+=2;toast(`Nível ${P.lvl}! +2 pontos de atributo (C)`);{const nw=POWERS.find(p=>p.lvl===P.lvl);if(nw)setTimeout(()=>toast(`✦ Novo poder: ${nw.name}! Use com ${input.touch?'o botão acima da barra':'a tecla '+nw.k}`),1600)}beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
 }
 function hurtPlayer(dmg,fx,fy,kind){
   const pl=R.pl;if(pl.dead||pl.dodge>0||pl.ifr>0)return;
@@ -2420,7 +2422,7 @@ function buildBook(){
      <div class="rc sm"><img src="${icon('gold_ore')}" alt=""><div><b>Ouro</b><small>veios nas Montanhas e no Deserto · picareta de ferro</small></div></div>
      <div class="rc sm"><img src="${icon('diamond')}" alt=""><div><b>Diamante</b><small>raro: só nos picos altos das Montanhas e nas encostas dos vulcões · picareta de ouro</small></div></div>
      <div class="rc sm"><img src="${icon('ash_ore')}" alt=""><div><b>Cinzarita</b><small>só na borda da cratera dos vulcões · picareta de diamante</small></div></div>`,
-    `<p><b>Vulcões:</b> dentro das Terras Vulcânicas existem vulcões com uma cratera de <b>lava</b> no meio. Quem pisa na lava queima rápido, então contorne a cratera.</p><p>A <b>borda da cratera</b> é o único lugar onde aparece a Cinzarita, e é lá que mora o chefe de cada vulcão: o <b>Golem de Lava</b> (a partir do nível 12) ou o <b>Dragão Vermelho</b> (a partir do nível 15). Cada vulcão tem um chefe, e depois de derrotado ele não volta.</p><p>Leve armadura boa, poções de vida e use o capacete de Cinzarita contra o fogo.</p>`]);
+    `<p><b>Vulcões:</b> dentro das Terras Vulcânicas existem vulcões com uma cratera de <b>lava</b> no meio. Quem pisa na lava queima rápido, então contorne a cratera.</p><p>A <b>borda da cratera</b> é o único lugar onde aparece a Cinzarita, e é lá que mora o chefe de cada vulcão: o <b>Golem de Lava</b> ou o <b>Dragão Vermelho</b> (bem mais raro). Eles são muito fortes no começo: suba de nível antes de enfrentá-los. Cada vulcão tem um chefe, e depois de derrotado ele não volta.</p><p>Leve armadura boa, poções de vida e use o capacete de Cinzarita contra o fogo.</p>`]);
   const labels={hand:'Criar com as mãos',campfire:'Fogueira (cozinhar)',workbench:'Bancada',furnace:'Forja (fundir)',anvil:'Bigorna (forjar)'};
   const info={hand:'<p class="tip">As primeiras coisas, feitas só com recursos do chão. Abra o inventário para criar.</p>',campfire:'<p class="tip">Chegue perto da fogueira e aperte E. Cozinha comida e prepara poções.</p>',workbench:'<p class="tip">Faça a Bancada com as mãos. Ela constrói móveis, defesas e casas simples.</p>',furnace:'<p class="tip">Funde minérios em barras. Gasta carvão.</p>',anvil:'<p class="tip">Forja armas, ferramentas e armaduras, e casas maiores.</p>'};
   for(const st of Object.keys(labels)){const rs=RECIPES.filter(r=>r.st===st&&ITEMS[r.out]);add(labels[st],chunk(rs,4).map((a,i)=>(i?'':info[st])+a.map(rec).join('')))}
@@ -2442,7 +2444,7 @@ function buildBook(){
   for(const b of Object.values(BIOMES))for(const k of Object.keys(b.cr))(wh[k]=wh[k]||[]).push?(wh[k].push(b.name)):0;
   const where=k=>typeof wh[k]==='string'?wh[k]:(wh[k]||[]).join(', ');
   const found=Object.entries(CREA).filter(([k])=>where(k));
-  add('Criaturas',chunk(found,5).map((a,i)=>(i?'':`<p>Cada criatura tem o seu lugar. Abaixo está <b>onde encontrar</b> cada uma. As que aparecem à noite surgem perto de você, longe de fogueiras, casas e vilas. <b>As criaturas fortes só aparecem quando o seu nível chega lá</b>: no começo o mundo é mais calmo.</p>`)+a.map(([k,c])=>`<div class="rc sm"><canvas class="cr" width="40" height="32" data-k="${k}"></canvas><div><b>${esc(c.name)}</b><small>${c.beh==='passive'?'pacífica · dá carne e couro':c.boss?'CHEFE':'hostil'} · vida ${c.hp}${c.dmg?' · dano '+c.dmg:''}</small><small>📍 ${esc(where(k))} · aparece a partir do nível ${c.lvl}</small></div></div>`).join('')));
+  add('Criaturas',chunk(found,5).map((a,i)=>(i?'':`<p>Cada criatura tem o seu lugar. Abaixo está <b>onde encontrar</b> cada uma. As que aparecem à noite surgem perto de você, longe de fogueiras, casas e vilas. <b>Criaturas fortes podem aparecer a qualquer momento</b>, mas são raras. Elas têm a mesma vida sempre: se o seu nível e a sua força forem baixos, você não consegue vencê-las. O número ao lado de cada uma é o nível recomendado para enfrentá-la.</p>`)+a.map(([k,c])=>`<div class="rc sm"><canvas class="cr" width="40" height="32" data-k="${k}"></canvas><div><b>${esc(c.name)}</b><small>${c.beh==='passive'?'pacífica · dá carne e couro':c.boss?'CHEFE':'hostil'} · vida ${c.hp}${c.dmg?' · dano '+c.dmg:''}</small><small>📍 ${esc(where(k))} · nível recomendado ${c.lvl}</small></div></div>`).join('')));
   add('Dicas',[`<p>• Primeira fogueira: 5 galhos + 4 pedras.<br>• Faça a <b>bancada</b> logo (10 madeiras, 4 pedras).<br>• Guarde tudo num <b>baú</b> perto da casa.<br>• Leve comida e água para as montanhas.<br>• Use <b>esquiva</b> contra monstros grandes.<br>• Dê boas-vindas às vilas: lá tem comida e moedas.<br>• Capacete de ouro e bolas de fogo derrubam chefes.<br>• Explore os biomas: cada um tem seus minérios.</p>`]);
   BOOK.chap=chap;BOOK.pages=pages;
   // índice vai no começo (vira a página 0)
