@@ -180,7 +180,6 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
     <div class="card">
       <div id="logo" role="img" aria-label="Wildsworn"><img src="logo_top.png" alt=""><h1>WILDSWORN</h1></div>
       <img id="banner" src="biomes.jpg" alt="Biomas: floresta, montanhas, deserto, floresta sombria, pântano, neve e vulcão">
-      <input id="seed" placeholder="Seed do mundo (opcional)" autocomplete="off">
       <div id="slots" class="slots"></div>
       <p class="new"><b>Novo:</b> poderes que liberam com o nível (Investida, Escudo, Bola de Fogo e Onda de Choque), capacetes com bônus, casa própria que evolui, plantação, balde e panela para água doce, e lojas nas vilas com preços em moedas.</p>
       <div class="keys" id="keys">
@@ -2165,7 +2164,6 @@ function renderPanel(){
   else if(panel.name==='pause'){
     h+=`<h2>Pausa</h2><p>${esc(slotName(curSlot))} · mundo ${S.seed} · Dia ${S.day}. O progresso fica salvo neste navegador, nesse espaço de save.</p><div class="row">`;
     h+=`<button class="btn main" data-a="close">Continuar</button><button class="btn" data-a="save">Salvar</button><button class="btn" data-a="ground">Dormir no chão (Z)</button><button class="btn" data-a="sound">Som: ${soundOn?'ligado':'desligado'}</button><button class="btn" data-a="menu">Menu principal</button></div>`;
-    if(!S.gift)h+=`<div class="row" style="margin-top:12px"><input id="giftCode" type="password" placeholder="Código do criador" autocomplete="off" style="flex:1;min-width:150px;font:16px system-ui;padding:8px 10px;border-radius:5px;border:2px solid var(--edge);background:#0007;color:var(--ink)"><button class="btn sm" data-a="gift">Usar código</button></div>`;
   }
   c.innerHTML=h;
   if(panel.name==='create'){createPrev=-1;const inp=$('#heroName');if(inp)inp.addEventListener('input',()=>{panel.heroName=inp.value})}
@@ -2184,7 +2182,6 @@ $('#panel').addEventListener('click',e=>{
   const s=pick!=null?S.inv[pick]:null;
   switch(a){
     case 'close':if(panel.name==='talk')panel.npc.talk=0;closePanel();break;
-    case 'gift':{const inp=$('#giftCode'),v=inp?inp.value.trim():'';if(!v)return;creatorGift(v).then(ok=>{if(ok){save(true);closePanel()}else if(inp)inp.value=''});return}
     case 'use':useHeld(pick);if(!S.inv[pick])pick=null;break;
     case 'wear':equip(pick);break;
     case 'unwear':unequip(b.dataset.k);break;
@@ -2316,18 +2313,15 @@ addEventListener('touchstart',enableTouch,{passive:true});
 
 // ================================================================ menu e início
 function showMenu(){mode='menu';$('#menu').hidden=false;$('#hud').hidden=true;$('#touch').hidden=true;$('#death').hidden=true;$('#boss').hidden=true;pendingDel=0;renderSlots()}
-// presente do criador: só quem tem o link com a senha (guardada aqui apenas como hash SHA-256) recebe
-async function creatorGift(code){try{const c=code||new URLSearchParams(location.search).get('criador');if(!c||!S||!crypto.subtle)return false;if(S.gift){if(code)toast('Você já recebeu o presente neste save');return false}const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c));const hx=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');if(hx!=='c05803d3fda3d0758b27fc31c3e4ac43b76443800c865689dc0c2cbd67cfa1b4'){if(code)toast('Código inválido');return false}for(const [sl,id] of [['head','ash_helmet'],['body','ash_armor']]){const old=S.p.eq[sl];if(old&&old!==id)invAdd(S.inv,old,1);S.p.eq[sl]=id}S.gift=1;save(true);toast('Presente do criador: Elmo e Armadura de Cinzarita!');burst(S.p.x,S.p.y-20,'#ff5a2a',24);if(!code)try{history.replaceState(null,'',location.pathname)}catch(e){}return true}catch(e){return false}}
 function start(state){
   S=migrate(state);gen=makeGen(S.seed);if(!S.spawn)S.spawn=gen.findSpawn();gen.setSpawn(S.spawn);R=freshRuntime();R.wasNight=S.t>=DAY;rebuildOcc();
   refreshChunks(true);hotSig='';mode='play';registerMyVillage();
   {const tx0=Math.floor(S.p.x/TILE),ty0=Math.floor(S.p.y/TILE);for(let r=3;r<9;r++){let done=false;for(let k=0;k<12&&!done;k++){const tx=tx0+Math.round(Math.cos(k/12*6.283)*r),ty=ty0+Math.round(Math.sin(k/12*6.283)*r);if(!R.inside&&tileFree(tx,ty)&&gen.info(tx,ty).terrain==='land'){spawnCreature('turtle',tx*TILE+8,ty*TILE+8,key(fdiv(tx,CHUNK),fdiv(ty,CHUNK)));done=true}}if(done)break}}
   $('#menu').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!input.touch;$('#death').hidden=true;
-  creatorGift();
 }
 $('#slots').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,n=+b.dataset.n;
-  if(a==='new'){const v=$('#seed').value.trim(),seed=v===''?(Math.random()*2**31)>>>0:/^\d+$/.test(v)?(+v>>>0):strSeed(v);$('#menu').hidden=true;openPanel('create',{slot:n,seed,look:{hair:null,skin:null,cloth:null,scarf:null}})}
+  if(a==='new'){const v='',seed=v===''?(Math.random()*2**31)>>>0:/^\d+$/.test(v)?(+v>>>0):strSeed(v);$('#menu').hidden=true;openPanel('create',{slot:n,seed,look:{hair:null,skin:null,cloth:null,scarf:null}})}
   else if(a==='play'){const d=loadSave(n);if(d){curSlot=n;start(d);toast(`${slotName(n)}: bem-vindo de volta`)}}
   else if(a==='ren'){renaming=n;pendingDel=0;renderSlots()}
   else if(a==='nameok'){setSlotName(n,($('#slotname').value||'').trim().slice(0,24));renaming=0;renderSlots()}
