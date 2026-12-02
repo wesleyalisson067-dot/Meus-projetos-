@@ -252,7 +252,7 @@ const A=(slot,def,ic)=>({cat:'armor',stack:1,armor:{slot,def},ic});
 const ITEMS={
   wood:{name:'Madeira',cat:'resource',stack:50,ic:'i_wood'},branch:{name:'Galho',cat:'resource',stack:50},stone:{name:'Pedra',cat:'resource',stack:50,ic:'i_stone'},
   fiber:{name:'Fibra',cat:'resource',stack:99,ic:'i_fiber'},rope:{name:'Corda',cat:'resource',stack:20},leather:{name:'Couro',cat:'resource',stack:30},
-  bone:{name:'Osso',cat:'resource',stack:30},crystal:{name:'Cristal Místico',cat:'resource',stack:30,ic:'i_crystal'},herb:{name:'Erva Medicinal',cat:'resource',stack:30,ic:'i_herb'},
+  bone:{name:'Osso',cat:'resource',stack:30},herb:{name:'Erva Medicinal',cat:'resource',stack:30,ic:'i_herb'},
   coal:{name:'Carvão',cat:'resource',stack:50},iron_ore:{name:'Minério de Ferro',cat:'resource',stack:50,ic:'i_iron_ore'},gold_ore:{name:'Minério de Ouro',cat:'resource',stack:30,ic:'i_gold_ore'},
   coin:{name:'Moeda de Ouro',cat:'resource',stack:999,ic:'i_coin'},
   iron:{name:'Barra de Ferro',cat:'resource',stack:30},gold:{name:'Barra de Ouro',cat:'resource',stack:30,ic:'i_gold'},arrow:{name:'Flecha',cat:'resource',stack:99},
@@ -279,8 +279,6 @@ const ITEMS={
   leather_helmet:{name:'Capuz de Couro',...A('head',1,'i_helm_leather')},leather_armor:{name:'Armadura de Couro',...A('body',2,'i_body_leather')},
   iron_helmet:{name:'Capacete de Ferro',...A('head',3,'i_helm_iron')},iron_armor:{name:'Armadura de Ferro',...A('body',4,'i_body_iron')},
   gold_helmet:{name:'Elmo de Ouro',...A('head',4,'i_helm_gold')},gold_armor:{name:'Armadura de Ouro',...A('body',5,'i_body_gold')},
-  magic_helmet:{name:'Elmo Místico',...A('head',4,'i_helm_magic')},magic_armor:{name:'Armadura Mística',...A('body',7,'i_body_magic')},
-  shadow_helmet:{name:'Elmo Sombrio',...A('head',5,'i_helm_shadow')},shadow_armor:{name:'Armadura Sombria',...A('body',9,'i_body_shadow')},
   wool:{name:'Lã',cat:'resource',stack:50},wheat:{name:'Trigo',cat:'resource',stack:50},
   wheat_seed:{name:'Semente de Trigo',cat:'resource',stack:99,seed:'wheat'},carrot_seed:{name:'Semente de Cenoura',cat:'resource',stack:99,seed:'carrot'},
   carrot:{name:'Cenoura',cat:'food',stack:30,food:{hu:9,th:2}},bread:{name:'Pão',cat:'food',stack:20,food:{hu:28,en:5}},
@@ -368,7 +366,6 @@ const RES={
   twig:{shape:'twig',hp:1,tool:'',c:'#7a5534',c2:'#5b3d24',o:'#2a1a10',drops:[['branch',1,2,1]]},
   pebble:{shape:'pebble',hp:1,tool:'',c:'#9a9a9a',c2:'#c9c9c9',o:'#3a3a3a',drops:[['stone',1,2,1]]},
   cactus:{shape:'cactus',hp:10,tool:'',c:'#4caf50',c2:'#81c784',o:'#1b4d1e',drops:[['fiber',1,2,1],['water',0,1,.3]]},
-  crystal:{shape:'crystal',hp:30,tool:'pickaxe',tier:1,c:'#a77bff',c2:'#e9ddff',o:'#3a1f6e',drops:[['crystal',1,2,1]]},
   ruin:{shape:'pillar',hp:80,tool:'pickaxe',tier:1,c:'#a39e95',c2:'#d0cbc1',o:'#3e3a34',drops:[['stone',3,5,1]]},
   ruin_chest:{shape:'treasure',hp:1,tool:'',noHit:true,drops:[]}
 };
@@ -388,7 +385,7 @@ const CREA={
   shroom:{name:'Cogumelo Vivo',spr:'c_shroom',beh:'aggressive',hp:18,dmg:4,def:1,spd:22,xp:7,det:50,chase:90,rng:10,cd:1.1,sz:6,drops:[['mushroom',1,3,1],['herb',0,1,.5]]},
   skeleton:{name:'Esqueleto Arqueiro',spr:'c_skeleton',beh:'aggressive',hp:20,dmg:6,def:1,spd:32,xp:10,det:110,chase:150,rng:12,cd:1.1,sz:6,shoot:{kind:'arrow',dmg:5,cd:2.2,range:120,speed:150,n:1},drops:[['bone',1,2,1],['arrow',2,4,.7]]},
   zombie:{name:'Zumbi',spr:'c_zombie',beh:'aggressive',hp:28,dmg:7,def:1,spd:26,xp:10,det:90,chase:150,rng:12,cd:1.2,sz:6,drops:[['leather',0,1,.4],['iron',1,1,.12]]},
-  ghost:{name:'Espírito',spr:'c_ghost',beh:'aggressive',hp:18,dmg:6,def:0,spd:34,xp:12,det:100,chase:160,rng:11,cd:1.2,sz:6,fly:true,drops:[['crystal',0,1,.5]]},
+  ghost:{name:'Espírito',spr:'c_ghost',beh:'aggressive',hp:18,dmg:6,def:0,spd:34,xp:12,det:100,chase:160,rng:11,cd:1.2,sz:6,fly:true,drops:[]},
   turtle:{name:'Tartaruga',proc:'turtle',beh:'passive',hp:14,dmg:0,def:2,spd:11,xp:4,det:30,chase:40,rng:10,cd:1.5,sz:6,drops:[['raw_meat',1,1,.6]]},
   sheep:{name:'Ovelha',proc:'sheep',beh:'passive',hp:10,dmg:0,def:0,spd:22,xp:3,det:40,chase:60,rng:10,cd:1.5,sz:6,drops:[['wool',1,3,1],['raw_meat',1,1,.8]]},
   eagle:{name:'Águia',spr:'c_eagle',beh:'passive',hp:10,dmg:0,def:0,spd:48,xp:5,det:70,chase:90,rng:10,cd:1.5,sz:6,fly:true,drops:[['raw_meat',1,1,1],['fiber',1,2,.6]]},
@@ -403,9 +400,9 @@ const CREA={
   bone_golem:{name:'Golem de Ossos',spr:'c_bone_golem',beh:'aggressive',hp:110,dmg:15,def:4,spd:22,xp:60,det:60,chase:110,rng:15,cd:1.6,sz:11,drops:[['bone',4,7,1],['iron',1,3,.6]]},
   golem:{name:'Golem de Pedra',spr:'c_golem',beh:'aggressive',hp:150,dmg:16,def:4,spd:22,xp:70,det:65,chase:120,rng:16,cd:1.6,sz:12,boss:true,drops:[['diamond',0,1,.5],['iron',2,4,1],['gold',1,2,.7]]},
   spider_boss:{name:'Rainha Aranha',spr:'c_spider_boss',beh:'aggressive',hp:220,dmg:14,def:3,spd:46,xp:150,det:80,chase:150,rng:18,cd:1.1,sz:14,boss:true,drops:[['rope',3,5,1],['gold',1,3,1],['diamond_helmet',1,1,.2]]},
-  lava_golem:{name:'Golem de Lava',spr:'c_lava_golem',beh:'aggressive',hp:300,dmg:22,def:6,spd:20,xp:200,det:70,chase:120,rng:20,cd:1.8,sz:14,boss:true,light:40,drops:[['gold',3,5,1],['coal',5,8,1],['shadow_armor',1,1,.3]]},
-  lich:{name:'Lich',spr:'c_lich',beh:'aggressive',hp:240,dmg:12,def:4,spd:28,xp:220,det:120,chase:170,rng:14,cd:1.2,sz:10,boss:true,light:30,shoot:{kind:'orb',dmg:10,cd:2.4,range:150,speed:120,n:3},summon:true,drops:[['crystal',4,6,1],['magic_helmet',1,1,.4]]},
-  dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:5},drops:[['gold',5,8,1],['diamond',2,4,1],['shadow_armor',1,1,.6],['ash_helmet',1,1,.3]]}
+  lava_golem:{name:'Golem de Lava',spr:'c_lava_golem',beh:'aggressive',hp:300,dmg:22,def:6,spd:20,xp:200,det:70,chase:120,rng:20,cd:1.8,sz:14,boss:true,light:40,drops:[['gold',3,5,1],['coal',5,8,1]]},
+  lich:{name:'Lich',spr:'c_lich',beh:'aggressive',hp:240,dmg:12,def:4,spd:28,xp:220,det:120,chase:170,rng:14,cd:1.2,sz:10,boss:true,light:30,shoot:{kind:'orb',dmg:10,cd:2.4,range:150,speed:120,n:3},summon:true,drops:[]},
+  dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:5},drops:[['gold',5,8,1],['diamond',2,4,1],['ash_helmet',1,1,.3]]}
 };
 const BIOMES={
   forest:{name:'Floresta Verdejante',g:'#56702c',res:{tree:.036,tree_autumn:.007,pine:.012,bush:.02,twig:.025,pebble:.02,rock:.008,mushroom:.012,fiber:.015,herb:.008},cr:{turtle:.005,sheep:.012,fox:.025,deer:.015,chicken:.01,boar2:.006,eagle:.006,slime:.006,bear:.004}},
@@ -1038,9 +1035,9 @@ const LINES={
   merchant:['Tenho de tudo um pouco. Moedas na mesa e é seu!','Compro o que você trouxer da mata. Preço justo!','Poções fresquinhas, feitas hoje.'],
   elder:['A vila precisa de ajuda. Você parece capaz.','Ajude nosso povo e será bem recompensado.','Nossos antepassados ergueram estas casas pedra por pedra.']};
 const PRICE={berry:2,carrot:3,mushroom:2,wheat:2,bread:6,raw_meat:8,cooked_meat:12,water:3,bucket_fresh:8,wheat_seed:3,carrot_seed:4,potion:45,potion_energy:30,potion_speed:60,potion_strength:80,
-  wood:2,branch:1,stone:1,fiber:1,rope:6,wool:6,leather:4,bone:3,coal:3,herb:3,crystal:50,iron_ore:4,iron:10,gold_ore:8,gold:22,diamond:45,ash_ore:70,ashenite:160,arrow:2,
+  wood:2,branch:1,stone:1,fiber:1,rope:6,wool:6,leather:4,bone:3,coal:3,herb:3,iron_ore:4,iron:10,gold_ore:8,gold:22,diamond:45,ash_ore:70,ashenite:160,arrow:2,
   axe:15,pickaxe:15,sword:20,iron_axe:45,iron_pickaxe:45,iron_sword:55,gold_axe:95,gold_pickaxe:95,gold_sword:115,diamond_axe:190,diamond_pickaxe:190,diamond_sword:230,ash_axe:600,ash_pickaxe:600,ash_sword:780,
-  spear:25,dagger:15,club:28,hammer:45,bow:30,crossbow:85,staff:70,leather_helmet:15,leather_armor:22,iron_helmet:65,iron_armor:80,gold_helmet:135,gold_armor:165,diamond_helmet:270,diamond_armor:320,magic_helmet:900,magic_armor:1600,ash_helmet:800,ash_armor:1400,shadow_armor:400,
+  spear:25,dagger:15,club:28,hammer:45,bow:30,crossbow:85,staff:70,leather_helmet:15,leather_armor:22,iron_helmet:65,iron_armor:80,gold_helmet:135,gold_armor:165,diamond_helmet:270,diamond_armor:320,ash_helmet:800,ash_armor:1400,
   torch:5,campfire:10,bed:30,chest:25,bucket:15,pot:25,hoe:15,fence:6,gate:15,door:20,wall:8,stonewall:8,workbench:30};
 const sellPrice=id=>PRICE[id]?Math.max(1,Math.floor(PRICE[id]*.4)):0;
 const SHOPS=[{id:'grocery',title:'Mercearia',stock:['berry','carrot','mushroom','bread','raw_meat','cooked_meat','water','wheat_seed','carrot_seed','potion','potion_energy','potion_speed','potion_strength']},
@@ -2285,7 +2282,7 @@ function migrate(d){
   if(!d||d.v!==1)return null;d.p.eq=d.p.eq||{head:null,body:null};d.p.buffs=d.p.buffs||{spd:0,str:0};d.seen=d.seen||{};d.clock=d.clock||d.t||0;d.quest=d.quest||null;d.found=d.found||{};d.vfarm=d.vfarm||{};d.look=d.look||null;
   for(const k of Object.keys(d.structs))if(!BUILD[d.structs[k].type])delete d.structs[k];
   // itens místicos foram retirados do jogo: o cristal some e o elmo/armadura mística viram os de ouro
-  const SWAP={magic_helmet:'gold_helmet',magic_armor:'gold_armor',shadow_helmet:'diamond_helmet'},fix=a=>a.map(s=>{if(!s)return null;if(s.id==='crystal')return null;if(SWAP[s.id])s.id=SWAP[s.id];return ITEMS[s.id]?s:null});
+  const SWAP={magic_helmet:'gold_helmet',magic_armor:'gold_armor',shadow_helmet:'diamond_helmet',shadow_armor:'diamond_armor'},fix=a=>a.map(s=>{if(!s)return null;if(s.id==='crystal')return null;if(SWAP[s.id])s.id=SWAP[s.id];return ITEMS[s.id]?s:null});
   d.inv=fix(d.inv);for(const st of Object.values(d.structs))if(st.items)st.items=fix(st.items);for(const b of d.bags||[])if(b.items)b.items=fix(b.items).filter(Boolean);
   for(const sl of ['head','body'])if(SWAP[d.p.eq[sl]])d.p.eq[sl]=SWAP[d.p.eq[sl]];if(d.quest&&d.quest.id==='crystal')d.quest=null;return d;
 }
@@ -2366,7 +2363,11 @@ function buildBook(){
     `<p>Ao lado da sua casa fica uma <b>bandeira</b>. Toque nela e <b>funde a sua vila</b>. Aos poucos chegam moradores que constroem casas, plantação, poço, moinho, lojas e torre, nessa ordem.</p><p>Aperte E nos moradores para <b>ajudar nas obras</b>: cada obra é erguida em etapas, com as ferramentas aparecendo.</p>`,
     `<p><b>Profissões:</b> escolha a de cada um no painel da vila.</p><div class="bm"><small><b>Agricultor</b> planta e colhe · <b>Construtor</b> ergue as obras · <b>Lenhador</b> corta árvores · <b>Minerador</b> traz pedra e minério · <b>Ferreiro</b> trabalha na forja</small></div><p><b>Depósito:</b> guarde madeira, pedra, comida e sementes na bandeira. Moradores usam o depósito para trabalhar.</p><p><b>Fome e felicidade:</b> moradores comem todo dia. Sem comida e sem casa para todos, a felicidade cai e eles vão embora.</p>`,
     `<p><b>Vilas do mundo:</b> há aldeias com <b>Mercearia</b>, <b>Ferreiro</b> e <b>Armazém</b>. Venda o que sobra por <b>moedas de ouro</b> e compre o que falta.</p><p>O <b>Ancião</b> dá missões de coletar recursos ou caçar monstros. Volte a ele quando terminar.</p>`]);
-  add('Criaturas',[...chunk(Object.entries(CREA),8).map(a=>a.map(([k,c])=>`<div class="rc sm"><canvas class="cr" width="40" height="32" data-k="${k}"></canvas><div><b>${esc(c.name)}</b><small>${c.beh==='passive'?'pacífica · dá carne e couro':c.beh==='boss'?'chefe':'hostil'} · vida ${c.hp}${c.dmg?' · dano '+c.dmg:''}</small></div></div>`).join(''))]);
+  const wh={skeleton:'nas ruínas e, à noite, longe de abrigos e vilas',zombie:'à noite, longe de abrigos e vilas'};
+  for(const b of Object.values(BIOMES))for(const k of Object.keys(b.cr))(wh[k]=wh[k]||[]).push?(wh[k].push(b.name)):0;
+  const where=k=>typeof wh[k]==='string'?wh[k]:(wh[k]||[]).join(', ');
+  const found=Object.entries(CREA).filter(([k])=>where(k));
+  add('Criaturas',chunk(found,5).map((a,i)=>(i?'':`<p>Cada criatura tem o seu lugar. Abaixo está <b>onde encontrar</b> cada uma. As que aparecem à noite surgem perto de você, longe de fogueiras, casas e vilas.</p>`)+a.map(([k,c])=>`<div class="rc sm"><canvas class="cr" width="40" height="32" data-k="${k}"></canvas><div><b>${esc(c.name)}</b><small>${c.beh==='passive'?'pacífica · dá carne e couro':c.boss?'CHEFE':'hostil'} · vida ${c.hp}${c.dmg?' · dano '+c.dmg:''}</small><small>📍 ${esc(where(k))}</small></div></div>`).join('')));
   add('Dicas',[`<p>• Primeira fogueira: 5 galhos + 4 pedras.<br>• Faça a <b>bancada</b> logo (10 madeiras, 4 pedras).<br>• Guarde tudo num <b>baú</b> perto da casa.<br>• Leve comida e água para as montanhas.<br>• Use <b>esquiva</b> contra monstros grandes.<br>• Dê boas-vindas às vilas: lá tem comida e moedas.<br>• Capacete de ouro e bolas de fogo derrubam chefes.<br>• Explore os biomas: cada um tem seus minérios.</p>`]);
   BOOK.chap=chap;BOOK.pages=pages;
   // índice vai no começo (vira a página 0)
