@@ -26,6 +26,8 @@ OpenGL 3.3), então o jogo jogável é uma **versão web em HTML/JavaScript (can
 - Mundo procedural infinito por seed, com chunks e biomas grandes: floresta, campos,
   floresta sombria, pântano, montanhas, deserto, neve, vulcão e místico. Ruínas com tesouro.
 - Herói com a arte do usuário e 10 animações; armaduras recolorem o sprite (ficam no corpo).
+- Capacetes desenhados na cabeça a partir da arte de referência do usuário (`web/assets/capacetes/referencia.png`),
+  embutidos no HTML em `HELM_ART`: capuz de couro, ferro (viseira), ouro, diamante e cinzarita. Guardas usam o de ferro.
 - Criação de personagem (cabelo, pele, roupa, cachecol) ao iniciar um novo jogo.
 - 6 espaços de save no `localStorage`, com nomes personalizados (Nomear/Renomear).
 - Sobrevivência: vida, fome, sede e energia; dia e noite (15/8 min); monstros noturnos.
@@ -50,3 +52,17 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
 - O usuário fala português e prefere respostas simples, passo a passo, com fotos da tela.
 - Ideias ainda não feitas: perspectiva isométrica (exigiria arte nova), tosquiar ovelhas,
   mais poderes/magias, casas e torres extras, ilha celestial, costa com palmeiras.
+
+## Mudanças recentes
+- Chão gerado aos poucos (sem travar no celular) e pedaços distantes liberados da memória.
+- Preços do Ferreiro rebalanceados (pedra ~15, ferro ~45-80, ouro ~95-165, diamante ~190-320) e materiais na mesma
+  proporção (barra de ferro 10, barra de ouro 22, diamante 45, cinzarita 160, couro 4).
+- Minérios: carvão (montanha, neve, vulcão), ferro (montanha, neve), ouro (montanha, deserto; picareta de ferro),
+  diamante (montanha, vulcão; picareta de ouro), cinzarita (vulcão; picareta de diamante).
+- `__aw.DATA` expõe as tabelas e funções do jogo para os testes automáticos.
+- Removidos: Terras Místicas, Cristal Místico, Elmo/Armadura Mística, Elmo Sombrio, Lich e espíritos (saves antigos são convertidos).
+- Minimapa abre o mapa ao tocar (sem botão Mapa). Ícones novos de couro, pão, corda, cenoura e sementes.
+- Bônus dos capacetes (`HELM_BONUS`): couro +8% velocidade, ferro −10% dano corpo a corpo, ouro +15% crítico,
+  diamante −50% dano à distância, cinzarita −60% dano de fogo.
+- Poderes (`POWERS`), liberados por nível: Investida (nv 3, Q), Escudo de Energia (nv 5, R), Bola de Fogo (nv 8, T),
+  Onda de Choque (nv 12, G). Botões acima da barra (no celular, acima dos botões de ação). Dano cresce com o nível.
