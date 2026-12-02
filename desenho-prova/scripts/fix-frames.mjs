@@ -9,7 +9,7 @@ const frames = fs.readFileSync(file, "utf8").split(/[\s,]+/).filter(Boolean).map
 const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome";
 const chromiumOptions = { gl: "angle" };
 const serveUrl = process.env.SERVE || await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
-const composition = await selectComposition({ serveUrl, id: process.env.COMP || "Escada3D", browserExecutable, chromiumOptions });
+const composition = await selectComposition({ serveUrl, id: process.env.COMP || "Prova3D", browserExecutable, chromiumOptions });
 let browser = await openBrowser("chrome", { browserExecutable, chromiumOptions });
 for (const f of frames) {
   const t0 = Date.now();
