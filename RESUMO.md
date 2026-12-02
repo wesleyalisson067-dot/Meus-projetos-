@@ -59,6 +59,8 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
   proporção (barra de ferro 10, barra de ouro 22, diamante 45, cinzarita 160, couro 4).
 - Minérios: carvão (montanha, neve, vulcão), ferro (montanha, neve), ouro (montanha, deserto; picareta de ferro),
   diamante (montanha, vulcão; picareta de ouro), cinzarita (vulcão; picareta de diamante).
+- Música de fundo de aventura (original, gerada com WebAudio em `musicTick`): começa no primeiro toque,
+  fica mais lenta e calma à noite e obedece o botão Som da Pausa.
 - `__aw.DATA` expõe as tabelas e funções do jogo para os testes automáticos.
 - Removidos: Terras Místicas, Cristal Místico, Elmo/Armadura Mística, Elmo Sombrio, Lich e espíritos (saves antigos são convertidos).
 - Minimapa abre o mapa ao tocar (sem botão Mapa). Ícones novos de couro, pão, corda, cenoura e sementes.
