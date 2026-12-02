@@ -405,7 +405,7 @@ const CREA={
   dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:5},drops:[['gold',5,8,1],['diamond',2,4,1],['ash_helmet',1,1,.3]]}
 };
 // nível mínimo do jogador para a criatura passar a aparecer no mundo
-const CLVL={fox:1,chicken:1,cow:1,deer:1,sheep:1,turtle:1,reindeer:1,arctic_fox:1,slime:1,zombie:1,boar:2,eagle:2,skeleton:2,spider:2,shroom:2,snake:3,bat:3,boar2:3,wolf:4,bear:5,arctic_wolf:5,panther:6,golem:7,polar_bear:7,blood_spider:8,demon:9,spider_boss:10,lava_golem:12,dragon:15};
+const CLVL={fox:1,chicken:1,cow:1,deer:1,sheep:1,turtle:1,reindeer:1,arctic_fox:1,slime:1,zombie:1,boar:2,eagle:2,skeleton:2,spider:3,shroom:3,snake:3,bat:4,boar2:4,wolf:5,bear:6,arctic_wolf:6,panther:8,golem:9,polar_bear:8,blood_spider:10,demon:11,spider_boss:13,lava_golem:14,dragon:18};
 for(const k in CREA)CREA[k].lvl=CLVL[k]||99;
 const BIOMES={
   forest:{name:'Floresta Verdejante',g:'#56702c',res:{tree:.036,tree_autumn:.007,pine:.012,bush:.02,twig:.025,pebble:.02,rock:.008,mushroom:.012,fiber:.015,herb:.008},cr:{turtle:.005,sheep:.012,fox:.025,deer:.015,chicken:.01,boar2:.006,eagle:.006,slime:.006,bear:.004}},
@@ -1486,7 +1486,7 @@ function miniChunk(ck){
 
 // ================================================================ criaturas
 function spawnCreature(kind,x,y,ck,night){
-  const d=CREA[kind];
+  const d=CREA[kind];if(d.lvl>S.p.lvl)return;
   R.creatures.push({kind,d,beh:d.beh,x,y,hx:x,hy:y,hp:d.hp,state:'idle',t:Math.random()*2,tx:x,ty:y,atk:0,hurt:0,flash:0,prov:false,lsx:0,lsy:0,ck,fx:1,night:!!night,walk:0,shootT:1+Math.random(),sumT:6,aggro:false});
 }
 function creatureMove(c,mx,my){
