@@ -234,8 +234,8 @@ const ITEMS={
   crossbow:{name:'Besta',cat:'weapon',stack:1,weapon:{dmg:18,cd:1,ranged:'arrow',ammo:'arrow',speed:270,range:210},ic:'i_crossbow'},
   staff:{name:'Livro de Fogo',cat:'weapon',stack:1,weapon:{dmg:14,cd:.65,ranged:'fire',energy:14,speed:160,range:160},ic:'i_book'},
   leather_helmet:{name:'Capuz de Couro',...A('head',1,'i_helm_leather')},leather_armor:{name:'Armadura de Couro',...A('body',2,'i_body_leather')},
-  iron_helmet:{name:'Capacete de Ferro',...A('head',2,'i_helm_iron')},iron_armor:{name:'Armadura de Ferro',...A('body',4,'i_body_iron')},
-  gold_helmet:{name:'Elmo de Ouro',...A('head',3,'i_helm_gold')},gold_armor:{name:'Armadura de Ouro',...A('body',5,'i_body_gold')},
+  iron_helmet:{name:'Capacete de Ferro',...A('head',3,'i_helm_iron')},iron_armor:{name:'Armadura de Ferro',...A('body',4,'i_body_iron')},
+  gold_helmet:{name:'Elmo de Ouro',...A('head',4,'i_helm_gold')},gold_armor:{name:'Armadura de Ouro',...A('body',5,'i_body_gold')},
   magic_helmet:{name:'Elmo Místico',...A('head',4,'i_helm_magic')},magic_armor:{name:'Armadura Mística',...A('body',7,'i_body_magic')},
   shadow_helmet:{name:'Elmo Sombrio',...A('head',5,'i_helm_shadow')},shadow_armor:{name:'Armadura Sombria',...A('body',9,'i_body_shadow')},
   wool:{name:'Lã',cat:'resource',stack:50},wheat:{name:'Trigo',cat:'resource',stack:50},
@@ -251,7 +251,7 @@ const ITEMS={
   ash_axe:{name:'Machado de Cinzarita',cat:'tool',stack:1,tool:{type:'axe',dmg:20,speed:1.7,dur:1200,tier:5},ic:'i_axe_ash'},ash_pickaxe:{name:'Picareta de Cinzarita',cat:'tool',stack:1,tool:{type:'pickaxe',dmg:20,speed:1.7,dur:1200,tier:5},ic:'i_pickaxe_ash'},
   ash_sword:{name:'Espada de Cinzarita',cat:'weapon',stack:1,weapon:{dmg:30,reach:32,cd:.3},ic:'i_sword_ash'},
   diamond_helmet:{name:'Elmo de Diamante',...A('head',5,'i_helm_dia')},diamond_armor:{name:'Armadura de Diamante',...A('body',8,'i_body_dia')},
-  ash_helmet:{name:'Elmo de Cinzarita',...A('head',7,'i_helm_ash')},ash_armor:{name:'Armadura de Cinzarita',...A('body',11,'i_body_ash')},
+  ash_helmet:{name:'Elmo de Cinzarita',...A('head',6,'i_helm_ash')},ash_armor:{name:'Armadura de Cinzarita',...A('body',11,'i_body_ash')},
   gate:{name:'Porteira',cat:'building',stack:10,place:'gate',ic:'s_fence'},
   campfire:{name:'Fogueira',cat:'building',stack:5,place:'campfire'},workbench:{name:'Bancada',cat:'building',stack:5,place:'workbench',ic:'s_workbench'},
   anvil:{name:'Bigorna',cat:'building',stack:5,place:'anvil',ic:'s_anvil'},furnace:{name:'Forja',cat:'building',stack:5,place:'furnace',ic:'s_furnace'},
@@ -284,18 +284,18 @@ const RECIPES=[
   {out:'leather_helmet',n:1,st:'workbench',ing:{leather:3,fiber:2}},{out:'leather_armor',n:1,st:'workbench',ing:{leather:6,fiber:4}},
   {out:'cabin',n:1,st:'workbench',ing:{wood:40,stone:10}},{out:'hut',n:1,st:'workbench',ing:{stone:30,wood:10}},{out:'watchtower',n:1,st:'workbench',ing:{wood:30,rope:2}},
   {out:'farm',n:1,st:'workbench',ing:{wood:10,fiber:10,berry:3}},{out:'windmill',n:1,st:'workbench',ing:{wood:25,stone:15,rope:4}},
-  {out:'anvil',n:1,st:'workbench',ing:{iron:5,stone:10}},{out:'staff',n:1,st:'workbench',ing:{crystal:3,leather:2,gold:1}},
+  {out:'anvil',n:1,st:'workbench',ing:{iron:5,stone:10}},{out:'staff',n:1,st:'workbench',ing:{coal:3,leather:2,gold:1}},
   {out:'iron',n:1,st:'furnace',ing:{iron_ore:2,coal:1}},{out:'gold',n:1,st:'furnace',ing:{gold_ore:2,coal:1}},
   {out:'iron_axe',n:1,st:'anvil',ing:{iron:3,wood:2}},{out:'iron_pickaxe',n:1,st:'anvil',ing:{iron:3,wood:2}},{out:'iron_sword',n:1,st:'anvil',ing:{iron:4,leather:1}},
   {out:'spear',n:1,st:'anvil',ing:{iron:2,wood:3}},{out:'dagger',n:1,st:'anvil',ing:{iron:1,leather:1}},{out:'hammer',n:1,st:'anvil',ing:{iron:5,wood:2}},
   {out:'crossbow',n:1,st:'anvil',ing:{iron:3,wood:3,rope:2}},
   {out:'iron_helmet',n:1,st:'anvil',ing:{iron:3,leather:1}},{out:'iron_armor',n:1,st:'anvil',ing:{iron:6,leather:2}},
   {out:'gold_helmet',n:1,st:'anvil',ing:{gold:4,leather:1}},{out:'gold_armor',n:1,st:'anvil',ing:{gold:7,leather:2}},
-  {out:'magic_helmet',n:1,st:'anvil',ing:{crystal:4,gold:2}},{out:'magic_armor',n:1,st:'anvil',ing:{crystal:7,gold:3}},
+  ,
   {out:'house',n:1,st:'anvil',ing:{stone:50,wood:20,iron:2}},{out:'tower',n:1,st:'anvil',ing:{stone:40,wood:30,iron:4}},
   {out:'water',n:3,st:'campfire',ing:{bucket_salt:1},keep:['pot'],ret:{bucket:1}},{out:'cooked_meat',n:1,st:'campfire',ing:{raw_meat:1}},{out:'potion',n:1,st:'campfire',ing:{herb:2,water:1}},
   {out:'potion_energy',n:1,st:'campfire',ing:{berry:3,water:1}},{out:'potion_speed',n:1,st:'campfire',ing:{herb:1,mushroom:2,water:1}},
-  {out:'potion_strength',n:1,st:'campfire',ing:{crystal:1,herb:2,water:1}},
+  {out:'potion_strength',n:1,st:'campfire',ing:{mushroom:1,herb:2,water:1}},
   {out:'bread',n:1,st:'campfire',ing:{wheat:3}},{out:'bucket',n:1,st:'workbench',ing:{wood:4,rope:1}},{out:'hoe',n:1,st:'workbench',ing:{wood:2,stone:3}},{out:'gate',n:1,st:'workbench',ing:{wood:4}},
   {out:'pot',n:1,st:'furnace',ing:{iron:2}},{out:'ashenite',n:1,st:'furnace',ing:{ash_ore:2,coal:2}},
   {out:'gold_axe',n:1,st:'anvil',ing:{gold:3,wood:2}},{out:'gold_pickaxe',n:1,st:'anvil',ing:{gold:3,wood:2}},{out:'gold_sword',n:1,st:'anvil',ing:{gold:4,leather:1}},
@@ -329,7 +329,7 @@ const RES={
   ruin:{shape:'pillar',hp:80,tool:'pickaxe',tier:1,c:'#a39e95',c2:'#d0cbc1',o:'#3e3a34',drops:[['stone',3,5,1]]},
   ruin_chest:{shape:'treasure',hp:1,tool:'',noHit:true,drops:[]}
 };
-const LOOT=[['coin',10,25,1],['iron',1,3,.7],['gold',1,2,.4],['potion',1,2,.6],['arrow',4,10,.6],['crystal',1,2,.35],['coal',2,4,.5],['potion_strength',1,1,.2],['potion_speed',1,1,.2],['leather_helmet',1,1,.15],['bow',1,1,.15],['spear',1,1,.08],['gold_helmet',1,1,.05]];
+const LOOT=[['coin',10,25,1],['iron',1,3,.7],['gold',1,2,.4],['potion',1,2,.6],['arrow',4,10,.6],['coal',2,4,.5],['potion_strength',1,1,.2],['potion_speed',1,1,.2],['leather_helmet',1,1,.15],['bow',1,1,.15],['spear',1,1,.08],['gold_helmet',1,1,.05]];
 const CREA={
   fox:{name:'Raposa',spr:'c_fox',beh:'passive',hp:9,dmg:0,def:0,spd:34,xp:3,det:55,chase:80,rng:10,cd:1.5,sz:5,drops:[['raw_meat',1,1,1],['leather',0,1,.6]]},
   chicken:{name:'Galinha',spr:'c_chicken',beh:'passive',hp:5,dmg:0,def:0,spd:24,xp:2,det:40,chase:60,rng:10,cd:1.5,sz:4,drops:[['raw_meat',1,1,1],['fiber',0,1,.5]]},
@@ -339,7 +339,7 @@ const CREA={
   bear:{name:'Urso',spr:'c_bear',beh:'neutral',hp:48,dmg:10,def:2,spd:36,xp:18,det:45,chase:110,rng:14,cd:1.4,sz:10,drops:[['raw_meat',3,4,1],['leather',2,3,1]]},
   slime:{name:'Slime',spr:'c_slime',beh:'aggressive',hp:12,dmg:3,def:0,spd:24,xp:5,det:55,chase:100,rng:10,cd:1,sz:6,slime:true,drops:[['fiber',1,2,.7]]},
   wolf:{name:'Lobo',spr:'c_wolf',beh:'aggressive',hp:25,dmg:7,def:1,spd:44,xp:12,det:70,chase:130,rng:12,cd:1.2,sz:8,drops:[['raw_meat',1,2,1],['leather',1,1,.6],['bone',1,1,.4]]},
-  panther:{name:'Pantera Sombria',spr:'c_panther',beh:'aggressive',hp:34,dmg:9,def:1,spd:50,xp:16,det:75,chase:140,rng:12,cd:1.1,sz:8,drops:[['leather',1,2,1],['crystal',0,1,.3]]},
+  panther:{name:'Pantera Sombria',spr:'c_panther',beh:'aggressive',hp:34,dmg:9,def:1,spd:50,xp:16,det:75,chase:140,rng:12,cd:1.1,sz:8,drops:[['leather',1,2,1]]},
   spider:{name:'Aranha',spr:'c_spider',beh:'aggressive',hp:16,dmg:5,def:0,spd:42,xp:8,det:60,chase:110,rng:11,cd:1,sz:7,drops:[['fiber',2,3,1],['rope',0,1,.3]]},
   snake:{name:'Cobra',spr:'c_snake',beh:'aggressive',hp:14,dmg:6,def:0,spd:30,xp:7,det:45,chase:90,rng:11,cd:1.1,sz:6,drops:[['leather',0,1,.5]]},
   shroom:{name:'Cogumelo Vivo',spr:'c_shroom',beh:'aggressive',hp:18,dmg:4,def:1,spd:22,xp:7,det:50,chase:90,rng:10,cd:1.1,sz:6,drops:[['mushroom',1,3,1],['herb',0,1,.5]]},
@@ -354,14 +354,14 @@ const CREA={
   reindeer:{name:'Rena',spr:'c_deer',tint:'rein',beh:'passive',hp:16,dmg:0,def:0,spd:44,xp:5,det:60,chase:80,rng:10,cd:1.5,sz:7,drops:[['raw_meat',2,2,1],['leather',1,2,.9]]},
   arctic_fox:{name:'Raposa Ártica',spr:'c_fox',tint:'polar',beh:'passive',hp:9,dmg:0,def:0,spd:36,xp:4,det:55,chase:80,rng:10,cd:1.5,sz:5,drops:[['raw_meat',1,1,1],['leather',1,1,.8]]},
   bat:{name:'Morcego',spr:'c_bat',beh:'aggressive',hp:10,dmg:4,def:0,spd:46,xp:6,det:80,chase:140,rng:10,cd:1,sz:5,fly:true,drops:[['fiber',0,1,.4]]},
-  demon:{name:'Demônio',spr:'c_demon',beh:'aggressive',hp:60,dmg:12,def:3,spd:34,xp:35,det:90,chase:150,rng:14,cd:1.2,sz:9,light:24,shoot:{kind:'fire',dmg:9,cd:3,range:120,speed:130,n:1},drops:[['coal',2,4,1],['gold',0,1,.5],['crystal',0,1,.4]]},
+  demon:{name:'Demônio',spr:'c_demon',beh:'aggressive',hp:60,dmg:12,def:3,spd:34,xp:35,det:90,chase:150,rng:14,cd:1.2,sz:9,light:24,shoot:{kind:'fire',dmg:9,cd:3,range:120,speed:130,n:1},drops:[['coal',2,4,1],['gold',0,1,.5]]},
   blood_spider:{name:'Aranha de Sangue',spr:'c_blood_spider',beh:'aggressive',hp:40,dmg:9,def:2,spd:46,xp:24,det:70,chase:130,rng:13,cd:1,sz:9,drops:[['rope',1,2,1],['fiber',2,4,1]]},
   bone_golem:{name:'Golem de Ossos',spr:'c_bone_golem',beh:'aggressive',hp:110,dmg:15,def:4,spd:22,xp:60,det:60,chase:110,rng:15,cd:1.6,sz:11,drops:[['bone',4,7,1],['iron',1,3,.6]]},
-  golem:{name:'Golem de Pedra',spr:'c_golem',beh:'aggressive',hp:150,dmg:16,def:4,spd:22,xp:70,det:65,chase:120,rng:16,cd:1.6,sz:12,boss:true,drops:[['crystal',2,3,1],['iron',2,4,1],['gold',1,2,.7]]},
-  spider_boss:{name:'Rainha Aranha',spr:'c_spider_boss',beh:'aggressive',hp:220,dmg:14,def:3,spd:46,xp:150,det:80,chase:150,rng:18,cd:1.1,sz:14,boss:true,drops:[['rope',3,5,1],['crystal',2,4,1],['shadow_helmet',1,1,.35]]},
+  golem:{name:'Golem de Pedra',spr:'c_golem',beh:'aggressive',hp:150,dmg:16,def:4,spd:22,xp:70,det:65,chase:120,rng:16,cd:1.6,sz:12,boss:true,drops:[['diamond',0,1,.5],['iron',2,4,1],['gold',1,2,.7]]},
+  spider_boss:{name:'Rainha Aranha',spr:'c_spider_boss',beh:'aggressive',hp:220,dmg:14,def:3,spd:46,xp:150,det:80,chase:150,rng:18,cd:1.1,sz:14,boss:true,drops:[['rope',3,5,1],['gold',1,3,1],['diamond_helmet',1,1,.2]]},
   lava_golem:{name:'Golem de Lava',spr:'c_lava_golem',beh:'aggressive',hp:300,dmg:22,def:6,spd:20,xp:200,det:70,chase:120,rng:20,cd:1.8,sz:14,boss:true,light:40,drops:[['gold',3,5,1],['coal',5,8,1],['shadow_armor',1,1,.3]]},
-  lich:{name:'Lich',spr:'c_lich',beh:'aggressive',hp:240,dmg:12,def:4,spd:28,xp:220,det:120,chase:170,rng:14,cd:1.2,sz:10,boss:true,light:30,shoot:{kind:'orb',dmg:10,cd:2.4,range:150,speed:120,n:3},summon:true,drops:[['crystal',4,6,1],['magic_helmet',1,1,.4],['shadow_helmet',1,1,.3]]},
-  dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:5},drops:[['gold',5,8,1],['crystal',4,6,1],['shadow_armor',1,1,.6],['shadow_helmet',1,1,.6]]}
+  lich:{name:'Lich',spr:'c_lich',beh:'aggressive',hp:240,dmg:12,def:4,spd:28,xp:220,det:120,chase:170,rng:14,cd:1.2,sz:10,boss:true,light:30,shoot:{kind:'orb',dmg:10,cd:2.4,range:150,speed:120,n:3},summon:true,drops:[['crystal',4,6,1],['magic_helmet',1,1,.4]]},
+  dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:5},drops:[['gold',5,8,1],['diamond',2,4,1],['shadow_armor',1,1,.6],['ash_helmet',1,1,.3]]}
 };
 const BIOMES={
   forest:{name:'Floresta Verdejante',g:'#4f8a3a',res:{tree:.05,pine:.008,bush:.02,twig:.025,pebble:.02,rock:.008,mushroom:.012,fiber:.015,herb:.008},cr:{sheep:.012,fox:.025,deer:.015,chicken:.01,boar2:.006,eagle:.006,slime:.006,bear:.004}},
@@ -371,8 +371,7 @@ const BIOMES={
   mountain:{name:'Montanhas',g:'#857e72',res:{rock:.07,ore_coal:.035,ore_iron:.03,ore_gold:.01,ore_diamond:.005,tree_frozen:.02,pebble:.02},cr:{eagle:.012,wolf:.01,bat:.006,golem:.006}},
   desert:{name:'Deserto',g:'#d6b46c',res:{rock:.02,ore_gold:.006,cactus:.014,pebble:.02},cr:{snake:.015,eagle:.004,slime:.004}},
   frozen:{name:'Terras Congeladas',g:'#e3edf3',res:{tree_frozen:.035,rock:.02,ore_iron:.008,ore_coal:.006,pebble:.01},cr:{reindeer:.02,arctic_fox:.015,arctic_wolf:.014,polar_bear:.006}},
-  volcanic:{name:'Terras Vulcânicas',g:'#4a3b3b',res:{rock:.04,ore_coal:.03,ore_diamond:.004,ore_ash:.006},cr:{demon:.008,slime:.012,lava_golem:.002,dragon:.0018}},
-  mystic:{name:'Terras Místicas',g:'#56449a',res:{crystal:.025,rock:.01,herb:.015},cr:{ghost:.015,shroom:.01,bone_golem:.004,lich:.0015}}
+  volcanic:{name:'Terras Vulcânicas',g:'#4a3b3b',res:{rock:.04,ore_coal:.03,ore_diamond:.004,ore_ash:.006},cr:{demon:.008,slime:.012,lava_golem:.002,dragon:.0018}}
 };
 const ATTRS={vit:['Vitalidade','+10 de vida máxima'],str:['Força','+8% de dano'],agi:['Agilidade','+3% de velocidade'],res:['Resistência','−2% de dano recebido'],ene:['Energia','+10 de energia máxima']};
 
@@ -406,7 +405,7 @@ function makeGen(seed){
     const h=nh(x,y,.018),t=nt(x,y,.0065),m=nm(x,y,.011),my=ny(x,y,.022);
     const terrain=h<-.24?'water':h<-.19?'sand':'land';
     let biome='forest';
-    if(my>.36)biome='mystic';else if(h>.27)biome=t<-.24?'frozen':'mountain';else if(t>.32&&m>-.05)biome='volcanic';else if(t>.2&&m<-.05)biome='desert';
+    if(my>.36)biome='dark_forest';else if(h>.27)biome=t<-.24?'frozen':'mountain';else if(t>.32&&m>-.05)biome='volcanic';else if(t>.2&&m<-.05)biome='desert';
     else if(t<-.24)biome='frozen';else if(m>.14&&h<-.08)biome='swamp';else if(m>.2)biome='dark_forest';else if(m<-.16)biome='field';
     v={terrain,biome,deep:h<-.32,peak:h>.4,h};
     if(cache.size>90000)cache.clear();
@@ -519,7 +518,7 @@ const rampAt=(n,v)=>hex2(RAMP[n][Math.min(3,Math.max(0,Math.floor(v*4.6-.3)))]);
 const recCache={};
 // pinta cabelo (capacete), roupa (armadura) e cachecol direto nos pixels do herói
 function recolor(name,o){
-  const k=name+'|'+o.hair+'|'+o.cloth+'|'+o.scarf+'|'+(o.skin||'');if(recCache[k])return recCache[k];
+  const k=name+'|'+o.hair+'|'+o.cloth+'|'+o.scarf+'|'+(o.skin||'')+'|'+(o.helm||'');if(recCache[k])return recCache[k];
   const src=sprCanvas(name);if(!src)return null;const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0);
   const img=g.getImageData(0,0,w,h),d=img.data,lying=name==='hero_dead'||name==='hero_sleep';
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<128)continue;const [H,S,V]=rgb2hsv(d[i],d[i+1],d[i+2]);
@@ -530,7 +529,41 @@ function recolor(name,o){
     else if(!lying&&!skin&&!red&&fy<.46&&o.hair)to=rampAt(o.hair,Math.min(1,V*1.25));
     else if(!lying&&!skin&&!red&&fy>=.44&&fy<.9&&S<.34&&o.cloth)to=rampAt(o.cloth,Math.min(1,V*1.35));
     if(to){d[i]=to[0];d[i+1]=to[1];d[i+2]=to[2]}}
-  g.putImageData(img,0,0);return recCache[k]=c;
+  let ok=true;if(o.helm&&!lying)ok=drawHelmet(d,w,h,o.helm,src);
+  g.putImageData(img,0,0);if(!ok)return c;return recCache[k]=c;
+}
+// capacetes feitos a partir da arte de referência do Wesley (recortados, sem fundo e com a abertura do rosto vazada)
+const HELM_ART={
+  leather_helmet:{top:15,cx:25.2,src:'data:image/png;base64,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'},
+  iron_helmet:{top:12,cx:21.3,src:'data:image/png;base64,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'},
+  gold_helmet:{top:18,cx:19.2,src:'data:image/png;base64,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'},
+  diamond_helmet:{top:24,cx:19.9,src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAqCAYAAADbCvnoAAAKqUlEQVR42q2Ye4xdV3XGf2uf173n3rn3zIztmfF46mcCcQDX5ElS3JQGpYGitIWA+Af+qFKlVVWpaqnUVihUKq2ohNqgAFUKQapUoA2gFIrUCiGaUELlEEhIaOIk4zie+DEz9tznOfc89+ofN3Y8fsR2ki1t6d5ztfb9zre/tfe3lvA6RhSGeqHfukkivIEhrwdM71c/CC8+jSzsRGYXUFuBtbg7dhP+/Z++IVDmdTETbQAMGg/QPAXPBz/AusFFGXzTGIrCUHt3/C4ceRG5ZR+yZy/vmp3kmtlJrvICrvB9Hn78F3z6n/8V83t/TOMDe18XU+7laEWzEaQjxFagitcMCaYmcTyflu9TD3285gTe7JZ18ZcDTF4LzOA3Pw6DDnbTPExE0JqAWh1UobLUd2+jdtVO3jPZ5PYNLXYYhz3G4/P/+wSffvRx6HbJv/ttWotPXDIo81rMaD5CGy0IapClSJEhZQGui9QbEIYYUUSEDKGvMDLC9LZZtr7zakwjQLfsPL3mqXlZDEVhqL3rb4PBGvV7/hJpNBDjIHmGGDBBQF4KWVJgTqzB2pDJXZvZsHOWG1stPrpxipq1dJKEzyQFNy3M0gS+trTC8399L5IlNB+8/4KMuefVTNyHssTUfZxGHfF8xIswajFaUfZTBIstSmyak+UFPaskwBCIXIeFWoDXGdBZ67CzFnBt7yQv9DpoMjj9X+cD5a5j5r0fgbBJcMs1YJVNs5tADNubIe3AxxfBoKRTJaNRzqILiw5koxH22cOc2D7P0lSLAIe3BTVuaob8zzDhxlrAvvkZJj52B8Za/umjd0GrRfThm88BtT7Ljh6CMMS74Q+gqohaExgRtk/UaTkOHuAgVKFABLGFRa9B2RtQ9AasDUYcrCoiMYhnmHR8Xhj0iKcjJsOQd793H0aV++/5IvYVtZzNlHPqQ83zPpX/xp0wtw2iKapOwuRcG8cYttV86ka42QvY5fkkAqkq1hXchoeeWCM+eoJU4OXAIxJhV1in7homPYeHBwmH8oJbwwZt4zA5N8VNe67kJ40FBm/dQ/sXj38qLYq/OochbU+j4lAsr4Ea0nILVoTCWowxTDsO047LUa1YLi2lY2iHPt0wxDoBAzcgzkpeHmWsCbieS8NzODYsGQGRGBDY+ZbtlKpjrY7SC4tagxoYB+Y3IaVldaWHcV32ZxWuwnKUMRMEZKIktsLBMukYTkQh7lwLshHVgSXit2zjaFnQEsPVfsCgt4z6AUszFRblSnGwKN6GTWg0dWFA4vlgK3AsOEKcZGAKFlUxIhAYphxoiuABqoIPBBMNWJhFV3tUB4/RmV5jsdzMbs/jHbUaSV6SjTKet7N4Cu8PangoXmsCup11WhoD+uS/wGfvQtZWUb8GQQAKxCmaxJRVCY7H8UFKv17H9cfS80Ifr+ayMowhTcdzGNNJcw5mOW2EGXGokhG54/GzOMFBee7wcYwqH772aqSs+M9rf8TBUUr0sV9XFyD67F3jk7koQQqMWigrqqVjaF5ww7Y5pppNHlvtcTBehkaArdeINk4wMdUg0fEJq0UOaU7HKofygqYxNB2PdDiiCh2eyDIKa1l8YQnruHzj3XuYcT2++Zn7KeJsvGVRGGrvE3+HPn8AUUEGA/TIcVCB1Q7iBFy/exvzG6d5+2qHbJTzaKfPY4Oc7EQf248pigqLATXgOqRZyko84kBVYSzoMMWe6HOEDOMHBGEDFXg0jtng+2Sq4x05raFBF9m6A44to6poWoHjQVFB3OOZUcaJouD9vzTHjOeyc7XLtWsD1uKEtKx4MU55sp9AkkKRUcYxSZay6hgKk1GsdNCi4Jd3zTHdCLlqsoVxhP9TOFSUZKUFkTMAhQ2oBG1OgAhy/OT4Rs9zxCpLacbJYUJWVtQ8h7pn8GbbbJA2gQgz/SFvjVMOHlT2H18hT0s6zy8Tuw6rVYFth0xEbX5r7y4shmcHMSoCxuAaQdVCnp4BKE8hjJCygqKEl4+O+Wu10VrIScejby29PMerHNqOQ13AFYMAc40GV022yZOU/a3jFI5PvtxHqhLKHLZtRqYjTqggwCNpTqXK9rBGU1ysAOZMhowDosjsJFJW6BNHUQTmZ5GgjqKoCINHHqVcXmYQTeM1WzR2bcVsmmZQFPQrn6O+j8xsYGOjzpaNbbYBC1b5YbOGFXjkyCriOax8699xN83Qvu0WHGOQqjrthMaAtILKwpZZ1PXRJ58Ga6E1gSJjH1QEDF86xvCh76A7dkE7YrLMmZhq0TUOq1VG7AeweSPNZsDWhY3cWg+5pd7gZG+NQVHxvReWqKgYPfhdJPAJ33MzYT3EIGeJOk6gMmBAHYPascikVgNkbD/EJfrIhxg+uYjsvhLNS8L3vY/2xiZrL66Q/vRnjHwPaiFa98YSVPAEVvsx/STFv/kaCiB6+kcA2LJCVMEqqD0DUGFRKRHXQbREqwrEjFnyA4zv4ziGzt7dtAH+a/w28X33EAPdHyzBf3wPmZ/BXL8XZ6qJJ+AIZKo8duAwvU6XxnV7cV7x2FEYqi86lo4t0bI68+rwkFEGtRqSZkijOX6c5+O9rSpsVV6wEIx+bUG7D/4YbnwHdmpsIY68tMSKcekGAVtv+xUWG41zYqcch5bj4loLr6zvAmicQDrCAFKrofMLYyCeh6iOGTvDyJ29cDdJJLrzXae9chnHPHeyx4LjcEVYZzGK1oE55UynxdA2BtcR5FSWdZNEom/dp92/fRA9fAzqIbJjHooS6fShgvjwCl6zyeiBr+PMbSa6fd95QZ3+0mjoXBxzN7AP+MOzPXscw8PPYIJgbMiyDM2zV6uObpJI9Od3YoclVTdF5jfC5ulxDaAwOLzK2oHDMNHEcSxVHF+0vj/WaHBHo8HkGVt1Kka+9A3k548Tux4pYMtifFWdY2FdB4oMnnpunIZzGxA/QLtDNC+oKkNWONy6OuSDccyfNBrjQjCO5dTRf6GmQxSG2vv8vxEkff7opj04Vtn/7e9TiFB85R+QL34HvnrvekCGCq1y7PFVMA6yewfq+2gcw6jE9ofYCnRtlZ/7Bdfd9wX++wtfIWo0tHsJZbnz1E9xXI9bd/w2BfDA5+6nmxW0gfbvf4Buksg6ofU+dDd4Pu2vfQ6A3t2fRHo99Ia9SFgfO0rXJwwDAt/l41HI7c2A63btZPt5suhshh469BIVhk90uhQKS+98+zlsrrewZY6U+asPjh9Dex2Et6GTs2N7UVmSOGbUr6g2RUxtXWDiEuv2qcmIvoWjLy+jxjnv1rrrUvehB9Y1B6KHvjQW7g++CUD/+/uRUYweH6GdEeXWgrWq4rB3aYAywDFCPy1RrQguVrm+VipHYaiiFVLkaFFAZakqiwvUL6OzoaowGIDvX3475pzRnoBRAp4DWvJckfFIkTOsXRqkHxcpo1LJnnoWbbYvztBFWyVlhQbB+O0ExHGIVbj6EuNTDAUWm45OX6ZvCFB57z9Ct4fuugKZnedQnEB/yF+0WpcU/8wopZdltP/mzy54L15Wj1GWl+HYEjLsQJlhXEPN9YgvMb4oS8oif1O6tec0naIw1AlVbfzwJxqqXrQRNVLlUhpWl8VQN0nk1AQoADvov9qxeI3xZeB34lguxoy8UcberIb5qfH/31k+BDUK69kAAAAASUVORK5CYII='},
+  ash_helmet:{top:21,cx:18.4,src:'data:image/png;base64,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'},
+};
+for(const k in HELM_ART){const H=HELM_ART[k],im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);H.w=im.width;H.h=im.height;H.px=g.getImageData(0,0,im.width,im.height).data;H.img=im;for(const q in recCache)if(q.endsWith('|'+k))delete recCache[q];delete iconUrl[k];hotSig=''};im.src=H.src}
+// põe o capacete na cabeça: a abertura fica na altura dos olhos e o resto estica até o topo do cabelo e o queixo
+function drawHelmet(d,w,h,id,src){
+  const H=HELM_ART[id];if(!H||!H.px)return false;
+  const sg=src.getContext('2d').getImageData(0,0,w,h).data;
+  const cls=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return 0;const i=(y*w+x)*4;if(sg[i+3]<128)return 0;const [Hh,S,V]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);if(V<.15)return 1;if(Hh>=12&&Hh<=48&&S>.22&&V>.6)return 2;if((Hh<18||Hh>338)&&S>.45&&V>.3)return 3;return 4};
+  let fx0=w,fx1=-1,fy0=h;for(let y=0;y<h*.5;y++)for(let x=0;x<w;x++)if(cls(x,y)===2){fx0=Math.min(fx0,x);fx1=Math.max(fx1,x);fy0=Math.min(fy0,y)}
+  if(fx1<0)return true;
+  let ex0=w,ex1=-1,fy1=fy0;for(let y=fy0;y<Math.min(h,fy0+11);y++)for(let x=fx0;x<=fx1;x++)if(cls(x,y)===2){if(y<fy0+6){ex0=Math.min(ex0,x);ex1=Math.max(ex1,x)}fy1=Math.max(fy1,y)}
+  if(ex1>=0){fx0=ex0;fx1=ex1}fy1=Math.min(fy1,fy0+9);const fc=(fx0+fx1)/2;
+  let hx0=w,hx1=-1,hy0=h;for(let y=0;y<fy0+3;y++)for(let x=Math.max(0,fx0-12);x<=Math.min(w-1,fx1+8);x++){const c=cls(x,y);if(c===4||c===1){hx0=Math.min(hx0,x);hx1=Math.max(hx1,x);hy0=Math.min(hy0,y)}}
+  if(hx1<0)return true;
+  const hood=id==='leather_helmet',TW=Math.max(24,Math.min(34,hx1-hx0+3))+(hood?3:0),sx=H.w/TW,Y0=hy0-(hood?2:1),Yb=fy0+(hood?-2:1),Ye=fy1+(hood?9:2);
+  const srcY=y=>y<Yb?H.top*(y-Y0)/Math.max(1,Yb-Y0):H.top+(H.h-H.top)*(y-Yb)/Math.max(1,Ye-Yb);
+  const ax=fc+1;const rowL={},rowR={};
+  for(let y=Math.max(0,Y0);y<Math.min(h,Ye);y++){const sy=Math.floor(srcY(y+.5));if(sy<0||sy>=H.h)continue;
+    for(let x=0;x<w;x++){const sxx=Math.floor(H.cx+(x+.5-ax)*sx);if(sxx<0||sxx>=H.w)continue;const j=(sy*H.w+sxx)*4;if(H.px[j+3]<128)continue;
+      const i=(y*w+x)*4;d[i]=H.px[j];d[i+1]=H.px[j+1];d[i+2]=H.px[j+2];d[i+3]=255;rowL[y]=Math.min(rowL[y]??w,x);rowR[y]=Math.max(rowR[y]??-1,x)}}
+  // dentro do capuz o cabelo fica na sombra, como na arte
+  if(hood)for(let y=Math.max(0,Yb);y<Math.min(h,Ye);y++){if(rowL[y]===undefined)continue;for(let x=rowL[y]+1;x<rowR[y];x++){const c=cls(x,y),i=(y*w+x)*4;if((c===4||c===1)&&d[i]===sg[i]&&d[i+1]===sg[i+1]){d[i]=c===1?18:42;d[i+1]=c===1?10:24;d[i+2]=c===1?8:16}}}
+  // cabelo espetado para fora do capacete some
+  for(let y=0;y<Yb;y++)for(let x=Math.max(0,hx0-3);x<=Math.min(w-1,hx1+3);x++){const c=cls(x,y);if(c!==4&&c!==1)continue;const i=(y*w+x)*4;
+    if(rowL[y]===undefined||x<rowL[y]||x>rowR[y]){if(!(d[i]===sg[i]&&d[i+1]===sg[i+1]&&d[i+2]===sg[i+2])&&rowL[y]!==undefined&&x>=rowL[y]&&x<=rowR[y])continue;d[i+3]=0}}
+  return true;
 }
 // tinge um sprite inteiro (variantes de neve) preservando contornos escuros
 function tinted(name,ramp){
@@ -656,7 +689,7 @@ const iconUrl={};
 function icon(id){
   if(iconUrl[id])return iconUrl[id];
   const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  const art=ITEMS[id]?.ic&&sprCanvas(ITEMS[id].ic);
+  const art=HELM_ART[id]?.img||(ITEMS[id]?.ic&&sprCanvas(ITEMS[id].ic));
   if(art){const s=Math.min(1,30/art.width,30/art.height),w=Math.round(art.width*s),h=Math.round(art.height*s);g.drawImage(art,(32-w)>>1,(32-h)>>1,w,h)}
   else if(id==='campfire'||id==='torch'){const a=fireArt(id==='torch'?'torch':'camp',0),s2=Math.min(30/a.width,30/a.height);g.drawImage(a,(32-a.width*s2)/2,(32-a.height*s2)/2,a.width*s2,a.height*s2)}
   else if(HI_ICONS.has(id))g.drawImage(hiIcon(id),0,0);
@@ -791,9 +824,9 @@ const LINES={
   merchant:['Tenho de tudo um pouco. Moedas na mesa e é seu!','Compro o que você trouxer da mata. Preço justo!','Poções fresquinhas, feitas hoje.'],
   elder:['A vila precisa de ajuda. Você parece capaz.','Ajude nosso povo e será bem recompensado.','Nossos antepassados ergueram estas casas pedra por pedra.']};
 const PRICE={berry:2,carrot:3,mushroom:2,wheat:2,bread:6,raw_meat:8,cooked_meat:12,water:3,bucket_fresh:8,wheat_seed:3,carrot_seed:4,potion:45,potion_energy:30,potion_speed:60,potion_strength:80,
-  wood:2,branch:1,stone:1,fiber:1,rope:6,wool:6,leather:10,bone:3,coal:4,herb:3,crystal:50,iron_ore:8,iron:20,gold_ore:25,gold:60,diamond:220,ash_ore:300,ashenite:650,arrow:3,
-  axe:20,pickaxe:20,sword:28,iron_axe:60,iron_pickaxe:60,iron_sword:75,gold_axe:130,gold_pickaxe:130,gold_sword:160,diamond_axe:260,diamond_pickaxe:260,diamond_sword:320,ash_axe:2600,ash_pickaxe:2600,ash_sword:3200,
-  spear:35,dagger:22,club:40,hammer:60,bow:40,crossbow:120,staff:500,leather_helmet:22,leather_armor:30,iron_helmet:90,iron_armor:110,gold_helmet:190,gold_armor:230,diamond_helmet:380,diamond_armor:450,magic_helmet:900,magic_armor:1600,
+  wood:2,branch:1,stone:1,fiber:1,rope:6,wool:6,leather:10,bone:3,coal:4,herb:3,crystal:50,iron_ore:8,iron:20,gold_ore:25,gold:60,diamond:220,ash_ore:300,ashenite:650,arrow:2,
+  axe:15,pickaxe:15,sword:20,iron_axe:45,iron_pickaxe:45,iron_sword:55,gold_axe:95,gold_pickaxe:95,gold_sword:115,diamond_axe:190,diamond_pickaxe:190,diamond_sword:230,ash_axe:2600,ash_pickaxe:2600,ash_sword:3200,
+  spear:25,dagger:15,club:28,hammer:45,bow:30,crossbow:85,staff:500,leather_helmet:15,leather_armor:22,iron_helmet:65,iron_armor:80,gold_helmet:135,gold_armor:165,diamond_helmet:270,diamond_armor:320,magic_helmet:900,magic_armor:1600,
   torch:5,campfire:20,bed:120,chest:40,bucket:25,pot:60,hoe:30,fence:6,gate:15,door:20,wall:8,stonewall:8,workbench:50};
 const sellPrice=id=>PRICE[id]?Math.max(1,Math.floor(PRICE[id]*.4)):0;
 const SHOPS=[{id:'grocery',title:'Mercearia',stock:['berry','carrot','mushroom','bread','raw_meat','cooked_meat','water','wheat_seed','carrot_seed','potion','potion_energy','potion_speed','potion_strength']},
@@ -808,7 +841,7 @@ function harvestSoil(st){
   const g=cropStage(st);if(g<3){toast(`${ITEMS[st.crop].name} crescendo: ${Math.floor((S.clock-st.pt)/CROPS[st.crop].time*100)}%`);return}
   for(const [id,a,b,ch] of CROPS[st.crop].drops)if(Math.random()<=ch){const n=a+Math.floor(Math.random()*(b-a+1));if(n>0)grant(id,n,S.p.x,S.p.y)}st.crop=null;addXp(2);beep(600,.08,'triangle');
 }
-const QUESTS=[{type:'collect',id:'wood',n:20},{type:'collect',id:'stone',n:20},{type:'collect',id:'leather',n:5},{type:'collect',id:'raw_meat',n:5},{type:'collect',id:'herb',n:6},{type:'collect',id:'iron',n:3},{type:'collect',id:'crystal',n:2},
+const QUESTS=[{type:'collect',id:'wood',n:20},{type:'collect',id:'stone',n:20},{type:'collect',id:'leather',n:5},{type:'collect',id:'raw_meat',n:5},{type:'collect',id:'herb',n:6},{type:'collect',id:'iron',n:3},{type:'collect',id:'gold_ore',n:3},
   {type:'hunt',kind:'wolf',n:3},{type:'hunt',kind:'slime',n:5},{type:'hunt',kind:'spider',n:3},{type:'hunt',kind:'skeleton',n:3},{type:'hunt',kind:'zombie',n:3},{type:'hunt',kind:'boar',n:2}];
 function centerOf(type,ax,ay){const [w]=BUILD[type].sz,x0=ax-Math.floor((w-1)/2);return{x:(x0+w/2)*TILE,y:(ay+1)*TILE}}
 function registerVillages(){
@@ -822,7 +855,7 @@ function registerVillages(){
 function spawnVillagers(v){
   const r=mulberry(v.seed),pick=a=>a[Math.floor(r()*a.length)];
   for(const role of ['elder','guard','guard','guard','villager','villager','villager','villager','villager']){
-    const look=role==='guard'?{hair:'iron',cloth:'iron',scarf:'c_red'}:role==='merchant'?{hair:'h_black',cloth:'c_purple',scarf:'gold'}:role==='elder'?{hair:'h_gray',cloth:'c_tan',scarf:'c_white'}
+    const look=role==='guard'?{hair:'h_brown',helm:'iron_helmet',cloth:'iron',scarf:'c_red'}:role==='merchant'?{hair:'h_black',cloth:'c_purple',scarf:'gold'}:role==='elder'?{hair:'h_gray',cloth:'c_tan',scarf:'c_white'}
       :{hair:pick(['h_blond','h_black','h_gray','h_red','h_brown',null]),cloth:pick(['c_blue','c_green','c_tan','c_white','c_red']),scarf:pick([null,'c_blue','c_green','c_tan','c_white'])};
     const a=r()*6.283,rad=role==='elder'||role==='merchant'?2.2:3+r()*7;
     let x=(v.x+.5+Math.cos(a)*rad)*TILE,y=(v.y+.5+Math.sin(a)*rad*.8)*TILE;
@@ -1041,8 +1074,8 @@ function nightSpawns(dt){
     let safe=false;for(const [k,st] of Object.entries(S.structs)){const b=BUILD[st.type],r=b.light?7:(b.safe||0)+((st.lvl||1)-1)*3;if(!r)continue;const [sx,sy]=unkey(k);if(Math.hypot(sx-tx,sy-ty)<r){safe=true;break}}
     if(safe||gen.villageOf(tx,ty))continue;
     const roll=Math.random(),biome=gen.info(tx,ty).biome;
-    const kind=roll<.03?'lich':biome==='mystic'||biome==='dark_forest'?(roll<.5?'ghost':'skeleton'):roll<.5?'skeleton':'zombie';
-    spawnCreature(kind,tx*TILE+8,ty*TILE+8,key(fdiv(tx,CHUNK),fdiv(ty,CHUNK)),kind!=='lich');return;
+    const kind=roll<.5?'skeleton':'zombie';
+    spawnCreature(kind,tx*TILE+8,ty*TILE+8,key(fdiv(tx,CHUNK),fdiv(ty,CHUNK)),true);return;
   }
 }
 
@@ -1419,7 +1452,7 @@ function drawWeapon(id,x,y,flip,swing,kind,lunge){
 }
 function drawPlayer(t){
   const P=S.p,pl=R.pl;if(pl.ifr>0&&!pl.dead&&pl.dodge<=0&&pl.hurt<=0&&Math.floor(t*16)%2)return;
-  const fr=heroFrame(),LK=S.look||{},look={hair:P.eq.head?ARMOR_RAMP[P.eq.head]:(LK.hair||null),cloth:P.eq.body?ARMOR_RAMP[P.eq.body]:(LK.cloth||null),scarf:LK.scarf||null,skin:LK.skin||null};
+  const fr=heroFrame(),LK=S.look||{},look={hair:LK.hair||null,helm:P.eq.head||null,cloth:P.eq.body?ARMOR_RAMP[P.eq.body]:(LK.cloth||null),scarf:LK.scarf||null,skin:LK.skin||null};
   const art=recolor(HERO[fr],look),flip=pl.face<0;
   const bob=pl.moving&&fr!=='run'&&fr!=='jump'?(Math.floor(pl.walk)%2?-1:0):0,jump=pl.dodge>0?Math.sin((1-pl.dodge/CFG.dodgeTime)*Math.PI)*8:0;
   shadow(P.x+2,P.y+3,jump?8:10);
@@ -1700,7 +1733,10 @@ function save(quiet){
 function migrate(d){
   if(!d||d.v!==1)return null;d.p.eq=d.p.eq||{head:null,body:null};d.p.buffs=d.p.buffs||{spd:0,str:0};d.seen=d.seen||{};d.clock=d.clock||d.t||0;d.quest=d.quest||null;d.found=d.found||{};d.vfarm=d.vfarm||{};d.look=d.look||null;
   for(const k of Object.keys(d.structs))if(!BUILD[d.structs[k].type])delete d.structs[k];
-  d.inv=d.inv.map(s=>s&&ITEMS[s.id]?s:null);return d;
+  // itens místicos foram retirados do jogo: o cristal some e o elmo/armadura mística viram os de ouro
+  const SWAP={magic_helmet:'gold_helmet',magic_armor:'gold_armor',shadow_helmet:'diamond_helmet'},fix=a=>a.map(s=>{if(!s)return null;if(s.id==='crystal')return null;if(SWAP[s.id])s.id=SWAP[s.id];return ITEMS[s.id]?s:null});
+  d.inv=fix(d.inv);for(const st of Object.values(d.structs))if(st.items)st.items=fix(st.items);for(const b of d.bags||[])if(b.items)b.items=fix(b.items).filter(Boolean);
+  for(const sl of ['head','body'])if(SWAP[d.p.eq[sl]])d.p.eq[sl]=SWAP[d.p.eq[sl]];if(d.quest&&d.quest.id==='crystal')d.quest=null;return d;
 }
 function loadSave(n=curSlot){try{const t=localStorage.getItem(slotKey(n));return t?migrate(JSON.parse(t)):null}catch(e){return null}}
 function renderSlots(){
