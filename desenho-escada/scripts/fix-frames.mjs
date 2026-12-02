@@ -1,22 +1,25 @@
-// usage: node scripts/bridge-stills.mjs <outPrefix> <frame,frame,...> [scale]  (bundles once, GPU via ANGLE, jpeg)
-// BRIDGE_ENTRY=src/sandboxes/<name>/index.tsx renders a sandbox copy instead of the main project entry.
-import fs from "node:fs";
-// each bundle copies public/ (~1.3 GB) into the temp dir; C: is full, so keep bundles on D:
-// Remotion bundles fill the temp folder (~1.3 GB each): set REMOTION_TMP to a folder on a big drive
-if (process.env.REMOTION_TMP) { fs.mkdirSync(process.env.REMOTION_TMP, { recursive: true }); process.env.TEMP = process.env.TMP = process.env.REMOTION_TMP; }
+// usage: node scripts/fix-frames.mjs <outDir> <framesFile> [shard] [nShards]
+// rerenders individual frames as PNG stills (1080x1920), reusing one browser
+import fs from "node:fs"; import path from "node:path";
 import { bundle } from "@remotion/bundler";
-import { renderStill, selectComposition } from "@remotion/renderer";
-import path from "node:path";
-const [prefix, frames, scale = "0.5"] = process.argv.slice(2);
-const browserExecutable = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+import { renderStill, selectComposition, openBrowser } from "@remotion/renderer";
+const [outDir, file, shard = "0", n = "1"] = process.argv.slice(2);
+fs.mkdirSync(outDir, { recursive: true });
+const frames = fs.readFileSync(file, "utf8").split(/[\s,]+/).filter(Boolean).map(Number).filter((_, i) => i % Number(n) === Number(shard));
+const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome";
 const chromiumOptions = { gl: "angle" };
-const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
-const inputProps = JSON.parse(process.env.PROPS || "{}");
-const composition = await selectComposition({ serveUrl, id: process.env.COMP || "BridgeShort", browserExecutable, chromiumOptions, inputProps });
-const onBrowserLog = (l) => { if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300)); };
-for (const f of frames.split(",").map(Number)) {
+const serveUrl = process.env.SERVE || await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
+const composition = await selectComposition({ serveUrl, id: process.env.COMP || "Escada3D", browserExecutable, chromiumOptions });
+let browser = await openBrowser("chrome", { browserExecutable, chromiumOptions });
+for (const f of frames) {
   const t0 = Date.now();
-  await renderStill({ composition, serveUrl, frame: f, output: `${prefix}${String(f).padStart(4,"0")}.png`, imageFormat: "png", scale: Number(scale), inputProps,
-    browserExecutable, chromiumOptions, timeoutInMilliseconds: 180000, onBrowserLog });
+  for (let k = 0; k < 3; k++) {
+    try {
+      await renderStill({ composition, serveUrl, frame: f, output: `${outDir}/f_${String(f).padStart(4, "0")}.png`, imageFormat: "png", puppeteerInstance: browser,
+        browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000 });
+      break;
+    } catch (e) { console.log("retry", f, String(e).slice(0, 200)); try { await browser.close({ silent: true }); } catch {} browser = await openBrowser("chrome", { browserExecutable, chromiumOptions }); }
+  }
   console.log("still", f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
 }
+await browser.close({ silent: true });
