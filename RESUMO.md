@@ -18,9 +18,9 @@ OpenGL 3.3), então o jogo jogável é uma **versão web em HTML/JavaScript (can
 ## Links
 - **Público (WhatsApp):** https://wesleyalisson067-dot.github.io/Meus-projetos-/
   (GitHub Pages ativado pelo usuário a partir da branch acima, pasta raiz)
-- Artifact no Claude (privado): https://claude.ai/artifact/4DVr92Nf4wrJq8JWL6Np9n
+- Artifact no Claude (privado, já com o nome Wildsworn): https://claude.ai/artifact/4DVr92Nf4wrJq8JWL6Np9n
   (publicar com a ferramenta Artifact usando `file_path` = `web/ashen-wild.html` e
-  `files` com `assets/atlas.png` quando o atlas mudar)
+  `files` com `assets/atlas.png`, `logo_top.png` e `og.png` quando mudarem)
 
 ## Sistemas prontos
 - Mundo procedural infinito por seed, com chunks e biomas grandes: floresta, campos,
