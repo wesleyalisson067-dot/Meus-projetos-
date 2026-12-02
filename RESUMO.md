@@ -69,3 +69,13 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
   diamante −50% dano à distância, cinzarita −60% dano de fogo.
 - Poderes (`POWERS`), liberados por nível: Investida (nv 3, Q), Escudo de Energia (nv 5, R), Bola de Fogo (nv 8, T),
   Onda de Choque (nv 12, G). Botões acima da barra (no celular, acima dos botões de ação). Dano cresce com o nível.
+- Recolher construções: E em cerca/muro/tocha recolhe; bancada, forja, bigorna, fogueira e baú têm botão
+  "Recolher" no painel; X no teclado; botão "Recolher" no celular. Itens voltam ao inventário.
+- Fabricar tem animação (barra "Fazendo…", marteladas, faíscas e o item subindo) e leva ~0,8 s.
+- Criação de personagem: nome do herói, prévia animada com poses, botão Aleatório, mais cores.
+- Mundo vivo: árvores e plantas balançam com o vento, água com reflexos, folhas voando, areia com vento no
+  deserto, neve, brasas no vulcão, vaga-lumes à noite; minimapa com relevo e árvores.
+- Poderes com rastro, anéis de impacto e bola de fogo maior; animais respiram, pulam ao andar e pastam.
+- Casas novas: Chalé de Telhado Azul, Casa de Telhas e Casarão com Torre.
+- Sua vila (`S.myVillage`): Bandeira da Vila (bancada) perto da sua casa -> funda a vila; moradores chegam
+  com o tempo e constroem casas, plantação, poço, moinho, lojas e torre (`VPLAN`). Tartaruga nos pântanos.
