@@ -87,3 +87,9 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
   400 com o Casarão); obras em etapas com materiais levados pelos construtores (`VPLAN`, `VCOST`, `workerAI`);
   fila de expansão depois das 12 obras. Código do criador (`creatorGift`) vem da outra conversa: manter.
 - PENDENTE: o usuário pediu mundo 3D (voxel, câmera em 3ª pessoa). Isso exige reescrever o jogo (ex.: Three.js).
+
+
+## Visual (decisão: continuar em 2D)
+- Árvores, arbustos e pedras agora usam o Idylwild's Foliage Pack (CC0), recoloridas por bioma; créditos em web/assets/music/CREDITOS.txt.
+- Chão com flores, cogumelos e pedras pequenas; água com espuma na margem, vitórias-régias, peixes saltando, borboletas e pássaros.
+- O item pendente do mundo 3D foi descartado: o jogo continua em 2D.

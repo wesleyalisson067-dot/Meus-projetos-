@@ -5,3 +5,7 @@ Músicas de fundo (todas com licença CC0 / domínio público, baixadas do OpenG
 - "Once Upon a Time (loop)" - TAD - https://opengameart.org/content/once-upon-a-time-loop
 - "The Hope" - TAD - https://opengameart.org/content/the-hope
 Arquivos convertidos para MP3 96 kbps com volume igualado.
+
+--- Arte de árvores, arbustos e pedras ---
+"Idylwild's Foliage Pack" por Idylwild — CC0 — https://opengameart.org/content/idylwilds-foliage-pack
+Recolorida em código (outono, floresta escura, gelo, pedras com minério).
