@@ -26,7 +26,7 @@ procedural, vilas, chefes e construção. Roda direto no navegador, no PC e no c
   capacetes aparecem no corpo.
 - **Sobrevivência:** vida, fome, sede e energia, ciclo de dia e noite, monstros à noite.
 - **Fabricação** nas mãos, na bancada, na fogueira, na forja e na bigorna.
-- **Equipamentos** de pedra, ferro, ouro, diamante e Cinzarita, o minério do vulcão, mais forte que diamante.
+- **Equipamentos** de pedra, ferro, ouro, diamante e Cinzarita, o minério do vulcão e das montanhas, mais forte que diamante.
   Também há lança, adaga, clava, martelo, arco, besta e livro de fogo.
 - **Mais de 30 criaturas** com IA. Os chefes são a Rainha Aranha, o Golem de Pedra, o Golem de Lava e o Dragão Vermelho.
 - **Vilas** com moradores, guardas, ancião com missões, casas com camas e lojas
