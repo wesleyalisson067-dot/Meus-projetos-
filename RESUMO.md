@@ -97,3 +97,9 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
 
 ## Livro do Sobrevivente
 - Botão Livro (ou tecla B): capa de couro, páginas de papel, índice clicável e páginas que viram. Conteúdo gerado das receitas e itens reais do jogo (bancadas, comida, armas, construções, poderes, biomas, vilas, criaturas).
+
+
+## Mundo: níveis, veios e vulcões
+- Criaturas só aparecem quando o nível do jogador chega ao mínimo de cada uma (CLVL). Chefes dos vulcões: Golem de Lava (nível 12) e Dragão (nível 15), um por vulcão.
+- Minérios nascem só em veios (ORE_ZONES): carvão, ferro, ouro, diamante. Cinzarita só na borda da cratera dos vulcões.
+- Vulcões dentro das Terras Vulcânicas, com cratera de lava que queima.

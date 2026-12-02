@@ -417,15 +417,18 @@ const CREA={
   lich:{name:'Lich',spr:'c_lich',beh:'aggressive',hp:240,dmg:12,def:4,spd:28,xp:220,det:120,chase:170,rng:14,cd:1.2,sz:10,boss:true,light:30,shoot:{kind:'orb',dmg:10,cd:2.4,range:150,speed:120,n:3},summon:true,drops:[]},
   dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:5},drops:[['gold',5,8,1],['diamond',2,4,1],['ash_helmet',1,1,.3]]}
 };
+// nível mínimo do jogador para a criatura passar a aparecer no mundo
+const CLVL={fox:1,chicken:1,cow:1,deer:1,sheep:1,turtle:1,reindeer:1,arctic_fox:1,slime:1,zombie:1,boar:2,eagle:2,skeleton:2,spider:2,shroom:2,snake:3,bat:3,boar2:3,wolf:4,bear:5,arctic_wolf:5,panther:6,golem:7,polar_bear:7,blood_spider:8,demon:9,spider_boss:10,lava_golem:12,dragon:15};
+for(const k in CREA)CREA[k].lvl=CLVL[k]||99;
 const BIOMES={
   forest:{name:'Floresta Verdejante',g:'#56702c',res:{tree:.036,tree_autumn:.007,pine:.012,bush:.02,twig:.025,pebble:.02,rock:.008,mushroom:.012,fiber:.015,herb:.008},cr:{turtle:.005,sheep:.012,fox:.025,deer:.015,chicken:.01,boar2:.006,eagle:.006,slime:.006,bear:.004}},
   field:{name:'Campos Abertos',g:'#6c7d33',res:{fiber:.06,bush:.04,twig:.012,pebble:.015,tree:.008,tree_autumn:.004,herb:.01},cr:{turtle:.005,sheep:.035,chicken:.03,cow:.025,deer:.015,boar:.012,eagle:.01,fox:.01}},
   dark_forest:{name:'Floresta Sombria',g:'#33462a',res:{tree_dark:.07,mushroom:.03,twig:.02,herb:.01},cr:{spider:.02,bat:.012,slime:.012,wolf:.012,panther:.01,blood_spider:.006,bear:.006,spider_boss:.0015}},
   swamp:{name:'Pântano',g:'#4d5a31',res:{dead_tree:.05,reeds:.06,herb:.03,mushroom:.02},cr:{turtle:.02,slime:.02,snake:.02,shroom:.02,spider:.01}},
-  mountain:{name:'Montanhas',g:'#7c7667',res:{rock:.07,ore_coal:.035,ore_iron:.03,ore_gold:.01,ore_diamond:.005,ore_ash:.003,tree_frozen:.02,pebble:.02},cr:{eagle:.012,wolf:.01,bat:.006,golem:.006}},
-  desert:{name:'Deserto',g:'#cbb07a',res:{rock:.02,ore_gold:.006,cactus:.014,pebble:.02},cr:{snake:.015,eagle:.004,slime:.004}},
-  frozen:{name:'Terras Congeladas',g:'#e3edf3',res:{tree_frozen:.035,rock:.02,ore_iron:.008,ore_coal:.006,pebble:.01},cr:{reindeer:.02,arctic_fox:.015,arctic_wolf:.014,polar_bear:.006}},
-  volcanic:{name:'Terras Vulcânicas',g:'#4a3b3b',res:{rock:.04,ore_coal:.03,ore_diamond:.004,ore_ash:.006},cr:{demon:.008,slime:.012,lava_golem:.002,dragon:.0018}}
+  mountain:{name:'Montanhas',g:'#7c7667',res:{rock:.07,tree_frozen:.02,pebble:.02},cr:{eagle:.012,wolf:.01,bat:.006,golem:.006}},
+  desert:{name:'Deserto',g:'#cbb07a',res:{rock:.02,cactus:.014,pebble:.02},cr:{snake:.015,eagle:.004,slime:.004}},
+  frozen:{name:'Terras Congeladas',g:'#e3edf3',res:{tree_frozen:.035,rock:.02,pebble:.01},cr:{reindeer:.02,arctic_fox:.015,arctic_wolf:.014,polar_bear:.006}},
+  volcanic:{name:'Terras Vulcânicas',g:'#4a3b3b',res:{rock:.04},cr:{demon:.008,slime:.012}}
 };
 const CREATE_OPTS={hair:[[null,'Castanho','#7a4a2a'],['h_black','Preto','#3e3834'],['h_blond','Loiro','#e0b24a'],['h_red','Ruivo','#b04a24'],['h_gray','Grisalho','#b4b0aa'],['h_white','Branco','#dcdce4'],['h_blue','Azul','#3a5aa8'],['h_pink','Rosa','#c95a8c']],
   skin:[[null,'Média','#f1c27d'],['s_light','Clara','#ffd9b0'],['s_tan','Morena','#b87a4a'],['s_dark','Escura','#64401f']],
@@ -454,20 +457,65 @@ function shade(hex,amt){const [r,g,b]=hex2(hex);const f=v=>clamp(Math.round(amt<
 function ih(x,y,s){let h=Math.imul(x,374761393)+Math.imul(y,668265263)+s|0;h=Math.imul(h^(h>>>13),1274126177);return(h^(h>>>16))>>>0}
 
 // ================================================================ geração do mundo
+// onde cada minério pode nascer: [recurso, biomas, chance de a área ter um veio]
+const ORE_ZONES=[['ore_diamond',['mountain','volcanic'],.2],['ore_gold',['mountain','desert'],.3],['ore_iron',['mountain','frozen'],.55],['ore_coal',['mountain','volcanic','frozen'],.7]];
 function makeGen(seed){
   const nh=makeNoise(seed),nt=makeNoise(seed+101),nm=makeNoise(seed+202),ny=makeNoise(seed+303);
   const cache=new Map();
   const hash=(x,y,s)=>{let h=(seed^Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(s,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296};
-  function info(x,y){
-    const k=key(x,y);let v=cache.get(k);if(v)return v;
+  const bcache=new Map();
+  function baseInfo(x,y){
+    const k=key(x,y);let v=bcache.get(k);if(v)return v;
     const h=nh(x,y,.018),t=nt(x,y,.0065),m=nm(x,y,.011),my=ny(x,y,.022);
     const terrain=h<-.24?'water':h<-.19?'sand':'land';
     let biome='forest';
     if(my>.36)biome='dark_forest';else if(h>.27)biome=t<-.24?'frozen':'mountain';else if(t>.32&&m>-.05)biome='volcanic';else if(t>.2&&m<-.05)biome='desert';
     else if(t<-.24)biome='frozen';else if(m>.14&&h<-.08)biome='swamp';else if(m>.2)biome='dark_forest';else if(m<-.16)biome='field';
     v={terrain,biome,deep:h<-.32,peak:h>.4,h};
-    if(cache.size>90000)cache.clear();
-    cache.set(k,v);return v;
+    if(bcache.size>90000)bcache.clear();
+    bcache.set(k,v);return v;
+  }
+  // vulcões: um cone com cratera e lava dentro das Terras Vulcânicas (o resto do mapa não tem)
+  const VOL=80,VR=13,volCache=new Map();
+  function volcanoIn(cx,cy){
+    const k=key(cx,cy);if(volCache.has(k))return volCache.get(k);let res=null;
+    for(let a=0;a<10;a++){const x=cx*VOL+14+Math.floor(hash(cx,cy,300+a)*(VOL-28)),y=cy*VOL+14+Math.floor(hash(cx,cy,330+a)*(VOL-28)),b=baseInfo(x,y);
+      if(b.biome==='volcanic'&&b.terrain==='land'&&!b.deep){res={x,y};break}}
+    volCache.set(k,res);return res;
+  }
+  function volcanoAt(x,y){
+    const cx=Math.floor(x/VOL),cy=Math.floor(y/VOL);
+    for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const v=volcanoIn(cx+ox,cy+oy);if(!v)continue;
+      const dx=x-v.x,dy=y-v.y,ang=Math.atan2(dy,dx),d=Math.hypot(dx,dy)*(1+.13*Math.sin(ang*3+v.x*.7)+.07*Math.sin(ang*5+v.y));
+      if(d<VR)return{x:v.x,y:v.y,d,zone:d<3.4?'lava':d<6.2?'rim':'slope'}}
+    return null;
+  }
+  function volcanoCenter(cx,cy){
+    const tx=cx*CHUNK,ty=cy*CHUNK,ax=Math.floor(tx/VOL),ay=Math.floor(ty/VOL);
+    for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const v=volcanoIn(ax+ox,ay+oy);if(v&&Math.floor(v.x/CHUNK)===cx&&Math.floor(v.y/CHUNK)===cy)return v}
+    return null;
+  }
+  const cache2=new Map();
+  function info(x,y){
+    const k=key(x,y);let v=cache2.get(k);if(v)return v;
+    const b=baseInfo(x,y),vo=volcanoAt(x,y);
+    if(vo){const t=1-vo.d/VR;v={terrain:'land',biome:'volcanic',deep:false,peak:false,h:Math.max(b.h,.1)+(vo.zone==='lava'?-.05:.12+t*.5),vol:vo.zone,vd:vo.d,lava:vo.zone==='lava',vx:vo.x,vy:vo.y}}else v=b;
+    if(cache2.size>90000)cache2.clear();
+    cache2.set(k,v);return v;
+  }
+  // minérios só aparecem em veios (manchas) nas áreas certas: nada de pedra de minério solta pelo mapa
+  const OC=24,ocache=new Map();
+  function veinsIn(cx,cy){
+    const k=key(cx,cy);let L=ocache.get(k);if(L)return L;L=[];
+    ORE_ZONES.forEach(([id,biomes,p],n)=>{if(hash(cx,cy,400+n)>=p)return;
+      const x=cx*OC+5+Math.floor(hash(cx,cy,420+n)*(OC-10)),y=cy*OC+5+Math.floor(hash(cx,cy,440+n)*(OC-10)),b=info(x,y);
+      if(b.terrain==='land'&&!b.lava&&biomes.includes(b.biome)&&(id!=='ore_diamond'||b.h>.34||b.vol==='slope'))L.push({id,x,y,r:2.3+hash(cx,cy,460+n)*1.7})});
+    if(ocache.size>4000)ocache.clear();ocache.set(k,L);return L;
+  }
+  function oreAt(x,y){
+    const L=veinsIn(Math.floor(x/OC),Math.floor(y/OC));
+    for(const v of L)if(Math.hypot(x-v.x,y-v.y)<v.r&&hash(x,y,480)<.6)return v.id;
+    return '';
   }
   function ruinAt(cx,cy){
     if(Math.abs(cx)+Math.abs(cy)<3||hash(cx,cy,99)>.07||villageOf(cx*CHUNK+8,cy*CHUNK+8))return null;
@@ -515,6 +563,9 @@ function makeGen(seed){
     if(villageOf(x,y))return '';
     const r=inRuin(x,y);
     if(r){const d=Math.max(Math.abs(x-r.x),Math.abs(y-r.y));if(d===0)return 'ruin_chest';if(d===3&&hash(x,y,55)<.5)return 'ruin';return ''}
+    if(i.lava)return '';
+    if(i.vol==='rim'&&hash(x,y,470)<.34)return 'ore_ash';
+    const ov=oreAt(x,y);if(ov)return ov;
     const roll=hash(x,y,7);let acc=0;
     for(const [k,c] of Object.entries(BIOMES[i.biome].res)){acc+=c;if(roll<acc)return k}
     return '';
@@ -529,7 +580,7 @@ function makeGen(seed){
     for(let r=0;r<400;r+=2)for(let y=-r;y<=r;y+=2)for(let x=-r;x<=r;x+=2){if(Math.abs(x)!==r&&Math.abs(y)!==r)continue;if(safe(x,y))return{x,y}}
     return{x:0,y:0};
   }
-  return{info,resourceAt,findSpawn,hash,ruinAt,inRuin,seed,villagesNear,villageOf,setSpawn,isPath,isPlaza};
+  return{info,volcanoAt,volcanoCenter,resourceAt,findSpawn,hash,ruinAt,inRuin,seed,villagesNear,villageOf,setSpawn,isPath,isPlaza};
 }
 
 // ================================================================ inventário
@@ -1291,7 +1342,7 @@ function drawNpc(n,t){
 function questText(q){return q.type==='collect'?`Traga ${q.n} ${ITEMS[q.id].name}`:`Derrote ${q.n} ${CREA[q.kind].name}`}
 function questProg(q){return q.type==='collect'?Math.min(q.n,invCount(S.inv,q.id)):q.prog}
 function questDone(){return S.quest&&questProg(S.quest)>=S.quest.n}
-function makeQuest(v){const b=QUESTS[Math.floor(Math.random()*QUESTS.length)],q={...b,prog:0,vname:v.name};q.reward=b.type==='collect'?{coin:Math.max(5,Math.round(b.n*sellPrice(b.id)*.6)+5),xp:15}:{coin:b.n*4+5,xp:b.n*5+8};return q}
+function makeQuest(v){const pool=QUESTS.filter(q=>q.type!=='hunt'||CREA[q.kind].lvl<=S.p.lvl+1),b=pool[Math.floor(Math.random()*pool.length)],q={...b,prog:0,vname:v.name};q.reward=b.type==='collect'?{coin:Math.max(5,Math.round(b.n*sellPrice(b.id)*.6)+5),xp:15}:{coin:b.n*4+5,xp:b.n*5+8};return q}
 function discoverVillages(){for(const v of R.villages.values())if(!S.found[v.key]&&Math.hypot(v.x*TILE-S.p.x,v.y*TILE-S.p.y)<20*TILE){S.found[v.key]={x:v.x,y:v.y,name:v.name};toast(`Você chegou em ${v.name}`);beep(523,.15,'triangle',.05);setTimeout(()=>beep(659,.2,'triangle',.05),160)}}
 
 // ================================================================ chunks
@@ -1306,11 +1357,16 @@ function loadChunk(cx,cy){
   const rng=mulberry((S.seed^Math.imul(cx,73856093)^Math.imul(cy,19349663))>>>0);
   const nearSpawn=(tx,ty)=>Math.hypot(tx-S.spawn.x,ty-S.spawn.y)<18;
   const ruin=gen.ruinAt(cx,cy);
-  if(ruin&&!S.removed[key(ruin.x,ruin.y)])for(let i=0;i<2;i++)spawnCreature('skeleton',(ruin.x+(i?2:-2))*TILE+8,(ruin.y+1)*TILE+8,ck);
+  if(ruin&&!S.removed[key(ruin.x,ruin.y)]&&S.p.lvl>=CREA.skeleton.lvl)for(let i=0;i<2;i++)spawnCreature('skeleton',(ruin.x+(i?2:-2))*TILE+8,(ruin.y+1)*TILE+8,ck);
+  // cada vulcão tem um chefe morando na cratera: Golem de Lava (nível 12) e, mais tarde, o Dragão (nível 15)
+  {const vc=gen.volcanoCenter(cx,cy);
+   if(vc){const vx=vc.x,vy=vc.y,vk='v'+vx+','+vy,kind=S.p.lvl>=CREA.dragon.lvl&&gen.hash(vx,vy,90)<.5?'dragon':'lava_golem';
+     if(!S.removed[vk]&&S.p.lvl>=CREA[kind].lvl){spawnCreature(kind,(vx+5)*TILE+8,(vy+1)*TILE+8,ck);R.creatures[R.creatures.length-1].vk=vk}}}
   for(let a=0;a<3;a++){
     const tx=cx*CHUNK+Math.floor(rng()*CHUNK),ty=cy*CHUNK+Math.floor(rng()*CHUNK);
     if(!tileFree(tx,ty))continue;
     for(const [kind,ch] of Object.entries(BIOMES[gen.info(tx,ty).biome].cr)){
+      if(CREA[kind].lvl>S.p.lvl)continue;
       if(rng()<ch*4){if(!((nearSpawn(tx,ty)||gen.villageOf(tx,ty))&&CREA[kind].beh!=='passive'))spawnCreature(kind,tx*TILE+8,ty*TILE+8,ck);break}
     }
   }
@@ -1336,6 +1392,9 @@ function tileColor(i,tx,ty){
   if(gen.isPath(tx,ty))return '#6f5a40';
   if(i.terrain==='sand')return i.biome==='frozen'?'#d9e6ee':'#d6bf8c';
   if(gen.inRuin(tx,ty))return '#7d786f';
+  if(i.lava)return '#d4480e';
+  if(i.vol==='rim')return '#2f2323';
+  if(i.vol==='slope')return i.vd<9?'#3f3030':'#463636';
   if(i.biome==='mountain'&&i.peak)return '#eef3f5';
   return BIOMES[i.biome].g;
 }
@@ -1481,7 +1540,7 @@ function updateCreature(c,dt){
   if(c.lunge)c.lunge=Math.max(0,c.lunge-dt);
 }
 function killCreature(c){
-  const i=R.creatures.indexOf(c);if(i<0)return;R.creatures.splice(i,1);burst(c.x,c.y-6,'#fff',8);burst(c.x,c.y-6,c.d.boss?'#ffd54f':'#e0e0e0',c.d.boss?40:10);
+  const i=R.creatures.indexOf(c);if(i<0)return;R.creatures.splice(i,1);if(c.vk)S.removed[c.vk]=1;burst(c.x,c.y-6,'#fff',8);burst(c.x,c.y-6,c.d.boss?'#ffd54f':'#e0e0e0',c.d.boss?40:10);
   for(const [id,a,b,ch] of c.d.drops)if(Math.random()<=ch){const n=a+Math.floor(Math.random()*(b-a+1));if(n>0)grant(id,n,c.x,c.y)}
   if(c.d.dmg>0||c.d.boss)grant('coin',c.d.boss?25+Math.floor(Math.random()*25):1+Math.floor(Math.random()*2)+Math.floor(c.d.xp/10),c.x,c.y);
   if(S.quest&&S.quest.type==='hunt'&&S.quest.kind===c.kind&&S.quest.prog<S.quest.n){S.quest.prog++;toast(`Missão: ${S.quest.prog}/${S.quest.n} ${CREA[c.kind].name}`)}
@@ -1504,7 +1563,7 @@ function nightSpawns(dt){
     let safe=false;for(const [k,st] of Object.entries(S.structs)){const b=BUILD[st.type],r=b.light?7:(b.safe||0)+((st.lvl||1)-1)*3;if(!r)continue;const [sx,sy]=unkey(k);if(Math.hypot(sx-tx,sy-ty)<r){safe=true;break}}
     if(safe||gen.villageOf(tx,ty)||(S.myVillage&&Math.hypot(tx-S.myVillage.x,ty-S.myVillage.y)<(vDone(S.myVillage,'watchtower')?24:16)))continue;
     const roll=Math.random(),biome=gen.info(tx,ty).biome;
-    const kind=roll<.5?'skeleton':'zombie';
+    const kind=roll<.5&&S.p.lvl>=CREA.skeleton.lvl?'skeleton':'zombie';
     spawnCreature(kind,tx*TILE+8,ty*TILE+8,key(fdiv(tx,CHUNK),fdiv(ty,CHUNK)),true);return;
   }
 }
@@ -1516,7 +1575,7 @@ function grant(id,n,x,y){
 }
 function addXp(n){
   const P=S.p;P.xp+=n;
-  while(P.xp>=50*P.lvl){P.xp-=50*P.lvl;P.lvl++;P.pts+=2;toast(`Nível ${P.lvl}! +2 pontos de atributo (C)`);{const nw=POWERS.find(p=>p.lvl===P.lvl);if(nw)setTimeout(()=>toast(`✦ Novo poder: ${nw.name}! Use com ${input.touch?'o botão acima da barra':'a tecla '+nw.k}`),1600)}beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
+  while(P.xp>=50*P.lvl){P.xp-=50*P.lvl;P.lvl++;P.pts+=2;toast(`Nível ${P.lvl}! +2 pontos de atributo (C)`);{const nc=Object.values(CREA).filter(c=>c.lvl===P.lvl&&c.name);if(nc.length)setTimeout(()=>toast('Novas criaturas passam a aparecer: '+nc.map(c=>c.name).join(', ')),2600)}{const nw=POWERS.find(p=>p.lvl===P.lvl);if(nw)setTimeout(()=>toast(`✦ Novo poder: ${nw.name}! Use com ${input.touch?'o botão acima da barra':'a tecla '+nw.k}`),1600)}beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
 }
 function hurtPlayer(dmg,fx,fy,kind){
   const pl=R.pl;if(pl.dead||pl.dodge>0||pl.ifr>0)return;
@@ -1782,6 +1841,7 @@ function toast(t){const d=document.createElement('div');d.textContent=t;const bo
 function update(dt){
   const P=S.p,pl=R.pl;
   S.t+=dt;S.clock+=dt;if(S.t>=DAY+NIGHT){S.t-=DAY+NIGHT;S.day++;toast(`Dia ${S.day}: os monstros da noite viram cinzas`)}
+  {const ti=gen.info(Math.floor(P.x/TILE),Math.floor(P.y/TILE));if(ti.lava&&!pl.dead){R.lavaT=(R.lavaT||0)-dt;if(R.lavaT<=0){R.lavaT=.4;hurtPlayer(8,P.x,P.y+8,'fire');burst(P.x,P.y-4,'#ff8a2a',6);if(!R.lavaMsg||S.clock-R.lavaMsg>6){R.lavaMsg=S.clock;toast('A lava queima! Saia da cratera!')}}}}
   const night=S.t>=DAY;if(R.wasNight===false&&night){toast('A noite caiu. Monstros surgem no escuro: fique perto do fogo ou de casa');save(true)}R.wasNight=night;
   pl.atk=Math.max(0,pl.atk-dt);pl.atkAnim=Math.max(0,pl.atkAnim-dt);pl.ifr=Math.max(0,pl.ifr-dt);pl.hurt=Math.max(0,pl.hurt-dt);pl.sleep=Math.max(0,pl.sleep-dt);R.shake=Math.max(0,R.shake-dt);
   for(const k of ['spd','str'])P.buffs[k]=Math.max(0,P.buffs[k]-dt);
@@ -1971,6 +2031,13 @@ function draw(t){
       if(ph<.6&&(h&3)!==0){const a=Math.sin(ph/.6*Math.PI);ctx.fillStyle=a>.7?'rgba(205,235,225,.55)':'rgba(170,215,205,.3)';
         const gx=px+((h>>8)&11)+ph*4,gy=py+((h>>12)&13)+1;ctx.fillRect(Math.round(gx*D),Math.round(gy*D),2*D,D);ctx.fillRect(Math.round((gx+2)*D),Math.round((gy-1)*D),D,D)}
       if(((h>>4)&31)===0&&Math.sin(t*3+h)>.85){ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(Math.round((px+(h>>16&15))*D),Math.round((py+(h>>24&15))*D),D,D)}}}}
+  // lava viva: brilhos que sobem e bolhas
+  {const gs=gen.seed|0,mc=gen.info(Math.floor((camX+VW/2)/TILE),Math.floor((camY+VH/2)/TILE));
+   if(mc.biome==='volcanic'){const tx0=Math.floor(camX/TILE)-1,ty0=Math.floor(camY/TILE)-1;
+    for(let ty=ty0;ty<=ty0+Math.ceil(VH/TILE)+2;ty++)for(let tx=tx0;tx<=tx0+Math.ceil(VW/TILE)+2;tx++){if(!gen.info(tx,ty).lava)continue;
+      const h=ih(tx,ty,gs+31),ph=(t*.5+(h&255)/255)%1,px=tx*TILE+(h>>8&11),py=ty*TILE+(h>>12&11);
+      ctx.fillStyle=`rgba(255,${190+(h&63)},70,${.35+.45*Math.sin(ph*Math.PI)})`;ctx.fillRect(Math.round(px*D),Math.round((py-ph*4)*D),2*D,D);
+      if((h&7)===0&&Math.sin(t*2.2+h)>.6){ctx.fillStyle='rgba(120,30,8,.7)';ctx.fillRect(Math.round((tx*TILE+4)*D),Math.round((ty*TILE+5)*D),5*D,3*D);ctx.fillStyle='rgba(255,230,120,.8)';ctx.fillRect(Math.round((tx*TILE+6)*D),Math.round((ty*TILE+6)*D),D,D)}}}}
   const h=held();
   if(mode==='play'&&h&&ITEMS[h.id].place&&!R.pl.dead){const type=ITEMS[h.id].place,{tx,ty}=aimTile(),ok=canPlace(type,tx,ty);ctx.fillStyle=ok?'#4caf5066':'#e5484d66';ctx.strokeStyle=ok?'#a5d6a7':'#ff8a80';ctx.lineWidth=1;
     for(const [x,y] of footprint(type,tx,ty)){ctx.fillRect(x*TILE*D,y*TILE*D,TILE*D,TILE*D);ctx.strokeRect(x*TILE*D+.5,y*TILE*D+.5,TILE*D-1,TILE*D-1)}
@@ -2355,10 +2422,18 @@ function buildBook(){
   add('Coleta e ferramentas',[
     `<p>Bata com a ferramenta certa em cada recurso:</p><div class="rc sm"><img src="${icon('axe')}" alt=""><div><b>Machado</b><small>árvores: madeira e galhos</small></div></div><div class="rc sm"><img src="${icon('pickaxe')}" alt=""><div><b>Picareta</b><small>pedras e minérios (carvão, ferro, ouro, diamante, cinzarita)</small></div></div><div class="rc sm"><img src="${icon('hoe')}" alt=""><div><b>Enxada</b><small>ara a terra para plantar</small></div></div><p>Sem ferramenta, as mãos pegam fibras, galhos, pedrinhas, ervas, cogumelos e frutinhas.</p>`,
     `<p>Cada minério pede uma picareta mais forte:</p><p>Pedra → <b>carvão</b> e <b>ferro</b> · Ferro → <b>ouro</b> · Ouro → <b>diamante</b> · Diamante → <b>cinzarita</b>.</p><p>Ferramentas e armas têm <b>durabilidade</b>: quando acabam, quebram. Leve reservas.</p><p>Minérios brutos viram barras na <b>Forja</b>, e as barras viram equipamentos na <b>Bigorna</b>.</p>`]);
-  const biomes=Object.values(BIOMES).map(b=>{
-    const rs=Object.entries(b.res).sort((a,c)=>c[1]-a[1]).map(([k])=>RES_LBL[k]).filter(Boolean),cs=Object.keys(b.cr).map(k=>CREA[k]&&CREA[k].name).filter(Boolean);
+  const biomes=Object.entries(BIOMES).map(([bk,b])=>{
+    const rs=Object.entries(b.res).sort((a,c)=>c[1]-a[1]).map(([k])=>RES_LBL[k]).filter(Boolean).concat(ORE_ZONES.filter(z=>z[1].includes(bk)).map(z=>'veios de '+RES_LBL[z[0]]),bk==='volcanic'?['cinzarita na borda das crateras']:[]),cs=Object.keys(b.cr).map(k=>CREA[k]&&CREA[k].name).filter(Boolean);
     return`<div class="bm"><b style="color:${b.g==='#e3edf3'?'#4a6a7a':b.g}">${esc(b.name)}</b><small><i>Recursos:</i> ${esc(rs.join(', '))}</small><small><i>Criaturas:</i> ${esc(cs.join(', '))}</small></div>`});
   add('Biomas e minérios',chunk(biomes,3).map(a=>a.join('')));
+  add('Minérios e vulcões',[
+    `<p>Os minérios <b>não nascem soltos</b> pelo mapa. Eles ficam em <b>veios</b>: manchas de pedras com pontinhos coloridos. Ache o veio certo e tem bastante minério junto.</p>
+     <div class="rc sm"><img src="${icon('coal')}" alt=""><div><b>Carvão</b><small>veios nas Montanhas, Terras Congeladas e Vulcânicas · picareta de pedra</small></div></div>
+     <div class="rc sm"><img src="${icon('iron_ore')}" alt=""><div><b>Ferro</b><small>veios nas Montanhas e Terras Congeladas · picareta de pedra</small></div></div>
+     <div class="rc sm"><img src="${icon('gold_ore')}" alt=""><div><b>Ouro</b><small>veios nas Montanhas e no Deserto · picareta de ferro</small></div></div>
+     <div class="rc sm"><img src="${icon('diamond')}" alt=""><div><b>Diamante</b><small>raro: só nos picos altos das Montanhas e nas encostas dos vulcões · picareta de ouro</small></div></div>
+     <div class="rc sm"><img src="${icon('ash_ore')}" alt=""><div><b>Cinzarita</b><small>só na borda da cratera dos vulcões · picareta de diamante</small></div></div>`,
+    `<p><b>Vulcões:</b> dentro das Terras Vulcânicas existem vulcões com uma cratera de <b>lava</b> no meio. Quem pisa na lava queima rápido, então contorne a cratera.</p><p>A <b>borda da cratera</b> é o único lugar onde aparece a Cinzarita, e é lá que mora o chefe de cada vulcão: o <b>Golem de Lava</b> (a partir do nível 12) ou o <b>Dragão Vermelho</b> (a partir do nível 15). Cada vulcão tem um chefe, e depois de derrotado ele não volta.</p><p>Leve armadura boa, poções de vida e use o capacete de Cinzarita contra o fogo.</p>`]);
   const labels={hand:'Criar com as mãos',campfire:'Fogueira (cozinhar)',workbench:'Bancada',furnace:'Forja (fundir)',anvil:'Bigorna (forjar)'};
   const info={hand:'<p class="tip">As primeiras coisas, feitas só com recursos do chão. Abra o inventário para criar.</p>',campfire:'<p class="tip">Chegue perto da fogueira e aperte E. Cozinha comida e prepara poções.</p>',workbench:'<p class="tip">Faça a Bancada com as mãos. Ela constrói móveis, defesas e casas simples.</p>',furnace:'<p class="tip">Funde minérios em barras. Gasta carvão.</p>',anvil:'<p class="tip">Forja armas, ferramentas e armaduras, e casas maiores.</p>'};
   for(const st of Object.keys(labels)){const rs=RECIPES.filter(r=>r.st===st&&ITEMS[r.out]);add(labels[st],chunk(rs,4).map((a,i)=>(i?'':info[st])+a.map(rec).join('')))}
@@ -2376,11 +2451,11 @@ function buildBook(){
     `<p>Ao lado da sua casa fica uma <b>bandeira</b>. Toque nela e <b>funde a sua vila</b>. Aos poucos chegam moradores que constroem casas, plantação, poço, moinho, lojas e torre, nessa ordem.</p><p>Aperte E nos moradores para <b>ajudar nas obras</b>: cada obra é erguida em etapas, com as ferramentas aparecendo.</p>`,
     `<p><b>Profissões:</b> escolha a de cada um no painel da vila.</p><div class="bm"><small><b>Agricultor</b> planta e colhe · <b>Construtor</b> ergue as obras · <b>Lenhador</b> corta árvores · <b>Minerador</b> traz pedra e minério · <b>Ferreiro</b> trabalha na forja</small></div><p><b>Depósito:</b> guarde madeira, pedra, comida e sementes na bandeira. Moradores usam o depósito para trabalhar.</p><p><b>Fome e felicidade:</b> moradores comem todo dia. Sem comida e sem casa para todos, a felicidade cai e eles vão embora.</p>`,
     `<p><b>Vilas do mundo:</b> há aldeias com <b>Mercearia</b>, <b>Ferreiro</b> e <b>Armazém</b>. Venda o que sobra por <b>moedas de ouro</b> e compre o que falta.</p><p>O <b>Ancião</b> dá missões de coletar recursos ou caçar monstros. Volte a ele quando terminar.</p>`]);
-  const wh={skeleton:'nas ruínas e, à noite, longe de abrigos e vilas',zombie:'à noite, longe de abrigos e vilas'};
+  const wh={skeleton:'nas ruínas e, à noite, longe de abrigos e vilas',zombie:'à noite, longe de abrigos e vilas',lava_golem:'na cratera dos vulcões (Terras Vulcânicas)',dragon:'na cratera dos vulcões (Terras Vulcânicas)'};
   for(const b of Object.values(BIOMES))for(const k of Object.keys(b.cr))(wh[k]=wh[k]||[]).push?(wh[k].push(b.name)):0;
   const where=k=>typeof wh[k]==='string'?wh[k]:(wh[k]||[]).join(', ');
   const found=Object.entries(CREA).filter(([k])=>where(k));
-  add('Criaturas',chunk(found,5).map((a,i)=>(i?'':`<p>Cada criatura tem o seu lugar. Abaixo está <b>onde encontrar</b> cada uma. As que aparecem à noite surgem perto de você, longe de fogueiras, casas e vilas.</p>`)+a.map(([k,c])=>`<div class="rc sm"><canvas class="cr" width="40" height="32" data-k="${k}"></canvas><div><b>${esc(c.name)}</b><small>${c.beh==='passive'?'pacífica · dá carne e couro':c.boss?'CHEFE':'hostil'} · vida ${c.hp}${c.dmg?' · dano '+c.dmg:''}</small><small>📍 ${esc(where(k))}</small></div></div>`).join('')));
+  add('Criaturas',chunk(found,5).map((a,i)=>(i?'':`<p>Cada criatura tem o seu lugar. Abaixo está <b>onde encontrar</b> cada uma. As que aparecem à noite surgem perto de você, longe de fogueiras, casas e vilas. <b>As criaturas fortes só aparecem quando o seu nível chega lá</b>: no começo o mundo é mais calmo.</p>`)+a.map(([k,c])=>`<div class="rc sm"><canvas class="cr" width="40" height="32" data-k="${k}"></canvas><div><b>${esc(c.name)}</b><small>${c.beh==='passive'?'pacífica · dá carne e couro':c.boss?'CHEFE':'hostil'} · vida ${c.hp}${c.dmg?' · dano '+c.dmg:''}</small><small>📍 ${esc(where(k))} · aparece a partir do nível ${c.lvl}</small></div></div>`).join('')));
   add('Dicas',[`<p>• Primeira fogueira: 5 galhos + 4 pedras.<br>• Faça a <b>bancada</b> logo (10 madeiras, 4 pedras).<br>• Guarde tudo num <b>baú</b> perto da casa.<br>• Leve comida e água para as montanhas.<br>• Use <b>esquiva</b> contra monstros grandes.<br>• Dê boas-vindas às vilas: lá tem comida e moedas.<br>• Capacete de ouro e bolas de fogo derrubam chefes.<br>• Explore os biomas: cada um tem seus minérios.</p>`]);
   BOOK.chap=chap;BOOK.pages=pages;
   // índice vai no começo (vira a página 0)
@@ -2514,7 +2589,7 @@ function boot(data){
   atlas.onload=onAtlas;atlas.src='assets/atlas.png';
   S=freshState(20261201);R=freshRuntime();R.wasNight=false;rebuildOcc();S.t=200;refreshChunks(true);
   if(data&&data.v===1){curSlot=data.slot||1;start(data)}else showMenu();
-  window.__aw={get DATA(){return{ITEMS,RECIPES,RES,CREA,BIOMES,LOOT,SHOPS,QUESTS,PRICE,BUILD,fn:{update,setProf,villageDeposit,villageWithdraw,villageHelp,villageHap,vHousing,vCap,musicState:()=>({on:MUS.on,list:MUS.list,src:MUS.el&&MUS.el.src.split('/').pop(),vol:MUS.el&&+MUS.el.volume.toFixed(2),paused:MUS.el&&MUS.el.paused}),useHeld,save,loadSave,die,addXp,sleepGround,makeQuest,usePower,closePanel,exitHouse}}},get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,get atlasReady(){return atlasReady}};
+  window.__aw={get DATA(){return{ITEMS,RECIPES,RES,CREA,BIOMES,LOOT,SHOPS,QUESTS,PRICE,BUILD,fn:{update,setProf,villageDeposit,villageWithdraw,villageHelp,villageHap,vHousing,vCap,musicState:()=>({on:MUS.on,list:MUS.list,src:MUS.el&&MUS.el.src.split('/').pop(),vol:MUS.el&&+MUS.el.volume.toFixed(2),paused:MUS.el&&MUS.el.paused}),useHeld,save,loadSave,die,addXp,sleepGround,makeQuest,usePower,closePanel,exitHouse}}},get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,refreshChunks,get atlasReady(){return atlasReady}};
   requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
