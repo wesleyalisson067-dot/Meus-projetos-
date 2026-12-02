@@ -292,7 +292,7 @@ const RECIPES=[
   {out:'iron_helmet',n:1,st:'anvil',ing:{iron:3,leather:1}},{out:'iron_armor',n:1,st:'anvil',ing:{iron:6,leather:2}},
   {out:'gold_helmet',n:1,st:'anvil',ing:{gold:4,leather:1}},{out:'gold_armor',n:1,st:'anvil',ing:{gold:7,leather:2}},
   {out:'house',n:1,st:'anvil',ing:{stone:50,wood:20,iron:2}},{out:'tower',n:1,st:'anvil',ing:{stone:40,wood:30,iron:4}},
-  {out:'water',n:3,st:'campfire',ing:{bucket_salt:1},keep:['pot'],ret:{bucket:1}},{out:'cooked_meat',n:1,st:'campfire',ing:{raw_meat:1}},{out:'potion',n:1,st:'campfire',ing:{herb:2,water:1}},
+  {out:'water',n:3,st:'campfire',ing:{bucket_salt:1},keep:['pot'],ret:{bucket:1}},{out:'water',n:3,st:'hand',ing:{bucket_fresh:1},ret:{bucket:1}},{out:'cooked_meat',n:1,st:'campfire',ing:{raw_meat:1}},{out:'potion',n:1,st:'campfire',ing:{herb:2,water:1}},
   {out:'potion_energy',n:1,st:'campfire',ing:{berry:3,water:1}},{out:'potion_speed',n:1,st:'campfire',ing:{herb:1,mushroom:2,water:1}},
   {out:'potion_strength',n:1,st:'campfire',ing:{mushroom:1,herb:2,water:1}},
   {out:'bread',n:1,st:'campfire',ing:{wheat:3}},{out:'bucket',n:1,st:'workbench',ing:{wood:4,rope:1}},{out:'hoe',n:1,st:'workbench',ing:{wood:2,stone:3}},{out:'gate',n:1,st:'workbench',ing:{wood:4}},
@@ -868,10 +868,10 @@ const LINES={
   merchant:['Tenho de tudo um pouco. Moedas na mesa e é seu!','Compro o que você trouxer da mata. Preço justo!','Poções fresquinhas, feitas hoje.'],
   elder:['A vila precisa de ajuda. Você parece capaz.','Ajude nosso povo e será bem recompensado.','Nossos antepassados ergueram estas casas pedra por pedra.']};
 const PRICE={berry:2,carrot:3,mushroom:2,wheat:2,bread:6,raw_meat:8,cooked_meat:12,water:3,bucket_fresh:8,wheat_seed:3,carrot_seed:4,potion:45,potion_energy:30,potion_speed:60,potion_strength:80,
-  wood:2,branch:1,stone:1,fiber:1,rope:6,wool:6,leather:10,bone:3,coal:4,herb:3,crystal:50,iron_ore:8,iron:20,gold_ore:25,gold:60,diamond:220,ash_ore:300,ashenite:650,arrow:2,
-  axe:15,pickaxe:15,sword:20,iron_axe:45,iron_pickaxe:45,iron_sword:55,gold_axe:95,gold_pickaxe:95,gold_sword:115,diamond_axe:190,diamond_pickaxe:190,diamond_sword:230,ash_axe:2600,ash_pickaxe:2600,ash_sword:3200,
-  spear:25,dagger:15,club:28,hammer:45,bow:30,crossbow:85,staff:500,leather_helmet:15,leather_armor:22,iron_helmet:65,iron_armor:80,gold_helmet:135,gold_armor:165,diamond_helmet:270,diamond_armor:320,magic_helmet:900,magic_armor:1600,
-  torch:5,campfire:20,bed:120,chest:40,bucket:25,pot:60,hoe:30,fence:6,gate:15,door:20,wall:8,stonewall:8,workbench:50};
+  wood:2,branch:1,stone:1,fiber:1,rope:6,wool:6,leather:4,bone:3,coal:3,herb:3,crystal:50,iron_ore:4,iron:10,gold_ore:8,gold:22,diamond:45,ash_ore:70,ashenite:160,arrow:2,
+  axe:15,pickaxe:15,sword:20,iron_axe:45,iron_pickaxe:45,iron_sword:55,gold_axe:95,gold_pickaxe:95,gold_sword:115,diamond_axe:190,diamond_pickaxe:190,diamond_sword:230,ash_axe:600,ash_pickaxe:600,ash_sword:780,
+  spear:25,dagger:15,club:28,hammer:45,bow:30,crossbow:85,staff:70,leather_helmet:15,leather_armor:22,iron_helmet:65,iron_armor:80,gold_helmet:135,gold_armor:165,diamond_helmet:270,diamond_armor:320,magic_helmet:900,magic_armor:1600,ash_helmet:800,ash_armor:1400,shadow_armor:400,
+  torch:5,campfire:10,bed:30,chest:25,bucket:15,pot:25,hoe:15,fence:6,gate:15,door:20,wall:8,stonewall:8,workbench:30};
 const sellPrice=id=>PRICE[id]?Math.max(1,Math.floor(PRICE[id]*.4)):0;
 const SHOPS=[{id:'grocery',title:'Mercearia',stock:['berry','carrot','mushroom','bread','raw_meat','cooked_meat','water','wheat_seed','carrot_seed','potion','potion_energy','potion_speed','potion_strength']},
   {id:'smith',title:'Ferreiro',stock:['axe','pickaxe','sword','iron_axe','iron_pickaxe','iron_sword','gold_axe','gold_pickaxe','gold_sword','diamond_axe','diamond_pickaxe','diamond_sword','spear','dagger','club','hammer','bow','crossbow','arrow','leather_helmet','leather_armor','iron_helmet','iron_armor','gold_helmet','gold_armor','diamond_helmet','diamond_armor']},
@@ -1902,7 +1902,7 @@ function boot(data){
   atlas.onload=onAtlas;atlas.src='assets/atlas.png';
   S=freshState(20261201);R=freshRuntime();R.wasNight=false;rebuildOcc();S.t=200;refreshChunks(true);
   if(data&&data.v===1){curSlot=data.slot||1;start(data)}else showMenu();
-  window.__aw={get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,get atlasReady(){return atlasReady}};
+  window.__aw={get DATA(){return{ITEMS,RECIPES,RES,CREA,BIOMES,LOOT,SHOPS,QUESTS,PRICE,BUILD,fn:{useHeld,save,loadSave,die,addXp,sleepGround,makeQuest,usePower,closePanel,exitHouse}}},get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,get atlasReady(){return atlasReady}};
   requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);

@@ -55,7 +55,11 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
 
 ## Mudanças recentes
 - Chão gerado aos poucos (sem travar no celular) e pedaços distantes liberados da memória.
-- Preços do Ferreiro rebalanceados (pedra ~15, ferro ~45-80, ouro ~95-165, diamante ~190-320).
+- Preços do Ferreiro rebalanceados (pedra ~15, ferro ~45-80, ouro ~95-165, diamante ~190-320) e materiais na mesma
+  proporção (barra de ferro 10, barra de ouro 22, diamante 45, cinzarita 160, couro 4).
+- Minérios: carvão (montanha, neve, vulcão), ferro (montanha, neve), ouro (montanha, deserto; picareta de ferro),
+  diamante (montanha, vulcão; picareta de ouro), cinzarita (vulcão; picareta de diamante).
+- `__aw.DATA` expõe as tabelas e funções do jogo para os testes automáticos.
 - Removidos: Terras Místicas, Cristal Místico, Elmo/Armadura Mística, Elmo Sombrio, Lich e espíritos (saves antigos são convertidos).
 - Minimapa abre o mapa ao tocar (sem botão Mapa). Ícones novos de couro, pão, corda, cenoura e sementes.
 - Bônus dos capacetes (`HELM_BONUS`): couro +8% velocidade, ferro −10% dano corpo a corpo, ouro +15% crítico,
