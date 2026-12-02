@@ -79,3 +79,5 @@ Não testar via `file://`: o canvas fica "tainted" e o `toDataURL` falha.
 - Casas novas: Chalé de Telhado Azul, Casa de Telhas e Casarão com Torre.
 - Sua vila (`S.myVillage`): Bandeira da Vila (bancada) perto da sua casa -> funda a vila; moradores chegam
   com o tempo e constroem casas, plantação, poço, moinho, lojas e torre (`VPLAN`). Tartaruga nos pântanos.
+- Visual do mundo no estilo do vídeo de referência do usuário: grama verde-oliva pontilhada com manchas de terra,
+  água verde-azulada escura com marquinhas de onda, praia de borda orgânica, árvores com folhagem texturizada e bétulas.

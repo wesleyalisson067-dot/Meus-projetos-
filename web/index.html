@@ -323,10 +323,10 @@ const RECIPES=[
 ];
 const STATION_NAME={hand:'mãos',campfire:'fogueira',workbench:'bancada',furnace:'forja',anvil:'bigorna'};
 const RES={
-  tree:{shape:'tree',hp:30,tool:'axe',c:'#3a8f3a',c2:'#7cc950',o:'#16301a',trunk:'#7a4e2d',drops:[['wood',3,4,1],['branch',1,2,.8]]},
-  tree_dark:{shape:'tree',hp:40,tool:'axe',c:'#245238',c2:'#4d8a5e',o:'#0b1a12',trunk:'#4a2f22',drops:[['wood',4,6,1],['branch',1,3,.9]]},
-  tree_frozen:{shape:'pine',hp:36,tool:'axe',c:'#2c6650',c2:'#f1f8fb',o:'#10261e',trunk:'#5d4037',drops:[['wood',2,3,1],['branch',1,1,.6]]},
-  pine:{shape:'pine',hp:34,tool:'axe',c:'#2e6b3f',c2:'#5aa35c',o:'#10261a',trunk:'#5d4037',drops:[['wood',3,4,1],['branch',1,2,.6]]},
+  tree:{shape:'tree',hp:30,tool:'axe',c:'#45652a',c2:'#9aaa4c',o:'#161d0d',trunk:'#5e4632',drops:[['wood',3,4,1],['branch',1,2,.8]]},
+  tree_dark:{shape:'tree',hp:40,tool:'axe',c:'#2c4324',c2:'#5d7438',o:'#0c140a',trunk:'#4a2f22',drops:[['wood',4,6,1],['branch',1,3,.9]]},
+  tree_frozen:{shape:'pine',hp:36,tool:'axe',c:'#2c4e40',c2:'#f1f8fb',o:'#10261e',trunk:'#5d4037',drops:[['wood',2,3,1],['branch',1,1,.6]]},
+  pine:{shape:'pine',hp:34,tool:'axe',c:'#2d4a30',c2:'#607e46',o:'#0e1a10',trunk:'#5d4037',drops:[['wood',3,4,1],['branch',1,2,.6]]},
   dead_tree:{shape:'dead',hp:24,tool:'axe',c:'#5d5348',c2:'#7a6e60',o:'#1e1a16',drops:[['wood',2,3,1],['branch',2,3,1]]},
   rock:{shape:'rock',hp:40,tool:'pickaxe',tier:1,c:'#8a8a8a',c2:'#bdbdbd',o:'#2b2b2b',drops:[['stone',2,4,1],['coal',0,1,.15]]},
   ore_coal:{shape:'rock',hp:45,tool:'pickaxe',tier:1,c:'#7d7d7d',c2:'#a8a8a8',o:'#262626',ore:'#151515',drops:[['coal',1,3,1],['stone',1,1,.5]]},
@@ -334,9 +334,9 @@ const RES={
   ore_diamond:{shape:'rock',hp:80,tool:'pickaxe',tier:3,c:'#6f7a80',c2:'#a8b4ba',o:'#22282c',ore:'#7fe8ff',drops:[['diamond',1,1,1],['stone',1,1,.5]]},
   ore_ash:{shape:'rock',hp:120,tool:'pickaxe',tier:4,c:'#3a2a2a',c2:'#5a4040',o:'#120808',ore:'#ff5a2a',drops:[['ash_ore',1,2,1]]},
   ore_gold:{shape:'rock',hp:60,tool:'pickaxe',tier:2,c:'#857a72',c2:'#b0a69e',o:'#2b2522',ore:'#ffd54f',drops:[['gold_ore',1,2,1]]},
-  bush:{shape:'bush',hp:3,tool:'',c:'#2f7d32',c2:'#d81b60',o:'#123016',drops:[['berry',1,3,1],['carrot_seed',0,1,.25],['branch',0,1,.5]]},
+  bush:{shape:'bush',hp:3,tool:'',c:'#3d5a28',c2:'#b5263f',o:'#121a0c',drops:[['berry',1,3,1],['carrot_seed',0,1,.25],['branch',0,1,.5]]},
   mushroom:{shape:'mush',hp:2,tool:'',c:'#efe1c6',c2:'#c0392b',o:'#3a1a12',drops:[['mushroom',1,2,1]]},
-  herb:{shape:'herb',hp:1,tool:'',c:'#43a047',c2:'#ce93d8',o:'#163a18',drops:[['herb',1,2,1]]},
+  herb:{shape:'herb',hp:1,tool:'',c:'#56743a',c2:'#ce93d8',o:'#163a18',drops:[['herb',1,2,1]]},
   fiber:{shape:'grass',hp:2,tool:'',c:'#d4cd6e',c2:'#9ea14a',o:'#4d4a1c',drops:[['fiber',1,3,1],['wheat_seed',0,1,.35]]},
   reeds:{shape:'grass',hp:2,tool:'',c:'#7a9a40',c2:'#8d6e63',o:'#2c3a16',drops:[['fiber',1,3,1]]},
   twig:{shape:'twig',hp:1,tool:'',c:'#7a5534',c2:'#5b3d24',o:'#2a1a10',drops:[['branch',1,2,1]]},
@@ -382,12 +382,12 @@ const CREA={
   dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:5},drops:[['gold',5,8,1],['diamond',2,4,1],['shadow_armor',1,1,.6],['ash_helmet',1,1,.3]]}
 };
 const BIOMES={
-  forest:{name:'Floresta Verdejante',g:'#4f8a3a',res:{tree:.05,pine:.008,bush:.02,twig:.025,pebble:.02,rock:.008,mushroom:.012,fiber:.015,herb:.008},cr:{turtle:.005,sheep:.012,fox:.025,deer:.015,chicken:.01,boar2:.006,eagle:.006,slime:.006,bear:.004}},
-  field:{name:'Campos Abertos',g:'#74a446',res:{fiber:.06,bush:.04,twig:.012,pebble:.015,tree:.008,herb:.01},cr:{turtle:.005,sheep:.035,chicken:.03,cow:.025,deer:.015,boar:.012,eagle:.01,fox:.01}},
-  dark_forest:{name:'Floresta Sombria',g:'#2b4733',res:{tree_dark:.1,mushroom:.03,twig:.02,herb:.01},cr:{spider:.02,bat:.012,slime:.012,wolf:.012,panther:.01,blood_spider:.006,bear:.006,spider_boss:.0015}},
-  swamp:{name:'Pântano',g:'#4f5f38',res:{dead_tree:.05,reeds:.06,herb:.03,mushroom:.02},cr:{turtle:.02,slime:.02,snake:.02,shroom:.02,spider:.01}},
-  mountain:{name:'Montanhas',g:'#857e72',res:{rock:.07,ore_coal:.035,ore_iron:.03,ore_gold:.01,ore_diamond:.005,tree_frozen:.02,pebble:.02},cr:{eagle:.012,wolf:.01,bat:.006,golem:.006}},
-  desert:{name:'Deserto',g:'#d6b46c',res:{rock:.02,ore_gold:.006,cactus:.014,pebble:.02},cr:{snake:.015,eagle:.004,slime:.004}},
+  forest:{name:'Floresta Verdejante',g:'#56702c',res:{tree:.05,pine:.008,bush:.02,twig:.025,pebble:.02,rock:.008,mushroom:.012,fiber:.015,herb:.008},cr:{turtle:.005,sheep:.012,fox:.025,deer:.015,chicken:.01,boar2:.006,eagle:.006,slime:.006,bear:.004}},
+  field:{name:'Campos Abertos',g:'#6c7d33',res:{fiber:.06,bush:.04,twig:.012,pebble:.015,tree:.008,herb:.01},cr:{turtle:.005,sheep:.035,chicken:.03,cow:.025,deer:.015,boar:.012,eagle:.01,fox:.01}},
+  dark_forest:{name:'Floresta Sombria',g:'#33462a',res:{tree_dark:.1,mushroom:.03,twig:.02,herb:.01},cr:{spider:.02,bat:.012,slime:.012,wolf:.012,panther:.01,blood_spider:.006,bear:.006,spider_boss:.0015}},
+  swamp:{name:'Pântano',g:'#4d5a31',res:{dead_tree:.05,reeds:.06,herb:.03,mushroom:.02},cr:{turtle:.02,slime:.02,snake:.02,shroom:.02,spider:.01}},
+  mountain:{name:'Montanhas',g:'#7c7667',res:{rock:.07,ore_coal:.035,ore_iron:.03,ore_gold:.01,ore_diamond:.005,tree_frozen:.02,pebble:.02},cr:{eagle:.012,wolf:.01,bat:.006,golem:.006}},
+  desert:{name:'Deserto',g:'#cbb07a',res:{rock:.02,ore_gold:.006,cactus:.014,pebble:.02},cr:{snake:.015,eagle:.004,slime:.004}},
   frozen:{name:'Terras Congeladas',g:'#e3edf3',res:{tree_frozen:.035,rock:.02,ore_iron:.008,ore_coal:.006,pebble:.01},cr:{reindeer:.02,arctic_fox:.015,arctic_wolf:.014,polar_bear:.006}},
   volcanic:{name:'Terras Vulcânicas',g:'#4a3b3b',res:{rock:.04,ore_coal:.03,ore_diamond:.004,ore_ash:.006},cr:{demon:.008,slime:.012,lava_golem:.002,dragon:.0018}}
 };
@@ -630,16 +630,17 @@ function resSprite(kind,v=0){
     for(const [x,y,r] of blobs)if(y<cy+ry*.35)C(x-2,y-3,Math.max(1,Math.round(r*.45)),lt);
     const inside=(x,y)=>blobs.some(([bx,by,r])=>(x-bx)**2+(y-by)**2<(r-1)**2);
     for(let i=0;i<n;i++){const a=rnd()*6.283,r=Math.sqrt(rnd()),x=Math.round(cx+Math.cos(a)*r*rx),y=Math.round(cy+Math.sin(a)*r*ry);if(!inside(x,y))continue;const up=y<cy-ry*.1;P(x,y,rnd()<.5?2:1,1,up?(rnd()<.55?c2:lt):(rnd()<.6?dk2:dk))}
+    for(let i=0;i<n*.5;i++){const x=Math.round(cx+(rnd()*2-1)*rx),y=Math.round(cy+(rnd()*2-1)*ry);if(inside(x,y))P(x,y,1,1,rnd()<.5?shade(c,-.18):shade(c,.08))}
   };
   switch(d.shape){
     case 'tree':{const W=64+v*6,H=86+v*6,cx=W>>1;s=mk(W,H,(P,C,E)=>{
-      const tb=H-5,tt=H-36;E(cx+4,H-4,W*.38,4,'#00000040');
-      P(cx-6,tt,12,tb-tt,o);P(cx-5,tt,10,tb-tt,d.trunk);P(cx+1,tt,4,tb-tt,shade(d.trunk,-.32));P(cx-4,tt,2,tb-tt,shade(d.trunk,.18));
-      for(let i=0;i<7;i++)P(cx-4+Math.floor(rnd()*8),tt+6+Math.floor(rnd()*(tb-tt-12)),1,3+Math.floor(rnd()*5),shade(d.trunk,-.5));
+      const tb=H-5,tt=H-36,birch=kind==='tree'&&v===1,tr=birch?'#d8d2c2':d.trunk;E(cx+6,H-4,W*.42,5,'#00000058');E(cx+6,H-4,W*.28,3,'#00000030');
+      P(cx-(birch?4:6),tt,birch?8:12,tb-tt,o);P(cx-(birch?3:5),tt,birch?6:10,tb-tt,tr);P(cx+1,tt,birch?2:4,tb-tt,shade(tr,-.32));P(cx-(birch?3:4),tt,2,tb-tt,shade(tr,.18));
+      for(let i=0;i<(birch?12:7);i++)P(cx-(birch?3:4)+Math.floor(rnd()*(birch?6:8)),tt+4+Math.floor(rnd()*(tb-tt-8)),birch?2:1,birch?1:3+Math.floor(rnd()*5),birch?'#2a2622':shade(tr,-.5));
       P(cx-12,tb-4,24,5,o);P(cx-11,tb-3,22,3,d.trunk);P(cx-14,tb-1,6,2,o);P(cx+8,tb-1,6,2,o);P(cx-13,tb-1,5,1,d.trunk);P(cx+9,tb-1,5,1,d.trunk);
       const ry=(H-38)/2,rx=W/2-6,cy=ry+5,blobs=[];
       for(let i=0;i<26;i++){const a=rnd()*6.283,r=Math.sqrt(rnd());blobs.push([cx+Math.cos(a)*r*(rx-7),cy+Math.sin(a)*r*(ry-6),6+Math.floor(rnd()*5)])}
-      blobs.push([cx,cy,Math.min(rx,ry)-4]);leafy(P,C,blobs,cx,cy,rx,ry,220);
+      blobs.push([cx,cy,Math.min(rx,ry)-4]);leafy(P,C,blobs,cx,cy,rx,ry,460);
       if(kind==='tree'&&v===2)for(let i=0;i<7;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*.8,x=cx+Math.cos(a)*r*rx,y=cy+Math.sin(a)*r*ry;P(x,y,3,3,'#5a0a0a');P(x,y,2,2,'#e53935');P(x,y,1,1,'#ffcdd2')}
     })}break;
     case 'pine':{const W=46,H=84,cx=23;s=mk(W,H,(P,C,E,T,g)=>{
@@ -1119,10 +1120,10 @@ function refreshChunks(force){
 
 // ================================================================ chão pintado pixel a pixel (bordas orgânicas, espuma, texturas)
 function tileColor(i,tx,ty){
-  if(i.terrain==='water')return i.deep?'#1f5684':'#2c74a6';
+  if(i.terrain==='water')return i.deep?'#1f4a50':'#2b6266';
   if(gen.isPlaza(tx,ty))return '#8d8577';
-  if(gen.isPath(tx,ty))return '#7d6545';
-  if(i.terrain==='sand')return i.biome==='frozen'?'#d9e6ee':'#e8d49a';
+  if(gen.isPath(tx,ty))return '#6f5a40';
+  if(i.terrain==='sand')return i.biome==='frozen'?'#d9e6ee':'#d6bf8c';
   if(gen.inRuin(tx,ty))return '#7d786f';
   if(i.biome==='mountain'&&i.peak)return '#eef3f5';
   return BIOMES[i.biome].g;
@@ -1134,7 +1135,7 @@ function groundJob(cx,cy){
   const T=[];
   for(let ty=-1;ty<=CHUNK;ty++)for(let tx=-1;tx<=CHUNK;tx++){const wx=cx*CHUNK+tx,wy=cy*CHUNK+ty,i=gen.info(wx,wy),plaza=gen.isPlaza(wx,wy),path=!plaza&&gen.isPath(wx,wy);
     T.push({rgb:hex2(tileColor(i,wx,wy)),w:i.terrain==='water',deep:i.deep,ruin:!!gen.inRuin(wx,wy),b:i.biome,t:i.terrain,path,plaza,grassy:i.terrain==='land'&&!plaza&&!path&&['forest','field','dark_forest','swamp','mystic'].includes(i.biome)})}
-  const HN=N>>1,img=g.createImageData(HN,HN),d=img.data,s=gen.seed|0,ox=cx*N,oy=cy*N,DIRT=[110,86,56];
+  const HN=N>>1,img=g.createImageData(HN,HN),d=img.data,s=gen.seed|0,ox=cx*N,oy=cy*N,DIRT=[98,72,44];
   const tAt=(px,py)=>{let lx=Math.floor(px/TS),ly=Math.floor(py/TS);lx=lx<-1?-1:lx>CHUNK?CHUNK:lx;ly=ly<-1?-1:ly>CHUNK?CHUNK:ly;return T[(ly+1)*G+lx+1]};
   const vn=(x,y,cell)=>{const X=Math.floor(x/cell),Y=Math.floor(y/cell),fx=x/cell-X,fy=y/cell-Y,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
     const a=ih(X,Y,s)&255,b=ih(X+1,Y,s)&255,cc=ih(X,Y+1,s)&255,e=ih(X+1,Y+1,s)&255;return((a+(b-a)*sx)*(1-sy)+(cc+(e-cc)*sx)*sy)/127.5-1};
@@ -1143,13 +1144,13 @@ function groundJob(cx,cy){
   job.step=deadline=>{
     for(let qy=job.py;qy<HN;qy++){const py=qy*2;
       for(let qx=0;qx<HN;qx++){const px=qx*2;
-    const wx=ox+px,wy=oy+py,jh=ih(wx>>3,wy>>3,s+7),jx=(jh&15)-7,jy=((jh>>4)&15)-7;
+    const wx=ox+px,wy=oy+py,jh=ih(wx>>2,wy>>2,s+7),jx=Math.round(vn(wx+77,wy,16)*7+((jh&3)-1.5)),jy=Math.round(vn(wx,wy+99,16)*7+(((jh>>2)&3)-1.5));
     const t=tAt(px+jx,py+jy);const rgb=t.rgb;let r=rgb[0],gg=rgb[1],b=rgb[2];
-    let f=1+vn(wx,wy,26)*.08+vn(wx,wy,8)*.05+((ih(wx,wy,s)&7)-3.5)*.009;
+    let f=1+vn(wx,wy,26)*.1+vn(wx,wy,8)*.07+vn(wx,wy,60)*.06+((ih(wx,wy,s)&7)-3.5)*.02;
     if(t.w){
       const qx=px+jx,qy=py+jy;let near=0;if(!tAt(qx+2,qy).w||!tAt(qx-2,qy).w||!tAt(qx,qy+2).w||!tAt(qx,qy-2).w)near=2;else if(!tAt(qx+6,qy).w||!tAt(qx-6,qy).w||!tAt(qx,qy+6).w||!tAt(qx,qy-6).w)near=1;
-      if(near===2){r=222;gg=236;b=240;f=1}else if(near===1){r=r*1.28;gg=gg*1.22;b=b*1.08}
-      if(((wy+((wx>>4)&7))%14<2)&&(ih(wx>>3,wy>>1,s)&3)===0){r+=38;gg+=38;b+=30}
+      if(near===2){r=r*.55+150*.45;gg=gg*.55+170*.45;b=b*.55+150*.45;f=1.02}else if(near===1){r=r*1.12;gg=gg*1.12;b=b*1.04}
+      if(((wy+((wx>>4)&7))%14<2)&&(ih(wx>>3,wy>>1,s)&3)===0){r+=12;gg+=14;b+=12}
     } else if(t.plaza){
       const row=Math.floor(wy/10),sx=wx+(row%2)*7,bx=sx%14,by=wy%10,cell=ih(Math.floor(sx/14),row,s+9);
       if(bx<2||by<1)f*=.6;else{f*=.88+((cell&15)/15)*.24;if(by===2||bx<4)f*=1.1;if(by===8||bx>=12)f*=.9}
@@ -1158,12 +1159,13 @@ function groundJob(cx,cy){
     } else if(t.ruin){
       const bx=(wx+((Math.floor(wy/12)%2)*10))%20,by=wy%12;if(bx<1||by<1)f*=.72;
     } else {
-      if(t.grassy){const bl=ih(wx,wy>>2,s+11)&15;if(bl===0)f-=.13;else if(bl===1)f+=.08;
-        const dn=vn(wx+999,wy+333,90);if(dn>.62){const m=Math.min(.7,(dn-.62)*3);r=r*(1-m)+DIRT[0]*m;gg=gg*(1-m)+DIRT[1]*m;b=b*(1-m)+DIRT[2]*m}}
+      if(t.grassy){const sp=ih(wx>>1,wy>>1,s+29)&31;if(sp===0){f+=.16;gg+=8}else if(sp===1)f-=.18;else if(sp===2){r+=14;gg+=10}
+        const bl=ih(wx,wy>>2,s+11)&15;if(bl<2)f-=.14;else if(bl===2){f+=.1;gg+=6}else if(bl===3){r+=8;gg+=6}
+        const dn=vn(wx+999,wy+333,70)+vn(wx+51,wy+17,22)*.25;if(dn>.5){const m=Math.min(.8,(dn-.5)*2.6);r=r*(1-m)+DIRT[0]*m;gg=gg*(1-m)+DIRT[1]*m;b=b*(1-m)+DIRT[2]*m}}
       if(t.b==='mountain'||t.b==='volcanic'){const cell=18,qx=wx%cell,qy=wy%cell;if((qx===0||qy===0)&&(ih(Math.floor(wx/cell),Math.floor(wy/cell),s+13)&3)!==0)f*=.8}
       if(t.b==='desert'&&t.t==='land'&&((wy+Math.round(Math.sin(wx/22)*5))%16<2))f*=.9;
     }
-    const i4=(qy*HN+qx)*4;d[i4]=clamp(r*f,0,255);d[i4+1]=clamp(gg*f,0,255);d[i4+2]=clamp(b*f,0,255);d[i4+3]=255;
+    const i4=(qy*HN+qx)*4;d[i4]=clamp(r*f*.97+5,0,255);d[i4+1]=clamp(gg*f*.95+3,0,255);d[i4+2]=clamp(b*f*.88,0,255);d[i4+3]=255;
   }
       job.py=qy+1;if(deadline&&(qy&3)===3&&performance.now()>deadline)return false;
     }
@@ -1719,8 +1721,8 @@ function draw(t){
   {const gs=gen.seed|0,x0=camX-16,x1=camX+VW+16,y0=camY-16,y1=camY+VH+16;
    for(let cy=c0y;cy<=c1y;cy++)for(let cx=c0x;cx<=c1x;cx++){const wl=R.water.get(key(cx,cy));if(!wl)continue;
     for(const [wx,wy,dp] of wl){const px=wx*TILE,py=wy*TILE;if(px<x0||px>x1||py<y0||py>y1)continue;const h=ih(wx,wy,gs+21),ph=(t*.45+(h&255)/255)%1;
-      if(ph<.55){const a=Math.sin(ph/.55*Math.PI);ctx.fillStyle=a>.66?(dp?'rgba(200,230,255,.32)':'rgba(235,248,255,.5)'):(dp?'rgba(160,210,250,.18)':'rgba(220,240,255,.28)');
-        const gx=px+((h>>8)&11)+ph*7,gy=py+((h>>12)&13)+1;ctx.fillRect(Math.round(gx*D),Math.round(gy*D),(3+(h>>20&3))*D,D)}
+      if(ph<.6&&(h&3)!==0){const a=Math.sin(ph/.6*Math.PI);ctx.fillStyle=a>.7?'rgba(205,235,225,.55)':'rgba(170,215,205,.3)';
+        const gx=px+((h>>8)&11)+ph*4,gy=py+((h>>12)&13)+1;ctx.fillRect(Math.round(gx*D),Math.round(gy*D),2*D,D);ctx.fillRect(Math.round((gx+2)*D),Math.round((gy-1)*D),D,D)}
       if(((h>>4)&31)===0&&Math.sin(t*3+h)>.85){ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(Math.round((px+(h>>16&15))*D),Math.round((py+(h>>24&15))*D),D,D)}}}}
   const h=held();
   if(mode==='play'&&h&&ITEMS[h.id].place&&!R.pl.dead){const type=ITEMS[h.id].place,{tx,ty}=aimTile(),ok=canPlace(type,tx,ty);ctx.fillStyle=ok?'#4caf5066':'#e5484d66';ctx.strokeStyle=ok?'#a5d6a7':'#ff8a80';ctx.lineWidth=1;
