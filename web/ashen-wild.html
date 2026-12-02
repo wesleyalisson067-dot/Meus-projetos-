@@ -779,35 +779,28 @@ function beep(f,d=.06,type='square',vol=.05){
     o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}
 }
 // ================================================================ música de fundo
-// tema de aventura composto para o jogo, tocado na hora pelo navegador (estilo 8 bits).
-// De dia: melodia, baixo, arpejo e percussão. À noite: mais lento e calmo, sem a melodia principal.
-const MUS={on:false,gain:null,next:0,step:0,noise:null};
-const MEL=[[69,0,74,0,72,69,0,0,65,0,67,69,0,0,0,0],[70,0,74,0,77,0,74,72,70,0,69,0,67,0,0,0],[65,0,69,0,72,0,77,0,76,0,74,72,0,0,0,0],[72,0,67,0,72,74,76,0,74,0,72,0,69,0,0,0]];
-const MEL2=[[74,0,72,0,69,0,65,0,67,0,69,0,62,0,0,0],[65,0,70,0,74,0,77,0,74,0,72,70,69,0,0,0],[72,0,69,0,72,77,76,0,72,0,69,0,65,0,0,0],[67,0,72,0,76,0,74,72,74,0,0,0,0,0,0,0]];
-const CHD=[[62,65,69],[58,62,65],[65,69,72],[60,64,67]],BAS=[38,34,41,36];
-function musicStart(){
-  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();if(MUS.on)return;MUS.on=true;
-    MUS.gain=actx.createGain();MUS.gain.gain.value=0;MUS.gain.connect(actx.destination);
-    const b=actx.createBuffer(1,Math.floor(actx.sampleRate*.2),actx.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;MUS.noise=b;
-    MUS.next=actx.currentTime+.15;setInterval(musicTick,90)}catch(e){}
+// músicas de orquestra com licença CC0 (créditos em assets/music/CREDITOS.txt).
+// De dia toca a lista de aventura; à noite, as mais calmas. Troca com um esmaecer suave.
+const MUSIC={day:['assets/music/dia1_unexplored.mp3','assets/music/dia2_treasure_hunter.mp3','assets/music/dia3_a_legend_will_rise.mp3'],
+  night:['assets/music/noite1_once_upon_a_time.mp3','assets/music/noite2_the_hope.mp3']};
+const MUS={on:false,el:null,list:'day',idx:{day:0,night:0},vol:0,fading:false};
+const musWant=()=>(S&&mode==='play'&&S.t>=DAY)?'night':'day';
+function musPlay(list){
+  MUS.list=list;const el=new Audio(MUSIC[list][MUS.idx[list]%MUSIC[list].length]);el.preload='auto';el.volume=0;MUS.vol=0;
+  el.addEventListener('ended',()=>{if(MUS.el!==el)return;MUS.idx[list]++;musPlay(musWant())});
+  if(MUS.el)MUS.el.pause();MUS.el=el;const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{MUS.on=false});
 }
-function mtone(type,m,t,dur,vol){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(MUS.gain);o.start(t);o.stop(t+dur+.03)}
-function mkick(t){const o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g).connect(MUS.gain);o.start(t);o.stop(t+.18)}
-function mhat(t,v){const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=MUS.noise;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(f).connect(g).connect(MUS.gain);s.start(t);s.stop(t+.06)}
-function musicTick(){
-  if(!MUS.on||!actx||actx.state!=='running')return;
-  const night=!!(S&&mode==='play'&&S.t>=DAY),spb=60/(night?84:112)/2;
-  MUS.gain.gain.setTargetAtTime(soundOn?(night?.45:.6):0,actx.currentTime,.4);
-  while(MUS.next<actx.currentTime+.35){
-    const t=MUS.next,s=MUS.step%16,c=Math.floor(MUS.step/16)%4,loop=Math.floor(MUS.step/64),mel=loop%2?MEL2:MEL;
-    if(s%4===0)mtone('triangle',BAS[c]+(s%8?12:0),t,spb*3.6,.12);
-    mtone('triangle',CHD[c][MUS.step%3]+12,t,spb*.9,night?.03:.022);
-    const m=mel[c][s];if(m&&!night&&loop%4!==3){let len=1;while(s+len<16&&mel[c][s+len]===0&&len<4)len++;mtone('square',m,t,spb*len*.95,.032)}
-    if(!night){if(s===0||s===8)mkick(t);if(s===4||s===12)mhat(t,.03);else if(s%2)mhat(t,.012)}else if(s===0)mkick(t);
-    MUS.next+=spb;MUS.step++}
-}
+function musicStart(){if(MUS.on)return;MUS.on=true;musPlay(musWant())}
+setInterval(()=>{
+  if(!MUS.on||!MUS.el)return;const target=soundOn&&!document.hidden?(MUS.list==='night'?.32:.42):0;
+  if(musWant()!==MUS.list&&!MUS.fading){MUS.fading=true}
+  if(MUS.fading){MUS.vol=Math.max(0,MUS.vol-.02);if(MUS.vol<=0){MUS.fading=false;MUS.idx[MUS.list]++;musPlay(musWant());return}}
+  else MUS.vol+=Math.sign(target-MUS.vol)*Math.min(.02,Math.abs(target-MUS.vol));
+  try{MUS.el.volume=Math.max(0,Math.min(1,MUS.vol))}catch(e){}
+  if(!soundOn||document.hidden){if(!MUS.el.paused&&MUS.vol<=0)MUS.el.pause()}else if(MUS.el.paused){const pr=MUS.el.play();if(pr&&pr.catch)pr.catch(()=>{})}
+},100);
 addEventListener('pointerdown',musicStart);addEventListener('keydown',musicStart);
-addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden)actx.suspend();else actx.resume()});
+addEventListener('visibilitychange',()=>{if(document.hidden&&MUS.el){MUS.el.pause();MUS.vol=0}});
 
 // ================================================================ estado
 const cv=$('#cv'),ctx=cv.getContext('2d'),dark=document.createElement('canvas'),dctx=dark.getContext('2d'),mini=$('#mini'),mctx=mini.getContext('2d');
@@ -1935,7 +1928,7 @@ function boot(data){
   atlas.onload=onAtlas;atlas.src='assets/atlas.png';
   S=freshState(20261201);R=freshRuntime();R.wasNight=false;rebuildOcc();S.t=200;refreshChunks(true);
   if(data&&data.v===1){curSlot=data.slot||1;start(data)}else showMenu();
-  window.__aw={get DATA(){return{ITEMS,RECIPES,RES,CREA,BIOMES,LOOT,SHOPS,QUESTS,PRICE,BUILD,fn:{musicState:()=>({on:MUS.on,step:MUS.step,state:actx&&actx.state,gain:MUS.gain&&MUS.gain.gain.value}),useHeld,save,loadSave,die,addXp,sleepGround,makeQuest,usePower,closePanel,exitHouse}}},get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,get atlasReady(){return atlasReady}};
+  window.__aw={get DATA(){return{ITEMS,RECIPES,RES,CREA,BIOMES,LOOT,SHOPS,QUESTS,PRICE,BUILD,fn:{musicState:()=>({on:MUS.on,list:MUS.list,src:MUS.el&&MUS.el.src.split('/').pop(),vol:MUS.el&&+MUS.el.volume.toFixed(2),paused:MUS.el&&MUS.el.paused}),useHeld,save,loadSave,die,addXp,sleepGround,makeQuest,usePower,closePanel,exitHouse}}},get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,get atlasReady(){return atlasReady}};
   requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
