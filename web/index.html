@@ -2079,11 +2079,14 @@ addEventListener('touchstart',enableTouch,{passive:true});
 
 // ================================================================ menu e início
 function showMenu(){mode='menu';$('#menu').hidden=false;$('#hud').hidden=true;$('#touch').hidden=true;$('#death').hidden=true;$('#boss').hidden=true;pendingDel=0;renderSlots()}
+// presente do criador: só quem tem o link com a senha (guardada aqui apenas como hash SHA-256) recebe
+async function creatorGift(){try{const c=new URLSearchParams(location.search).get('criador');if(!c||!S||S.gift||!crypto.subtle)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c));const hx=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');if(hx!=='c05803d3fda3d0758b27fc31c3e4ac43b76443800c865689dc0c2cbd67cfa1b4')return;for(const [sl,id] of [['head','ash_helmet'],['body','ash_armor']]){const old=S.p.eq[sl];if(old&&old!==id)invAdd(S.inv,old,1);S.p.eq[sl]=id}S.gift=1;save(true);toast('Presente do criador: Elmo e Armadura de Cinzarita!');burst(S.p.x,S.p.y-20,'#ff5a2a',24);try{history.replaceState(null,'',location.pathname)}catch(e){}}catch(e){}}
 function start(state){
   S=migrate(state);gen=makeGen(S.seed);if(!S.spawn)S.spawn=gen.findSpawn();gen.setSpawn(S.spawn);R=freshRuntime();R.wasNight=S.t>=DAY;rebuildOcc();
   refreshChunks(true);hotSig='';mode='play';registerMyVillage();
   {const tx0=Math.floor(S.p.x/TILE),ty0=Math.floor(S.p.y/TILE);for(let r=3;r<9;r++){let done=false;for(let k=0;k<12&&!done;k++){const tx=tx0+Math.round(Math.cos(k/12*6.283)*r),ty=ty0+Math.round(Math.sin(k/12*6.283)*r);if(!R.inside&&tileFree(tx,ty)&&gen.info(tx,ty).terrain==='land'){spawnCreature('turtle',tx*TILE+8,ty*TILE+8,key(fdiv(tx,CHUNK),fdiv(ty,CHUNK)));done=true}}if(done)break}}
   $('#menu').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!input.touch;$('#death').hidden=true;
+  creatorGift();
 }
 $('#slots').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,n=+b.dataset.n;
