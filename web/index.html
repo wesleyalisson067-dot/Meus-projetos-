@@ -303,7 +303,6 @@ const RECIPES=[
   {out:'crossbow',n:1,st:'anvil',ing:{iron:3,wood:3,rope:2}},
   {out:'iron_helmet',n:1,st:'anvil',ing:{iron:3,leather:1}},{out:'iron_armor',n:1,st:'anvil',ing:{iron:6,leather:2}},
   {out:'gold_helmet',n:1,st:'anvil',ing:{gold:4,leather:1}},{out:'gold_armor',n:1,st:'anvil',ing:{gold:7,leather:2}},
-  ,
   {out:'house',n:1,st:'anvil',ing:{stone:50,wood:20,iron:2}},{out:'tower',n:1,st:'anvil',ing:{stone:40,wood:30,iron:4}},
   {out:'water',n:3,st:'campfire',ing:{bucket_salt:1},keep:['pot'],ret:{bucket:1}},{out:'cooked_meat',n:1,st:'campfire',ing:{raw_meat:1}},{out:'potion',n:1,st:'campfire',ing:{herb:2,water:1}},
   {out:'potion_energy',n:1,st:'campfire',ing:{berry:3,water:1}},{out:'potion_speed',n:1,st:'campfire',ing:{herb:1,mushroom:2,water:1}},
@@ -1765,7 +1764,7 @@ $('#panel').addEventListener('click',e=>{
     case 'craft':openPanel('craft');return;
     case 'tab':panel.tab=b.dataset.k;panel.forced=true;break;
     case 'make':{const r=RECIPES[+b.dataset.r];
-      if(!stationsNear().has(r.st)||(r.keep||[]).some(id=>!invCount(S.inv,id)))break;
+      if(!r||!stationsNear().has(r.st)||(r.keep||[]).some(id=>!invCount(S.inv,id))||Object.entries(r.ing).some(([id,n])=>invCount(S.inv,id)<n))break;
       for(const [id,n] of Object.entries(r.ing))invRemove(S.inv,id,n);
       if(!invFits(S.inv,r.out,r.n)){for(const [id,n] of Object.entries(r.ing))invAdd(S.inv,id,n);toast('Inventário cheio');break}
       invAdd(S.inv,r.out,r.n);if(r.ret)for(const [id,n] of Object.entries(r.ret))invAdd(S.inv,id,n);toast(`Fabricado: ${ITEMS[r.out].name}`);addXp(2);beep(520,.08,'triangle');R.pl.atkAnim=.3;R.pl.atkKind='build';break}
