@@ -13,10 +13,13 @@ const composition = await selectComposition({ serveUrl, id: process.env.COMP || 
 let browser = await openBrowser("chrome", { browserExecutable, chromiumOptions });
 for (const f of frames) {
   const t0 = Date.now();
+  const outPng = `${outDir}/f_${String(f).padStart(4, "0")}.png`;
+  if (fs.existsSync(outPng) && fs.statSync(outPng).size > 10000) continue; // retoma depois de reinício
   for (let k = 0; k < 3; k++) {
     try {
-      await renderStill({ composition, serveUrl, frame: f, output: `${outDir}/f_${String(f).padStart(4, "0")}.png`, imageFormat: "png", puppeteerInstance: browser,
+      await renderStill({ composition, serveUrl, frame: f, output: outPng + ".tmp.png", imageFormat: "png", puppeteerInstance: browser,
         browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000 });
+      fs.renameSync(outPng + ".tmp.png", outPng);
       break;
     } catch (e) { console.log("retry", f, String(e).slice(0, 200)); try { await browser.close({ silent: true }); } catch {} browser = await openBrowser("chrome", { browserExecutable, chromiumOptions }); }
   }
