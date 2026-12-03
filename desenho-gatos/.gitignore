@@ -1,0 +1,6 @@
+node_modules/
+out/
+*.tmp
+__pycache__/
+*.mp4
+voz/take_*.wav
