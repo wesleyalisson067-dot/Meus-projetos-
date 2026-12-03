@@ -587,6 +587,8 @@ export class ProvaWorld {
         const panic = t >= T.desespero - 0.15;
         const bounce = t >= T.nada - 0.1 && t < T.desespero - 0.15;
         p = { ...p, face: panic ? "shock" : bounce ? "worried" : scratch ? "think" : "neutral" };
+        // "é amanhã!" (3,98–4,53 s): rosto angustiado
+        if (t >= T.amanha - 0.15 && t < T.amanha + 0.42) p = { ...p, face: "worried" };
         if (scratch) Object.assign(p, { fwdR: 2.3, armR: 0.5, elbowR: 2.0 + Math.sin(t * 20) * 0.15, tilt: 0.12 });
         if (bounce) Object.assign(p, { nod: 0.1 + Math.sin(t * 9) * 0.05, tilt: Math.sin(t * 7) * 0.08 });
         if (panic) { const g = gest(T.desespero - 0.1, 0.25); Object.assign(p, { fwdL: 2.2 * g, fwdR: 2.2 * g, armL: 0.6 * g, armR: 0.6 * g, elbowL: 1.95 * g, elbowR: 1.95 * g, nod: -0.05, lean: -0.05 + Math.sin(t * 18) * 0.02, tilt: Math.sin(t * 9) * 0.1 }); }
