@@ -1,6 +1,6 @@
 #!/bin/bash
 # troca os quadros em mosaico (refeitos em out/fix) no vídeo das partes, reencoda e junta o som.
-# Os quadros passam por um cano (sem gravar 3255 PNGs no disco).
+# Os quadros passam por um cano (sem gravar milhares de PNGs no disco).
 set -e
 cd "$(dirname "$0")/.."
 python3 - <<'EOF'
