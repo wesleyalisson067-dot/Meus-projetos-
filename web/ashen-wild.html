@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- vila completa: profissões, fome, felicidade, depósito e obras em etapas -->
 <title>Wildsworn</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -9,7 +11,7 @@
    PICTURE the live pixel-art world fills the whole screen
    COLOUR charcoal #17120e plates, bone ink #f4ead6, ember #ff8a3d accent, stat colours red/amber/blue/lime
    TYPE Pixelify Sans for titles, numbers and buttons + system sans for small text
-   LAYOUT world full-bleed; portrait + bars top-left, clock + minimap top-right, boss bar top-centre, hotbar bottom; on phones joystick left, actions right */
+   LAYOUT world full-bleed; portrait + bars top-left, clock + minimap top-right, boss bar top-centre, hotbar bottom; on phones joystick left, actions right; phone landscape (short screens): HUD compact, top buttons in one row, minimap under them, powers above the action buttons */
 :root{color-scheme:dark;--plate:#17120ecc;--plate2:#231a14;--edge:#5a4231;--ink:#f4ead6;--mute:#c7b8a0;--ember:#ff8a3d;--hp:#e5484d;--hu:#f0a23b;--th:#3fa7f5;--en:#b5d93a;--px:"Pixelify Sans",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -169,6 +171,45 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 .cover small{font:600 16px var(--px);letter-spacing:.3em;text-transform:uppercase;color:#d4b25a}.cover h1{font:800 clamp(34px,7vw,56px)/1 var(--px);margin:6px 0;color:#f0cf74;text-shadow:0 2px 0 #3a200c,0 0 12px #c9a24a66}.cover .orn{font-size:18px;letter-spacing:.4em;margin:8px 0;color:#c9a24a}.cover span{font:600 13px var(--px);letter-spacing:.5em;color:#b8964a}
 .clasp{position:absolute;right:-8px;top:50%;width:18px;height:60px;margin-top:-30px;background:linear-gradient(90deg,#8a6a22,#e8c46a,#8a6a22);border-radius:4px;box-shadow:0 2px 6px #000a}
 @media(max-width:759px){.pg .in{padding:16px 18px 4px;font-size:14.5px}.bookcard{padding:8px}.card.bookcard{border-radius:6px}.bookcard .spread{height:calc(100dvh - 176px)}}
+/* celular na horizontal (tela curta): joystick à esquerda, ações à direita, HUD compacto e sem cobrir o centro */
+@media(orientation:landscape) and (max-height:500px){
+  #stats{top:calc(6px + env(safe-area-inset-top,0px));left:calc(6px + env(safe-area-inset-left,0px));width:min(214px,34vw);padding:6px 8px;gap:2px 6px}
+  #portrait{width:38px;height:38px;grid-row:1/5}
+  .bar{grid-template-columns:42px 1fr 24px;gap:5px;font-size:11px}
+  .bar i{height:7px}
+  #lvl{font-size:11px}
+  #right{top:calc(6px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));display:grid;grid-template-columns:auto auto;gap:6px;align-items:start;justify-items:end;width:auto}
+  #topbtns{grid-column:1/-1;grid-row:1;flex-direction:row;flex-wrap:nowrap;max-width:none;gap:4px}
+  #topbtns .btn{min-height:30px;padding:3px 8px;font-size:12px;white-space:nowrap}
+  #clock{grid-column:1;grid-row:2;padding:5px 8px;font-size:12px}
+  #clock small{font-size:11px}
+  #mini{grid-column:2;grid-row:2;width:84px;height:84px}
+  #boss{top:134px;width:min(320px,38vw)}
+  #toast{top:138px}
+  #hotbar{bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:4px;padding:4px}
+  .slot{width:46px;height:46px}
+  .slot img{width:30px;height:30px}
+  #banner{display:none}
+  #menu .card{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:4px 14px;align-items:start;width:min(780px,100%);padding:12px 14px}
+  #logo{grid-column:1;grid-row:1;width:100%;margin:0 0 4px}
+  #logo h1{font-size:22px;padding-bottom:8px}
+  #slots{grid-column:2;grid-row:1/span 2;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+  #menu .slotcard{padding:6px 8px;gap:4px}
+  #menu .slotcard b{font-size:14px}
+  #menu .slotcard .btn{padding:4px 7px;font-size:12px;min-height:30px}
+  #pcard>.grid{grid-template-columns:repeat(10,46px);gap:4px}
+  #menu .new{grid-column:1;grid-row:2;font-size:12px;margin:0}
+}
+@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  #stick{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:116px;height:116px}
+  #knob{width:48px;height:48px;margin:-24px}
+  #acts{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(2,58px);gap:8px}
+  #acts button{width:58px;height:58px;font-size:12px}
+  #acts .small{width:auto;height:30px;border-radius:15px;font-size:11px}
+  .touch #powers{left:auto;transform:none;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(182px + env(safe-area-inset-bottom,0px));gap:6px}
+  .touch #powers button{width:46px;height:46px}
+  .touch #powers button img{width:34px;height:34px}
+}
 </style>
 
 <div id="app">
@@ -2503,6 +2544,7 @@ mini.addEventListener('click',()=>{if(mode==='play')openPanel('map')});
 $('#powers').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||mode!=='play'||panel)return;e.preventDefault();e.stopPropagation();usePower(b.dataset.p);powSig=''});
 function enableTouch(){if(input.touch)return;input.touch=true;document.body.classList.add('touch');input.mouse.active=false;$('#touch').hidden=mode!=='play'}
 addEventListener('touchstart',enableTouch,{passive:true});
+if(matchMedia('(pointer:coarse)').matches)enableTouch(); // celular: controles prontos antes do primeiro toque
 {
   const st=$('#stick'),kn=$('#knob');let id=null;
   const setV=e=>{const r=st.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy),m=r.width/2;
