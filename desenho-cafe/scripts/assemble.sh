@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 python3 - <<'EOF'
 import glob, re, subprocess, numpy as np
 from PIL import Image
-W, H, N = 1080, 1920, 3255
+W, H, N = 1080, 1920, 4241
 fix = {int(re.findall(r"\d+", p)[-1]): p for p in glob.glob("out/fix/f_*.png")}
 dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", "out/cafe_video.mp4", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
 enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30", "-i", "-",

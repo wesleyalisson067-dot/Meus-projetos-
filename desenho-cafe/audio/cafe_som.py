@@ -14,7 +14,16 @@ def _safe_pad(freqs, dur, vel=0.5, r=None, att=0.6, rel=0.9, **kw):
     return _pad(freqs, dur, vel, r, att=att * k, rel=rel * k, **kw)
 I.pad = _safe_pad
 
-FPS, TOTAL = 30, 3255
+FPS = 30
+# a narração nova é mais lenta: os tempos abaixo são os da narração antiga e passam pelo mapa voz/warp.json
+import json as _json
+_W = _json.load(open("voz/warp.json"))
+def wt(t):
+    o, n = _W["old"], _W["new"]
+    if t <= o[0]: return n[0] + (t - o[0])
+    if t >= o[-1]: return n[-1] + (t - o[-1])
+    return float(np.interp(t, o, n))
+TOTAL = int(np.ceil(_W["total_new"] * FPS))
 # mesmos tempos de palavra de src/videos/cafe/scene.ts
 T = dict(
   acorda=0.611, conturbada=1.759, confusa=2.444, cafe=3.741, acabou=4.037, po=4.426, mercado=5.648, mas=6.481, porta=7.333,
@@ -39,7 +48,8 @@ T = dict(
   acha=103.85, doido=104.369, repente=105.109, apaga=106.085)
 B = [0, 3.05, 4.7, 7.2, 9.85, 10.9, 12.95, 16.4, 22.9, 28.65, 29.85, 30.8, 31.95, 34.9, 36.5, 38.4, 42.2, 44.85, 49.35, 53.5,
      55.4, 60.8, 61.85, 64.3, 66.4, 72.05, 74.25, 76.6, 82.0, 87.25, 89.95, 91.95, 96.45, 99.05, 100.85, 102.05, 103.6]
-B = [round(b * FPS) / FPS for b in B]
+T = {k: wt(v) for k, v in T.items()}
+B = [round(wt(b) * FPS) / FPS for b in B]
 DUR = TOTAL / FPS
 N = ns(DUR)
 r = rng(31)

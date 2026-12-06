@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.."
 export REMOTION_TMP=/tmp/claude-0/rtmp TMPDIR=/tmp/claude-0/rtmp
 mkdir -p out/chunks $TMPDIR
-for r in 0-464 465-929 930-1394 1395-1859 1860-2324 2325-2789 2790-3254; do
+for r in 0-605 606-1211 1212-1817 1818-2423 2424-3029 3030-3635 3636-4240; do
   f=out/chunks/c_${r}.mp4
   [ -f "$f" ] && continue
   npx remotion render src/index.ts Cafe3D "$f.tmp.mp4" --frames=$r --codec h264 --crf 16 --gl=angle --concurrency=3 --timeout=240000 --browser-executable=/usr/bin/google-chrome > out/chunks/log_$r.txt 2>&1 && mv "$f.tmp.mp4" "$f"

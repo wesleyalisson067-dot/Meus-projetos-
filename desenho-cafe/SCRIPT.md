@@ -1,4 +1,4 @@
-# O café e os cinco gatos (short 3D, 108,5 s, 1080x1920, 30 fps)
+# O café e os cinco gatos (short 3D, 141,4 s, 1080x1920, 30 fps)
 
 História do usuário, contada em segunda pessoa: acabou o pó de café, os cinco gatos fogem quando você abre a
 porta, uma tartaruga anciã só ajuda depois de ganhar um rato morto há 15d 04h 57m 23s, a prece do jabuti
@@ -66,13 +66,15 @@ Você acha que ficou doido. E, de repente... apaga.
 Única escrita no desenho: o cronômetro do rato (15d 04h 57m 23s).
 
 ## Voz
-Piper TTS local, voz `pt_BR-faber-medium`. Passos:
-1. `python3 -m piper -m pt_BR-faber-medium.onnx -f raw.wav --length-scale 0.8 --sentence-silence 0.22 < voz/roteiro.txt`, depois `adelay=350` → `voz/take1.wav`
-2. `python3 voz/asr.py` (faster-whisper, tempo por palavra) → `voz/words_orig.json` (tiradas 3 palavras alucinadas no início)
-3. `python3 voz/proc.py 1.08 0.26 voz/take1.wav voz/words_orig.json` → `voz/voice.wav`, `voz/words.json`
-4. `python3 voz/pausa.py 105.08 0.55` e `python3 voz/pausa.py 102.39 0.35` (pausas antes do "apaga" e do "tomando café")
+Piper TTS local, voz `pt_BR-faber-medium`, **sem acelerar e sem cortar pausas** (a primeira versão passava por
+`proc.py` a 1,08x com pausas cortadas e ficava rápida demais e com palavras comidas). Agora:
+`bash voz/make_voz.sh` → `--length-scale 0.92`, `--sentence-silence 0.42`, tratamento leve (corta graves,
+realça 2,8 kHz e 5,5 kHz, compressor suave) → `voz/voice.wav` (139,5 s).
 
-Para trocar a voz: gere de novo, refaça 2–4 e atualize `T` no topo de scene.ts e de audio/cafe_som.py.
+A coreografia de `scene.ts` foi escrita para a primeira narração (108,5 s). Em vez de reescrever cada tempo, o
+quadro novo é convertido pro tempo antigo por um mapa de âncoras palavra a palavra: `voz/make_warp.py` alinha o
+Whisper da voz nova com `voz/words.json` (tempos da antiga) e gera `voz/warp.json` e `src/videos/cafe/warp.ts`.
+`scene.ts` (`toOldF`) e `audio/cafe_som.py` (`wt`) usam o mesmo mapa. Duração final: 141,4 s (4241 quadros).
 
 ## Som
 `python3 audio/cafe_som.py` → `out/cafe_mix.wav` + stems. Música por seção (manhã confusa, fuga em pizzicato
@@ -88,6 +90,7 @@ grilos). Voz intocada, música +3 dB, efeitos −6 dB, −16 LUFS, pico −1,2 d
 ## Render
 ```
 bash scripts/render_chunks.sh      # out/cafe_video.mp4 (7 partes, retoma de onde parou)
+python3 scripts/find_mosaic.py out/cafe_video.mp4 out/bad.txt   # quadros em mosaico (renderer às vezes erra): refazer com scripts/fix-frames.mjs e juntar com scripts/assemble.sh
 ffmpeg -i out/cafe_video.mp4 -i out/cafe_mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest cafe_short.mp4
 ```
 Fotos de conferência: `COMP=Cafe3D node scripts/bridge-stills.mjs out/s/a_ 78,474,1080,2544,3099 0.3`.

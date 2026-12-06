@@ -1,0 +1,2644 @@
+{
+"words": [
+{
+"text": "a",
+"start": 0.0,
+"end": 0.7,
+"type": "word"
+},
+{
+"text": "sua",
+"start": 0.7,
+"end": 0.7,
+"type": "word"
+},
+{
+"text": "família.",
+"start": 0.7,
+"end": 0.7,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 0.7,
+"end": 0.7,
+"type": "word"
+},
+{
+"text": "acorda",
+"start": 0.7,
+"end": 1.04,
+"type": "word"
+},
+{
+"text": "de",
+"start": 1.04,
+"end": 1.14,
+"type": "word"
+},
+{
+"text": "manhã",
+"start": 1.14,
+"end": 1.38,
+"type": "word"
+},
+{
+"text": "com",
+"start": 1.38,
+"end": 1.52,
+"type": "word"
+},
+{
+"text": "a",
+"start": 1.52,
+"end": 1.58,
+"type": "word"
+},
+{
+"text": "mente",
+"start": 1.58,
+"end": 1.78,
+"type": "word"
+},
+{
+"text": "toda",
+"start": 1.78,
+"end": 2.06,
+"type": "word"
+},
+{
+"text": "conturbada",
+"start": 2.06,
+"end": 2.6,
+"type": "word"
+},
+{
+"text": "e",
+"start": 2.6,
+"end": 2.84,
+"type": "word"
+},
+{
+"text": "confusa.",
+"start": 2.84,
+"end": 3.44,
+"type": "word"
+},
+{
+"text": "Vai",
+"start": 3.9,
+"end": 4.12,
+"type": "word"
+},
+{
+"text": "fazer",
+"start": 4.12,
+"end": 4.36,
+"type": "word"
+},
+{
+"text": "o",
+"start": 4.36,
+"end": 4.44,
+"type": "word"
+},
+{
+"text": "café",
+"start": 4.44,
+"end": 4.62,
+"type": "word"
+},
+{
+"text": "e",
+"start": 4.62,
+"end": 4.78,
+"type": "word"
+},
+{
+"text": "acabou",
+"start": 4.78,
+"end": 4.98,
+"type": "word"
+},
+{
+"text": "o",
+"start": 4.98,
+"end": 5.24,
+"type": "word"
+},
+{
+"text": "pó.",
+"start": 5.24,
+"end": 5.4,
+"type": "word"
+},
+{
+"text": "Então",
+"start": 5.92,
+"end": 6.2,
+"type": "word"
+},
+{
+"text": "você",
+"start": 6.2,
+"end": 6.46,
+"type": "word"
+},
+{
+"text": "vai",
+"start": 6.46,
+"end": 6.6,
+"type": "word"
+},
+{
+"text": "até",
+"start": 6.6,
+"end": 6.74,
+"type": "word"
+},
+{
+"text": "o",
+"start": 6.74,
+"end": 6.82,
+"type": "word"
+},
+{
+"text": "mercado",
+"start": 6.82,
+"end": 7.08,
+"type": "word"
+},
+{
+"text": "comprar.",
+"start": 7.08,
+"end": 7.48,
+"type": "word"
+},
+{
+"text": "Mas,",
+"start": 8.34,
+"end": 8.78,
+"type": "word"
+},
+{
+"text": "quando",
+"start": 8.92,
+"end": 9.06,
+"type": "word"
+},
+{
+"text": "abre",
+"start": 9.06,
+"end": 9.3,
+"type": "word"
+},
+{
+"text": "a",
+"start": 9.3,
+"end": 9.42,
+"type": "word"
+},
+{
+"text": "porta,",
+"start": 9.42,
+"end": 9.68,
+"type": "word"
+},
+{
+"text": "os",
+"start": 10.02,
+"end": 10.1,
+"type": "word"
+},
+{
+"text": "seus",
+"start": 10.1,
+"end": 10.22,
+"type": "word"
+},
+{
+"text": "cinco",
+"start": 10.22,
+"end": 10.54,
+"type": "word"
+},
+{
+"text": "gatos,",
+"start": 10.54,
+"end": 10.92,
+"type": "word"
+},
+{
+"text": "estranhamente",
+"start": 11.18,
+"end": 11.74,
+"type": "word"
+},
+{
+"text": "agitados,",
+"start": 11.74,
+"end": 12.24,
+"type": "word"
+},
+{
+"text": "saem",
+"start": 12.54,
+"end": 12.78,
+"type": "word"
+},
+{
+"text": "correndo",
+"start": 12.78,
+"end": 13.08,
+"type": "word"
+},
+{
+"text": "de",
+"start": 13.08,
+"end": 13.24,
+"type": "word"
+},
+{
+"text": "casa.",
+"start": 13.24,
+"end": 13.56,
+"type": "word"
+},
+{
+"text": "Agora",
+"start": 14.12,
+"end": 14.32,
+"type": "word"
+},
+{
+"text": "você",
+"start": 14.32,
+"end": 14.6,
+"type": "word"
+},
+{
+"text": "tem",
+"start": 14.6,
+"end": 14.74,
+"type": "word"
+},
+{
+"text": "uma",
+"start": 14.74,
+"end": 14.84,
+"type": "word"
+},
+{
+"text": "missão,",
+"start": 14.84,
+"end": 15.18,
+"type": "word"
+},
+{
+"text": "resgatar",
+"start": 15.42,
+"end": 15.74,
+"type": "word"
+},
+{
+"text": "os",
+"start": 15.74,
+"end": 15.94,
+"type": "word"
+},
+{
+"text": "cinco.",
+"start": 15.94,
+"end": 16.24,
+"type": "word"
+},
+{
+"text": "Procurando",
+"start": 16.74,
+"end": 17.16,
+"type": "word"
+},
+{
+"text": "os",
+"start": 17.16,
+"end": 17.3,
+"type": "word"
+},
+{
+"text": "gatos,",
+"start": 17.3,
+"end": 17.6,
+"type": "word"
+},
+{
+"text": "você",
+"start": 17.84,
+"end": 17.98,
+"type": "word"
+},
+{
+"text": "encontra",
+"start": 17.98,
+"end": 18.2,
+"type": "word"
+},
+{
+"text": "uma",
+"start": 18.2,
+"end": 18.44,
+"type": "word"
+},
+{
+"text": "tartaruga",
+"start": 18.44,
+"end": 18.8,
+"type": "word"
+},
+{
+"text": "anciã",
+"start": 18.8,
+"end": 19.22,
+"type": "word"
+},
+{
+"text": "e",
+"start": 19.22,
+"end": 19.48,
+"type": "word"
+},
+{
+"text": "pede",
+"start": 19.48,
+"end": 19.64,
+"type": "word"
+},
+{
+"text": "conselhos",
+"start": 19.64,
+"end": 20.08,
+"type": "word"
+},
+{
+"text": "a",
+"start": 20.08,
+"end": 20.24,
+"type": "word"
+},
+{
+"text": "ela.",
+"start": 20.24,
+"end": 20.48,
+"type": "word"
+},
+{
+"text": "Só",
+"start": 20.9,
+"end": 21.16,
+"type": "word"
+},
+{
+"text": "que",
+"start": 21.16,
+"end": 21.3,
+"type": "word"
+},
+{
+"text": "ela",
+"start": 21.3,
+"end": 21.4,
+"type": "word"
+},
+{
+"text": "só",
+"start": 21.4,
+"end": 21.56,
+"type": "word"
+},
+{
+"text": "atende",
+"start": 21.56,
+"end": 21.82,
+"type": "word"
+},
+{
+"text": "pedidos",
+"start": 21.82,
+"end": 22.24,
+"type": "word"
+},
+{
+"text": "depois",
+"start": 22.24,
+"end": 22.52,
+"type": "word"
+},
+{
+"text": "de",
+"start": 22.52,
+"end": 22.7,
+"type": "word"
+},
+{
+"text": "ganhar",
+"start": 22.7,
+"end": 22.94,
+"type": "word"
+},
+{
+"text": "uma",
+"start": 22.94,
+"end": 23.14,
+"type": "word"
+},
+{
+"text": "carcaça",
+"start": 23.14,
+"end": 23.62,
+"type": "word"
+},
+{
+"text": "de",
+"start": 23.62,
+"end": 23.74,
+"type": "word"
+},
+{
+"text": "rato",
+"start": 23.74,
+"end": 24.02,
+"type": "word"
+},
+{
+"text": "morto",
+"start": 24.02,
+"end": 24.36,
+"type": "word"
+},
+{
+"text": "há",
+"start": 24.36,
+"end": 24.44,
+"type": "word"
+},
+{
+"text": "quinze",
+"start": 24.44,
+"end": 24.72,
+"type": "word"
+},
+{
+"text": "dias,",
+"start": 24.72,
+"end": 25.02,
+"type": "word"
+},
+{
+"text": "quatro",
+"start": 25.2,
+"end": 25.42,
+"type": "word"
+},
+{
+"text": "horas,",
+"start": 25.42,
+"end": 25.76,
+"type": "word"
+},
+{
+"text": "cinquenta",
+"start": 25.76,
+"end": 26.38,
+"type": "word"
+},
+{
+"text": "e",
+"start": 26.38,
+"end": 26.6,
+"type": "word"
+},
+{
+"text": "sete",
+"start": 26.6,
+"end": 26.9,
+"type": "word"
+},
+{
+"text": "minutos",
+"start": 26.9,
+"end": 27.2,
+"type": "word"
+},
+{
+"text": "e",
+"start": 27.2,
+"end": 27.6,
+"type": "word"
+},
+{
+"text": "vinte",
+"start": 27.6,
+"end": 27.8,
+"type": "word"
+},
+{
+"text": "e",
+"start": 27.8,
+"end": 27.9,
+"type": "word"
+},
+{
+"text": "três",
+"start": 27.9,
+"end": 28.08,
+"type": "word"
+},
+{
+"text": "segundos.",
+"start": 28.08,
+"end": 28.52,
+"type": "word"
+},
+{
+"text": "Depois",
+"start": 29.2,
+"end": 29.52,
+"type": "word"
+},
+{
+"text": "do",
+"start": 29.52,
+"end": 29.72,
+"type": "word"
+},
+{
+"text": "rato,",
+"start": 29.72,
+"end": 30.02,
+"type": "word"
+},
+{
+"text": "vem",
+"start": 30.18,
+"end": 30.38,
+"type": "word"
+},
+{
+"text": "a",
+"start": 30.38,
+"end": 30.5,
+"type": "word"
+},
+{
+"text": "prece",
+"start": 30.5,
+"end": 30.72,
+"type": "word"
+},
+{
+"text": "do",
+"start": 30.72,
+"end": 30.86,
+"type": "word"
+},
+{
+"text": "jabuti",
+"start": 30.86,
+"end": 31.2,
+"type": "word"
+},
+{
+"text": "africano",
+"start": 31.2,
+"end": 31.68,
+"type": "word"
+},
+{
+"text": "selvagem",
+"start": 31.68,
+"end": 32.14,
+"type": "word"
+},
+{
+"text": "pré",
+"start": 32.14,
+"end": 32.36,
+"type": "word"
+},
+{
+"text": "-histórico,",
+"start": 32.36,
+"end": 32.82,
+"type": "word"
+},
+{
+"text": "que",
+"start": 33.02,
+"end": 33.1,
+"type": "word"
+},
+{
+"text": "consiste",
+"start": 33.1,
+"end": 33.4,
+"type": "word"
+},
+{
+"text": "em",
+"start": 33.4,
+"end": 33.6,
+"type": "word"
+},
+{
+"text": "responder",
+"start": 33.6,
+"end": 33.88,
+"type": "word"
+},
+{
+"text": "uma",
+"start": 33.88,
+"end": 34.08,
+"type": "word"
+},
+{
+"text": "pergunta,",
+"start": 34.08,
+"end": 34.38,
+"type": "word"
+},
+{
+"text": "por",
+"start": 34.8,
+"end": 34.9,
+"type": "word"
+},
+{
+"text": "que",
+"start": 34.9,
+"end": 35.06,
+"type": "word"
+},
+{
+"text": "existimos?",
+"start": 35.06,
+"end": 35.56,
+"type": "word"
+},
+{
+"text": "Como",
+"start": 36.2,
+"end": 36.38,
+"type": "word"
+},
+{
+"text": "você",
+"start": 36.38,
+"end": 36.64,
+"type": "word"
+},
+{
+"text": "não",
+"start": 36.64,
+"end": 36.76,
+"type": "word"
+},
+{
+"text": "sabe,",
+"start": 36.76,
+"end": 37.08,
+"type": "word"
+},
+{
+"text": "você",
+"start": 37.34,
+"end": 37.44,
+"type": "word"
+},
+{
+"text": "volta",
+"start": 37.44,
+"end": 37.64,
+"type": "word"
+},
+{
+"text": "no",
+"start": 37.64,
+"end": 37.82,
+"type": "word"
+},
+{
+"text": "tempo",
+"start": 37.82,
+"end": 38.02,
+"type": "word"
+},
+{
+"text": "até",
+"start": 38.02,
+"end": 38.24,
+"type": "word"
+},
+{
+"text": "o",
+"start": 38.24,
+"end": 38.34,
+"type": "word"
+},
+{
+"text": "princípio",
+"start": 38.34,
+"end": 38.76,
+"type": "word"
+},
+{
+"text": "do",
+"start": 38.76,
+"end": 38.86,
+"type": "word"
+},
+{
+"text": "universo",
+"start": 38.86,
+"end": 39.12,
+"type": "word"
+},
+{
+"text": "e",
+"start": 39.12,
+"end": 39.54,
+"type": "word"
+},
+{
+"text": "pergunta",
+"start": 39.54,
+"end": 39.88,
+"type": "word"
+},
+{
+"text": "para",
+"start": 39.88,
+"end": 40.12,
+"type": "word"
+},
+{
+"text": "as",
+"start": 40.12,
+"end": 40.24,
+"type": "word"
+},
+{
+"text": "partículas",
+"start": 40.24,
+"end": 40.76,
+"type": "word"
+},
+{
+"text": "fundamentais",
+"start": 40.76,
+"end": 41.32,
+"type": "word"
+},
+{
+"text": "da",
+"start": 41.32,
+"end": 41.46,
+"type": "word"
+},
+{
+"text": "matéria,",
+"start": 41.46,
+"end": 41.94,
+"type": "word"
+},
+{
+"text": "os",
+"start": 42.16,
+"end": 42.24,
+"type": "word"
+},
+{
+"text": "quarks",
+"start": 42.24,
+"end": 42.5,
+"type": "word"
+},
+{
+"text": "e",
+"start": 42.5,
+"end": 42.76,
+"type": "word"
+},
+{
+"text": "os",
+"start": 42.76,
+"end": 42.88,
+"type": "word"
+},
+{
+"text": "gluons.",
+"start": 42.88,
+"end": 43.26,
+"type": "word"
+},
+{
+"text": "Descoberto",
+"start": 43.86,
+"end": 44.26,
+"type": "word"
+},
+{
+"text": "o",
+"start": 44.26,
+"end": 44.42,
+"type": "word"
+},
+{
+"text": "motivo",
+"start": 44.42,
+"end": 44.6,
+"type": "word"
+},
+{
+"text": "da",
+"start": 44.6,
+"end": 44.84,
+"type": "word"
+},
+{
+"text": "existência,",
+"start": 44.84,
+"end": 45.4,
+"type": "word"
+},
+{
+"text": "você",
+"start": 45.6,
+"end": 45.74,
+"type": "word"
+},
+{
+"text": "volta",
+"start": 45.74,
+"end": 45.98,
+"type": "word"
+},
+{
+"text": "para",
+"start": 45.98,
+"end": 46.2,
+"type": "word"
+},
+{
+"text": "o",
+"start": 46.2,
+"end": 46.3,
+"type": "word"
+},
+{
+"text": "futuro",
+"start": 46.3,
+"end": 46.48,
+"type": "word"
+},
+{
+"text": "que,",
+"start": 46.48,
+"end": 46.74,
+"type": "word"
+},
+{
+"text": "no",
+"start": 46.98,
+"end": 47.06,
+"type": "word"
+},
+{
+"text": "passado,",
+"start": 47.06,
+"end": 47.42,
+"type": "word"
+},
+{
+"text": "era",
+"start": 47.78,
+"end": 47.88,
+"type": "word"
+},
+{
+"text": "o",
+"start": 47.88,
+"end": 48.02,
+"type": "word"
+},
+{
+"text": "seu",
+"start": 48.02,
+"end": 48.06,
+"type": "word"
+},
+{
+"text": "presente,",
+"start": 48.06,
+"end": 48.38,
+"type": "word"
+},
+{
+"text": "que",
+"start": 48.76,
+"end": 48.82,
+"type": "word"
+},
+{
+"text": "agora",
+"start": 48.82,
+"end": 49.04,
+"type": "word"
+},
+{
+"text": "é",
+"start": 49.04,
+"end": 49.18,
+"type": "word"
+},
+{
+"text": "o",
+"start": 49.18,
+"end": 49.2,
+"type": "word"
+},
+{
+"text": "seu",
+"start": 49.2,
+"end": 49.28,
+"type": "word"
+},
+{
+"text": "futuro,",
+"start": 49.28,
+"end": 49.7,
+"type": "word"
+},
+{
+"text": "que",
+"start": 49.94,
+"end": 50.02,
+"type": "word"
+},
+{
+"text": "não",
+"start": 50.02,
+"end": 50.12,
+"type": "word"
+},
+{
+"text": "pode",
+"start": 50.12,
+"end": 50.32,
+"type": "word"
+},
+{
+"text": "mais",
+"start": 50.32,
+"end": 50.54,
+"type": "word"
+},
+{
+"text": "ser",
+"start": 50.54,
+"end": 50.76,
+"type": "word"
+},
+{
+"text": "alterado",
+"start": 50.76,
+"end": 51.16,
+"type": "word"
+},
+{
+"text": "pelo",
+"start": 51.16,
+"end": 51.36,
+"type": "word"
+},
+{
+"text": "seu",
+"start": 51.36,
+"end": 51.54,
+"type": "word"
+},
+{
+"text": "antigo",
+"start": 51.54,
+"end": 51.82,
+"type": "word"
+},
+{
+"text": "passado.",
+"start": 51.82,
+"end": 52.24,
+"type": "word"
+},
+{
+"text": "Agora,",
+"start": 52.82,
+"end": 53.18,
+"type": "word"
+},
+{
+"text": "com",
+"start": 53.32,
+"end": 53.42,
+"type": "word"
+},
+{
+"text": "a",
+"start": 53.42,
+"end": 53.48,
+"type": "word"
+},
+{
+"text": "resposta,",
+"start": 53.48,
+"end": 53.84,
+"type": "word"
+},
+{
+"text": "você",
+"start": 53.84,
+"end": 54.32,
+"type": "word"
+},
+{
+"text": "já",
+"start": 54.32,
+"end": 54.52,
+"type": "word"
+},
+{
+"text": "pode",
+"start": 54.52,
+"end": 54.66,
+"type": "word"
+},
+{
+"text": "falar",
+"start": 54.66,
+"end": 54.9,
+"type": "word"
+},
+{
+"text": "com",
+"start": 54.9,
+"end": 55.14,
+"type": "word"
+},
+{
+"text": "a",
+"start": 55.14,
+"end": 55.2,
+"type": "word"
+},
+{
+"text": "tartaruga.",
+"start": 55.2,
+"end": 55.66,
+"type": "word"
+},
+{
+"text": "Porém,",
+"start": 56.48,
+"end": 56.92,
+"type": "word"
+},
+{
+"text": "ela",
+"start": 57.12,
+"end": 57.22,
+"type": "word"
+},
+{
+"text": "já",
+"start": 57.22,
+"end": 57.38,
+"type": "word"
+},
+{
+"text": "está",
+"start": 57.38,
+"end": 57.54,
+"type": "word"
+},
+{
+"text": "velha",
+"start": 57.54,
+"end": 57.76,
+"type": "word"
+},
+{
+"text": "demais.",
+"start": 57.76,
+"end": 58.06,
+"type": "word"
+},
+{
+"text": "E,",
+"start": 59.16,
+"end": 59.4,
+"type": "word"
+},
+{
+"text": "antes",
+"start": 59.6,
+"end": 59.74,
+"type": "word"
+},
+{
+"text": "de",
+"start": 59.74,
+"end": 59.9,
+"type": "word"
+},
+{
+"text": "dizer",
+"start": 59.9,
+"end": 60.12,
+"type": "word"
+},
+{
+"text": "onde",
+"start": 60.12,
+"end": 60.34,
+"type": "word"
+},
+{
+"text": "estão",
+"start": 60.34,
+"end": 60.58,
+"type": "word"
+},
+{
+"text": "os",
+"start": 60.58,
+"end": 60.7,
+"type": "word"
+},
+{
+"text": "seus",
+"start": 60.7,
+"end": 60.78,
+"type": "word"
+},
+{
+"text": "cinco",
+"start": 60.78,
+"end": 61.06,
+"type": "word"
+},
+{
+"text": "gatos,",
+"start": 61.06,
+"end": 61.48,
+"type": "word"
+},
+{
+"text": "ela",
+"start": 61.68,
+"end": 61.82,
+"type": "word"
+},
+{
+"text": "morre.",
+"start": 61.82,
+"end": 62.26,
+"type": "word"
+},
+{
+"text": "Agora",
+"start": 62.76,
+"end": 62.98,
+"type": "word"
+},
+{
+"text": "você",
+"start": 62.98,
+"end": 63.28,
+"type": "word"
+},
+{
+"text": "tem",
+"start": 63.28,
+"end": 63.48,
+"type": "word"
+},
+{
+"text": "que",
+"start": 63.48,
+"end": 63.6,
+"type": "word"
+},
+{
+"text": "ir",
+"start": 63.6,
+"end": 63.7,
+"type": "word"
+},
+{
+"text": "atrás",
+"start": 63.7,
+"end": 63.92,
+"type": "word"
+},
+{
+"text": "do",
+"start": 63.92,
+"end": 64.14,
+"type": "word"
+},
+{
+"text": "javali",
+"start": 64.14,
+"end": 64.52,
+"type": "word"
+},
+{
+"text": "do",
+"start": 64.52,
+"end": 64.6,
+"type": "word"
+},
+{
+"text": "canino,",
+"start": 64.6,
+"end": 64.96,
+"type": "word"
+},
+{
+"text": "selvagem",
+"start": 65.1,
+"end": 65.48,
+"type": "word"
+},
+{
+"text": "branco,",
+"start": 65.48,
+"end": 65.96,
+"type": "word"
+},
+{
+"text": "que",
+"start": 66.12,
+"end": 66.2,
+"type": "word"
+},
+{
+"text": "mora",
+"start": 66.2,
+"end": 66.4,
+"type": "word"
+},
+{
+"text": "do",
+"start": 66.4,
+"end": 66.5,
+"type": "word"
+},
+{
+"text": "outro",
+"start": 66.5,
+"end": 66.66,
+"type": "word"
+},
+{
+"text": "lado",
+"start": 66.66,
+"end": 66.92,
+"type": "word"
+},
+{
+"text": "do",
+"start": 66.92,
+"end": 67.1,
+"type": "word"
+},
+{
+"text": "planeta.",
+"start": 67.1,
+"end": 67.42,
+"type": "word"
+},
+{
+"text": "Mas",
+"start": 68.12,
+"end": 68.3,
+"type": "word"
+},
+{
+"text": "dá",
+"start": 68.3,
+"end": 68.42,
+"type": "word"
+},
+{
+"text": "preguiça",
+"start": 68.42,
+"end": 68.82,
+"type": "word"
+},
+{
+"text": "de",
+"start": 68.82,
+"end": 68.9,
+"type": "word"
+},
+{
+"text": "fazer",
+"start": 68.9,
+"end": 69.16,
+"type": "word"
+},
+{
+"text": "toda",
+"start": 69.16,
+"end": 69.46,
+"type": "word"
+},
+{
+"text": "essa",
+"start": 69.46,
+"end": 69.68,
+"type": "word"
+},
+{
+"text": "jornada?",
+"start": 69.68,
+"end": 70.12,
+"type": "word"
+},
+{
+"text": "Então",
+"start": 70.98,
+"end": 71.28,
+"type": "word"
+},
+{
+"text": "você",
+"start": 71.28,
+"end": 71.54,
+"type": "word"
+},
+{
+"text": "cava",
+"start": 71.54,
+"end": 71.76,
+"type": "word"
+},
+{
+"text": "um",
+"start": 71.76,
+"end": 71.94,
+"type": "word"
+},
+{
+"text": "buraco",
+"start": 71.94,
+"end": 72.2,
+"type": "word"
+},
+{
+"text": "até",
+"start": 72.2,
+"end": 72.4,
+"type": "word"
+},
+{
+"text": "o",
+"start": 72.4,
+"end": 72.5,
+"type": "word"
+},
+{
+"text": "outro",
+"start": 72.5,
+"end": 72.68,
+"type": "word"
+},
+{
+"text": "lado",
+"start": 72.68,
+"end": 72.94,
+"type": "word"
+},
+{
+"text": "da",
+"start": 72.94,
+"end": 73.1,
+"type": "word"
+},
+{
+"text": "Terra.",
+"start": 73.1,
+"end": 73.44,
+"type": "word"
+},
+{
+"text": "Depois",
+"start": 74.4,
+"end": 74.66,
+"type": "word"
+},
+{
+"text": "de",
+"start": 74.66,
+"end": 74.84,
+"type": "word"
+},
+{
+"text": "duzentos",
+"start": 74.84,
+"end": 75.24,
+"type": "word"
+},
+{
+"text": "anos",
+"start": 75.24,
+"end": 75.44,
+"type": "word"
+},
+{
+"text": "cavando",
+"start": 75.44,
+"end": 75.9,
+"type": "word"
+},
+{
+"text": "com",
+"start": 75.9,
+"end": 76.08,
+"type": "word"
+},
+{
+"text": "uma",
+"start": 76.08,
+"end": 76.24,
+"type": "word"
+},
+{
+"text": "colher",
+"start": 76.24,
+"end": 76.52,
+"type": "word"
+},
+{
+"text": "e",
+"start": 76.52,
+"end": 76.72,
+"type": "word"
+},
+{
+"text": "uma",
+"start": 76.72,
+"end": 76.86,
+"type": "word"
+},
+{
+"text": "vassoura",
+"start": 76.86,
+"end": 77.28,
+"type": "word"
+},
+{
+"text": "de",
+"start": 77.28,
+"end": 77.38,
+"type": "word"
+},
+{
+"text": "metal,",
+"start": 77.38,
+"end": 77.74,
+"type": "word"
+},
+{
+"text": "você",
+"start": 77.84,
+"end": 77.98,
+"type": "word"
+},
+{
+"text": "atravessa",
+"start": 77.98,
+"end": 78.5,
+"type": "word"
+},
+{
+"text": "o",
+"start": 78.5,
+"end": 78.62,
+"type": "word"
+},
+{
+"text": "planeta.",
+"start": 78.62,
+"end": 78.86,
+"type": "word"
+},
+{
+"text": "Só",
+"start": 79.48,
+"end": 79.74,
+"type": "word"
+},
+{
+"text": "que,",
+"start": 79.74,
+"end": 79.94,
+"type": "word"
+},
+{
+"text": "quando",
+"start": 80.2,
+"end": 80.26,
+"type": "word"
+},
+{
+"text": "você",
+"start": 80.26,
+"end": 80.56,
+"type": "word"
+},
+{
+"text": "chega,",
+"start": 80.56,
+"end": 80.88,
+"type": "word"
+},
+{
+"text": "o",
+"start": 80.88,
+"end": 81.1,
+"type": "word"
+},
+{
+"text": "javali",
+"start": 81.1,
+"end": 81.4,
+"type": "word"
+},
+{
+"text": "já",
+"start": 81.4,
+"end": 81.56,
+"type": "word"
+},
+{
+"text": "mudou",
+"start": 81.56,
+"end": 81.84,
+"type": "word"
+},
+{
+"text": "de",
+"start": 81.84,
+"end": 81.96,
+"type": "word"
+},
+{
+"text": "lugar.",
+"start": 81.96,
+"end": 82.28,
+"type": "word"
+},
+{
+"text": "Agora",
+"start": 83.0,
+"end": 83.48,
+"type": "word"
+},
+{
+"text": "ele",
+"start": 83.48,
+"end": 83.68,
+"type": "word"
+},
+{
+"text": "mora",
+"start": 83.68,
+"end": 83.9,
+"type": "word"
+},
+{
+"text": "na",
+"start": 83.9,
+"end": 84.0,
+"type": "word"
+},
+{
+"text": "borda",
+"start": 84.0,
+"end": 84.34,
+"type": "word"
+},
+{
+"text": "do",
+"start": 84.34,
+"end": 84.42,
+"type": "word"
+},
+{
+"text": "universo",
+"start": 84.42,
+"end": 84.68,
+"type": "word"
+},
+{
+"text": "observável.",
+"start": 84.68,
+"end": 85.4,
+"type": "word"
+},
+{
+"text": "Com",
+"start": 85.8,
+"end": 86.0,
+"type": "word"
+},
+{
+"text": "preguiça",
+"start": 86.0,
+"end": 86.36,
+"type": "word"
+},
+{
+"text": "de",
+"start": 86.36,
+"end": 86.46,
+"type": "word"
+},
+{
+"text": "andar",
+"start": 86.46,
+"end": 86.6,
+"type": "word"
+},
+{
+"text": "tudo",
+"start": 86.6,
+"end": 86.86,
+"type": "word"
+},
+{
+"text": "isso,",
+"start": 86.86,
+"end": 87.12,
+"type": "word"
+},
+{
+"text": "você",
+"start": 87.28,
+"end": 87.46,
+"type": "word"
+},
+{
+"text": "constrói",
+"start": 87.46,
+"end": 87.88,
+"type": "word"
+},
+{
+"text": "um",
+"start": 87.88,
+"end": 87.94,
+"type": "word"
+},
+{
+"text": "buraco",
+"start": 87.94,
+"end": 88.24,
+"type": "word"
+},
+{
+"text": "de",
+"start": 88.24,
+"end": 88.38,
+"type": "word"
+},
+{
+"text": "minhoca.",
+"start": 88.38,
+"end": 88.78,
+"type": "word"
+},
+{
+"text": "Miojo,",
+"start": 89.7,
+"end": 90.14,
+"type": "word"
+},
+{
+"text": "salsicha",
+"start": 90.32,
+"end": 90.68,
+"type": "word"
+},
+{
+"text": "e",
+"start": 90.68,
+"end": 90.9,
+"type": "word"
+},
+{
+"text": "sardinha,",
+"start": 90.9,
+"end": 91.34,
+"type": "word"
+},
+{
+"text": "tudo",
+"start": 91.54,
+"end": 91.64,
+"type": "word"
+},
+{
+"text": "batido",
+"start": 91.64,
+"end": 92.0,
+"type": "word"
+},
+{
+"text": "no",
+"start": 92.0,
+"end": 92.12,
+"type": "word"
+},
+{
+"text": "liquidificador.",
+"start": 92.12,
+"end": 92.82,
+"type": "word"
+},
+{
+"text": "A",
+"start": 93.74,
+"end": 94.0,
+"type": "word"
+},
+{
+"text": "energia",
+"start": 94.0,
+"end": 94.24,
+"type": "word"
+},
+{
+"text": "liberada",
+"start": 94.24,
+"end": 94.72,
+"type": "word"
+},
+{
+"text": "vira",
+"start": 94.72,
+"end": 94.98,
+"type": "word"
+},
+{
+"text": "um",
+"start": 94.98,
+"end": 95.02,
+"type": "word"
+},
+{
+"text": "buraco",
+"start": 95.02,
+"end": 95.3,
+"type": "word"
+},
+{
+"text": "de",
+"start": 95.3,
+"end": 95.46,
+"type": "word"
+},
+{
+"text": "minhoca.",
+"start": 95.46,
+"end": 95.88,
+"type": "word"
+},
+{
+"text": "Lá,",
+"start": 96.44,
+"end": 96.64,
+"type": "word"
+},
+{
+"text": "o",
+"start": 96.88,
+"end": 96.92,
+"type": "word"
+},
+{
+"text": "javali",
+"start": 96.92,
+"end": 97.26,
+"type": "word"
+},
+{
+"text": "exige",
+"start": 97.26,
+"end": 97.5,
+"type": "word"
+},
+{
+"text": "só",
+"start": 97.5,
+"end": 97.68,
+"type": "word"
+},
+{
+"text": "uma",
+"start": 97.68,
+"end": 97.82,
+"type": "word"
+},
+{
+"text": "coisa,",
+"start": 97.82,
+"end": 98.16,
+"type": "word"
+},
+{
+"text": "a",
+"start": 98.4,
+"end": 98.46,
+"type": "word"
+},
+{
+"text": "sua",
+"start": 98.46,
+"end": 98.66,
+"type": "word"
+},
+{
+"text": "alma.",
+"start": 98.66,
+"end": 98.9,
+"type": "word"
+},
+{
+"text": "Para",
+"start": 99.4,
+"end": 99.54,
+"type": "word"
+},
+{
+"text": "não",
+"start": 99.54,
+"end": 99.68,
+"type": "word"
+},
+{
+"text": "entregar",
+"start": 99.68,
+"end": 100.08,
+"type": "word"
+},
+{
+"text": "a",
+"start": 100.08,
+"end": 100.2,
+"type": "word"
+},
+{
+"text": "sua,",
+"start": 100.2,
+"end": 100.36,
+"type": "word"
+},
+{
+"text": "você",
+"start": 100.62,
+"end": 100.78,
+"type": "word"
+},
+{
+"text": "se",
+"start": 100.78,
+"end": 100.94,
+"type": "word"
+},
+{
+"text": "lembra",
+"start": 100.94,
+"end": 101.18,
+"type": "word"
+},
+{
+"text": "da",
+"start": 101.18,
+"end": 101.32,
+"type": "word"
+},
+{
+"text": "tartaruga",
+"start": 101.32,
+"end": 101.76,
+"type": "word"
+},
+{
+"text": "ansia,",
+"start": 101.76,
+"end": 102.14,
+"type": "word"
+},
+{
+"text": "pega",
+"start": 102.38,
+"end": 102.5,
+"type": "word"
+},
+{
+"text": "a",
+"start": 102.5,
+"end": 102.68,
+"type": "word"
+},
+{
+"text": "alma",
+"start": 102.68,
+"end": 102.82,
+"type": "word"
+},
+{
+"text": "dela",
+"start": 102.82,
+"end": 103.1,
+"type": "word"
+},
+{
+"text": "e",
+"start": 103.1,
+"end": 103.38,
+"type": "word"
+},
+{
+"text": "entrega",
+"start": 103.38,
+"end": 103.72,
+"type": "word"
+},
+{
+"text": "para",
+"start": 103.72,
+"end": 103.88,
+"type": "word"
+},
+{
+"text": "o",
+"start": 103.88,
+"end": 103.92,
+"type": "word"
+},
+{
+"text": "javali.",
+"start": 103.92,
+"end": 104.34,
+"type": "word"
+},
+{
+"text": "E",
+"start": 105.06,
+"end": 105.4,
+"type": "word"
+},
+{
+"text": "ele",
+"start": 105.4,
+"end": 105.5,
+"type": "word"
+},
+{
+"text": "come.",
+"start": 105.5,
+"end": 105.74,
+"type": "word"
+},
+{
+"text": "Só",
+"start": 106.26,
+"end": 106.48,
+"type": "word"
+},
+{
+"text": "que,",
+"start": 106.48,
+"end": 106.66,
+"type": "word"
+},
+{
+"text": "depois",
+"start": 106.96,
+"end": 107.08,
+"type": "word"
+},
+{
+"text": "de",
+"start": 107.08,
+"end": 107.26,
+"type": "word"
+},
+{
+"text": "consumir",
+"start": 107.26,
+"end": 107.74,
+"type": "word"
+},
+{
+"text": "a",
+"start": 107.74,
+"end": 107.84,
+"type": "word"
+},
+{
+"text": "alma",
+"start": 107.84,
+"end": 107.96,
+"type": "word"
+},
+{
+"text": "da",
+"start": 107.96,
+"end": 108.1,
+"type": "word"
+},
+{
+"text": "tartaruga,",
+"start": 108.1,
+"end": 108.64,
+"type": "word"
+},
+{
+"text": "ele",
+"start": 108.88,
+"end": 108.94,
+"type": "word"
+},
+{
+"text": "se",
+"start": 108.94,
+"end": 109.08,
+"type": "word"
+},
+{
+"text": "transforma",
+"start": 109.08,
+"end": 109.56,
+"type": "word"
+},
+{
+"text": "num",
+"start": 109.56,
+"end": 109.66,
+"type": "word"
+},
+{
+"text": "lobo",
+"start": 109.66,
+"end": 109.92,
+"type": "word"
+},
+{
+"text": "selvagem",
+"start": 109.92,
+"end": 110.46,
+"type": "word"
+},
+{
+"text": "que",
+"start": 110.46,
+"end": 110.76,
+"type": "word"
+},
+{
+"text": "ameaça",
+"start": 110.76,
+"end": 111.1,
+"type": "word"
+},
+{
+"text": "destruir",
+"start": 111.1,
+"end": 111.54,
+"type": "word"
+},
+{
+"text": "todo",
+"start": 111.54,
+"end": 111.74,
+"type": "word"
+},
+{
+"text": "o",
+"start": 111.74,
+"end": 111.9,
+"type": "word"
+},
+{
+"text": "tecido",
+"start": 111.9,
+"end": 112.12,
+"type": "word"
+},
+{
+"text": "da",
+"start": 112.12,
+"end": 112.28,
+"type": "word"
+},
+{
+"text": "realidade.",
+"start": 112.28,
+"end": 112.68,
+"type": "word"
+},
+{
+"text": "Para",
+"start": 113.36,
+"end": 113.54,
+"type": "word"
+},
+{
+"text": "proteger",
+"start": 113.54,
+"end": 113.86,
+"type": "word"
+},
+{
+"text": "os",
+"start": 113.86,
+"end": 114.02,
+"type": "word"
+},
+{
+"text": "seus",
+"start": 114.02,
+"end": 114.1,
+"type": "word"
+},
+{
+"text": "gatos,",
+"start": 114.1,
+"end": 114.48,
+"type": "word"
+},
+{
+"text": "você",
+"start": 114.74,
+"end": 114.94,
+"type": "word"
+},
+{
+"text": "usa",
+"start": 114.94,
+"end": 115.1,
+"type": "word"
+},
+{
+"text": "o",
+"start": 115.1,
+"end": 115.18,
+"type": "word"
+},
+{
+"text": "golpe",
+"start": 115.18,
+"end": 115.4,
+"type": "word"
+},
+{
+"text": "da",
+"start": 115.4,
+"end": 115.58,
+"type": "word"
+},
+{
+"text": "vitamina",
+"start": 115.58,
+"end": 116.06,
+"type": "word"
+},
+{
+"text": "B12",
+"start": 116.06,
+"end": 116.5,
+"type": "word"
+},
+{
+"text": "e",
+"start": 116.5,
+"end": 116.88,
+"type": "word"
+},
+{
+"text": "acaba",
+"start": 116.88,
+"end": 117.16,
+"type": "word"
+},
+{
+"text": "com",
+"start": 117.16,
+"end": 117.36,
+"type": "word"
+},
+{
+"text": "a",
+"start": 117.36,
+"end": 117.48,
+"type": "word"
+},
+{
+"text": "ameaça",
+"start": 117.48,
+"end": 117.78,
+"type": "word"
+},
+{
+"text": "de",
+"start": 117.78,
+"end": 117.9,
+"type": "word"
+},
+{
+"text": "uma",
+"start": 117.9,
+"end": 118.0,
+"type": "word"
+},
+{
+"text": "vez",
+"start": 118.0,
+"end": 118.22,
+"type": "word"
+},
+{
+"text": "por",
+"start": 118.22,
+"end": 118.38,
+"type": "word"
+},
+{
+"text": "todas.",
+"start": 118.38,
+"end": 118.7,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 119.42,
+"end": 119.66,
+"type": "word"
+},
+{
+"text": "então",
+"start": 119.66,
+"end": 119.9,
+"type": "word"
+},
+{
+"text": "tem",
+"start": 119.9,
+"end": 120.1,
+"type": "word"
+},
+{
+"text": "toda",
+"start": 120.1,
+"end": 120.28,
+"type": "word"
+},
+{
+"text": "a",
+"start": 120.28,
+"end": 120.44,
+"type": "word"
+},
+{
+"text": "sabedoria",
+"start": 120.44,
+"end": 120.78,
+"type": "word"
+},
+{
+"text": "do",
+"start": 120.78,
+"end": 120.94,
+"type": "word"
+},
+{
+"text": "universo.",
+"start": 120.94,
+"end": 121.34,
+"type": "word"
+},
+{
+"text": "Agora",
+"start": 122.2,
+"end": 122.6,
+"type": "word"
+},
+{
+"text": "você",
+"start": 122.6,
+"end": 122.86,
+"type": "word"
+},
+{
+"text": "sabe",
+"start": 122.86,
+"end": 123.14,
+"type": "word"
+},
+{
+"text": "tudo",
+"start": 123.14,
+"end": 123.34,
+"type": "word"
+},
+{
+"text": "menos",
+"start": 123.34,
+"end": 123.6,
+"type": "word"
+},
+{
+"text": "onde",
+"start": 123.6,
+"end": 123.88,
+"type": "word"
+},
+{
+"text": "estão",
+"start": 123.88,
+"end": 124.16,
+"type": "word"
+},
+{
+"text": "os",
+"start": 124.16,
+"end": 124.28,
+"type": "word"
+},
+{
+"text": "seus",
+"start": 124.28,
+"end": 124.36,
+"type": "word"
+},
+{
+"text": "cinco",
+"start": 124.36,
+"end": 124.68,
+"type": "word"
+},
+{
+"text": "gatos.",
+"start": 124.68,
+"end": 125.12,
+"type": "word"
+},
+{
+"text": "E",
+"start": 125.68,
+"end": 125.9,
+"type": "word"
+},
+{
+"text": "passa",
+"start": 125.9,
+"end": 126.12,
+"type": "word"
+},
+{
+"text": "o",
+"start": 126.12,
+"end": 126.26,
+"type": "word"
+},
+{
+"text": "resto",
+"start": 126.26,
+"end": 126.44,
+"type": "word"
+},
+{
+"text": "da",
+"start": 126.44,
+"end": 126.64,
+"type": "word"
+},
+{
+"text": "vida",
+"start": 126.64,
+"end": 126.78,
+"type": "word"
+},
+{
+"text": "procurando",
+"start": 126.78,
+"end": 127.28,
+"type": "word"
+},
+{
+"text": "por",
+"start": 127.28,
+"end": 127.5,
+"type": "word"
+},
+{
+"text": "eles.",
+"start": 127.5,
+"end": 127.74,
+"type": "word"
+},
+{
+"text": "Mas",
+"start": 128.72,
+"end": 128.98,
+"type": "word"
+},
+{
+"text": "não",
+"start": 128.98,
+"end": 129.12,
+"type": "word"
+},
+{
+"text": "cache.",
+"start": 129.12,
+"end": 129.42,
+"type": "word"
+},
+{
+"text": "Quando",
+"start": 129.96,
+"end": 130.16,
+"type": "word"
+},
+{
+"text": "volta,",
+"start": 130.16,
+"end": 130.5,
+"type": "word"
+},
+{
+"text": "o",
+"start": 130.72,
+"end": 130.76,
+"type": "word"
+},
+{
+"text": "mercado",
+"start": 130.76,
+"end": 131.0,
+"type": "word"
+},
+{
+"text": "está",
+"start": 131.0,
+"end": 131.22,
+"type": "word"
+},
+{
+"text": "fechado.",
+"start": 131.22,
+"end": 131.76,
+"type": "word"
+},
+{
+"text": "E,",
+"start": 132.6,
+"end": 132.84,
+"type": "word"
+},
+{
+"text": "ao",
+"start": 132.94,
+"end": 133.02,
+"type": "word"
+},
+{
+"text": "chegar",
+"start": 133.02,
+"end": 133.24,
+"type": "word"
+},
+{
+"text": "em",
+"start": 133.24,
+"end": 133.42,
+"type": "word"
+},
+{
+"text": "casa,",
+"start": 133.42,
+"end": 133.7,
+"type": "word"
+},
+{
+"text": "você",
+"start": 133.96,
+"end": 134.08,
+"type": "word"
+},
+{
+"text": "vê",
+"start": 134.08,
+"end": 134.22,
+"type": "word"
+},
+{
+"text": "os",
+"start": 134.22,
+"end": 134.38,
+"type": "word"
+},
+{
+"text": "gatos",
+"start": 134.38,
+"end": 134.66,
+"type": "word"
+},
+{
+"text": "tomando",
+"start": 134.66,
+"end": 135.1,
+"type": "word"
+},
+{
+"text": "café.",
+"start": 135.1,
+"end": 135.46,
+"type": "word"
+},
+{
+"text": "Você",
+"start": 136.02,
+"end": 136.24,
+"type": "word"
+},
+{
+"text": "acha",
+"start": 136.24,
+"end": 136.44,
+"type": "word"
+},
+{
+"text": "que",
+"start": 136.44,
+"end": 136.58,
+"type": "word"
+},
+{
+"text": "ficou",
+"start": 136.58,
+"end": 136.86,
+"type": "word"
+},
+{
+"text": "doido?",
+"start": 136.86,
+"end": 137.22,
+"type": "word"
+},
+{
+"text": "E,",
+"start": 137.92,
+"end": 138.32,
+"type": "word"
+},
+{
+"text": "de",
+"start": 138.42,
+"end": 138.46,
+"type": "word"
+},
+{
+"text": "repente,",
+"start": 138.46,
+"end": 138.74,
+"type": "word"
+},
+{
+"text": "a",
+"start": 138.92,
+"end": 138.94,
+"type": "word"
+},
+{
+"text": "pada.",
+"start": 138.94,
+"end": 139.16,
+"type": "word"
+}
+]
+}

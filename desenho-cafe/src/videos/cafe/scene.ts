@@ -13,9 +13,24 @@ import {
   equationTex, galaxyTex, timerTex, markTex, earthTex, lonLat, coffeeJar, coffeeMaker, cup, coffeePot, spoon, broom, lantern, movingBox, b12,
   blender, miojo, sausage, sardine, pine, tree, bush, clock, boom, setBoom, Boom,
 } from "./props";
+import { WARP_OLD, WARP_NEW, TOTAL_NEW_S } from "./warp";
 
 export const FPS = 30;
-export const TOTAL = 3255; // 108,5 s (a voz termina em 106,25 s)
+const TOTAL_OLD = 3255; // coreografia escrita para a narração antiga (108,5 s)
+// a narração nova é mais lenta: todo o código abaixo continua no tempo antigo e o quadro novo é convertido (warp.ts)
+export const TOTAL = Math.ceil(TOTAL_NEW_S * FPS);
+const tab = (x: number, xs: number[], ys: number[]) => {
+  const n = xs.length;
+  if (x <= xs[0]) return ys[0] + (x - xs[0]);
+  if (x >= xs[n - 1]) return ys[n - 1] + (x - xs[n - 1]);
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= x) lo = m; else hi = m; }
+  return ys[lo] + ((x - xs[lo]) / (xs[hi] - xs[lo])) * (ys[hi] - ys[lo]);
+};
+/** quadro do vídeo novo -> quadro (fracionário) no tempo da coreografia antiga */
+export const toOldF = (fNew: number) => tab(fNew / 30, WARP_NEW, WARP_OLD) * 30;
+/** quadro antigo -> quadro novo (inteiro) */
+const newF = (fOld: number) => Math.round(tab(fOld / 30, WARP_OLD, WARP_NEW) * 30);
 
 // palavras (s) — voz/words.json
 export const T = {
@@ -48,7 +63,7 @@ const B = BS.map(fr);
 const LIGHTS: Light[] = ["day", "day", "day", "day", "day", "day", "day", "day", "golden", "golden", "tunnel", "plasma", "plasma", "plasma",
   "tunnel", "tunnel", "golden", "golden", "space", "golden", "day", "space", "golden", "space", "golden", "golden", "edge", "edge", "edge",
   "edge", "edge", "edge", "golden", "night", "night", "night", "night"];
-export const SHOTS: Shot[] = LIGHTS.map((light, i) => ({ id: i + 1, a: B[i], b: i + 1 < B.length ? B[i + 1] : TOTAL + 999, light }));
+export const SHOTS: Shot[] = LIGHTS.map((light, i) => ({ id: i + 1, a: B[i], b: i + 1 < B.length ? B[i + 1] : TOTAL_OLD + 999, light }));
 // 1 acorda confuso | 2 acabou o pó | 3 vai pra porta, gatos agitados | 4 abre a porta (rua) | 5 os gatos fogem | 6 a missão
 // 7 procura na floresta, acha a tartaruga | 8 o rato de 15d 04h 57m 23s | 9 dá o rato, a prece, "por que existimos?"
 // 10 não sabe: volta no tempo | 11 túnel pra trás | 12 Big Bang | 13 quarks e glúons | 14 descobre | 15 túnel pra frente
@@ -57,11 +72,13 @@ export const SHOTS: Shot[] = LIGHTS.map((light, i) => ({ id: i + 1, a: B[i], b: 
 // 25 liquidificador | 26 buraco de minhoca | 27 o javali exige a alma | 28 a alma da tartaruga | 29 vira lobo, a realidade racha
 // 30 vitamina B12 | 31 o golpe | 32 sabe tudo, menos dos gatos | 33 procura a vida toda | 34 mercado fechado | 35 chega em casa
 // 36 os gatos tomando café | 37 acha que ficou doido e apaga
-export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
-export const FLASHES = [B[5], B[10], B[11], B[14], B[16], B[21], B[23], B[26], fr(T.transforma), fr(T.acaba)];
+const shotOld = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
+export const shotAt = (fNew: number) => shotOld(toOldF(fNew));
+export const FLASHES = [B[5], B[10], B[11], B[14], B[16], B[21], B[23], B[26], fr(T.transforma), fr(T.acaba)].map(newF);
 /** rachaduras na realidade (0..1) */
-export const crackAt = (f: number) => { const t = f / FPS; return clamp01((t - T.destruir) / 1.3) * (1 - clamp01((t - (T.acaba + 0.05)) / 0.45)); };
-export const END_FADE: [number, number] = [fr(T.apaga + 0.18), fr(T.apaga + 0.7)];
+const crackOld = (f: number) => { const t = f / FPS; return clamp01((t - T.destruir) / 1.3) * (1 - clamp01((t - (T.acaba + 0.05)) / 0.45)); };
+export const crackAt = (fNew: number) => crackOld(toOldF(fNew));
+export const END_FADE: [number, number] = [newF(fr(T.apaga + 0.18)), newF(fr(T.apaga + 0.7))];
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const sm = (x: number) => { const u = clamp01(x); return u * u * u * (u * (6 * u - 15) + 10); };
@@ -217,8 +234,13 @@ export class CafeWorld {
     const facade = toon("#f2c48a"), dark = toon("#3a2a2a");
     R.add(mesh(box(2.5, 3.0, 0.2), facade, V(ST - 1.75, 1.5, -0.1), { cast: true }), mesh(box(2.5, 3.0, 0.2), facade, V(ST + 1.75, 1.5, -0.1), { cast: true }));
     R.add(mesh(box(1.0, 0.9, 0.2), facade, V(ST, 2.55, -0.1), { cast: true }));
-    R.add(mesh(box(6, 3.0, 5), facade, V(ST, 1.5, -2.7), { cast: true }));
-    R.add(mesh(box(1.0, 2.1, 1.2), dark, V(ST, 1.05, -0.8)));
+    // corredor de verdade atrás da porta (1,4 m de fundo, claro), pro boneco não ficar enterrado na parede
+    R.add(mesh(box(6, 3.0, 3.6), facade, V(ST, 1.5, -3.4), { cast: true }));
+    for (const sx of [-1, 1]) R.add(mesh(box(2.5, 3.0, 1.4), facade, V(ST + sx * 1.75, 1.5, -0.9), { cast: true }));
+    R.add(mesh(box(1.0, 0.9, 1.4), facade, V(ST, 2.55, -0.9)));
+    R.add(mesh(new THREE.PlaneGeometry(1.0, 2.1), new THREE.MeshBasicMaterial({ color: "#cfae7e" }), V(ST, 1.05, -1.59)));
+    R.add(mesh(new THREE.PlaneGeometry(1.0, 1.4).rotateX(-Math.PI / 2), toon("#c99a62"), V(ST, 0.02, -0.9)));
+    const hall = new THREE.PointLight("#ffe6b8", 1.6, 4.5, 1.6); hall.position.set(ST, 1.9, -0.5); R.add(hall);
     const roof = mesh(new THREE.CylinderGeometry(2.0, 2.0, 6.6, 3), toon("#b4553a"), V(ST, 3.6, -2.5), { cast: true }); roof.rotation.z = Math.PI / 2; roof.rotation.x = Math.PI / 6; roof.scale.set(1, 1, 1.6); R.add(roof);
     for (const s of [-1, 1]) { const w = windowAt(V(ST + s * 1.8, 1.7, 0.02), 0.9, 0.8); R.add(w.g); this.windows.push(w.mat); }
     R.add(mesh(box(1.2, 0.08, 0.3), toon("#f7f3ea"), V(ST, 2.16, 0.05)));
@@ -367,9 +389,10 @@ export class CafeWorld {
     for (const o of Object.values(this.tools)) R.add(o);
   }
 
-  update(f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
-    const t = f / FPS, s = shotAt(f), id = s.id;
-    const c = camAt(f);
+  update(fNew: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    const f = toOldF(fNew); // daqui pra baixo: tempo da coreografia
+    const t = f / FPS, s = shotOld(f), id = s.id;
+    const c = camAtOld(f);
     cam.position.copy(c.pos); cam.up.set(0, 1, 0); cam.lookAt(c.look); cam.rotateZ(c.roll);
     cam.fov = c.fov; cam.near = id === 19 || id === 22 || id === 24 ? 0.5 : 0.06; cam.far = id === 24 ? 60000 : 20000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     cam.layers.enable(NOINK);
@@ -414,7 +437,7 @@ export class CafeWorld {
     portalMat.uniforms.time.value = t; cmbMat.uniforms.time.value = t;
 
     // ---------------- helpers
-    const blink = (i: number) => { const k = (Math.round(f) + i * 37) % 71; return k === 0 || k === 3 ? 0.5 : k === 1 || k === 2 ? 1 : 0; };
+    const blink = (i: number) => { const k = (Math.round(fNew) + i * 37) % 71; return k === 0 || k === 3 ? 0.5 : k === 1 || k === 2 ? 1 : 0; };
     const back = (x: number) => { const u = clamp01(x), c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; };
     const gest = (t0: number, d = 0.32) => (t < t0 - 0.14 ? 0 : t < t0 ? -0.22 * sm((t - (t0 - 0.14)) / 0.14) : back((t - t0) / d));
     const flap = (a: number, b: number) => (t > a && t < b ? 0.5 + 0.5 * Math.sin(t * 26) : 0);
@@ -572,10 +595,12 @@ export class CafeWorld {
     } else if (id === 4) {
       // lá fora: a porta abre, os gatos espiam entre as pernas, ficam agitados e disparam
       const open = sm((t - (T.porta - 0.25)) / 0.4);
-      this.stDoor.rotation.y = open * 1.7;
-      ME.root.visible = true; ME.root.position.set(ST, 0, -0.35);
+      this.stDoor.rotation.y = open * 1.45;
+      // puxa a porta de fora do arco da folha, depois dá um passo à frente pro limiar
+      const step = sm((t - (T.porta + 0.2)) / 0.8);
+      ME.root.visible = true; ME.root.position.set(lerp(ST + 0.36, ST + 0.05, step), 0, lerp(-0.62, -0.4, step));
       const shock = t > 9.45;
-      meF({ face: shock ? "shock" : t > T.gatos ? "worried" : "neutral", fwdR: t < T.porta + 0.2 ? 1.0 : 0.3, elbowR: 0.4, armR: 0.2, armL: shock ? 0.9 : 0.2, lean: shock ? 0.1 : 0, nod: t > T.gatos && !shock ? 0.4 : 0 });
+      meF({ walk: step > 0 && step < 1 ? t * 1.6 : undefined, stride: 0.5, face: shock ? "shock" : t > T.gatos ? "worried" : "neutral", fwdR: t < T.porta + 0.2 ? 1.0 : 0.3, elbowR: 0.4, armR: 0.2, armL: shock ? 0.9 : 0.2, lean: shock ? 0.1 : 0, nod: t > T.gatos && !shock ? 0.4 : 0 });
       for (let i = 0; i < 5; i++) {
         const ct = CT[i]; ct.root.visible = true;
         const go = clamp01((t - (9.6 + i * 0.04)) / 0.6);
@@ -941,7 +966,7 @@ export class CafeWorld {
         const scared = t > tr;
         oldF({ face: scared ? "shock" : "worried", fwdL: scared ? 1.4 : 0.4, fwdR: scared ? 1.4 : 0.4, elbowL: scared ? 1.2 : 0.3, elbowR: scared ? 1.2 : 0.3, armL: 0.6, armR: 0.6, lean: scared ? 0.18 : 0 });
         fx = t < tr ? BP.clone().add(V(0, 0.8, 0)) : WP.clone().add(V(0, 3.5, 0)); cinf = t < tr ? 9 : 4;
-        this.dbl = crackAt(f) * 0.004 * (Math.sin(t * 30) > 0 ? 1 : -1);
+        this.dbl = crackOld(f) * 0.004 * (Math.sin(t * 30) > 0 ? 1 : -1);
       } else if (id === 30) {
         // pra proteger os gatos: a vitamina B12; bebe e fica com a aura vermelha
         this.wolf.root.visible = true; this.wolf.root.position.copy(WP); this.wolf.root.scale.setScalar(4.2); this.wolf.root.rotation.y = Math.atan2(OP.x - WP.x, OP.z - WP.z);
@@ -958,7 +983,7 @@ export class CafeWorld {
         glowAt(this.redAura, OP.clone().add(V(0, 0.95, 0)), au * (2.4 + Math.sin(t * 16) * 0.15), 0.85 * au);
         sparkAt(headW(OLD), T.b12, 0.6);
         fx = headW(OLD); cinf = 12;
-        this.dbl = crackAt(f) * 0.003 * (Math.sin(t * 30) > 0 ? 1 : -1);
+        this.dbl = crackOld(f) * 0.003 * (Math.sin(t * 30) > 0 ? 1 : -1);
       } else if (id === 31) {
         // o golpe da vitamina B12: soco, raio vermelho, o lobo explode, a realidade se conserta
         const hit = T.acaba;
@@ -977,7 +1002,7 @@ export class CafeWorld {
         this.wolfBoom.g.position.copy(WP).add(V(0, 2.2, 0)); setBoom(this.wolfBoom, t - hit, 1.6, true);
         sparkAt(WP.clone().add(V(0, 2.2, 0.5)), hit + 0.1, 2.0, 10);
         fx = t < hit ? headW(OLD) : WP.clone().add(V(0, 2, 0)); cinf = 4;
-        this.dbl = crackAt(f) * 0.003 * (Math.sin(t * 30) > 0 ? 1 : -1);
+        this.dbl = crackOld(f) * 0.003 * (Math.sin(t * 30) > 0 ? 1 : -1);
       } else {
         // toda a sabedoria do universo… menos onde estão os gatos
         const up = sm((t - BS[31]) / 0.6);
@@ -998,7 +1023,7 @@ export class CafeWorld {
       }
       if (id >= 29 && id <= 31) {
         // rachaduras: o céu pisca junto
-        const k = crackAt(f);
+        const k = crackOld(f);
         cmbMat.uniforms.vis.value = 1 - 0.4 * k * (Math.sin(t * 37) > 0.3 ? 1 : 0);
       }
     } else if (id === 33) {
@@ -1075,7 +1100,7 @@ export class CafeWorld {
 // ------------------------------------------------------------------ câmera
 type Key = { t: number; pos: [number, number, number]; look: [number, number, number]; fov: number; roll?: number };
 type Cam = { pos: THREE.Vector3; look: THREE.Vector3; fov: number; roll: number };
-const sb = (i: number) => BS[i] ?? TOTAL / FPS;
+const sb = (i: number) => BS[i] ?? TOTAL_OLD / FPS;
 const Y7 = [YOU7.x, YOU7.y, YOU7.z];
 const KEYS: Record<number, Key[]> = {
   1: [{ t: 0, pos: [BED.x + 1.4, 1.7, BED.z + 3.5], look: [BED.x, 1.05, BED.z + 0.3], fov: 40 }, { t: sb(1), pos: [BED.x + 1.15, 1.62, BED.z + 3.0], look: [BED.x, 1.12, BED.z + 0.3], fov: 39 }],
@@ -1119,8 +1144,8 @@ const KEYS: Record<number, Key[]> = {
 const CUTS = new Set([84.06]);
 const KICKS = [T.po, T.porta, T.saem, T.missao, T.tartaruga, T.carcaca, T.porque, T.universo, T.quarks, T.existencia, T.morre, T.javali, T.duzentos, T.planeta2,
   T.mudou, T.batido, T.energia, T.vira, T.alma, T.come, T.transforma, T.lobo, T.destruir, T.b12, T.acaba, T.acaba + 0.4, T.menos, T.fechado, T.cafe2, T.doido, T.apaga];
-export const camAt = (f: number): Cam => {
-  const t = f / FPS, s = shotAt(f), ks = KEYS[s.id];
+const camAtOld = (f: number): Cam => {
+  const t = f / FPS, s = shotOld(f), ks = KEYS[s.id];
   if (s.id === 24) {
     // zoom exponencial pra trás
     const u = clamp01((t - BS[23]) / (BS[24] - BS[23]));
@@ -1139,3 +1164,5 @@ export const camAt = (f: number): Cam => {
   const pos = Lp(a.pos, b.pos); pos.x += kick; pos.y += kick * 0.5;
   return { pos, look: Lp(a.look, b.look), fov: lerp(a.fov, b.fov, w), roll: lerp(a.roll ?? 0, b.roll ?? 0, w) };
 };
+
+export const camAt = (fNew: number): Cam => camAtOld(toOldF(fNew));
