@@ -2544,8 +2544,8 @@ function humPose(look,st,t){
     const u=st.u,run=st.run,mv=st.mv,up=(1-Math.cos(u*Math.PI))/2,pl=u*Math.PI,pr=pl+Math.PI;
     const amp=run?3:2,fw=run?2:1,sl=Math.max(0,Math.sin(pl)),sr=Math.max(0,Math.sin(pr));
     o.by=-Math.round(up*(run?4:2)*mv);o.hx=Math.round((run?2:1)*mv);o.tx=Math.round(run?mv:0);o.hy=up>.5?0:1;
-    o.lDy=-Math.round(sl*amp*mv);o.lDx=Math.round(sl*fw*mv);
-    o.rDy=-Math.round(sr*amp*mv);o.rDx=Math.round(sr*fw*mv);
+    o.lDy=-Math.round(sl*amp*mv);o.lDx=0; // a perna só sobe e desce, sempre debaixo do corpo
+    o.rDy=-Math.round(sr*amp*mv);o.rDx=0;
     return H(run?'run':'walk')}
   const b=Math.sin(t*2.2+st.ph);o.ty=b>0?1:0;o.hy=b>.55?1:0; // respiração
   return H('idle');
