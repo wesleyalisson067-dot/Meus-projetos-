@@ -2553,13 +2553,11 @@ function humPose(look,st,t){
   if(K==='build'){const tap=Math.floor(t*7+st.ph)%2;o.ty=tap;o.hy=tap;o.ldy=-tap;o.rdy=-tap;return H('build')}
   if(K==='pickup'){const k=Math.sin(p*Math.PI);o.ty=Math.round(2*k);o.hy=Math.round(2*k);return H('gather')}
   if(K==='move'){
-    const u=st.u,f=((Math.floor(u)%4)+4)%4,up=(1-Math.cos(u*Math.PI))/2,mv=st.mv;
+    const u=st.u,f=((Math.floor(u)%2)+2)%2,up=(1-Math.cos(u*Math.PI))/2,mv=st.mv;
     if(st.run){const A=H('run');o.by=-Math.round(up*4*mv);o.hx=Math.round(2*mv);o.tx=Math.round(mv);o.hy=up>.5?0:1;
-      if(f===0){o.ldy=1;o.rdy=-1}else if(f===2){o.ldy=-1;o.rdy=1}
-      return f===0?A:f===2?legsMirror(A,true):H('jump')}
+      return f===0?A:legsMirror(A,true)}
     const A=H('walk');o.by=-Math.round(up*2*mv);o.hx=Math.round(mv);o.hy=up>.5?0:1;
-    if(f===0){o.ldy=1;o.rdy=-1}else if(f===2){o.ldy=-1;o.rdy=1}
-    return f===0?A:f===2?legsMirror(A,false):walkPass(A,H('idle'))}
+    return f===0?A:legsMirror(A,false)}
   const b=Math.sin(t*2.2+st.ph);o.ty=b>0?1:0;o.hy=b>.55?1:0; // respiração
   return H('idle');
 }
