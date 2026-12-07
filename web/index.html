@@ -489,12 +489,12 @@ function strike(c,dist){
   if(c.pend){const p=c.pend;c.pend=null;const l=Math.hypot(P.x-c.x,P.y-c.y)||1;c.cdx=(P.x-c.x)/l;c.cdy=(P.y-c.y)/l;c.cs=d.spd*p.m;c.dsh=p.d;c.dhit=false;c.fx=Math.sign(c.cdx)||c.fx;c.atk=d.cd;return}
   if(d.fireSlam){fxAdd({k:'mslam',x:c.x,y:c.y,r:d.sty==='slam'?46:30,dmg:d.dmg*stWeak(c),t:1.1,T:1.1,hit:false});c.rec=1.2;c.atk=d.cd;return}
   if(d.sty==='slam'){const rr=reach*1.15+4;ring(c.x,c.y,4,rr+8,.4,'255,200,140');sparks(c.x,c.y,14,['#a1887f','#d7ccc8','#6d4c41'],70,.5,60,2);R.shake=Math.max(R.shake,.18);beep(80,.2,'square',.05);if(dist<=rr)hurtPlayer(d.dmg*wk,c.x,c.y);c.rec=d.rec||1.1}
-  else{if(dist<=reach*1.35){hurtPlayer(d.dmg*wk,c.x,c.y);c.lunge=.15;if(d.boss)R.shake=Math.max(R.shake,.25)}c.rec=d.rec||.4}
+  else{if(dist<=reach*1.35){hurtPlayer(d.dmg*wk,c.x,c.y);if(d.venom)R.pl.poisonT=Math.max(R.pl.poisonT||0,3);c.lunge=.15;if(d.boss)R.shake=Math.max(R.shake,.25)}c.rec=d.rec||.4}
   c.atk=d.cd;if(d.sty==='flank'||d.sty==='swoop'||d.sty==='strike')c.ret=1.0;
 }
 function updateCreature(c,dt){
   const d=c.d,P=S.p;
-  c.atk=Math.max(0,c.atk-dt);c.flash=Math.max(0,c.flash-dt);c.shootT-=dt;if(c.rec>0)c.rec-=dt;if(c.ret>0)c.ret-=dt;if(c.lunge)c.lunge=Math.max(0,c.lunge-dt);
+  c.atk=Math.max(0,c.atk-dt);c.flash=Math.max(0,c.flash-dt);c.shootT-=dt;c.spT=Math.max(0,(c.spT||0)-dt);if(c.hast>0)c.hast-=dt;if(c.rec>0)c.rec-=dt;if(c.ret>0)c.ret-=dt;if(c.lunge)c.lunge=Math.max(0,c.lunge-dt);
   if(c.night&&S.t<DAY){c.hp-=8*dt;if(Math.random()<.3)R.parts.push({x:c.x+(Math.random()*8-4),y:c.y-8,vx:0,vy:-20,t:.5,col:'#9e9e9e'});if(c.hp<=0){R.creatures.splice(R.creatures.indexOf(c),1);return}}
   const st=structAt(Math.floor(c.x/TILE),Math.floor(c.y/TILE));
   if(st&&BUILD[st.type].trap&&!d.fly&&!HARMLESS(c)){c.hp-=10*dt;c.flash=.05;if(c.hp<=0){killCreature(c);return}}
@@ -502,6 +502,7 @@ function updateCreature(c,dt){
   const dist=R.pl.dead||mode!=='play'?Infinity:Math.hypot(P.x-c.x,P.y-c.y);
   if(c.st&&c.st.fear>0&&!d.boss&&c.state!=='flee'&&c.state!=='hurt'){c.state='flee';c.t=.5;c.aw=0;c.dsh=0;c.pend=null}
   if(d.shoot&&(c.state==='chase'||c.state==='attack')&&c.rec<=0&&dist<d.shoot.range&&c.shootT<=0){c.shootT=d.shoot.cd;shootAt(c,P)}
+  if(d.spec&&(c.state==='chase'||c.state==='attack')&&c.rec<=0&&(c.spT||0)<=0&&dist<(d.spec.range||120)&&!R.pl.dead){c.spT=d.spec.cd;SPEC[d.spec.kind](c,P,d.spec)}
   if(d.summon&&c.aggro&&dist<160){c.sumT-=dt;if(c.sumT<=0&&R.creatures.filter(x=>x.kind==='skeleton').length<4){c.sumT=8;for(let i=0;i<2;i++)spawnCreature('skeleton',c.x+(i?20:-20),c.y+10,c.ck);burst(c.x,c.y-10,'#b388ff',20)}}
   // investida em andamento (javali, pantera)
   if(c.dsh>0){c.dsh-=dt;creatureMove(c,c.cdx*c.cs*dt,c.cdy*c.cs*dt);
@@ -528,7 +529,7 @@ function updateCreature(c,dt){
       if(keep&&dist<keep*.65){const l=dist||1;stepTo(c,c.x+(c.x-P.x)/l*10,c.y+(c.y-P.y)/l*10,d.spd*.95,dt);c.fx=Math.sign(P.x-c.x)||c.fx;break}
       if(sty==='flank'&&dist>44){if(!c.sideT||c.sideT<S.clock){c.side=Math.random()<.5?-1:1;c.sideT=S.clock+2.2}const l=dist||1,px=-(P.y-c.y)/l,py=(P.x-c.x)/l;stepTo(c,P.x+px*c.side*36,P.y+py*c.side*36,d.spd*1.35,dt);break}
       if(sty==='erratic'||sty==='swoop'){const l=dist||1,w=Math.sin(S.clock*(sty==='swoop'?4:6)+c.hx)*.9,ax=(P.x-c.x)/l,ay=(P.y-c.y)/l,cs=Math.cos(w),sn=Math.sin(w);creatureMove(c,(ax*cs-ay*sn)*d.spd*1.3*dt,(ax*sn+ay*cs)*d.spd*1.3*dt);break}
-      if(dist>keep)stepTo(c,P.x,P.y,d.spd*(sty==='relentless'?1.1:1.3),dt);else c.fx=Math.sign(P.x-c.x)||1;
+      if(dist>keep)stepTo(c,P.x,P.y,d.spd*(sty==='relentless'?1.1:1.3)*(c.hast>0?1.5:1),dt);else c.fx=Math.sign(P.x-c.x)||1;
       break}
     case 'attack':c.fx=Math.sign(P.x-c.x)||c.fx;if(dist>reach*1.5){c.state='chase';break}if(c.atk<=0&&c.rec<=0&&d.dmg>0)startAttack(c,d.wind||.32,null);break;
     case 'investigate':c.t-=dt;if(!sense(c,dist)){stepTo(c,c.lsx,c.lsy,d.spd,dt);if(c.t<=0||Math.hypot(c.lsx-c.x,c.lsy-c.y)<2){c.state='search';c.t=1.6}}break;
@@ -563,6 +564,36 @@ const CCLASS={fox:'comum',chicken:'comum',cow:'comum',sheep:'comum',turtle:'comu
   blood_spider:'perigosa',demon:'perigosa',bone_golem:'perigosa',golem:'especial',spider_boss:'especial',lava_golem:'especial',lich:'especial',dragon:'especial'};
 for(const k in TUNE){const t=TUNE[k],c=CREA[k];if(!c)continue;for(const f in t){if(f==='shoot')Object.assign(c.shoot,t.shoot);else c[f]=t[f]}}
 for(const k in CREA){const c=CREA[k];c.cls=CCLASS[k]||'comum';c.hp=Math.round(c.hp*1.4);if(c.dmg)c.dmg=Math.max(1,Math.round(c.dmg*1.15))}
+// ataques especiais dos bichos que atacam: teia, ácido, esporos, rugido, guincho, dreno, estilhaços e uivo
+const SPEC={
+  web(c,P,s){const a=Math.atan2(P.y-6-(c.y-10),P.x-c.x);R.eproj.push({kind:'web',x:c.x,y:c.y-10,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,left:s.range+30,dmg:s.dmg,hit(){R.pl.slowT=s.slow;toast('Teia: você ficou preso e anda mais devagar')}});beep(700,.12,'sine',.03)},
+  acid(c,P,s){const a=Math.atan2(P.y-6-(c.y-10),P.x-c.x);R.eproj.push({kind:'acid',x:c.x,y:c.y-10,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,left:s.range+30,dmg:s.dmg,hit(){R.pl.poisonT=Math.max(R.pl.poisonT||0,3);toast('Veneno: você está envenenado')}});beep(260,.1,'triangle',.03)},
+  shards(c,P,s){const a0=Math.atan2(P.y-6-(c.y-10),P.x-c.x);for(let i=0;i<5;i++){const a=a0+(i-2)*.2;R.eproj.push({kind:'bone',x:c.x,y:c.y-10,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,left:s.range+20,dmg:s.dmg})}ring(c.x,c.y-8,2,18,.25,'240,240,230');beep(180,.15,'square',.03)},
+  roar(c,P,s){ring(c.x,c.y,4,s.range+12,.45,'255,200,140');R.shake=Math.max(R.shake,.3);beep(70,.45,'sawtooth',.06);
+    if(!R.pl.dead&&Math.hypot(P.x-c.x,P.y-c.y)<s.range){hurtPlayer(s.dmg,c.x,c.y,'roar');R.pl.stunT=Math.max(R.pl.stunT||0,.5);toast('Rugido: você ficou atordoado')}},
+  screech(c,P,s){ring(c.x,c.y,2,s.range,.35,'200,180,255');beep(1200,.15,'sawtooth',.04);
+    if(!R.pl.dead&&Math.hypot(P.x-c.x,P.y-c.y)<s.range){R.pl.stunT=Math.max(R.pl.stunT||0,s.stun);hurtPlayer(s.dmg,c.x,c.y,'roar');toast('Guincho: você ficou atordoado')}},
+  spores(c,P,s){fxAdd({k:'spores',x:c.x,y:c.y,t:s.time,T:s.time,r:s.range});beep(120,.3,'triangle',.03)},
+  drain(c,P,s){fxAdd({k:'drain',x:c.x,y:c.y,t:s.time,T:s.time,r:s.range,owner:c});beep(200,.4,'sine',.03)},
+  howl(c,P,s){c.hast=s.time;ring(c.x,c.y-6,2,22,.4,'230,230,255');beep(330,.35,'sine',.04)}
+};
+const SPECS={
+  spider:{spec:{kind:'web',cd:4.5,range:120,speed:150,dmg:2,slow:2.5}},
+  blood_spider:{spec:{kind:'web',cd:3.5,range:130,speed:170,dmg:4,slow:3.5}},
+  spider_boss:{spec:{kind:'web',cd:3.2,range:150,speed:180,dmg:6,slow:4}},
+  shroom:{spec:{kind:'spores',cd:7,range:40,time:3}},
+  bear:{spec:{kind:'roar',cd:6,range:52,dmg:8}},
+  polar_bear:{spec:{kind:'roar',cd:6,range:56,dmg:10}},
+  bat:{spec:{kind:'screech',cd:5,range:62,stun:.8,dmg:1}},
+  ghost:{spec:{kind:'drain',cd:8,range:55,time:3}},
+  zombie:{spec:{kind:'acid',cd:4,range:110,speed:110,dmg:5}},
+  slime:{spec:{kind:'acid',cd:5,range:100,speed:100,dmg:3}},
+  bone_golem:{spec:{kind:'shards',cd:4,range:120,speed:170,dmg:6}},
+  wolf:{spec:{kind:'howl',cd:9,time:4}},
+  arctic_wolf:{spec:{kind:'howl',cd:9,time:4}},
+  snake:{venom:true}
+};
+for(const k in SPECS)if(CREA[k])Object.assign(CREA[k],SPECS[k]);
 
 const BIOMES={
   forest:{name:'Floresta Verdejante',g:'#56702c',res:{tree:.036,tree_autumn:.007,pine:.012,bush:.02,twig:.025,pebble:.02,rock:.008,mushroom:.012,fiber:.015,herb:.008},cr:{turtle:.005,sheep:.012,fox:.025,deer:.015,chicken:.01,boar2:.006,eagle:.006,slime:.006,bear:.004}},
@@ -1477,7 +1508,10 @@ function pline(pts,w,col,al){ctx.globalAlpha=al;ctx.fillStyle=col;const s=Math.m
 function earc(x,y,rx,ry,a0,a1,col,al,lw){ctx.globalAlpha=al;ctx.beginPath();ctx.ellipse(Math.round(x*D),Math.round(y*D),Math.max(1,rx*D),Math.max(1,ry*D),0,a0,a1);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke();ctx.globalAlpha=1}
 function ell(x,y,rx,ry,col,al,stroke,lw){ctx.globalAlpha=al;ctx.beginPath();ctx.ellipse(Math.round(x*D),Math.round(y*D),Math.max(1,rx*D),Math.max(1,ry*D),0,0,7);if(stroke){ctx.strokeStyle=col;ctx.lineWidth=lw||2;ctx.stroke()}else{ctx.fillStyle=col;ctx.fill()}ctx.globalAlpha=1}
 const FXU={
-  // bater no chão: o chão racha e saem colunas de fogo; quem está dentro do raio toma dano (o aviso é o chão brilhando antes)
+  spores(f,dt){if(!R.pl.dead&&Math.hypot(S.p.x-f.x,S.p.y-f.y)<f.r)R.pl.poisonT=Math.max(R.pl.poisonT||0,1.2);if(Math.random()<dt*10)pt(f.x+rf(-f.r,f.r)*.8,f.y+rf(-f.r,f.r)*.5,rf(-6,6),-rf(4,12),.8,Math.random()<.5?'#9ccc65':'#dcedc8',2,-5)},
+  drain(f,dt){const o=f.owner;if(!o||!R.creatures.includes(o)){f.t=0;return}f.x=o.x;f.y=o.y;const P=S.p;
+    if(!R.pl.dead&&Math.hypot(P.x-o.x,P.y-o.y)<f.r){P.en=Math.max(0,P.en-14*dt);if(Math.random()<dt*8)pt(P.x,P.y-10,(o.x-P.x)*1.5,(o.y-P.y)*1.5,.4,'#ce93d8',2,0)}
+    o.hp=Math.min(o.d.hp,o.hp+4*dt)},  // bater no chão: o chão racha e saem colunas de fogo; quem está dentro do raio toma dano (o aviso é o chão brilhando antes)
   mslam(f,dt){if(f.hit||f.age<.55)return;f.hit=true;const P=S.p;
     if(!R.pl.dead&&Math.hypot(P.x-f.x,(P.y-6)-f.y)<f.r)hurtPlayer(f.dmg,f.x,f.y,'fire');
     R.shake=Math.max(R.shake,.22);beep(90,.35,'sawtooth',.05);ring(f.x,f.y,4,f.r+10,.4,'255,120,40');
@@ -1518,7 +1552,8 @@ const FXE={
   iceprison(f){sparks(f.x,f.y-8,22,['#eafcff','#6fd3ff','#2f78c4'],90,.6,60,2);ring(f.x,f.y,2,34,.3,'111,211,255');beep(1000,.12,'triangle',.04)}
 };
 const FXD={
-  mslam(f,t,L){if(L!=='a')return;const k=Math.min(1,f.age/.45),fade=Math.max(0,Math.min(1,(f.T-f.age)/.4));
+  spores(f,t,L){if(L!=='g')return;const a=Math.min(1,f.t/.6);ell(f.x,f.y,f.r,f.r*.6,'#9ccc65',.18*a);ell(f.x,f.y,f.r,f.r*.6,'#7cb342',.45*a,true,1)},
+  drain(f,t,L){if(L!=='a')return;ell(f.x,f.y,f.r,f.r*.6,'#7e57c2',.14);for(let i=0;i<4;i++){const a=t*3+i*1.57;RC(f.x+Math.cos(a)*f.r*.7-1,f.y+Math.sin(a)*f.r*.4-1,2,2,i%2?'#ce93d8':'#7e57c2')}},  mslam(f,t,L){if(L!=='a')return;const k=Math.min(1,f.age/.45),fade=Math.max(0,Math.min(1,(f.T-f.age)/.4));
     if(f.age<.55){ell(f.x,f.y,f.r,f.r*.6,'#ff5722',.18*k);ell(f.x,f.y,f.r,f.r*.6,'#ffd54f',.45*k,true,2)}
     else{for(let i=0;i<6;i++){const a=i/6*6.283+.3,x=f.x+Math.cos(a)*f.r*.6,y=f.y+Math.sin(a)*f.r*.36,h=(10+(i%2)*6)*ease(Math.min(1,(f.age-.55)/.2));
       ctx.globalAlpha=fade;for(let j=0;j<h;j+=2){const w=Math.max(1,4*(1-j/h)+1.5);RC(x-w,y-j-2,w*2,2,j%4?'#ff7a1a':'#ffd54f');RC(x-w+.5,y-j-2,Math.max(1,w),2,'#c62828')}ctx.globalAlpha=1}}},  beam(f,t,L){if(L!=='a')return;const al=Math.min(1,f.t/f.T*1.6);
@@ -2212,7 +2247,7 @@ function updateProj(dt){
   for(const p of [...R.eproj]){
     const step=Math.hypot(p.vx,p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.left-=step;
     if(p.kind!=='arrow')R.parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*10,vy:-8,t:.25,col:p.kind==='orb'?'#ce93d8':'#ff9800'});
-    if(!R.pl.dead&&Math.hypot(S.p.x-p.x,S.p.y-10-p.y)<8){hurtPlayer(p.dmg,p.x-p.vx,p.y-p.vy,p.kind);R.eproj.splice(R.eproj.indexOf(p),1);continue}
+    if(!R.pl.dead&&Math.hypot(S.p.x-p.x,S.p.y-10-p.y)<8){hurtPlayer(p.dmg,p.x-p.vx,p.y-p.vy,p.kind);if(p.hit)p.hit();R.eproj.splice(R.eproj.indexOf(p),1);continue}
     if(p.left<=0||blocksShot(p.x,p.y+8)){burst(p.x,p.y,'#9e9e9e',3);R.eproj.splice(R.eproj.indexOf(p),1)}
   }
 }
@@ -2387,7 +2422,7 @@ function update(dt){
   S.t+=dt;S.clock+=dt;if(S.t>=DAY+NIGHT){S.t-=DAY+NIGHT;S.day++;toast(`Dia ${S.day}: os monstros da noite viram cinzas`)}
   {const ti=gen.info(Math.floor(P.x/TILE),Math.floor(P.y/TILE));if(ti.lava&&!pl.dead){R.lavaT=(R.lavaT||0)-dt;if(R.lavaT<=0){R.lavaT=.4;hurtPlayer(8,P.x,P.y+8,'fire');burst(P.x,P.y-4,'#ff8a2a',6);if(!R.lavaMsg||S.clock-R.lavaMsg>6){R.lavaMsg=S.clock;toast('A lava queima! Saia da cratera!')}}}}
   const night=S.t>=DAY;if(R.wasNight===false&&night){toast('A noite caiu. Monstros surgem no escuro: fique perto do fogo ou de casa');save(true)}R.wasNight=night;
-  pl.atk=Math.max(0,pl.atk-dt);pl.atkAnim=Math.max(0,pl.atkAnim-dt);pl.ifr=Math.max(0,pl.ifr-dt);pl.hurt=Math.max(0,pl.hurt-dt);pl.sleep=Math.max(0,pl.sleep-dt);R.shake=Math.max(0,R.shake-dt);
+  pl.atk=Math.max(0,pl.atk-dt);pl.atkAnim=Math.max(0,pl.atkAnim-dt);pl.ifr=Math.max(0,pl.ifr-dt);pl.hurt=Math.max(0,pl.hurt-dt);pl.sleep=Math.max(0,pl.sleep-dt);R.shake=Math.max(0,R.shake-dt);pl.stunT=Math.max(0,(pl.stunT||0)-dt);pl.slowT=Math.max(0,(pl.slowT||0)-dt);pl.poisonT=Math.max(0,(pl.poisonT||0)-dt);if(pl.poisonT>0&&!pl.dead){pl.poisonTick=(pl.poisonTick||0)-dt;if(pl.poisonTick<=0){pl.poisonTick=.6;S.p.hp=Math.max(0,S.p.hp-1.5);floatText(S.p.x,S.p.y-30,'-1.5','#9ccc65');if(S.p.hp<=0)die()}}
   for(const k of ['spd','str'])P.buffs[k]=Math.max(0,P.buffs[k]-dt);
   if(pl.dead){pl.deadT-=dt;if(pl.deadT<=0)respawn()}
   else{
@@ -2399,13 +2434,13 @@ function update(dt){
     if(k.has('KeyA')||k.has('ArrowLeft'))mx--;if(k.has('KeyD')||k.has('ArrowRight'))mx++;
     if(k.has('KeyW')||k.has('ArrowUp'))my--;if(k.has('KeyS')||k.has('ArrowDown'))my++;
     mx+=input.stick.x;my+=input.stick.y;
-    const l=Math.hypot(mx,my);pl.moving=l>.15&&pl.sleep<=0;pl.sprint=false;
+    if(pl.stunT>0){mx=0;my=0}const l=Math.hypot(mx,my);pl.moving=l>.15&&pl.sleep<=0;pl.sprint=false;
     let tvx=0,tvy=0;
     if(pl.dodge>0){pl.dodge-=dt;pl.vx=pl.vy=0;movePlayer(pl.dx*CFG.dodgeSpeed*dt,pl.dy*CFG.dodgeSpeed*dt)}
     else if(pl.moving){
       const nx=mx/Math.max(1,l),ny=my/Math.max(1,l);pl.fx=mx/l;pl.fy=my/l;if(Math.abs(mx)>.2)pl.face=Math.sign(mx);
       const sprint=(k.has('ShiftLeft')||k.has('ShiftRight')||input.stick.sprint)&&P.en>0;pl.sprint=sprint;
-      const sp=CFG.speed*(1+(P.attr.agi-1)*.03)*(sprint?CFG.sprint:1)*(P.buffs.spd>0?1.35:1)*(headIs('leather_helmet')?1.08:1);
+      const sp=CFG.speed*(1+(P.attr.agi-1)*.03)*(sprint?CFG.sprint:1)*(P.buffs.spd>0?1.35:1)*(headIs('leather_helmet')?1.08:1)*(pl.slowT>0?.5:1);
       if(sprint){P.en=Math.max(0,P.en-CFG.sprintCost*dt);pl.edelay=CFG.regenDelay;if(Math.random()<.3)R.parts.push({x:P.x-pl.fx*4,y:P.y+3,vx:0,vy:-6,t:.3,col:'#d7ccc8'})}
       tvx=nx*sp;tvy=ny*sp;
     }
@@ -2783,7 +2818,7 @@ function draw(t){
     else if(kind===2){shadow(o.x,o.y+3,7);RC(o.x-4,o.y-3,8,7,'#6d4c41');RC(o.x-3,o.y-2,6,1,'#8d6e63');RC(o.x-2,o.y-5,4,2,'#8d6e63');RC(o.x-1,o.y,2,2,'#ffd54f')}
     else if(kind===3)drawCreature(o,t);else if(kind===5)drawBuildAt(o[0].type,o[1],t,o[0]);else if(kind===6)drawNpc(o,t);else drawPlayer(t);
   }
-  const drawShot=(p,col)=>{if(p.sk){drawSkillShot(p);return}if(p.kind==='arrow'){ctx.strokeStyle=col||'#e0d4c8';ctx.lineWidth=2;ctx.beginPath();const l=Math.hypot(p.vx,p.vy);ctx.moveTo(Math.round((p.x-p.vx/l*7)*D),Math.round((p.y-p.vy/l*7)*D));ctx.lineTo(Math.round(p.x*D),Math.round(p.y*D));ctx.stroke();RC(p.x-1,p.y-1,2,2,'#eceff1')}
+  const drawShot=(p,col)=>{if(p.sk){drawSkillShot(p);return}if(p.kind==='web'){RC(p.x-2,p.y-2,4,4,'#eceff1');RC(p.x-1,p.y-3,2,1,'#cfd8dc');return}if(p.kind==='acid'){RC(p.x-2,p.y-2,4,4,'#9ccc65');RC(p.x-1,p.y-1,2,2,'#dcedc8');return}if(p.kind==='bone'){RC(p.x-3,p.y-1,6,2,'#f5f5f0');RC(p.x-3,p.y-2,2,1,'#f5f5f0');return}if(p.kind==='arrow'){ctx.strokeStyle=col||'#e0d4c8';ctx.lineWidth=2;ctx.beginPath();const l=Math.hypot(p.vx,p.vy);ctx.moveTo(Math.round((p.x-p.vx/l*7)*D),Math.round((p.y-p.vy/l*7)*D));ctx.lineTo(Math.round(p.x*D),Math.round(p.y*D));ctx.stroke();RC(p.x-1,p.y-1,2,2,'#eceff1')}
     else if(p.kind==='orb'){RC(p.x-3,p.y-3,6,6,'#7b1fa2');RC(p.x-2,p.y-2,4,4,'#e1bee7')}else if(p.power){const f=Math.sin(performance.now()/40)>0?1:0;RC(p.x-5,p.y-4-f,10,9+f,'#b71c1c');RC(p.x-4,p.y-4,8,8,'#e64a19');RC(p.x-3,p.y-3,6,6,'#ff9800');RC(p.x-2,p.y-2,4,4,'#ffd54f');RC(p.x-1,p.y-1,2,2,'#ffffff')}else{RC(p.x-3,p.y-3,6,6,'#e64a19');RC(p.x-2,p.y-2,4,4,'#ffb74d');RC(p.x-1,p.y-1,2,2,'#fff59d')}};
   for(const p of R.proj)drawShot(p);for(const p of R.eproj)drawShot(p,'#b0bec5');
   drawFx(t,'a');
