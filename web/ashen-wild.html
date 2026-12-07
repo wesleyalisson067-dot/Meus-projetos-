@@ -348,8 +348,10 @@ const ITEMS={
   watchtower:{name:'Torre de Vigia',cat:'building',stack:1,place:'watchtower',ic:'s_watchtower'},farm:{name:'Fazenda',cat:'building',stack:1,place:'farm',ic:'s_farm'},
   windmill:{name:'Moinho',cat:'building',stack:1,place:'windmill',ic:'s_windmill'}
 };
-// armas e ferramentas com menos dano (a etapa 4 pediu: estavam fortes demais)
-for(const id in ITEMS){const it=ITEMS[id];if(it.weapon&&it.weapon.dmg)it.weapon.dmg=Math.max(1,Math.round(it.weapon.dmg*.6));if(it.tool&&it.tool.dmg)it.tool.dmg=Math.max(1,Math.round(it.tool.dmg*.7))}
+// móveis novos, feitos para dentro de casa (a bancada, a fornalha e a bigorna também podem ir para dentro)
+Object.assign(ITEMS,{table:{name:'Mesa de Madeira',cat:'building',stack:5,place:'table'},shelf:{name:'Estante',cat:'building',stack:5,place:'shelf'},lamp:{name:'Lampião',cat:'building',stack:5,place:'lamp'}});
+// armas e ferramentas com menos dano; armas corpo a corpo ganham durabilidade (arco e besta não quebram)
+for(const id in ITEMS){const it=ITEMS[id];if(it.weapon&&it.weapon.dmg){it.weapon.dmg=Math.max(1,Math.round(it.weapon.dmg*.6));if(!it.weapon.ranged)it.weapon.dur=Math.max(60,Math.round(it.weapon.dmg*40))}if(it.tool&&it.tool.dmg)it.tool.dmg=Math.max(1,Math.round(it.tool.dmg*.7))}
 // tamanho em tiles [largura, altura] e papel de cada construção
 const BUILD={
   campfire:{sz:[1,1],light:80},torch:{sz:[1,1],light:58,pass:true},workbench:{sz:[1,1],st:'workbench',spr:'s_workbench'},anvil:{sz:[1,1],st:'anvil',spr:'s_anvil'},
@@ -359,6 +361,7 @@ const BUILD={
   tower:{sz:[2,2],spr:'s_tower',watch:6},watchtower:{sz:[1,1],spr:'s_watchtower',watch:4},farm:{sz:[3,2],spr:'s_farm',farm:true,pass:true},windmill:{sz:[2,1],spr:'s_windmill',safe:5},
   well:{sz:[1,1],solid:true},banner:{sz:[1,1],pass:true},gate:{sz:[1,1],spr:'s_fence',door:true},soil:{sz:[1,1],pass:true,soil:true}
 };
+Object.assign(BUILD,{table:{sz:[1,1],furn:1},shelf:{sz:[1,1],furn:1},lamp:{sz:[1,1],furn:1,light:34}});
 const RECIPES=[
   {out:'axe',n:1,st:'hand',ing:{branch:2,stone:3,fiber:2}},{out:'pickaxe',n:1,st:'hand',ing:{branch:3,stone:4,fiber:2}},
   {out:'sword',n:1,st:'hand',ing:{branch:2,stone:5}},{out:'campfire',n:1,st:'hand',ing:{branch:5,stone:4}},{out:'torch',n:2,st:'hand',ing:{branch:2,fiber:1}},
@@ -390,6 +393,7 @@ const RECIPES=[
   {out:'ash_helmet',n:1,st:'anvil',ing:{ashenite:4,diamond:1}},{out:'ash_armor',n:1,st:'anvil',ing:{ashenite:7,diamond:2}}
 ];
 const STATION_NAME={hand:'mãos',campfire:'fogueira',workbench:'bancada',furnace:'forja',anvil:'bigorna'};
+RECIPES.push({out:'table',n:1,st:'workbench',ing:{wood:8,fiber:2}},{out:'shelf',n:1,st:'workbench',ing:{wood:6}},{out:'lamp',n:1,st:'anvil',ing:{iron:1,coal:1,branch:2}});
 const RES={
   tree:{shape:'tree',hp:30,tool:'axe',c:'#45652a',c2:'#9aaa4c',o:'#161d0d',trunk:'#5e4632',drops:[['wood',3,4,1],['branch',1,2,.8]]},
   tree_autumn:{shape:'tree',hp:30,tool:'axe',c:'#a8561e',c2:'#e0902c',o:'#2a1408',trunk:'#5e4632',drops:[['wood',3,4,1],['branch',1,2,.8]]},
@@ -712,7 +716,7 @@ function makeGen(seed){
 
 // ================================================================ inventário
 const stackOf=id=>ITEMS[id]?.stack||1;
-function newStack(id,n){const s={id,n};if(ITEMS[id]?.tool)s.dur=ITEMS[id].tool.dur;return s}
+function newStack(id,n){const s={id,n};if(ITEMS[id]?.tool)s.dur=ITEMS[id].tool.dur;else if(ITEMS[id]?.weapon&&!ITEMS[id].weapon.ranged)s.dur=ITEMS[id].weapon.dur;return s}
 function invAdd(inv,id,n){
   let left=n;const max=stackOf(id);
   for(const s of inv){if(left<=0)break;if(s&&s.id===id&&s.n<max){const m=Math.min(left,max-s.n);s.n+=m;left-=m}}
@@ -976,6 +980,9 @@ function procCreature(n){
 function procStruct(type){
   if(PS['s_'+type])return PS['s_'+type];let s=null;
   if(type==='campfire')s=mk(30,22,(P,C,E)=>{E(15,17,13,4,'#00000055');for(const [x,y] of [[5,16],[11,18],[19,18],[25,16],[15,13]]){C(x,y,3,'#2b2b2b');C(x,y,2,'#8a8a8a')}P(6,13,18,4,'#3e2723');P(7,14,16,2,'#6d4c41')});
+  if(type==='table')s=mk(30,20,(P)=>{P(1,2,28,4,'#2a1a10');P(2,3,26,2,'#b07a3e');P(3,6,24,2,'#8d6e43');P(4,8,3,11,'#5d4032');P(23,8,3,11,'#5d4032');P(7,9,2,8,'#4a3224');P(21,9,2,8,'#4a3224')});
+  if(type==='shelf')s=mk(26,34,(P)=>{P(0,0,26,34,'#2a1a10');P(2,2,22,30,'#8d6e43');for(const y of [9,19,29])P(2,y,22,2,'#5d4032');P(4,4,4,5,'#e53935');P(9,4,3,5,'#42a5f5');P(14,5,4,4,'#66bb6a');P(4,13,3,6,'#ffd54f');P(8,14,5,5,'#8d4fd8');P(16,21,6,8,'#fff3e0');P(4,23,4,6,'#7a5a3a')});
+  if(type==='lamp')s=mk(16,22,(P,C,E)=>{P(6,1,4,2,'#2a2f35');P(5,3,6,1,'#2a2f35');P(3,4,10,8,'#3a3f46');P(4,5,8,6,'#ffe082');P(5,6,6,4,'#fff8e1');P(6,7,4,2,'#fffde7');P(2,12,12,2,'#2a2f35');P(6,14,4,6,'#2a2f35');P(4,20,8,2,'#2a2f35')});
   if(type==='bed')s=mk(34,40,(P)=>{P(1,4,32,34,'#2a1a12');P(2,5,30,32,'#6d4c41');P(4,8,26,26,'#c62828');P(4,8,26,4,'#e57373');P(4,8,26,8,'#eeeeee');P(6,9,9,5,'#fafafa');P(19,9,9,5,'#fafafa');P(2,36,4,3,'#2a1a12');P(28,36,4,3,'#2a1a12')});
   if(type==='torch')s=mk(10,26,(P)=>{P(3,8,4,18,'#2a1a12');P(4,9,2,16,'#7a4e2d')});
   if(type==='well')s=mk(34,40,(P,C,E)=>{E(17,36,15,4,'#00000050');P(3,22,28,14,'#2b2622');P(4,23,26,12,'#8a8378');for(let i=0;i<4;i++)P(4+i*7,23,1,12,'#5f5a52');P(4,28,26,1,'#5f5a52');P(7,24,20,4,'#1d3f5e');
@@ -997,7 +1004,7 @@ function icon(id){
   let url;try{url=c.toDataURL()}catch(e){url=procIcon(id).toDataURL()}if(atlasReady||!ITEMS[id]?.ic)iconUrl[id]=url;return url;
 }
 // ícones desenhados em 32x32 com sombra, brilho e contorno (couro, pão, corda, cenoura e sementes)
-const hiIconC={},HI_ICONS=new Set(['leather','bread','rope','carrot','wheat_seed','carrot_seed','hoe','water','bucket','bucket_fresh','bucket_salt','pot','iron','gold','ashenite','wheat']);
+const hiIconC={},HI_ICONS=new Set(['leather','bread','rope','carrot','wheat_seed','carrot_seed','hoe','water','bucket','bucket_fresh','bucket_salt','pot','iron','gold','ashenite','wheat','table','shelf','lamp']);
 function hiIcon(id){
   if(hiIconC[id])return hiIconC[id];
   const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),img=g.createImageData(32,32),d=img.data;
@@ -1032,10 +1039,13 @@ function hiIcon(id){
     case 'bucket_fresh':PM(['....ssssssss....','...sBBBBBBBBs...','..wwwwwwwwwwww..','..wWwWwWwWwWwW..','..wwwwwwwwwwww..','...wWwWwWwWwW...','...wwwwwwwwww...','....wWwWwWwW....','....wwwwwwww....','.....wwwwww.....','................','................','................','................','................','................'],{'s':'#9aa4aa','B':'#4fb3ff','w':'#8d6e43','W':'#6e5232'});break;
     case 'bucket_salt':PM(['....ssssssss....','...sBBBBBBBBs...','..wwwwwwwwwwww..','..wWwWwWwWwWwW..','..wwwwwwwwwwww..','...wWwWwWwWwW...','...wwwwwwwwww...','....wWwWwWwW....','....wwwwwwww....','.....wwwwww.....','................','................','................','................','................','................'],{'s':'#9aa4aa','B':'#9fb3b8','w':'#8d6e43','W':'#6e5232'});break;
     case 'pot':PM(['.....kkkkkk.....','..kk.kkkkkk.kk..','.kk..kkkkkk..kk.','....kkkkkkkk....','....kHKKKKKk....','....kHKKKKKk....','....kHKKKKKk....','....kHKKKKKk....','....kHKKKKKk....','...kkkkkkkkkk...','................','................','................','................','................','................'],{'k':'#2c2c32','H':'#8a8a94','K':'#5a5a62'});break;
-    case 'iron':PM(['...kkkkkkkkkk...','..kHHHHHHHHHHk..','.kHMMMMMMMMMMMk.','.kMMMMMMMMMMMMk.','.kMMMMMMMMMMMMk.','.kSSSSSSSSSSSSk.','..kSSSSSSSSSSk..','...kkkkkkkkkk...','................','................','................','................','................','................','................','................'],{'k':'#2a2f35','H':'#e6edf1','M':'#b8c2c8','S':'#6b7a86'});break;
     case 'gold':PM(['...kkkkkkkkkk...','..kHHHHHHHHHHk..','.kHMMMMMMMMMMMk.','.kMMMMMMMMMMMMk.','.kMMMMMMMMMMMMk.','.kSSSSSSSSSSSSk.','..kSSSSSSSSSSk..','...kkkkkkkkkk...','................','................','................','................','................','................','................','................'],{'k':'#5a3a06','H':'#fff3b0','M':'#ffd54f','S':'#b8860b'});break;
-    case 'ashenite':PM(['...kkkkkkkkkk...','..kHHHHHHHHHHk..','.kHMMMMMMMMMMMk.','.kMMMMMMMMMMMMk.','.kMMMMMMMMMMMMk.','.kSSSSSSSSSSSSk.','..kSSSSSSSSSSk..','...kkkkkkkkkk...','................','................','................','................','................','................','................','................'],{'k':'#1a0a08','H':'#ff9a5a','M':'#8a3a2a','S':'#3a1a14'});break;
-    case 'wheat':PM(['......yy........','.....yYy........','......yy........','....yy..yy......','...yYy...yYy....','....yy..yy......','......yy........','.....yYy........','......yy........','.......s........','.......s........','.......s........','.......s........','.......s........','................','................'],{'y':'#e0b24a','Y':'#f8e08a','s':'#8a7a2a'});break;
+    case 'ashenite':PM(['................','................','................','...kkkkkkkkkk...','..kHHHHHHHHHHk..','.kHMMeMMMMMMMMk.','.kMMMMeMMMeMMMk.','.kMMMMMMeMMMMMk.','.kMMeMMMMMMMMMk.','.kSSSSSSSSSSSSk.','..kSSSSSSSSSSk..','...kkkkkkkkkk...','................','................','................','................'],{'k':'#1a0a08','H':'#ff9a5a','M':'#8a3a2a','e':'#ff5a2a','S':'#3a1a14'});break;
+    case 'iron':PM(['................','................','................','...kkkkkkkkkk...','..kHHHHHHHHHHk..','.kHMMMMMMMMMMMk.','.kMMMMMMMMMMMMk.','.kMMMMMMMMMMMMk.','.kMMMMMMMMMMMMk.','.kSSSSSSSSSSSSk.','..kSSSSSSSSSSk..','...kkkkkkkkkk...','................','................','................','................'],{'k':'#2a2f35','H':'#eef3f6','M':'#c4ced4','S':'#6b7a86'});break;
+    case 'wheat':PM(['......y.y.......','.....yYyYy......','......yYy.......','.....yY.Yy......','....yYy.yYy.....','.....yYy.yYy....','......yYy.......','.....yYyYy......','.....yY.Yy......','......yYy.......','.......s........','.......s........','......ss........','.....s..........','....s...........','................'],{'y':'#e0b24a','Y':'#f8e08a','s':'#8a7a2a'});break;
+    case 'table':PM(['................','................','................','...TTTTTTTTTTT..','..tTTTTTTTTTTTt.','..TTTTTTTTTTTTT.','...LL.......LL..','...LL.......LL..','...LL.......LL..','...LL.......LL..','................','................','................','................','................','................'],{'T':'#a0703a','t':'#c08a4a','L':'#6d4c2a'});break;
+    case 'shelf':PM(['..wwwwwwwwwwww..','..wrrgbbyyyyw...','..wwwwwwwwwwww..','..wbbggrrwwyw...','..wwwwwwwwwwww..','..wyyrrbbggbw...','..wwwwwwwwwwww..','..w..........w..','..w..........w..','..wwwwwwwwwwww..','................','................','................','................','................','................'],{'w':'#8d6e43','r':'#e53935','g':'#66bb6a','b':'#42a5f5','y':'#ffd54f'});break;
+    case 'lamp':PM(['......kkkk......','.....kYYYYk.....','....kYYYYYYk....','....kYYYYYYk....','.....kkkkkk.....','......kkkk......','......k..k......','.....kkkkkk.....','................','................','................','................','................','................','................','................'],{'k':'#2a2f35','Y':'#ffe082'});break;
     case 'carrot_seed':seeds([[9,9,.5],[20,7,-.4],[14,16,1.1],[24,17,.2],[8,22,-.7],[18,25,.6],[26,26,-1]],['#a86a3a','#7d4a24','#d8995e','#5a3216']);break;
   }
   // contorno escuro de 1 pixel em volta do desenho
@@ -2119,6 +2129,7 @@ function faceMouse(){
   if(l>2){R.pl.fx=dx/l;R.pl.fy=dy/l;if(Math.abs(dx)>1)R.pl.face=Math.sign(dx)}
 }
 function primary(){
+  if(R.inside&&!R.pl.dead){const h=held();if(h&&ITEMS[h.id].place){if(FURN_IN.has(ITEMS[h.id].place))placeFurn(h);else toast('Isso fica do lado de fora')}return}
   if(R.pl.dead||R.inside)return;R.pl.sleep=0;
   const h=held();
   if(h&&(h.id==='bucket'||h.id==='hoe'||ITEMS[h.id].seed)){
@@ -2134,7 +2145,10 @@ function primary(){
     st.crop=ITEMS[h.id].seed;st.pt=S.clock;invTake(S.inv,S.sel,1);toast(`Plantou ${ITEMS[st.crop].name}. Volte em alguns minutos.`);beep(500,.06,'triangle');return;
   }
   if(h&&ITEMS[h.id].place){
-    const type=ITEMS[h.id].place,{tx,ty}=aimTile();
+    const type=ITEMS[h.id].place;
+    if(R.inside){if(FURN_IN.has(type))placeFurn(h);else toast('Isso fica do lado de fora');return}
+    if(type==='table'||type==='shelf'||type==='lamp'){toast('Isso fica dentro de casa');return}
+    const {tx,ty}=aimTile();
     if(!canPlace(type,tx,ty)){toast('Local inválido para construir');beep(110,.05);return}
     invRemove(S.inv,h.id,1);S.structs[key(tx,ty)]={type,items:type==='chest'?Array(12).fill(null):undefined,g:type==='farm'?S.clock:undefined};rebuildOcc();
     const c=structCenter(key(tx,ty));burst(c.x,c.y-8,'#d7ccc8',14);beep(240,.08);toast(`Construído: ${ITEMS[h.id].name}`);if(type==='banner'&&!S.myVillage)tryFoundVillage(key(tx,ty));R.pl.atkAnim=.3;R.pl.atkKind='build';save(true);return;
@@ -2162,11 +2176,11 @@ function attack(){
   for(const r of R.res.values())if(!RES[r.kind].noHit)consider(r,false);
   pl.atkKind=best&&!best.isC?'chop':'attack';
   if(!best){beep(500,.02,'square',.02);return}
-  if(best.isC){hitCreature(best.o,dmg,kb);if(tool)wearTool();return}
+  if(best.isC){hitCreature(best.o,dmg,kb);if(tool||(w&&!w.ranged))wearTool();return}
   const r=best.o,rd=RES[r.kind];
   if(rd.tool&&(rd.tool!==tool||tier<(rd.tier||0))){toast(rd.tool==='axe'?'Preciso de um machado':['Preciso de uma picareta','Preciso de uma picareta','Preciso de uma picareta de ferro','Preciso de uma picareta de ouro','Preciso de uma picareta de diamante'][rd.tier||0]);beep(110,.05);return}
   r.hp-=dmg;r.flash=.12;burst(r.x,r.y-8,['rock','pebble','pillar'].includes(rd.shape)?'#cfcfcf':'#8bc34a',5);beep(rd.shape==='rock'?140:220,.05);
-  if(tool)wearTool();
+  if(tool||(w&&!w.ranged))wearTool();
   if(r.hp<=0){
     S.removed[key(r.tx,r.ty)]=1;R.res.delete(key(r.tx,r.ty));burst(r.x,r.y-8,rd.c||'#aaa',14);
     for(const [id,a,b,ch] of rd.drops)if(Math.random()<=ch){const n=a+Math.floor(Math.random()*(b-a+1));if(n>0)grant(id,n,r.x,r.y)}
@@ -2190,7 +2204,7 @@ function updateProj(dt){
   }
 }
 function blocksShot(x,y){const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE),r=R.res.get(key(tx,ty));if(r&&['tree','pine','rock','pillar','cactus','crystal','dead'].includes(RES[r.kind].shape))return true;const st=structAt(tx,ty);return!!st&&!BUILD[st.type].pass&&!BUILD[st.type].door}
-function wearTool(){const h=held();if(!h||h.dur==null)return;h.dur--;if(h.dur<=0){S.inv[S.sel]=null;toast(`${ITEMS[h.id].name} quebrou!`);beep(100,.15,'sawtooth')}}
+function wearTool(){const h=held();if(h&&h.dur==null&&ITEMS[h.id]?.weapon&&!ITEMS[h.id].weapon.ranged)h.dur=ITEMS[h.id].weapon.dur;if(!h||h.dur==null)return;h.dur--;if(h.dur<=0){S.inv[S.sel]=null;toast(`${ITEMS[h.id].name} quebrou!`);beep(100,.15,'sawtooth')}}
 function useHeld(i=S.sel){
   const s=S.inv[i];if(!s)return;const f=ITEMS[s.id].food;
   if(!f){if(ITEMS[s.id].armor){equip(i);return}toast(`${ITEMS[s.id].name} não se come nem se bebe`);return}
@@ -2223,7 +2237,7 @@ function enterHouse(kind,opts){
 }
 function exitHouse(){const o=R.inside.out;R.inside=null;S.p.x=o.x;S.p.y=o.y;beep(260,.08,'triangle')}
 function enterOwn(k){const st=S.structs[k];st.items=st.items||Array(12).fill(null);const c=structCenter(k),lv=st.lvl||1;enterHouse('own',{key:k,beds:lv+1,lvl:lv,seed:1,title:`Sua casa (nível ${lv})`});R.inside.out={x:c.x,y:c.y+8}}
-function insideFree(x,y){const I=R.inside;if(x<TILE+5||x>(I.W-1)*TILE-5||y<TILE*1.9||y>(I.H-.6)*TILE)return false;
+function insideFree(x,y){const I=R.inside;if(x<TILE+5||x>(I.W-1)*TILE-5||y<TILE*1.9||y>(I.H-.6)*TILE)return false;if(furnBlocks(x,y))return false;
   for(const b of I.beds)if(x>b.x*TILE-9&&x<b.x*TILE+TILE+9&&y>b.y*TILE-4&&y<b.y*TILE+TILE*1.7)return false;
   if(I.kind==='shop'&&y<3.7*TILE&&x>2.5*TILE&&x<(I.W-2.5)*TILE)return false;return true}
 function interactInside(){
@@ -2235,6 +2249,24 @@ function interactInside(){
   if(best){if(best.occ){toast('Essa cama está ocupada. Procure uma livre.');return}const ox=P.x,oy=P.y;P.x=best.x*TILE+8;P.y=best.y*TILE+16;rest(null,{x:I.out.x,y:I.out.y-10});setTimeout(()=>{if(R.inside===I){P.x=ox;P.y=oy}},2300);return}
   if(I.kind==='own'){openPanel('house');return}
   toast('A saída é a porta, embaixo');
+}
+// ---------------- móveis dentro da casa (guardados na própria casa)
+const FURN_IN=new Set(['workbench','furnace','anvil','table','shelf','lamp']);
+const furnOf=()=>{const I=R.inside;if(!I||I.kind!=='own')return null;const st=S.structs[I.key];if(!st)return null;st.furn=st.furn||[];return st.furn};
+function furnBlocks(x,y){const L=furnOf();return!!L&&L.some(f=>Math.abs(f.x-x)<9&&Math.abs(f.y-y)<7)}
+function placeFurn(h){
+  const I=R.inside,P=S.p,pl=R.pl,L=furnOf();if(!L){toast('Móveis ficam dentro da sua casa');return}
+  const type=ITEMS[h.id].place;
+  const x=Math.round((P.x+pl.fx*16)/8)*8,y=Math.round((P.y+pl.fy*14+4)/8)*8;
+  if(!insideFree(x,y)||furnBlocks(x,y)||(Math.abs(x-I.W/2*TILE)<22&&y>(I.H-2.6)*TILE)){toast('Não cabe aqui');beep(110,.05);return}
+  for(const b of I.beds)if(Math.hypot(x-(b.x*TILE+8),y-(b.y*TILE+16))<26){toast('Não cabe aqui');beep(110,.05);return}
+  invRemove(S.inv,h.id,1);L.push({type,x,y});burst(x,y-6,'#d7ccc8',10);beep(240,.08);toast(`Colocou: ${ITEMS[h.id].name}`);save(true);
+}
+function pickUpFurn(){
+  const L=furnOf();if(!L||!L.length)return false;const P=S.p;let best=-1,bd=26;
+  L.forEach((f,i)=>{const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;best=i}});if(best<0)return false;
+  const f=L[best];if(invAdd(S.inv,f.type,1)>0){toast('Inventário cheio');return true}
+  L.splice(best,1);toast(`Recolheu: ${ITEMS[f.type].name}`);beep(300,.08,'triangle');save(true);return true;
 }
 function insidePrompt(){const I=R.inside,P=S.p;
   if(Math.hypot(P.x-I.W/2*TILE,P.y-(I.H-1)*TILE)<22)return 'E · sair';
@@ -2254,6 +2286,7 @@ function drawInterior(t){
   if(!shop){RC(W/2-24,H/2-4,48,22,'#7a1e1e');RC(W/2-22,H/2-2,44,18,'#a32a2a');RC(W/2-18,H/2+2,36,10,'#c0392b')}
   for(const b of I.beds){blit(procStruct('bed'),b.x*16+8,b.y*16+22);if(b.occ){const v=recolor('hero_sleep',{hair:'h_brown',cloth:'c_blue',scarf:null});if(v)blit(v,b.x*16+8,b.y*16+18)}}
   if(I.chest)blit(sprCanvas('s_chest'),I.chest.x,I.chest.y+6);
+  if(I.kind==='own'){const L=(S.structs[I.key]&&S.structs[I.key].furn)||[];for(const f of [...L].sort((a,b)=>a.y-b.y)){const sp=BUILD[f.type]&&BUILD[f.type].spr;blit(sp&&sprCanvas(sp)||procStruct(f.type),f.x,f.y+4);if(f.type==='lamp'){ctx.globalAlpha=.35+.1*Math.sin(t*6+f.x);RC(f.x-1*D,f.y-14,2,2,'#ffe082');ctx.globalAlpha=1}}}
   if(shop){const n=4,sw=(W-32)/n;for(let i=0;i<n;i++){const sx=16+i*sw;RC(sx,25,sw-3,13,'#3a2614');RC(sx+1,26,sw-5,11,'#6d4c34');for(let k=0;k<3;k++){const it=I.stock[(i*3+k)%I.stock.length],ic=ITEMS[it]?.ic?sprCanvas(ITEMS[it].ic):HI_ICONS.has(it)?hiIcon(it):procIcon(it);if(ic){const sz=9,sc=sz*D/Math.max(ic.width,ic.height);ctx.drawImage(ic,Math.round((sx+2+k*(sw-5)/3)*D),Math.round(27*D),ic.width*sc,ic.height*sc)}}}
     const m=I.merchant;HST.kind='idle';HST.ph=1.7;const art=humPose(m.look,HST,t);if(art)humDraw(art,m.x,m.y+5,true);RC(2.5*16,3*16,W-5*16,10,'#3a2614');RC(2.5*16,3*16,W-5*16,3,'#a1887f');RC(W/2-4,3*16+4,8,4,'#ffd54f')}
   drawPlayer(t);
@@ -2305,6 +2338,7 @@ function interact(){
   else toast('Nada acontece');
 }
 function demolish(){
+  if(R.inside){if(!pickUpFurn())toast('Nada para recolher aqui');return}
   let best=null,bd=30;
   for(const k of Object.keys(S.structs)){const d=structDist(k,S.p.x,S.p.y);if(d<bd){bd=d;best=k}}
   if(!best){toast('Nada para recolher por aqui');return}
@@ -2324,7 +2358,7 @@ function pickUpStruct(k){
   burst(c.x,c.y-8,'#d7ccc8',14);beep(300,.08,'triangle');R.pl.atkAnim=.3;R.pl.atkKind='pickup';if(panel)closePanel();save(true);
 }
 function stationsNear(){
-  const out=new Set(['hand']);
+  const out=new Set(['hand']);{const L=furnOf();if(L)for(const f of L){const b=BUILD[f.type];if(b&&b.st&&Math.hypot(f.x-S.p.x,f.y-S.p.y)<=40)out.add(b.st)}}
   for(const k of Object.keys(S.structs)){const st=S.structs[k],b=BUILD[st.type];if((b.st||st.type==='campfire')&&structDist(k,S.p.x,S.p.y)<=56)out.add(b.st||'campfire')}
   return out;
 }
@@ -3176,7 +3210,7 @@ addEventListener('keydown',e=>{
   if(c.startsWith('Digit')){const n=+c.slice(5);if(n>=1&&n<=5)S.sel=n-1}
   if(c==='Space'){e.preventDefault();dodge()}
   if(c==='KeyE')interact();
-  if(c==='KeyX'&&!R.inside)demolish();
+  if(c==='KeyX')demolish();
   if(c==='KeyZ')sleepGround();
   if(c==='KeyF'||c==='KeyJ')primary();
   if(c==='KeyQ')usePower('dash');else if(c==='KeyR')usePower('shield');else if(c==='KeyV')cycleEl();
@@ -3273,7 +3307,7 @@ function boot(data){
   atlas.onload=onAtlas;atlas.src='assets/atlas.png';
   S=freshState(20261201);R=freshRuntime();R.wasNight=false;rebuildOcc();S.t=200;refreshChunks(true);
   if(data&&data.v===1){curSlot=data.slot||1;start(data)}else showMenu();
-  window.__aw={get DATA(){return{ITEMS,RECIPES,RES,CREA,BIOMES,LOOT,SHOPS,QUESTS,PRICE,BUILD,fn:{update,setProf,villageDeposit,villageWithdraw,villageHelp,villageHap,vHousing,vCap,musicState:()=>({on:MUS.on,list:MUS.list,src:MUS.el&&MUS.el.src.split('/').pop(),vol:MUS.el&&+MUS.el.volume.toFixed(2),paused:MUS.el&&MUS.el.paused}),useHeld,save,loadSave,die,addXp,sleepGround,makeQuest,usePower,closePanel,exitHouse}}},get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,refreshChunks,get atlasReady(){return atlasReady},rigPreview,humPreview};
+  window.__aw={get DATA(){return{ITEMS,RECIPES,RES,CREA,BIOMES,LOOT,SHOPS,QUESTS,PRICE,BUILD,fn:{update,setProf,villageDeposit,villageWithdraw,villageHelp,villageHap,vHousing,vCap,musicState:()=>({on:MUS.on,list:MUS.list,src:MUS.el&&MUS.el.src.split('/').pop(),vol:MUS.el&&+MUS.el.volume.toFixed(2),paused:MUS.el&&MUS.el.paused}),useHeld,save,loadSave,die,addXp,sleepGround,makeQuest,usePower,closePanel,exitHouse,enterOwn,stationsNear}}},get S(){return S},get R(){return R},get gen(){return gen},start,freshState,primary,interact,openPanel,spawnCreature,equip,rebuildOcc,refreshChunks,get atlasReady(){return atlasReady},rigPreview,humPreview};
   requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
