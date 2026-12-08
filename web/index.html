@@ -2466,7 +2466,16 @@ function dodge(){
   S.p.en-=CFG.dodgeCost;pl.edelay=CFG.regenDelay;pl.dodge=CFG.dodgeTime;pl.dx=pl.fx;pl.dy=pl.fy;pl.ifr=CFG.iframes;beep(300,.05,'triangle',.03);
 }
 function hour(){return S.t<DAY?6+S.t/DAY*12:(18+(S.t-DAY)/NIGHT*12)%24}
-function daylight(){const h=hour();if(h>=7&&h<=17)return 1;if(h>17&&h<19)return lerp(1,.28,(h-17)/2);if(h>=19||h<5)return .28;return lerp(.28,1,(h-5)/2)}
+// ciclo contínuo: [hora, escuridão 0..1, r,g,b da penumbra]. Madrugada (0–4h) é o ponto mais escuro; nunca chega a 100% (sobra visão mínima)
+const SKY=[[0,.90,5,8,28],[3,.92,4,7,26],[5,.82,16,20,56],[6,.50,70,52,96],[7,.2,255,150,100],[8,.04,255,200,150],[9,0,255,255,255],[17,0,255,255,255],[18,.14,255,130,60],[19,.42,120,52,70],[20.5,.76,18,22,60],[22,.86,8,12,40],[24,.90,5,8,28]];
+const SKYC={h:-1,a:0,r:8,g:12,b:38};
+function sky(){const h=hour();if(Math.abs(h-SKYC.h)<.004)return SKYC;let i=1;while(i<SKY.length-1&&SKY[i][0]<h)i++;const a=SKY[i-1],b=SKY[i],k=clamp((h-a[0])/(b[0]-a[0]),0,1),e=k*k*(3-2*k);
+  SKYC.h=h;SKYC.a=a[1]+(b[1]-a[1])*e;SKYC.r=a[2]+(b[2]-a[2])*e|0;SKYC.g=a[3]+(b[3]-a[3])*e|0;SKYC.b=a[4]+(b[4]-a[4])*e|0;return SKYC}
+function daylight(){return 1-sky().a}
+function dayPhase(){const h=hour();return h>=22||h<5?'Madrugada':h<7.5?'Amanhecer':h<17.5?'Dia':h<19.5?'Entardecer':'Noite'}
+// sprite de luz pré-renderizado (evita criar gradiente a cada luz por quadro)
+const LSPR=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(.55,'rgba(0,0,0,.62)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128);
+  const w=document.createElement('canvas');w.width=w.height=128;const h=w.getContext('2d'),q=h.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,170,70,.5)');q.addColorStop(.5,'rgba(255,120,30,.16)');q.addColorStop(1,'rgba(255,100,20,0)');h.fillStyle=q;h.fillRect(0,0,128,128);return{d:c,w:w}})();
 
 // ================================================================ desenho
 function resize(){
@@ -2828,18 +2837,24 @@ function draw(t){
   ctx.font='bold 10px "Pixelify Sans",monospace';ctx.textAlign='center';
   for(const p of R.texts){ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle='#000';ctx.fillText(p.txt,Math.round(p.x*D)+1,Math.round(p.y*D)+1);ctx.fillStyle=p.col;ctx.fillText(p.txt,Math.round(p.x*D),Math.round(p.y*D))}ctx.globalAlpha=1;
   // noite e luzes
-  const dl=daylight();
-  if(dl<1){
-    dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,dark.width,dark.height);dctx.fillStyle=`rgba(8,12,38,${(1-dl)*.95})`;dctx.fillRect(0,0,dark.width,dark.height);
+  const sk=sky();
+  if(sk.a>.01){
+    const DW=dark.width,DH=dark.height;
+    dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,DW,DH);dctx.fillStyle=`rgba(${sk.r>>2},${sk.g>>2},${sk.b>>1},${sk.a})`;dctx.fillRect(0,0,DW,DH);
     dctx.globalCompositeOperation='destination-out';
-    const light=(x,y,r)=>{const X=x*D-camI,Y=y*D-camJ,rr=r*D;const g=dctx.createRadialGradient(X,Y,0,X,Y,rr);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=g;dctx.fillRect(X-rr,Y-rr,rr*2,rr*2)};
-    if(mode==='play')light(P.x,P.y-10,46);
-    for(const [k,st] of Object.entries(S.structs)){const b=BUILD[st.type];if(!b.light)continue;const c=structCenter(k);light(c.x,c.y-8,b.light+Math.sin(t*9+c.x)*2)}
+    const warm=[];
+    const light=(x,y,r,al,w)=>{const X=x*D-camI,Y=y*D-camJ,rr=r*D;if(X<-rr||Y<-rr||X>DW+rr||Y>DH+rr)return;dctx.globalAlpha=al||1;dctx.drawImage(LSPR.d,X-rr,Y-rr,rr*2,rr*2);if(w)warm.push(X,Y,rr)};
+    const fl=1+Math.sin(t*13)*.035+Math.sin(t*7.3+1.7)*.03;
+    if(mode==='play'){const tc=held()&&held().id==='torch'&&!R.pl.dead;if(tc)light(P.x,P.y-10,60*fl,1,1);else light(P.x,P.y-10,22,.6)}
+    for(const [k,st] of Object.entries(S.structs)){const b=BUILD[st.type];if(!b.light)continue;const c=structCenter(k);light(c.x,c.y-8,b.light+Math.sin(t*9+c.x)*2,1,1)}
     for(const p of R.proj)if(p.kind==='fire'||p.glow)light(p.x,p.y,p.glow||26);for(const f of R.fx)if(f.gl)light(f.x,f.y-6,f.gl*Math.min(1,f.t*3));for(const p of R.eproj)if(p.kind!=='arrow')light(p.x,p.y,22);
     for(const r of R.res.values())if(r.kind==='crystal')light(r.x,r.y-6,18);
     for(const c of R.creatures)if(c.d.light)light(c.x,c.y-14,c.d.light);
-    for(const v of R.villages.values())for(const b of v.builds){const c=centerOf(b.type,b.ax,b.ay);if(Math.abs(c.x-P.x)>VW||Math.abs(c.y-P.y)>VH)continue;if(b.type==='torch')light(c.x,c.y-10,60+Math.sin(t*9+c.x)*2);else if(BUILD[b.type].rest||b.type==='tower')light(c.x,c.y-12,34)}
+    for(const v of R.villages.values())for(const b of v.builds){const c=centerOf(b.type,b.ax,b.ay);if(Math.abs(c.x-P.x)>VW||Math.abs(c.y-P.y)>VH)continue;if(b.type==='torch')light(c.x,c.y-10,60+Math.sin(t*9+c.x)*2,1,1);else if(BUILD[b.type].rest||b.type==='tower')light(c.x,c.y-12,34)}
+    dctx.globalAlpha=1;
     ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(dark,0,0);
+    if(warm.length){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,sk.a*1.1);for(let i=0;i<warm.length;i+=3){const rr=warm[i+2]*1.05;ctx.drawImage(LSPR.w,warm[i]-rr,warm[i+1]-rr,rr*2,rr*2)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+    if(sk.a<.7&&sk.r>150){ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(${sk.r},${sk.g},${sk.b},${(.5-sk.a*.5).toFixed(2)})`;ctx.fillRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation='source-over'}
   }
   if(R.flash>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,255,255,${Math.min(.2,R.flash*1.4)})`;ctx.fillRect(0,0,cv.width,cv.height)}
   if(R.pl.sleep>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(0,0,10,${Math.min(.5,R.pl.sleep*.3)})`;ctx.fillRect(0,0,cv.width,cv.height)}
@@ -2878,7 +2893,7 @@ function updateHud(){
   const buffs=(P.buffs.spd>0?` · Veloz ${Math.ceil(P.buffs.spd)}s`:'')+(P.buffs.str>0?` · Forte ${Math.ceil(P.buffs.str)}s`:'');
   $('#lvl').textContent=`${S.heroName?S.heroName+' · ':''}Nível ${P.lvl} · XP ${P.xp}/${50*P.lvl}${P.pts?` · ${P.pts} pts`:''}${defense()?` · Defesa ${defense()}`:''}${buffs}`;
   const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60),tx=Math.floor(P.x/TILE),ty=Math.floor(P.y/TILE),i=gen.info(tx,ty);
-  const ln=document.createElement('span');ln.textContent=`Dia ${S.day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · ${S.t>=DAY?'Noite':'Dia'}`;
+  const ln=document.createElement('span');ln.textContent=`Dia ${S.day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · ${dayPhase()}`;
   const sm=document.createElement('small'),vl=R.inside?null:(gen.villageOf(tx,ty)||(S.myVillage&&Math.hypot(tx-S.myVillage.x,ty-S.myVillage.y)<14?S.myVillage:null));sm.textContent=R.inside?(R.inside.title||'Dentro de casa'):(vl?(/^vila /i.test(vl.name)?vl.name:`Vila ${vl.name}`):gen.inRuin(tx,ty)?'Ruínas Antigas':BIOMES[i.biome].name)+(P.hu<20?' · Com fome':'')+(P.th<20?' · Com sede':'');
   $('#clock').replaceChildren(ln,sm);
   renderHotbar();renderPowers();
