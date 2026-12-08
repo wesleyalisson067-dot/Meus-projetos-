@@ -2492,31 +2492,42 @@ function blit(c,x,y,flip,alpha,ax=.5){ // ancorado no centro-base, coordenadas l
 }
 // desenha inclinando o topo com o vento (a base fica parada)
 function swayBlit(c,x,y,amp,ph,t){
-  const ix=Math.round(x*D),iy=Math.round(y*D),w=R.wind,k=(Math.sin(t*1.6+ph)*.55+Math.sin(t*2.7+ph*1.3)*.25+w*.6)*amp;
+  const ix=Math.round(x*D),iy=Math.round(y*D),k=(windAt(x,y,t)*.9+Math.sin(t*1.6+ph)*.22+Math.sin(t*2.9+ph*1.3)*.1)*amp*1.5;
   ctx.save();ctx.translate(ix,iy);ctx.transform(1,0,-k,1,0,0);ctx.drawImage(c,-Math.round(c.width/2),-c.height);ctx.restore();
 }
 function shadow(x,y,w){ctx.fillStyle='rgba(0,0,0,.28)';const ix=Math.round(x*D),iy=Math.round(y*D),rx=Math.round(w),ry=Math.max(2,Math.round(w*.32));for(let dy=-ry;dy<=ry;dy++){const dx=Math.floor(rx*Math.sqrt(1-dy*dy/(ry*ry)));ctx.fillRect(ix-dx,iy+dy,dx*2+1,1)}}
 // ---- capim alto que dobra e cresce quando alguém passa (estilo de referência) ----
-const TUFTC={};
-function tuftSprite(biome,v){const k=biome+v;if(TUFTC[k])return TUFTC[k];const g=BIOMES[biome]?.g||'#56702c',[r,gg,b]=hex2(g),c=document.createElement('canvas');c.width=18;c.height=24;const x=c.getContext('2d');
-  const col=(m,dy=0,dr=0)=>`rgb(${clamp(r*m+dr,0,255)|0},${clamp(gg*m+dy,0,255)|0},${clamp(b*m,0,255)|0})`,dk=col(.5),md=col(1.12,10),lt=col(1.5,28,10),tip=v===2?col(1.7,34,50):lt;
-  const bl=[[1,10,-1],[3,15,-1],[5,20,0],[7,23,0],[9,19,0],[11,22,1],[13,15,1],[15,11,1]];
-  for(const [bx,h,lean] of bl){const hh=h-((v*3+bx)%4);for(let y=0;y<hh;y++){const off=Math.round(lean*(y/hh)*3),px=bx+off;x.fillStyle=dk;x.fillRect(px-1,23-y,3,1);x.fillStyle=y>hh*.55?md:col(.8);x.fillRect(px,23-y,2,1);if(y>hh*.7){x.fillStyle=tip;x.fillRect(px,23-y,1,1)}}}
-  if(v===3){x.fillStyle='#fff6d8';x.fillRect(8,3,2,2);x.fillStyle='#ffd54f';x.fillRect(8,4,1,1)}else if(v===1){x.fillStyle='#f48fb1';x.fillRect(11,6,2,2)}
-  return TUFTC[k]=c}
+const TUFTC={},TW=26,TH=30,TPAD=5,TFR=11;
+function windAt(x,y,t){const g=Math.sin(x*.012+y*.007-t*1.15),gu=g*.5+.5;return (.3+.7*gu*gu)*(.55+R.wind*.6)+Math.sin(t*2.3+x*.05)*.14*gu}
+// folha de capim pré-desenhada: cada sprite vem com TFR quadros já curvados pelo vento (um drawImage por touceira)
+function tuftSprite(biome,v){const k=biome+v;if(TUFTC[k])return TUFTC[k];const g=BIOMES[biome]?.g||'#56702c',[r,gg,b]=hex2(g),base=document.createElement('canvas');base.width=TW;base.height=TH;const x=base.getContext('2d');
+  let sd=(v+1)*7919+biome.length*131;const rnd=()=>(sd=(sd*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  const dry=biome==='field'?1.0:v===4?.9:0,mix=(m,dy=0,dr=0,db=0)=>`rgb(${clamp(r*m+dr+dry*26,0,255)|0},${clamp(gg*m+dy+dry*8,0,255)|0},${clamp(b*m+db,0,255)|0})`;
+  const cD=mix(.42),cM=mix(.85,4),cL=mix(1.25,22,6),cT=v===2?'#f0d878':mix(1.6,36,30);
+  const n=v===5?11:8+(v&1),sp=(TW-6)/(n-1);
+  const bl=[];for(let i=0;i<n;i++){const mid=1-Math.abs(i-(n-1)/2)/((n-1)/2);bl.push({bx:3+i*sp+(rnd()-.5)*2,h:(v===5?8:10)+mid*(v===5?5:9)+rnd()*4,lean:(i-(n-1)/2)/((n-1)/2)*3.4+(rnd()-.5)*2.4,w:i%3===0?3:2})}
+  bl.sort((p,q)=>p.h-q.h);
+  for(const o of bl){for(let y=0;y<o.h;y++){const f=y/o.h,px=Math.round(o.bx+o.lean*f*f),w=f>.75?1:o.w,yy=TH-1-y;
+    x.fillStyle=y<3?cD:f<.45?cM:cL;x.fillRect(px,yy,w,1);if(w>1){x.fillStyle=cD;x.fillRect(px-1,yy,1,1);if(f<.6){x.fillStyle=cL;x.fillRect(px+w-1,yy,1,1)}}}
+    x.fillStyle=cT;x.fillRect(Math.round(o.bx+o.lean),TH-o.h,1,2)}
+  x.fillStyle=cD;x.fillRect(3,TH-1,TW-6,1);
+  if(v===1){for(const [fx,fy] of [[7,TH-22],[15,TH-26],[20,TH-19]]){x.fillStyle='#f48fb1';x.fillRect(fx,fy,3,3);x.fillStyle='#fff3b0';x.fillRect(fx+1,fy+1,1,1)}}
+  if(v===3){for(const [fx,fy] of [[9,TH-25],[17,TH-21]]){x.fillStyle='#ffffff';x.fillRect(fx,fy,3,3);x.fillRect(fx-1,fy+1,5,1);x.fillStyle='#ffd54f';x.fillRect(fx+1,fy+1,1,1)}}
+  if(v===2){for(const [fx,fy] of [[6,TH-23],[12,TH-28],[18,TH-24]]){x.fillStyle='#b58a2a';x.fillRect(fx,fy,2,5);x.fillStyle='#f0d878';x.fillRect(fx,fy,1,4)}}
+  const sheet=document.createElement('canvas');sheet.width=(TW+TPAD*2)*TFR;sheet.height=TH;const sx=sheet.getContext('2d');
+  for(let f=0;f<TFR;f++){const bend=(f-(TFR-1)/2)*1.1,ox=f*(TW+TPAD*2)+TPAD;for(let y=0;y<TH;y++){const q=(TH-1-y)/TH;sx.drawImage(base,0,y,TW,1,ox+Math.round(bend*q*q*1.6),y,TW,1)}}
+  return TUFTC[k]=sheet}
 const TUFT_B=new Set(['forest','field','dark_forest','swamp']);
 function tuftsFor(cx,cy){const m=R.tufts||(R.tufts=new Map()),ck=key(cx,cy);let a=m.get(ck);if(a)return a;a=[];const sd=gen.seed|0;
-  for(let ly=0;ly<CHUNK;ly++)for(let lx=0;lx<CHUNK;lx++){const wx=cx*CHUNK+lx,wy=cy*CHUNK+ly,h=ih(wx,wy,sd+77);if((h&255)>140)continue;const i=gen.info(wx,wy);
+  for(let ly=0;ly<CHUNK;ly++)for(let lx=0;lx<CHUNK;lx++){const wx=cx*CHUNK+lx,wy=cy*CHUNK+ly,h=ih(wx,wy,sd+77),h2=ih(wx,wy,sd+78);const n=((h&255)<165?1:0)+((h2&255)<95?1:0);if(!n)continue;const i=gen.info(wx,wy);
     if(i.terrain!=='land'||!TUFT_B.has(i.biome)||gen.isPath(wx,wy)||gen.isPlaza(wx,wy)||gen.inRuin(wx,wy)||gen.villageOf(wx,wy)||R.res.has(key(wx,wy)))continue;
-    a.push({x:wx*TILE+((h>>8)&15),y:wy*TILE+4+((h>>12)&11),v:(h>>16)&3,b:i.biome,ph:(h>>18)&63})}
-  m.set(ck,a);return a}
+    for(let q=0;q<n;q++){const hh=q?h2:h;a.push({x:wx*TILE+((hh>>8)&15),y:wy*TILE+3+((hh>>12)&12),v:((hh>>16)&7)%6,b:i.biome,ph:(hh>>19)&63,sc:.75+((hh>>25)&7)*.06})}}
+  a.sort((p,q)=>p.y-q.y);m.set(ck,a);return a}
 function drawTuft(u,t,mv){
-  const spr=tuftSprite(u.b,u.v),wind=Math.sin(t*1.7+u.ph*.7+u.x*.03)*(.5+R.wind*.9);let push=0,rise=0;
-  for(const m of mv){const dx=u.x-m.x,dy=u.y-m.y;if(dy>-9&&dy<11&&dx>-19&&dx<19){const f=1-Math.abs(dx)/19;push+=(dx<0?-1:1)*f*7;rise=Math.max(rise,f)}}
-  const X=Math.round(u.x*D)-9,Y=Math.round(u.y*D);
-  if(!rise){ctx.drawImage(spr,X+Math.round(wind),Y-24);return}
-  const sc=1+rise*.6,lean=push+wind;
-  for(let i=0;i<3;i++){const sy=i*8,dh=8*sc,dy=Y-(i+1)*dh,off=Math.round(lean*(i/2)*(i/2)*1.8+lean*.2*i);ctx.drawImage(spr,0,16-sy,18,8,X+off,Math.round(dy),18,Math.ceil(dh))}
+  const sh=tuftSprite(u.b,u.v);let lean=windAt(u.x,u.y,u.ph?t:t)*1,rise=0;
+  for(const m of mv){const dx=u.x-m.x,dy=u.y-m.y;if(dy>-9&&dy<11&&dx>-19&&dx<19){const f=1-Math.abs(dx)/19;lean+=(dx<0?-1:1)*f*1.7;rise=Math.max(rise,f)}}
+  const fi=clamp(Math.round(lean*2.2+(TFR-1)/2),0,TFR-1),W=TW+TPAD*2,sc=u.sc*(1+rise*.5),dw=Math.round(W*sc),dh=Math.round(TH*sc);
+  ctx.drawImage(sh,fi*W,0,W,TH,Math.round(u.x*D)-(dw>>1),Math.round(u.y*D)-dh,dw,dh)
 }
 // ---- atmosfera: feixes de luz, vinheta e vagalumes ----
 const BEAMS=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
