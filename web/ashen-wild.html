@@ -893,7 +893,14 @@ const FOL_MAP={
   tree_frozen:[['conifer_m','frost'],['conifer_l','frost'],['conifer_s','frost']],
   dead_tree:[['dead'],['dead'],['dead']]
 };
-function folTree(kind,v){const m=FOL_MAP[kind],[nm,tn]=m[v%m.length];let c=folCanvas(nm,2);if(tn)c=folMap(c,TINT[tn]);return c}
+TINT.lit=(r,g,b,x,y,w,h)=>{const up=1-y/h,sd=1-x/w,f=.82+.24*up+.12*sd,leaf=g>=r*.9&&g>b,dap=leaf&&(((x>>1)*7+(y>>1)*13+(x>>3)*31)%9===0)?1.17:leaf&&(((x>>1)*5+(y>>1)*3)%13===0)?.86:1;return[r*f*dap*1.03,g*f*dap*1.06,b*f*dap*.97]};
+// variações de cor por árvore (cada árvore fica um pouco diferente das vizinhas)
+TINT.v1=(r,g,b)=>g>=r*.9&&g>b?[r*1.12+6,g*1.05+4,b*.8]:[r,g,b];
+TINT.v2=(r,g,b)=>g>=r*.9&&g>b?[r*.82,g*.96,b*1.12+6]:[r,g,b];
+TINT.v3=(r,g,b)=>g>=r*.9&&g>b?[r*1.22+8,g*.97,b*.72]:[r,g,b];
+const TVAR=new Map();
+function treeVariant(img,k){if(!k)return img;let a=TVAR.get(img);if(!a)TVAR.set(img,a=[]);return a[k]||(a[k]=folMap(img,TINT['v'+k]))}
+function folTree(kind,v){const m=FOL_MAP[kind],[nm,tn]=m[v%m.length];let c=folCanvas(nm,2);if(tn)c=folMap(c,TINT[tn]);return kind==='dead_tree'?c:folMap(c,TINT.lit)}
 function folBush(v){
   const nm=['sb_leaf','sb_plain','sb_plain2'][v%3],base=folCanvas(nm,2),c=document.createElement('canvas');c.width=base.width;c.height=base.height;const g=c.getContext('2d');g.drawImage(base,0,0);
   const d=g.getImageData(0,0,c.width,c.height).data,rnd=mulberry(v*37+11),cand=[];for(let y=6;y<c.height-6;y+=2)for(let x=4;x<c.width-4;x+=2)if(d[(y*c.width+x)*4+3]>200)cand.push([x,y]);
@@ -2482,6 +2489,17 @@ function swayBlit(c,x,y,amp,ph,t){
   const ix=Math.round(x*D),iy=Math.round(y*D),k=(windAt(x,y,t)*.9+Math.sin(t*1.6+ph)*.22+Math.sin(t*2.9+ph*1.3)*.1)*amp*1.5;
   ctx.save();ctx.translate(ix,iy);ctx.transform(1,0,-k,1,0,0);ctx.drawImage(c,-Math.round(c.width/2),-c.height);ctx.restore();
 }
+const TFRAMES=new WeakMap(),TRF=13,TRP=14;
+// quadros da árvore já curvados pelo vento (pré-desenhados uma vez; depois é só um drawImage por árvore)
+function treeFrames(c){let s=TFRAMES.get(c);if(s)return s;const w=c.width,h=c.height,W=w+TRP*2;s=document.createElement('canvas');s.width=W*TRF;s.height=h;const g=s.getContext('2d');
+  for(let f=0;f<TRF;f++){const bend=(f-(TRF-1)/2)*2,ox=f*W+TRP;for(let y=0;y<h;y+=2){const q=(h-1-y)/h;g.drawImage(c,0,y,w,2,ox+Math.round(bend*(q*.8+q*q*.4)),y,w,2)}}
+  TFRAMES.set(c,s);return s}
+function treeBlit(c,x,y,amp,ph,t,fl){
+  const ix=Math.round(x*D),iy=Math.round(y*D),w=c.width,h=c.height,W=w+TRP*2,sg=fl?-1:1,k0=(windAt(x,y,t)*.9+Math.sin(t*1.6+ph)*.2+Math.sin(t*2.9+ph*1.3)*.1)*amp*1.5,
+    fi=clamp(Math.round(sg*k0*h/2+(TRF-1)/2),0,TRF-1),sh=treeFrames(c);
+  if(fl){ctx.save();ctx.translate(ix,iy);ctx.scale(-1,1);ctx.drawImage(sh,fi*W,0,W,h,-(W>>1),-h,W,h);ctx.restore()}
+  else ctx.drawImage(sh,fi*W,0,W,h,ix-(W>>1),iy-h,W,h)
+}
 function shadow(x,y,w){ctx.fillStyle='rgba(0,0,0,.28)';const ix=Math.round(x*D),iy=Math.round(y*D),rx=Math.round(w),ry=Math.max(2,Math.round(w*.32));for(let dy=-ry;dy<=ry;dy++){const dx=Math.floor(rx*Math.sqrt(1-dy*dy/(ry*ry)));ctx.fillRect(ix-dx,iy+dy,dx*2+1,1)}}
 // ---- capim alto que dobra e cresce quando alguém passa (estilo de referência) ----
 const TUFTC={},TW=26,TH=30,TPAD=5,TFR=11;
@@ -2522,6 +2540,18 @@ const BEAMS=(()=>{const c=document.createElement('canvas');c.width=c.height=512;
   const m=g.createLinearGradient(0,0,0,512);g.globalCompositeOperation='destination-in';m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=m;g.fillRect(0,0,512,512);return c})();
 let VIG=null;
 function vignette(){if(VIG&&VIG.width===cv.width&&VIG.height===cv.height)return VIG;VIG=document.createElement('canvas');VIG.width=cv.width;VIG.height=cv.height;const g=VIG.getContext('2d'),r=Math.hypot(VIG.width,VIG.height)/2,q=g.createRadialGradient(VIG.width/2,VIG.height/2,r*.45,VIG.width/2,VIG.height/2,r);q.addColorStop(0,'rgba(10,8,2,0)');q.addColorStop(1,'rgba(10,8,2,.42)');g.fillStyle=q;g.fillRect(0,0,VIG.width,VIG.height);return VIG}
+// ---- ondas da água: 6 quadros de ondulação em loop por trecho de água, com transição suave entre eles ----
+const WVF=6,WVN=CHUNK*TILE;let WVB=0;
+function waveLayer(ck,wl){let L=R.waves||(R.waves=new Map()),o=L.get(ck);if(!o){const mask=document.createElement('canvas');mask.width=mask.height=WVN;const m=mask.getContext('2d');for(const [wx,wy,dp] of wl){m.fillStyle=dp?'rgba(0,0,0,1)':'rgba(0,0,0,.8)';m.fillRect((wx-fdiv(wx,CHUNK)*CHUNK)*TILE,(wy-fdiv(wy,CHUNK)*CHUNK)*TILE,TILE,TILE)}o=L.set(ck,{mask,fr:[],ox:fdiv(wl[0][0],CHUNK)*CHUNK*TILE,oy:fdiv(wl[0][1],CHUNK)*CHUNK*TILE}).get(ck)}
+  if(o.fr.length<WVF&&WVB++<1){const f=o.fr.length,ph=f/WVF*6.2832,c=document.createElement('canvas');c.width=c.height=WVN;const g=c.getContext('2d'),im=g.createImageData(WVN,WVN),d=im.data;
+    for(let y=0;y<WVN;y++)for(let x=0;x<WVN;x++){const X=x+o.ox,Y=y+o.oy,r=Math.floor(Y/3),m=Y-r*3,u=Math.sin(X*.085+r*1.9+ph)+Math.sin(X*.041-r*.93-ph)+Math.sin(X*.017+r*.37+ph*2)*.6,i=(y*WVN+x)*4;
+      if(m===0&&u>1.25){d[i]=225;d[i+1]=248;d[i+2]=242;d[i+3]=Math.min(165,(u-1.1)*200)}else if(m===1&&u>1.35){d[i]=10;d[i+1]=55;d[i+2]=70;d[i+3]=Math.min(70,(u-1.2)*90)}}
+    g.putImageData(im,0,0);g.globalCompositeOperation='destination-in';g.drawImage(o.mask,0,0);o.fr.push(c)}
+  return o}
+function drawWaves(c0x,c0y,c1x,c1y,t){const N=CHUNK*TILE*D;WVB=0;
+  for(let cy=c0y;cy<=c1y;cy++)for(let cx=c0x;cx<=c1x;cx++){const ck=key(cx,cy),wl=R.water.get(ck);if(!wl||!wl.length)continue;const o=waveLayer(ck,wl);const n=o.fr.length;if(!n)continue;
+    const p=(t*.55)%n,i=Math.floor(p),f=p-i,A=o.fr[i],B=o.fr[(i+1)%n];ctx.globalAlpha=(1-f)*.85;ctx.drawImage(A,cx*N,cy*N,N,N);ctx.globalAlpha=f*.85;ctx.drawImage(B,cx*N,cy*N,N,N)}
+  ctx.globalAlpha=1}
 function drawRes(r,t){
   const d=RES[r.kind];
   if(d.shape==='treasure'){const c=sprCanvas('s_chest'),g=Math.sin(t*3)*.5+.5;shadow(r.x,r.y+5,14);blit(c,r.x,r.y+6);
@@ -2531,7 +2561,7 @@ function drawRes(r,t){
   const img=r.flash>0?whiteOf(s):s,x=r.x+(r.flash>0?Math.sin(t*60):0),y=r.y+(tall?8:5);
   const behind=tall&&mode==='play'&&S.p.y<r.y+2&&Math.abs(S.p.x-r.x)<img.width/D*.42&&S.p.y>y-img.height/D+4;if(behind)ctx.globalAlpha=.5;
   if(FOL_MAP[r.kind]||r.kind==='bush'||d.shape==='rock')shadow(r.x+(tall?4:1),r.y+(tall?7:4),tall?Math.min(34,img.width*.3):Math.min(16,img.width*.34));
-  if((tall||soft)&&r.flash<=0){if(tall&&R.viewTrees.length<60)R.viewTrees.push(r);swayBlit(img,x,y,(tall?(d.shape==='dead'?.02:.042):d.shape==='cactus'?.008:.05)*Math.min(1,90/img.height)*1.1,r.x*.07+r.y*.05,t)}
+  if((tall||soft)&&r.flash<=0){if(tall&&R.viewTrees.length<60)R.viewTrees.push(r);if(FOL_MAP[r.kind]&&d.shape!=='dead'){const hs=(r.x*7+r.y*13)|0,vi=treeVariant(img,r.kind==='tree'||r.kind==='tree_dark'?(hs>>3)&3:0);treeBlit(vi,x,y,.042*Math.min(1,90/img.height)*1.1,r.x*.07+r.y*.05,t,(hs>>5)&1);if(r.kind==='tree'||r.kind==='tree_dark'||r.kind==='tree_autumn'){const bb=r.kind==='tree_dark'?'dark_forest':'forest';drawTuft({x:r.x-7,y:r.y+9,v:5,b:bb,ph:hs&63,sc:.95},t,[]);drawTuft({x:r.x+6,y:r.y+10,v:(hs>>2)&1?0:4,b:bb,ph:(hs>>4)&63,sc:.85},t,[])}}else swayBlit(img,x,y,(tall?(d.shape==='dead'?.02:.042):d.shape==='cactus'?.008:.05)*Math.min(1,90/img.height)*1.1,r.x*.07+r.y*.05,t)}
   else blit(img,x,y);
   if(behind)ctx.globalAlpha=1;
 }
@@ -2820,6 +2850,7 @@ function draw(t){
   const N=CHUNK*TILE*D,c0x=fdiv(camI,N),c0y=fdiv(camJ,N),c1x=fdiv(camI+cv.width,N),c1y=fdiv(camJ+cv.height,N);
   for(let cy=c0y;cy<=c1y;cy++)for(let cx=c0x;cx<=c1x;cx++){ctx.drawImage(groundCanvas(cx,cy),cx*N,cy*N);const fo=R.foam.get(key(cx,cy));if(fo){const w=Math.sin(t*1.25+(cx*3+cy*5)*.7);ctx.globalAlpha=.62+.22*w;ctx.drawImage(fo.a,cx*N,cy*N,N,N);ctx.globalAlpha=.3+.14*(-w);ctx.drawImage(fo.b,cx*N,cy*N,N,N);ctx.globalAlpha=1}}
   prewarm();R.wind=.5+.5*Math.sin(t*.23)*Math.sin(t*.071+1);R.viewTrees.length=0;
+  drawWaves(c0x,c0y,c1x,c1y,t);
   // água viva: reflexos que correm e cintilam
   {const gs=gen.seed|0,x0=camX-16,x1=camX+VW+16,y0=camY-16,y1=camY+VH+16;
    for(let cy=c0y;cy<=c1y;cy++)for(let cx=c0x;cx<=c1x;cx++){const wl=R.water.get(key(cx,cy));if(!wl)continue;
@@ -2907,7 +2938,7 @@ function prewarm(){
     let j=R.gjobs.get(k);if(!j){j=groundJob(x,y);R.gjobs.set(k,j)}
     if(!j.step(deadline))return;if(performance.now()>deadline)return;
   }
-  if(R.ground.size>36)for(const k of [...R.ground.keys()]){const [x,y]=unkey(k);if(Math.max(Math.abs(x-cx),Math.abs(y-cy))>3){R.ground.delete(k);R.water.delete(k);R.foam.delete(k);R.tufts&&R.tufts.delete(k)}}
+  if(R.ground.size>36)for(const k of [...R.ground.keys()]){const [x,y]=unkey(k);if(Math.max(Math.abs(x-cx),Math.abs(y-cy))>3){R.ground.delete(k);R.water.delete(k);R.foam.delete(k);R.tufts&&R.tufts.delete(k);R.waves&&R.waves.delete(k)}}
   for(const k of [...R.gjobs.keys()]){const [x,y]=unkey(k);if(Math.max(Math.abs(x-cx),Math.abs(y-cy))>3)R.gjobs.delete(k)}
 }
 function drawMap(g,size,range){
