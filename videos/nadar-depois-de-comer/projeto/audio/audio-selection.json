@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "purpose": "project_selected_audio",
+  "catalog_sha256": "83e5eae2452b5010e8b62eceeacefddfd28aba5fc85f976f788ddb9d3497fdf6",
+  "assets": [
+    {
+      "id": "bgm-easy-lemon",
+      "title": "Easy Lemon",
+      "kind": "music",
+      "category": "warm",
+      "tags": [
+        "warm",
+        "relaxed",
+        "voiceover-friendly"
+      ],
+      "recommended_use_zh": "轻松解释、温和叙述、少抢对白的背景",
+      "author": "Kevin MacLeod",
+      "source_id": "bgm-easy-lemon",
+      "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200076",
+      "path": "audio/music/bgm-easy-lemon.mp3",
+      "sha256": "2486b8ecfe4575f9ab31613a2c03c2ee45e6e5280301d05b4dd7237c9e1c2531",
+      "original_sha256": "2486b8ecfe4575f9ab31613a2c03c2ee45e6e5280301d05b4dd7237c9e1c2531",
+      "original_filename": "Easy Lemon.mp3",
+      "bytes": 5057420,
+      "duration": 126.380425,
+      "sample_rate": 44100,
+      "channels": 2,
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "evidence_paths": [
+          "licenses/CC-BY-4.0.txt",
+          "evidence/bgm-easy-lemon/official-record.json",
+          "evidence/bgm-easy-lemon/acquisition.json"
+        ],
+        "attribution_required": true,
+        "attribution": "\"Easy Lemon\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/\nSource: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200076\nLibrary copy: original MP3 unchanged. In a finished video, disclose actual edits/synchronization.",
+        "commercial_use": true,
+        "redistribution": true,
+        "modifications_allowed": true
+      },
+      "modifications": [],
+      "verified_at": "2026-11-14",
+      "qa": {
+        "decode": "pass"
+      },
+      "official_metadata": {
+        "length": "00:02:06",
+        "bpm": "82",
+        "instruments": "Guitar, Bass, Drum Kit, Celesta, Marimba",
+        "feel": "Bright, Calming, Relaxed",
+        "uploaded": "2012-07-03"
+      },
+      "roles": [
+        "information-bed",
+        "warm-bed"
+      ],
+      "style_hints": [
+        "B1",
+        "B2",
+        "B3",
+        "B5",
+        "B9"
+      ]
+    },
+    {
+      "id": "rubberduck-general-100-2-sfx100v2-loop-water-01",
+      "title": "sfx100v2 loop water 01",
+      "kind": "sfx",
+      "category": "water-ambience",
+      "tags": [
+        "water-ambience",
+        "ambience-loop"
+      ],
+      "author": "rubberduck",
+      "source_id": "rubberduck-general-100-2",
+      "source_url": "https://opengameart.org/content/100-cc0-sfx-2",
+      "original_filename": "sfx100v2_loop_water_01.ogg",
+      "original_sha256": "955a367cf87f150f7868e2ecf5745ef13cec2c78a29304eda27e74f1fea06c57",
+      "sha256": "955a367cf87f150f7868e2ecf5745ef13cec2c78a29304eda27e74f1fea06c57",
+      "canonical_pcm_sha256": "81e6cea3954932f7ff89d98a3eb195953a85d3867363c119dbfc5becaa4090de",
+      "duration": 6.367208,
+      "sample_rate": 48000,
+      "channels": 2,
+      "bytes": 72644,
+      "path": "audio/rubberduck-general-100-2/sfx100v2_loop_water_01.ogg",
+      "roles": [
+        "environment-bed",
+        "water-action"
+      ],
+      "loopable_from_source": true,
+      "source_role": "ambience-loop",
+      "modifications": [],
+      "verified_at": "2026-11-14",
+      "qa": {
+        "decode": "pass"
+      },
+      "review_note": "Source-description and source-filename category only; no invented detailed action labels. Level and timing must be auditioned in the destination shot.",
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_paths": [
+          "licenses/CC0-1.0-legalcode.html.txt",
+          "evidence/rubberduck-general-100-2/acquisition.json"
+        ],
+        "attribution_required": false,
+        "attribution": "100 CC0 SFX #2 - rubberduck (https://opengameart.org/content/100-cc0-sfx-2), CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Original audio unchanged.",
+        "commercial_use": true,
+        "redistribution": true,
+        "modifications_allowed": true
+      },
+      "style_hints": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B8"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "bgm-easy-lemon",
+      "title": "Easy Lemon",
+      "author": "Kevin MacLeod",
+      "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200076",
+      "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Easy%20Lemon.mp3",
+      "license_id": "CC-BY-4.0",
+      "evidence_paths": [
+        "licenses/CC-BY-4.0.txt",
+        "evidence/bgm-easy-lemon/official-record.json",
+        "evidence/bgm-easy-lemon/acquisition.json"
+      ]
+    },
+    {
+      "id": "rubberduck-general-100-2",
+      "title": "100 CC0 SFX #2",
+      "author": "rubberduck",
+      "source_url": "https://opengameart.org/content/100-cc0-sfx-2",
+      "license_id": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_declaration_urls": [
+        "http://creativecommons.org/publicdomain/zero/1.0/"
+      ],
+      "retrieved_at": "2026-11-14T07:07:36.173537+00:00",
+      "description": "another pack with 100 CC0 sfx Note: the preview does not contain all sounds, it also contains loopable sfx which are shorter in the preview. Included are: air flowing, door, various footstep, glass, hit, item, loops (ambient, machine, construction site, highway / street, flowing water), metal / metal hit, misc, stones, switch, thunder and wood / wood hit - sounds",
+      "attribution_notice": "",
+      "license_declaration": "License(s): CC0",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+          "filename": "sfx_100_v2.zip",
+          "sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+          "bytes": 2367871
+        }
+      ],
+      "download_url": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+      "source_page_sha256": "15a1e167aa334a903c7f973234de3848cd5641b189e9dae215ad8eb0f93ddf47",
+      "evidence_paths": [
+        "licenses/CC0-1.0-legalcode.html.txt",
+        "evidence/rubberduck-general-100-2/acquisition.json"
+      ]
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "licenses/CC-BY-4.0.txt",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    {
+      "path": "evidence/bgm-easy-lemon/official-record.json",
+      "sha256": "628f1127bc124e3f14cbaf8fdef727d60d216d4c080861b52aa45aed8739594f"
+    },
+    {
+      "path": "evidence/bgm-easy-lemon/acquisition.json",
+      "sha256": "5620235e5964bd1859b9b76ececcd97b03584641005afc1be0ee8d85e508a527"
+    },
+    {
+      "path": "licenses/CC0-1.0-legalcode.html.txt",
+      "sha256": "b43732f4c1463b087cf10d4daf8d8766514b2bf8f21bc5ef50905f95be227726"
+    },
+    {
+      "path": "evidence/rubberduck-general-100-2/acquisition.json",
+      "sha256": "d43b1df356a81be0b8437da6ee4c40f6e6fd8aed8a06b5940c39a4c1e2912b3f"
+    }
+  ],
+  "required_credits_path": "CREDITS.md",
+  "files": [
+    {
+      "path": "audio/music/bgm-easy-lemon.mp3",
+      "sha256": "2486b8ecfe4575f9ab31613a2c03c2ee45e6e5280301d05b4dd7237c9e1c2531",
+      "bytes": 5057420,
+      "role": "audio"
+    },
+    {
+      "path": "licenses/CC-BY-4.0.txt",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "bytes": 18657,
+      "role": "license_evidence"
+    },
+    {
+      "path": "evidence/bgm-easy-lemon/official-record.json",
+      "sha256": "628f1127bc124e3f14cbaf8fdef727d60d216d4c080861b52aa45aed8739594f",
+      "bytes": 749,
+      "role": "license_evidence"
+    },
+    {
+      "path": "evidence/bgm-easy-lemon/acquisition.json",
+      "sha256": "5620235e5964bd1859b9b76ececcd97b03584641005afc1be0ee8d85e508a527",
+      "bytes": 1090,
+      "role": "license_evidence"
+    },
+    {
+      "path": "audio/rubberduck-general-100-2/sfx100v2_loop_water_01.ogg",
+      "sha256": "955a367cf87f150f7868e2ecf5745ef13cec2c78a29304eda27e74f1fea06c57",
+      "bytes": 72644,
+      "role": "audio"
+    },
+    {
+      "path": "licenses/CC0-1.0-legalcode.html.txt",
+      "sha256": "b43732f4c1463b087cf10d4daf8d8766514b2bf8f21bc5ef50905f95be227726",
+      "bytes": 32223,
+      "role": "license_evidence"
+    },
+    {
+      "path": "evidence/rubberduck-general-100-2/acquisition.json",
+      "sha256": "d43b1df356a81be0b8437da6ee4c40f6e6fd8aed8a06b5940c39a4c1e2912b3f",
+      "bytes": 1286,
+      "role": "license_evidence"
+    },
+    {
+      "path": "CREDITS.md",
+      "sha256": "2c992ac0bb7c041157aa17b9b31abd862739fa68a61758ce350cccf7a8e13662",
+      "bytes": 920,
+      "role": "credits"
+    }
+  ]
+}

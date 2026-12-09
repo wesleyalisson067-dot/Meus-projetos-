@@ -1,0 +1,2136 @@
+{
+  "version": 1,
+  "style": "B1",
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "voice": {
+    "path": "narration.wav",
+    "lead": 0.15,
+    "tail": 0.35
+  },
+  "captions": [
+    {
+      "start": 0.15,
+      "end": 1.96,
+      "text": "Você já ouviu que não pode nadar"
+    },
+    {
+      "start": 1.99,
+      "end": 3.32,
+      "text": "logo depois de comer?"
+    },
+    {
+      "start": 3.51,
+      "end": 5.16,
+      "text": "Dizem que a digestão desvia"
+    },
+    {
+      "start": 5.19,
+      "end": 6.81,
+      "text": "o sangue e dá cãibra."
+    },
+    {
+      "start": 6.83,
+      "end": 8.04,
+      "text": "Parece lógico."
+    },
+    {
+      "start": 8.07,
+      "end": 9.53,
+      "text": "Mas os especialistas dizem"
+    },
+    {
+      "start": 9.55,
+      "end": 11.05,
+      "text": "que esse risco é bem menor"
+    },
+    {
+      "start": 11.07,
+      "end": 12.09,
+      "text": "do que parece."
+    },
+    {
+      "start": 12.11,
+      "end": 13.56,
+      "text": "O perigo real é nadar"
+    },
+    {
+      "start": 13.63,
+      "end": 16.27,
+      "text": "sozinho, cansado ou com frio."
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 3.45,
+      "layers": [
+        {
+          "type": "image",
+          "id": "s1-pool",
+          "path": "assets/s1_pool.png",
+          "x": 760,
+          "y": 1215,
+          "w": 560
+        },
+        {
+          "type": "image",
+          "id": "s1-ground",
+          "path": "assets/ground.png",
+          "x": 0,
+          "y": 1640,
+          "w": 1280
+        },
+        {
+          "type": "image",
+          "id": "s1-torso",
+          "path": "assets/s1_torso.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999
+        },
+        {
+          "type": "image",
+          "id": "s1-head-smile",
+          "path": "assets/s1_head_smile.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            },
+            {
+              "t": 0.45,
+              "angle": 0.05,
+              "x": 56.04,
+              "y": 447.4
+            },
+            {
+              "t": 0.9,
+              "angle": -0.05,
+              "x": 25.11,
+              "y": 493.38
+            },
+            {
+              "t": 1.35,
+              "angle": 0.05,
+              "x": 56.04,
+              "y": 447.4
+            },
+            {
+              "t": 1.7,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            }
+          ],
+          "to": 1.7,
+          "motion": {
+            "role": "actor",
+            "reason": "He looks toward the pool with a relaxed smile and a small nod."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s1-head-think",
+          "path": "assets/s1_head_think.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999,
+          "keys": [
+            {
+              "t": 1.7,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            },
+            {
+              "t": 2.2,
+              "angle": 0.13,
+              "x": 83.98,
+              "y": 412.98
+            },
+            {
+              "t": 2.8,
+              "angle": 0.09,
+              "x": 69.67,
+              "y": 429.91
+            },
+            {
+              "t": 3.45,
+              "angle": 0.13,
+              "x": 83.98,
+              "y": 412.98
+            }
+          ],
+          "from": 1.7,
+          "motion": {
+            "role": "actor",
+            "reason": "Doubt arrives: the head tilts while the hand rests on the chin."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s1-arm-plate",
+          "path": "assets/s1_arm_plate.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            },
+            {
+              "t": 0.5,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 1.0,
+              "angle": -0.05,
+              "x": 23.62,
+              "y": 493.41
+            },
+            {
+              "t": 1.5,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 2.0,
+              "angle": -0.05,
+              "x": 23.62,
+              "y": 493.41
+            },
+            {
+              "t": 2.5,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 3.0,
+              "angle": -0.05,
+              "x": 23.62,
+              "y": 493.41
+            },
+            {
+              "t": 3.45,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            }
+          ],
+          "motion": {
+            "role": "prop",
+            "reason": "The plate with the burger bobs gently in his raised hand."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s1-arm-free",
+          "path": "assets/s1_arm_free.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            },
+            {
+              "t": 0.45,
+              "angle": 0.06,
+              "x": 61.17,
+              "y": 443.03
+            },
+            {
+              "t": 0.9,
+              "angle": -0.06,
+              "x": 20.48,
+              "y": 498.19
+            },
+            {
+              "t": 1.35,
+              "angle": 0.06,
+              "x": 61.17,
+              "y": 443.03
+            },
+            {
+              "t": 1.7,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            }
+          ],
+          "to": 1.7,
+          "motion": {
+            "role": "actor",
+            "reason": "The free arm swings lightly until he lifts it to his chin."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s1-arm-chin",
+          "path": "assets/s1_arm_chin.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999,
+          "keys": [
+            {
+              "t": 1.7,
+              "angle": 0.12,
+              "x": 83.92,
+              "y": 417.37
+            },
+            {
+              "t": 2.2,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            },
+            {
+              "t": 2.7,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 3.45,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            }
+          ],
+          "from": 1.7,
+          "motion": {
+            "role": "actor",
+            "reason": "The hand rubs the chin while he wonders about the rule."
+          }
+        },
+        {
+          "type": "text",
+          "id": "s1-heading",
+          "text": "Pode nadar depois de comer?",
+          "x": 150,
+          "y": 215,
+          "size": 118,
+          "bold": true,
+          "w": 960,
+          "keys": [
+            {
+              "t": 0.25,
+              "alpha": 0
+            },
+            {
+              "t": 0.65,
+              "alpha": 1
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "s1-qmark",
+          "text": "?",
+          "x": 870,
+          "y": 470,
+          "size": 300,
+          "bold": true,
+          "color": "#e0463c",
+          "w": 200,
+          "from": 2.3,
+          "keys": [
+            {
+              "t": 2.3,
+              "alpha": 0,
+              "y": 500
+            },
+            {
+              "t": 2.6,
+              "alpha": 1,
+              "y": 470
+            },
+            {
+              "t": 3.0,
+              "alpha": 1,
+              "y": 480
+            },
+            {
+              "t": 3.45,
+              "alpha": 1,
+              "y": 470
+            }
+          ]
+        }
+      ],
+      "portrait": {
+        "intent": "The man with lunch stands left of the pool; the big question sits above him and the red question mark grows beside his head.",
+        "background_ids": [
+          "s1-pool",
+          "s1-ground"
+        ],
+        "regions": [
+          {
+            "id": "s1-actor",
+            "role": "actor",
+            "layer_ids": [
+              "s1-torso",
+              "s1-head-smile",
+              "s1-head-think",
+              "s1-arm-plate",
+              "s1-arm-free",
+              "s1-arm-chin"
+            ],
+            "region": {
+              "x": 290,
+              "y": 495,
+              "w": 420,
+              "h": 1170
+            },
+            "intent": "Frame the whole man, the raised plate and his chin gesture."
+          },
+          {
+            "id": "s1-info",
+            "role": "information",
+            "layer_ids": [
+              "s1-heading",
+              "s1-qmark"
+            ],
+            "region": {
+              "x": 150,
+              "y": 215,
+              "w": 950,
+              "h": 700
+            },
+            "intent": "Hold the heading and the doubt mark in the upper half."
+          }
+        ]
+      }
+    },
+    {
+      "start": 3.45,
+      "end": 8.0,
+      "layers": [
+        {
+          "type": "image",
+          "id": "s2-ground",
+          "path": "assets/ground.png",
+          "x": 0,
+          "y": 1640,
+          "w": 1280
+        },
+        {
+          "type": "image",
+          "id": "s2-torso",
+          "path": "assets/s2_torso.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999
+        },
+        {
+          "type": "image",
+          "id": "s2-head",
+          "path": "assets/s2_head_worry.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            },
+            {
+              "t": 0.55,
+              "angle": 0.06,
+              "x": 59.38,
+              "y": 442.97
+            },
+            {
+              "t": 1.1,
+              "angle": -0.06,
+              "x": 22.28,
+              "y": 498.14
+            },
+            {
+              "t": 1.65,
+              "angle": 0.06,
+              "x": 59.38,
+              "y": 442.97
+            },
+            {
+              "t": 2.2,
+              "angle": -0.06,
+              "x": 22.28,
+              "y": 498.14
+            },
+            {
+              "t": 2.75,
+              "angle": 0.06,
+              "x": 59.38,
+              "y": 442.97
+            },
+            {
+              "t": 3.3,
+              "angle": -0.06,
+              "x": 22.28,
+              "y": 498.14
+            },
+            {
+              "t": 3.85,
+              "angle": 0.06,
+              "x": 59.38,
+              "y": 442.97
+            },
+            {
+              "t": 4.4,
+              "angle": -0.06,
+              "x": 22.28,
+              "y": 498.14
+            },
+            {
+              "t": 4.55,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            }
+          ],
+          "motion": {
+            "role": "actor",
+            "reason": "The worried head tilts and recovers while he imagines the cramp."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s2-arm-l",
+          "path": "assets/s2_arm_l.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            },
+            {
+              "t": 0.4,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 0.8,
+              "angle": -0.05,
+              "x": 23.62,
+              "y": 493.41
+            },
+            {
+              "t": 1.2,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 1.6,
+              "angle": -0.05,
+              "x": 23.62,
+              "y": 493.41
+            },
+            {
+              "t": 2.0,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 2.4,
+              "angle": -0.05,
+              "x": 23.62,
+              "y": 493.41
+            },
+            {
+              "t": 2.8,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 3.2,
+              "angle": -0.05,
+              "x": 23.62,
+              "y": 493.41
+            },
+            {
+              "t": 3.6,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 4.0,
+              "angle": -0.05,
+              "x": 23.62,
+              "y": 493.41
+            },
+            {
+              "t": 4.4,
+              "angle": 0.05,
+              "x": 57.53,
+              "y": 447.43
+            },
+            {
+              "t": 4.55,
+              "angle": 0.0,
+              "x": 40.0,
+              "y": 470.0
+            }
+          ],
+          "motion": {
+            "role": "actor",
+            "reason": "The left hand rubs the belly."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s2-arm-r",
+          "path": "assets/s2_arm_r.png",
+          "x": 40,
+          "y": 470,
+          "w": 919.9999999999999,
+          "keys": [
+            {
+              "t": 0,
+              "angle": -0.02,
+              "x": 33.31,
+              "y": 479.27
+            },
+            {
+              "t": 0.4,
+              "angle": 0.03,
+              "x": 50.38,
+              "y": 456.35
+            },
+            {
+              "t": 0.8,
+              "angle": -0.07,
+              "x": 17.4,
+              "y": 503.0
+            },
+            {
+              "t": 1.2,
+              "angle": 0.03,
+              "x": 50.38,
+              "y": 456.35
+            },
+            {
+              "t": 1.6,
+              "angle": -0.07,
+              "x": 17.4,
+              "y": 503.0
+            },
+            {
+              "t": 2.0,
+              "angle": 0.03,
+              "x": 50.38,
+              "y": 456.35
+            },
+            {
+              "t": 2.4,
+              "angle": -0.07,
+              "x": 17.4,
+              "y": 503.0
+            },
+            {
+              "t": 2.8,
+              "angle": 0.03,
+              "x": 50.38,
+              "y": 456.35
+            },
+            {
+              "t": 3.2,
+              "angle": -0.07,
+              "x": 17.4,
+              "y": 503.0
+            },
+            {
+              "t": 3.6,
+              "angle": 0.03,
+              "x": 50.38,
+              "y": 456.35
+            },
+            {
+              "t": 4.0,
+              "angle": -0.07,
+              "x": 17.4,
+              "y": 503.0
+            },
+            {
+              "t": 4.4,
+              "angle": 0.03,
+              "x": 50.38,
+              "y": 456.35
+            },
+            {
+              "t": 4.55,
+              "angle": -0.02,
+              "x": 33.31,
+              "y": 479.27
+            }
+          ],
+          "motion": {
+            "role": "actor",
+            "reason": "The right hand presses the belly in time with the left."
+          }
+        },
+        {
+          "type": "text",
+          "id": "s2-head1",
+          "text": "Digestão = perigo?",
+          "x": 150,
+          "y": 215,
+          "size": 112,
+          "bold": true,
+          "w": 960,
+          "keys": [
+            {
+              "t": 0.2,
+              "alpha": 0
+            },
+            {
+              "t": 0.6,
+              "alpha": 1
+            }
+          ],
+          "to": 3.45
+        },
+        {
+          "type": "text",
+          "id": "s2-head2",
+          "text": "Parece lógico…",
+          "x": 150,
+          "y": 215,
+          "size": 118,
+          "bold": true,
+          "w": 960,
+          "keys": [
+            {
+              "t": 3.45,
+              "alpha": 0
+            },
+            {
+              "t": 3.8,
+              "alpha": 1
+            }
+          ],
+          "from": 3.45
+        },
+        {
+          "type": "underline",
+          "id": "s2-underline",
+          "x": 160,
+          "y": 345,
+          "w": 600,
+          "color": "#e0463c",
+          "lineWidth": 7,
+          "from": 3.85,
+          "keys": [
+            {
+              "t": 3.85,
+              "progress": 0
+            },
+            {
+              "t": 4.35,
+              "progress": 1
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "s2-l-dig",
+          "text": "digestão",
+          "x": 840,
+          "y": 930,
+          "size": 90,
+          "bold": true,
+          "w": 270,
+          "keys": [
+            {
+              "t": 0.7,
+              "alpha": 0
+            },
+            {
+              "t": 1.0,
+              "alpha": 1
+            }
+          ],
+          "from": 0.7
+        },
+        {
+          "type": "arrow",
+          "id": "s2-a-dig",
+          "x": 835,
+          "y": 1010,
+          "w": 290,
+          "angle": 2.95,
+          "color": "#191916",
+          "lineWidth": 5,
+          "from": 0.7,
+          "keys": [
+            {
+              "t": 0.7,
+              "progress": 0
+            },
+            {
+              "t": 1.15,
+              "progress": 1
+            }
+          ]
+        },
+        {
+          "type": "arrow",
+          "id": "s2-a-blood",
+          "x": 560,
+          "y": 1130,
+          "w": 230,
+          "angle": 1.5,
+          "color": "#e0463c",
+          "lineWidth": 7,
+          "from": 1.95,
+          "keys": [
+            {
+              "t": 1.95,
+              "progress": 0
+            },
+            {
+              "t": 2.45,
+              "progress": 1
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "s2-l-blood",
+          "text": "sangue",
+          "x": 640,
+          "y": 1180,
+          "size": 90,
+          "bold": true,
+          "w": 250,
+          "color": "#e0463c",
+          "keys": [
+            {
+              "t": 1.95,
+              "alpha": 0
+            },
+            {
+              "t": 2.25,
+              "alpha": 1
+            }
+          ],
+          "from": 1.95
+        },
+        {
+          "type": "image",
+          "id": "s2-cramp",
+          "path": "assets/s2_cramp.png",
+          "x": 600,
+          "y": 1310,
+          "w": 200,
+          "motion": {
+            "role": "information",
+            "reason": "The red cramp bolts pulse at the thigh where the blood is said to go."
+          },
+          "keys": [
+            {
+              "t": 2.65,
+              "alpha": 0,
+              "w": 160
+            },
+            {
+              "t": 2.85,
+              "alpha": 1,
+              "w": 230
+            },
+            {
+              "t": 3.15,
+              "alpha": 1,
+              "w": 200
+            },
+            {
+              "t": 3.45,
+              "alpha": 1,
+              "w": 232
+            },
+            {
+              "t": 3.85,
+              "alpha": 1,
+              "w": 200
+            },
+            {
+              "t": 4.55,
+              "alpha": 1,
+              "w": 226
+            }
+          ],
+          "from": 2.65
+        },
+        {
+          "type": "text",
+          "id": "s2-l-cramp",
+          "text": "cãibra!",
+          "x": 810,
+          "y": 1420,
+          "size": 100,
+          "bold": true,
+          "w": 270,
+          "color": "#e0463c",
+          "keys": [
+            {
+              "t": 2.75,
+              "alpha": 0
+            },
+            {
+              "t": 3.0,
+              "alpha": 1
+            }
+          ],
+          "from": 2.75
+        }
+      ],
+      "portrait": {
+        "intent": "The worried man holds his belly in the lower half; labels and arrows spell out the digestion-to-cramp claim around his body.",
+        "background_ids": [
+          "s2-ground"
+        ],
+        "regions": [
+          {
+            "id": "s2-actor",
+            "role": "actor",
+            "layer_ids": [
+              "s2-torso",
+              "s2-head",
+              "s2-arm-l",
+              "s2-arm-r"
+            ],
+            "region": {
+              "x": 310,
+              "y": 495,
+              "w": 400,
+              "h": 1170
+            },
+            "intent": "Frame the bent man and both hands on his belly."
+          },
+          {
+            "id": "s2-info",
+            "role": "information",
+            "layer_ids": [
+              "s2-head1",
+              "s2-head2",
+              "s2-underline",
+              "s2-l-dig",
+              "s2-a-dig",
+              "s2-a-blood",
+              "s2-l-blood",
+              "s2-cramp",
+              "s2-l-cramp"
+            ],
+            "region": {
+              "x": 150,
+              "y": 215,
+              "w": 960,
+              "h": 1330
+            },
+            "intent": "Keep every label and arrow beside the belly and thigh in view."
+          }
+        ]
+      }
+    },
+    {
+      "start": 8.0,
+      "end": 12.05,
+      "layers": [
+        {
+          "type": "image",
+          "id": "s3-ground",
+          "path": "assets/ground.png",
+          "x": 0,
+          "y": 1660,
+          "w": 1280
+        },
+        {
+          "type": "text",
+          "id": "s3-head1",
+          "text": "Mas será?",
+          "x": 150,
+          "y": 215,
+          "size": 118,
+          "bold": true,
+          "w": 960,
+          "keys": [
+            {
+              "t": 0.1,
+              "alpha": 0
+            },
+            {
+              "t": 0.45,
+              "alpha": 1
+            }
+          ],
+          "to": 1.95
+        },
+        {
+          "type": "text",
+          "id": "s3-head2",
+          "text": "risco bem menor",
+          "x": 150,
+          "y": 215,
+          "size": 112,
+          "bold": true,
+          "w": 960,
+          "keys": [
+            {
+              "t": 1.95,
+              "alpha": 0
+            },
+            {
+              "t": 2.3,
+              "alpha": 1
+            }
+          ],
+          "from": 1.95
+        },
+        {
+          "type": "image",
+          "id": "s3-gauge",
+          "path": "assets/s3_gauge.png",
+          "x": 320,
+          "y": 430,
+          "w": 640,
+          "motion": {
+            "role": "information",
+            "reason": "The risk gauge fades in so the claim can be measured."
+          },
+          "keys": [
+            {
+              "t": 0.6,
+              "alpha": 0
+            },
+            {
+              "t": 1.0,
+              "alpha": 1
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "s3-needle",
+          "path": "assets/s3_needle.png",
+          "x": 320,
+          "y": 430,
+          "w": 640,
+          "motion": {
+            "role": "information",
+            "reason": "The needle shakes in the red zone, then sweeps down to low risk."
+          },
+          "keys": [
+            {
+              "t": 0.6,
+              "alpha": 0,
+              "angle": 1.05,
+              "x": 775.7,
+              "y": 323.25
+            },
+            {
+              "t": 1.0,
+              "alpha": 1,
+              "angle": 1.05,
+              "x": 775.7,
+              "y": 323.25
+            },
+            {
+              "t": 1.5,
+              "alpha": 1,
+              "angle": 0.98,
+              "x": 744.12,
+              "y": 314.85
+            },
+            {
+              "t": 1.75,
+              "angle": 1.03,
+              "alpha": 1.0,
+              "x": 766.74,
+              "y": 320.63
+            },
+            {
+              "t": 2.0,
+              "alpha": 1,
+              "angle": 1.08,
+              "x": 789.04,
+              "y": 327.52
+            },
+            {
+              "t": 2.35,
+              "alpha": 1,
+              "angle": 1.05,
+              "x": 775.7,
+              "y": 323.25
+            },
+            {
+              "t": 2.388,
+              "angle": 0.97,
+              "alpha": 1.0,
+              "x": 739.57,
+              "y": 313.83
+            },
+            {
+              "t": 2.426,
+              "angle": 0.89,
+              "alpha": 1.0,
+              "x": 702.79,
+              "y": 307.34
+            },
+            {
+              "t": 2.464,
+              "angle": 0.81,
+              "alpha": 1.0,
+              "x": 665.62,
+              "y": 303.8
+            },
+            {
+              "t": 2.502,
+              "angle": 0.73,
+              "alpha": 1.0,
+              "x": 628.28,
+              "y": 303.24
+            },
+            {
+              "t": 2.54,
+              "angle": 0.65,
+              "alpha": 1.0,
+              "x": 591.02,
+              "y": 305.67
+            },
+            {
+              "t": 2.578,
+              "angle": 0.57,
+              "alpha": 1.0,
+              "x": 554.07,
+              "y": 311.07
+            },
+            {
+              "t": 2.616,
+              "angle": 0.49,
+              "alpha": 1.0,
+              "x": 517.67,
+              "y": 319.41
+            },
+            {
+              "t": 2.654,
+              "angle": 0.41,
+              "alpha": 1.0,
+              "x": 482.05,
+              "y": 330.62
+            },
+            {
+              "t": 2.692,
+              "angle": 0.33,
+              "alpha": 1.0,
+              "x": 447.44,
+              "y": 344.65
+            },
+            {
+              "t": 2.73,
+              "angle": 0.25,
+              "alpha": 1.0,
+              "x": 414.07,
+              "y": 361.4
+            },
+            {
+              "t": 2.768,
+              "angle": 0.17,
+              "alpha": 1.0,
+              "x": 382.13,
+              "y": 380.76
+            },
+            {
+              "t": 2.806,
+              "angle": 0.09,
+              "alpha": 1.0,
+              "x": 351.85,
+              "y": 402.61
+            },
+            {
+              "t": 2.844,
+              "angle": 0.01,
+              "alpha": 1.0,
+              "x": 323.42,
+              "y": 426.82
+            },
+            {
+              "t": 2.882,
+              "angle": -0.07,
+              "alpha": 1.0,
+              "x": 297.0,
+              "y": 453.21
+            },
+            {
+              "t": 2.92,
+              "angle": -0.15,
+              "alpha": 1.0,
+              "x": 272.78,
+              "y": 481.64
+            },
+            {
+              "t": 2.958,
+              "angle": -0.23,
+              "alpha": 1.0,
+              "x": 250.91,
+              "y": 511.91
+            },
+            {
+              "t": 2.996,
+              "angle": -0.31,
+              "alpha": 1.0,
+              "x": 231.53,
+              "y": 543.83
+            },
+            {
+              "t": 3.034,
+              "angle": -0.39,
+              "alpha": 1.0,
+              "x": 214.77,
+              "y": 577.19
+            },
+            {
+              "t": 3.072,
+              "angle": -0.47,
+              "alpha": 1.0,
+              "x": 200.72,
+              "y": 611.79
+            },
+            {
+              "t": 3.11,
+              "angle": -0.55,
+              "alpha": 1.0,
+              "x": 189.48,
+              "y": 647.4
+            },
+            {
+              "t": 3.148,
+              "angle": -0.63,
+              "alpha": 1.0,
+              "x": 181.12,
+              "y": 683.8
+            },
+            {
+              "t": 3.186,
+              "angle": -0.71,
+              "alpha": 1.0,
+              "x": 175.7,
+              "y": 720.74
+            },
+            {
+              "t": 3.224,
+              "angle": -0.79,
+              "alpha": 1.0,
+              "x": 173.25,
+              "y": 758.01
+            },
+            {
+              "t": 3.262,
+              "angle": -0.87,
+              "alpha": 1.0,
+              "x": 173.78,
+              "y": 795.34
+            },
+            {
+              "t": 3.3,
+              "alpha": 1,
+              "angle": -0.95,
+              "x": 177.3,
+              "y": 832.52
+            },
+            {
+              "t": 3.55,
+              "alpha": 1,
+              "angle": -1.02,
+              "x": 182.81,
+              "y": 864.73
+            },
+            {
+              "t": 4.050000000000001,
+              "alpha": 1,
+              "angle": -0.98,
+              "x": 179.38,
+              "y": 846.37
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "s3-torso",
+          "path": "assets/s3_torso.png",
+          "x": 328,
+          "y": 857,
+          "w": 624.0
+        },
+        {
+          "type": "image",
+          "id": "s3-head",
+          "path": "assets/s3_head_shrug.png",
+          "x": 328,
+          "y": 857,
+          "w": 624.0,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 328.0,
+              "y": 857.0
+            },
+            {
+              "t": 0.6,
+              "angle": 0.07,
+              "x": 343.44,
+              "y": 835.69
+            },
+            {
+              "t": 1.2,
+              "angle": -0.07,
+              "x": 314.09,
+              "y": 879.34
+            },
+            {
+              "t": 1.8,
+              "angle": 0.07,
+              "x": 343.44,
+              "y": 835.69
+            },
+            {
+              "t": 2.4,
+              "angle": -0.07,
+              "x": 314.09,
+              "y": 879.34
+            },
+            {
+              "t": 3.0,
+              "angle": 0.07,
+              "x": 343.44,
+              "y": 835.69
+            },
+            {
+              "t": 3.6,
+              "angle": -0.07,
+              "x": 314.09,
+              "y": 879.34
+            },
+            {
+              "t": 4.05,
+              "angle": 0.0,
+              "x": 328.0,
+              "y": 857.0
+            }
+          ],
+          "motion": {
+            "role": "actor",
+            "reason": "The head tilts side to side with the shrug."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s3-arm-l",
+          "path": "assets/s3_arm_l.png",
+          "x": 328,
+          "y": 857,
+          "w": 624.0,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 328.0,
+              "y": 857.0
+            },
+            {
+              "t": 0.6,
+              "angle": 0.09,
+              "x": 349.94,
+              "y": 829.89
+            },
+            {
+              "t": 1.2,
+              "angle": -0.09,
+              "x": 308.58,
+              "y": 885.97
+            },
+            {
+              "t": 1.8,
+              "angle": 0.09,
+              "x": 349.94,
+              "y": 829.89
+            },
+            {
+              "t": 2.4,
+              "angle": -0.09,
+              "x": 308.58,
+              "y": 885.97
+            },
+            {
+              "t": 3.0,
+              "angle": 0.09,
+              "x": 349.94,
+              "y": 829.89
+            },
+            {
+              "t": 3.6,
+              "angle": -0.09,
+              "x": 308.58,
+              "y": 885.97
+            },
+            {
+              "t": 4.05,
+              "angle": 0.0,
+              "x": 328.0,
+              "y": 857.0
+            }
+          ],
+          "motion": {
+            "role": "actor",
+            "reason": "The left shoulder and palm lift in a shrug."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s3-arm-r",
+          "path": "assets/s3_arm_r.png",
+          "x": 328,
+          "y": 857,
+          "w": 624.0,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 328.0,
+              "y": 857.0
+            },
+            {
+              "t": 0.6,
+              "angle": 0.09,
+              "x": 349.94,
+              "y": 829.89
+            },
+            {
+              "t": 1.2,
+              "angle": -0.09,
+              "x": 308.58,
+              "y": 885.97
+            },
+            {
+              "t": 1.8,
+              "angle": 0.09,
+              "x": 349.94,
+              "y": 829.89
+            },
+            {
+              "t": 2.4,
+              "angle": -0.09,
+              "x": 308.58,
+              "y": 885.97
+            },
+            {
+              "t": 3.0,
+              "angle": 0.09,
+              "x": 349.94,
+              "y": 829.89
+            },
+            {
+              "t": 3.6,
+              "angle": -0.09,
+              "x": 308.58,
+              "y": 885.97
+            },
+            {
+              "t": 4.05,
+              "angle": 0.0,
+              "x": 328.0,
+              "y": 857.0
+            }
+          ],
+          "motion": {
+            "role": "actor",
+            "reason": "The right palm lifts with the left."
+          }
+        }
+      ],
+      "portrait": {
+        "intent": "The gauge sits above the shrugging man so the needle falling from red to green reads before his reaction.",
+        "background_ids": [
+          "s3-ground"
+        ],
+        "regions": [
+          {
+            "id": "s3-actor",
+            "role": "actor",
+            "layer_ids": [
+              "s3-torso",
+              "s3-head",
+              "s3-arm-l",
+              "s3-arm-r"
+            ],
+            "region": {
+              "x": 440,
+              "y": 870,
+              "w": 400,
+              "h": 806
+            },
+            "intent": "Frame the whole shrugging man and both lifted palms."
+          },
+          {
+            "id": "s3-info",
+            "role": "information",
+            "layer_ids": [
+              "s3-head1",
+              "s3-head2",
+              "s3-gauge",
+              "s3-needle"
+            ],
+            "region": {
+              "x": 150,
+              "y": 215,
+              "w": 960,
+              "h": 640
+            },
+            "intent": "Keep the heading and the full gauge arc with the needle path in view."
+          }
+        ]
+      }
+    },
+    {
+      "start": 12.05,
+      "end": 16.42,
+      "layers": [
+        {
+          "type": "image",
+          "id": "s4-ground",
+          "path": "assets/ground.png",
+          "x": 0,
+          "y": 1660,
+          "w": 1280
+        },
+        {
+          "type": "text",
+          "id": "s4-heading",
+          "text": "O perigo real:",
+          "x": 150,
+          "y": 215,
+          "size": 124,
+          "bold": true,
+          "w": 960,
+          "keys": [
+            {
+              "t": 0.2,
+              "alpha": 0
+            },
+            {
+              "t": 0.55,
+              "alpha": 1
+            }
+          ]
+        },
+        {
+          "type": "underline",
+          "id": "s4-underline",
+          "x": 160,
+          "y": 360,
+          "w": 640,
+          "color": "#e0463c",
+          "lineWidth": 7,
+          "keys": [
+            {
+              "t": 0.5,
+              "progress": 0
+            },
+            {
+              "t": 1.0,
+              "progress": 1
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "s4-i-alone",
+          "path": "assets/s4_alone.png",
+          "x": 70,
+          "y": 520,
+          "w": 330,
+          "motion": {
+            "role": "information",
+            "reason": "A lone swimmer bobs in the water: swimming alone."
+          },
+          "keys": [
+            {
+              "t": 1.4,
+              "alpha": 0,
+              "y": 550
+            },
+            {
+              "t": 1.7,
+              "alpha": 1,
+              "y": 520
+            },
+            {
+              "t": 2.35,
+              "alpha": 1,
+              "y": 530
+            },
+            {
+              "t": 2.95,
+              "alpha": 1,
+              "y": 520
+            },
+            {
+              "t": 4.370000000000001,
+              "alpha": 1,
+              "y": 528
+            }
+          ],
+          "from": 1.4
+        },
+        {
+          "type": "text",
+          "id": "s4-l-alone",
+          "text": "sozinho",
+          "x": 95,
+          "y": 830,
+          "size": 92,
+          "bold": true,
+          "w": 300,
+          "keys": [
+            {
+              "t": 1.55,
+              "alpha": 0
+            },
+            {
+              "t": 1.8,
+              "alpha": 1
+            }
+          ],
+          "from": 1.55
+        },
+        {
+          "type": "image",
+          "id": "s4-i-tired",
+          "path": "assets/s4_tired.png",
+          "x": 410,
+          "y": 520,
+          "w": 330,
+          "motion": {
+            "role": "information",
+            "reason": "The sweaty sleepy face droops: swimming tired."
+          },
+          "keys": [
+            {
+              "t": 2.15,
+              "alpha": 0,
+              "y": 550
+            },
+            {
+              "t": 2.45,
+              "alpha": 1,
+              "y": 520
+            },
+            {
+              "t": 2.95,
+              "alpha": 1,
+              "y": 532
+            },
+            {
+              "t": 4.370000000000001,
+              "alpha": 1,
+              "y": 520
+            }
+          ],
+          "from": 2.15
+        },
+        {
+          "type": "text",
+          "id": "s4-l-tired",
+          "text": "cansado",
+          "x": 440,
+          "y": 830,
+          "size": 92,
+          "bold": true,
+          "w": 300,
+          "keys": [
+            {
+              "t": 2.3,
+              "alpha": 0
+            },
+            {
+              "t": 2.55,
+              "alpha": 1
+            }
+          ],
+          "from": 2.3
+        },
+        {
+          "type": "image",
+          "id": "s4-i-cold",
+          "path": "assets/s4_cold.png",
+          "x": 750,
+          "y": 520,
+          "w": 330,
+          "motion": {
+            "role": "information",
+            "reason": "The snowflake shivers: swimming cold."
+          },
+          "keys": [
+            {
+              "t": 3.05,
+              "alpha": 0,
+              "y": 550
+            },
+            {
+              "t": 3.35,
+              "alpha": 1,
+              "y": 520
+            },
+            {
+              "t": 3.65,
+              "alpha": 1,
+              "y": 528
+            },
+            {
+              "t": 3.95,
+              "alpha": 1,
+              "y": 516
+            },
+            {
+              "t": 4.370000000000001,
+              "alpha": 1,
+              "y": 524
+            }
+          ],
+          "from": 3.05
+        },
+        {
+          "type": "text",
+          "id": "s4-l-cold",
+          "text": "com frio",
+          "x": 780,
+          "y": 830,
+          "size": 92,
+          "bold": true,
+          "w": 300,
+          "keys": [
+            {
+              "t": 3.25,
+              "alpha": 0
+            },
+            {
+              "t": 3.5,
+              "alpha": 1
+            }
+          ],
+          "from": 3.25
+        },
+        {
+          "type": "image",
+          "id": "s4-torso",
+          "path": "assets/s4_torso.png",
+          "x": 430,
+          "y": 1025.0,
+          "w": 496.0
+        },
+        {
+          "type": "image",
+          "id": "s4-head",
+          "path": "assets/s4_head.png",
+          "x": 430,
+          "y": 1025.0,
+          "w": 496.0,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 430.0,
+              "y": 1025.0
+            },
+            {
+              "t": 0.6,
+              "angle": 0.06,
+              "x": 440.45,
+              "y": 1010.43
+            },
+            {
+              "t": 1.2,
+              "angle": -0.06,
+              "x": 420.45,
+              "y": 1040.17
+            },
+            {
+              "t": 1.8,
+              "angle": 0.06,
+              "x": 440.45,
+              "y": 1010.43
+            },
+            {
+              "t": 2.4,
+              "angle": -0.06,
+              "x": 420.45,
+              "y": 1040.17
+            },
+            {
+              "t": 3.0,
+              "angle": 0.06,
+              "x": 440.45,
+              "y": 1010.43
+            },
+            {
+              "t": 3.6,
+              "angle": -0.06,
+              "x": 420.45,
+              "y": 1040.17
+            },
+            {
+              "t": 4.2,
+              "angle": 0.06,
+              "x": 440.45,
+              "y": 1010.43
+            },
+            {
+              "t": 4.37,
+              "angle": 0.0,
+              "x": 430.0,
+              "y": 1025.0
+            }
+          ],
+          "motion": {
+            "role": "actor",
+            "reason": "The lifeguard scans left and right while keeping the whistle in his mouth."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s4-arm-whistle",
+          "path": "assets/s4_arm_whistle.png",
+          "x": 430,
+          "y": 1025.0,
+          "w": 496.0,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 430.0,
+              "y": 1025.0
+            },
+            {
+              "t": 0.45,
+              "angle": 0.04,
+              "x": 437.51,
+              "y": 1015.23
+            },
+            {
+              "t": 0.9,
+              "angle": -0.04,
+              "x": 422.88,
+              "y": 1035.06
+            },
+            {
+              "t": 1.35,
+              "angle": 0.04,
+              "x": 437.51,
+              "y": 1015.23
+            },
+            {
+              "t": 1.8,
+              "angle": -0.04,
+              "x": 422.88,
+              "y": 1035.06
+            },
+            {
+              "t": 2.25,
+              "angle": 0.04,
+              "x": 437.51,
+              "y": 1015.23
+            },
+            {
+              "t": 2.7,
+              "angle": -0.04,
+              "x": 422.88,
+              "y": 1035.06
+            },
+            {
+              "t": 3.15,
+              "angle": 0.04,
+              "x": 437.51,
+              "y": 1015.23
+            },
+            {
+              "t": 3.6,
+              "angle": -0.04,
+              "x": 422.88,
+              "y": 1035.06
+            },
+            {
+              "t": 4.05,
+              "angle": 0.04,
+              "x": 437.51,
+              "y": 1015.23
+            },
+            {
+              "t": 4.37,
+              "angle": 0.0,
+              "x": 430.0,
+              "y": 1025.0
+            }
+          ],
+          "motion": {
+            "role": "actor",
+            "reason": "His hand steadies the whistle at his lips."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s4-arm-ring",
+          "path": "assets/s4_arm_ring.png",
+          "x": 430,
+          "y": 1025.0,
+          "w": 496.0,
+          "keys": [
+            {
+              "t": 0,
+              "angle": 0.0,
+              "x": 430.0,
+              "y": 1025.0
+            },
+            {
+              "t": 0.55,
+              "angle": 0.06,
+              "x": 441.41,
+              "y": 1010.46
+            },
+            {
+              "t": 1.1,
+              "angle": -0.06,
+              "x": 419.48,
+              "y": 1040.2
+            },
+            {
+              "t": 1.65,
+              "angle": 0.06,
+              "x": 441.41,
+              "y": 1010.46
+            },
+            {
+              "t": 2.2,
+              "angle": -0.06,
+              "x": 419.48,
+              "y": 1040.2
+            },
+            {
+              "t": 2.75,
+              "angle": 0.06,
+              "x": 441.41,
+              "y": 1010.46
+            },
+            {
+              "t": 3.3,
+              "angle": -0.06,
+              "x": 419.48,
+              "y": 1040.2
+            },
+            {
+              "t": 3.85,
+              "angle": 0.06,
+              "x": 441.41,
+              "y": 1010.46
+            },
+            {
+              "t": 4.37,
+              "angle": 0.0,
+              "x": 430.0,
+              "y": 1025.0
+            }
+          ],
+          "motion": {
+            "role": "prop",
+            "reason": "The red rescue ring swings at his side."
+          }
+        },
+        {
+          "type": "image",
+          "id": "s4-pheet",
+          "path": "assets/s4_pheet.png",
+          "x": 760,
+          "y": 1080,
+          "w": 200,
+          "motion": {
+            "role": "information",
+            "reason": "Whistle blast arcs pulse from the lifeguard's whistle."
+          },
+          "keys": [
+            {
+              "t": 3.45,
+              "alpha": 0,
+              "w": 140
+            },
+            {
+              "t": 3.7,
+              "alpha": 1,
+              "w": 210
+            },
+            {
+              "t": 3.95,
+              "alpha": 0.7,
+              "w": 190
+            },
+            {
+              "t": 4.370000000000001,
+              "alpha": 1,
+              "w": 220
+            }
+          ],
+          "from": 3.45
+        }
+      ],
+      "portrait": {
+        "intent": "Three danger icons build in a row above the lifeguard, who watches from the lower half and blows his whistle at the end.",
+        "background_ids": [
+          "s4-ground"
+        ],
+        "regions": [
+          {
+            "id": "s4-info",
+            "role": "information",
+            "layer_ids": [
+              "s4-heading",
+              "s4-underline",
+              "s4-i-alone",
+              "s4-l-alone",
+              "s4-i-tired",
+              "s4-l-tired",
+              "s4-i-cold",
+              "s4-l-cold"
+            ],
+            "region": {
+              "x": 80,
+              "y": 215,
+              "w": 1020,
+              "h": 760
+            },
+            "intent": "Keep the heading and the three icon-and-label pairs in the upper half."
+          },
+          {
+            "id": "s4-actor",
+            "role": "actor",
+            "layer_ids": [
+              "s4-torso",
+              "s4-head",
+              "s4-arm-whistle",
+              "s4-arm-ring",
+              "s4-pheet"
+            ],
+            "region": {
+              "x": 470,
+              "y": 1035,
+              "w": 640,
+              "h": 640
+            },
+            "intent": "Frame the lifeguard, his ring and the whistle blast arcs."
+          }
+        ]
+      }
+    }
+  ],
+  "music": {
+    "path": "audio/audio/music/bgm-easy-lemon.mp3",
+    "gain": 0.07
+  },
+  "ambience": [
+    {
+      "path": "audio/audio/rubberduck-general-100-2/sfx100v2_loop_water_01.ogg",
+      "start": 0,
+      "end": 16.42,
+      "gain": 0.05,
+      "loop": true,
+      "fadeIn": 0.6,
+      "fadeOut": 0.8
+    }
+  ],
+  "sfx": [
+    {
+      "time": 2.3,
+      "kind": "pop",
+      "gain": 0.03
+    },
+    {
+      "time": 4.2,
+      "kind": "paper",
+      "gain": 0.025
+    },
+    {
+      "time": 6.15,
+      "kind": "tap",
+      "gain": 0.03
+    },
+    {
+      "time": 9.45,
+      "kind": "paper",
+      "gain": 0.02
+    },
+    {
+      "time": 11.4,
+      "kind": "chime",
+      "gain": 0.025
+    },
+    {
+      "time": 13.6,
+      "kind": "pop",
+      "gain": 0.025
+    },
+    {
+      "time": 14.4,
+      "kind": "pop",
+      "gain": 0.025
+    },
+    {
+      "time": 15.3,
+      "kind": "pop",
+      "gain": 0.025
+    }
+  ],
+  "portrait": {
+    "safe_area": {
+      "left": 0.06,
+      "right": 0.12,
+      "top": 0.08,
+      "bottom": 0.18
+    }
+  },
+  "reference_review": {
+    "author_id": "claude-code-agent",
+    "capability": {
+      "mode": "limited",
+      "environment": "Claude Code cloud container; Node 22, FFmpeg 6.1; narration by ElevenLabs (Davi, eleven_v4); artwork drawn in code with Pillow",
+      "limitations": [
+        "No image-generation model with the B1 reference sheets attached was used; all artwork is code-drawn, so it does not reach Ryan V4 level of detail.",
+        "No independent human reviewer or real phone is available in this session."
+      ]
+    }
+  }
+}
