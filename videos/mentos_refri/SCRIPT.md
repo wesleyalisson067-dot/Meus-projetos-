@@ -2,7 +2,7 @@
 
 Short vertical 2D no mesmo estilo dos outros, cerca de 55 s, PT-BR, legenda palavra por palavra.
 História e personagens fictícios (Escola Boa Vista, professora Rosa, o diretor Olavo). A física é real.
-**Status:** roteiro pronto; falta a narração (créditos do ElevenLabs esgotados até 06/01/2027).
+**Status:** narração gerada com voz livre (Kokoro, voz "pm_santa", gerada localmente; "diet" lido como "dáiet"), vídeo montado.
 
 ## Fatos (conferidos)
 
