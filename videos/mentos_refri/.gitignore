@@ -1,0 +1,5 @@
+node_modules
+out/
+audio/out_mentos/
+__pycache__/
+public/*.wav
