@@ -67,7 +67,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   cam.getWorldDirection(fwd);
   if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
-  fx.lens.cInf = d.cInf;
+  fx.lens.cInf = (getInputProps() as { nodof?: boolean }).nodof ? 0 : d.cInf;
   gradeFor(fx.grade, SHOTS[id - 1].light);
   return <primitive object={world.root} dispose={null} />;
 };
