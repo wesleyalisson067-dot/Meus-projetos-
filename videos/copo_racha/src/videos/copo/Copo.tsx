@@ -91,6 +91,7 @@ const stroke = (px: number, col = "#000") => {
 };
 type Wd = { w: string; s: number; e: number };
 const Caption: React.FC<{ t: number }> = ({ t }) => {
+  if ((getInputProps() as { clean?: boolean }).clean) return null;
   const list = WORDS as Wd[];
   let cur: Wd | null = null;
   for (let i = 0; i < list.length; i++) {
@@ -111,6 +112,7 @@ const pop = (t: number, a: number, b: number) => {
   return Math.min(1, (t - a) / 0.12, (b - t) / 0.15);
 };
 const Label: React.FC<{ t: number; a: number; b: number; text: string; x: number; y: number; col?: string; size?: number; rot?: number }> = ({ t, a, b, text, x, y, col = "#ffd84a", size = 110, rot = -4 }) => {
+  if ((getInputProps() as { clean?: boolean }).clean) return null;
   const k = pop(t, a, b);
   if (k <= 0) return null;
   const sc = 0.6 + 0.4 * k + (k < 1 && t - a < 0.2 ? 0.12 * Math.sin(((t - a) / 0.2) * Math.PI) : 0);
