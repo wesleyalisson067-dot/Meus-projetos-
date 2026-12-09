@@ -1,6 +1,6 @@
 # Títulos e hashtags
 
-Para YouTube Shorts, TikTok e Reels. Cada vídeo tem um título principal e uma alternativa. O título principal ficou com menos de 70 caracteres, para não ser cortado.
+Para YouTube Shorts, TikTok e Reels. Cada vídeo tem um título principal e uma alternativa. O título principal tem até uns 70 caracteres, para caber sem ser cortado.
 
 ## 1. Trilho torto (ferrovia_torta.mp4)
 **Título:** O prefeito tapou as frestas do trilho… e olha o que o sol fez 🚂🔥
