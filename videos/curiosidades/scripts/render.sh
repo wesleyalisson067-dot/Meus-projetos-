@@ -2,7 +2,8 @@
 # usage: scripts/render.sh <Comp> <name> <totalFrames>   renders video-only chunks (skips done ones), then concatenates
 cd "$(dirname "$0")/.."
 COMP=$1; NAME=$2; TOTAL=$3
-export TMPDIR=${TMPDIR:-/tmp/rtmp}; mkdir -p "$TMPDIR" out/$NAME/chunks
+# one temp dir per video: two lanes rendering at once must not delete each other's remotion-* folders
+export TMPDIR=${TMPDIR:-/tmp/rtmp}/$NAME; mkdir -p "$TMPDIR" out/$NAME/chunks
 CH=${CHROME:-/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell}
 STEP=${STEP:-60}
 rm -rf out/bundle_$NAME
