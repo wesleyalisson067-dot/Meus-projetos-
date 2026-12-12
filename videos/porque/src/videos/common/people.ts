@@ -1,4 +1,4 @@
-// The cast of "Sabe Por Quê?" (the same "você" in every short) + 2D effect drawings shared by the videos + a walk
+// The cast of "Ciência Desenhada" (the same "você" in every short) + 2D effect drawings shared by the videos + a walk
 // helper (position along a path, gait phase, facing toward the screen direction of travel).
 import { Pen, SKINS, Outfit, Expr } from "../bridge/toon";
 import { V3, clamp01, lerp } from "./engine";

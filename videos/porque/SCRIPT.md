@@ -1,10 +1,10 @@
-# Sabe Por Quê? — 7 shorts 2D "coisas que todo mundo já viveu" (fatos, fontes e roteiros)
+# Ciência Desenhada — 7 shorts 2D "coisas que todo mundo já viveu" (fatos, fontes e roteiros)
 
 Estilo da skill desenho-animado em 2D (bonecos chapados num mundo 3D), com os padrões tirados do vídeo da ponte
 (`videos/analise/ponte_analise.md`): roteiro em segunda pessoa, ciclos "o jeito mais simples → Mas… → falha → congela
 em preto e branco → rebobina ⏪ → É que… → nome técnico", legenda de uma palavra por vez com o termo em amarelo,
 objeto pintado de amarelo e etiqueta 3D na hora do termo, ⏸ / ▶ / ⏩ no canto, final com "Parabéns!", confete e
-corações, e chamada para comentar e seguir o Sabe Por Quê. Voz PT-BR, 1080x1920, 30 fps, capa nos 4 primeiros quadros.
+corações, e chamada para comentar e seguir o canal Ciência Desenhada. Voz PT-BR, 1080x1920, 30 fps, capa nos 4 primeiros quadros.
 
 `[PAUSA]` no roteiro = 1,6 s sem voz, onde a imagem congela em preto e branco e rebobina (como nas falhas da ponte).
 
@@ -78,7 +78,7 @@ corações, e chamada para comentar e seguir o Sabe Por Quê. Voz PT-BR, 1080x19
    nervo acorda de uma vez, disparando sinais bagunçados pra todo lado. É o formigamento. O nome disso é parestesia. Mas
    você tenta andar logo… e tropeça. [PAUSA] Aí você espera um minutinho, mexendo os dedos. O nervo se organiza, os
    recados voltam a chegar certinho, e o pé obedece de novo. Parabéns! Seu pé acordou. Comenta o próximo porquê que você
-   quer, e segue o Sabe Por Quê.
+   quer, e segue a Ciência Desenhada.
 3. **Holofote:** Se você quer chegar na escola com estilo, o jeito mais simples é entrar andando firme. Mas você tropeça
    na porta, na frente de todo mundo. [PAUSA] E à noite, deitado, você ainda lembra. Parece que a escola inteira viu. É
    que você vive dentro da sua cabeça, com uma luz forte apontada pra você o tempo todo. Você vê cada detalhe seu: o
@@ -86,7 +86,7 @@ corações, e chamada para comentar e seguir o Sabe Por Quê. Voz PT-BR, 1080x19
    vergonhosa. Eles acharam que metade da turma tinha reparado. Na verdade, menos de um em cada quatro percebeu. Sabe por
    quê? Porque cada um ali também tem o próprio holofote, apontado pra si mesmo. Ninguém tá olhando pra você. Tá todo
    mundo preocupado com o próprio cabelo. Parabéns! Quase ninguém viu o seu tropeço. Comenta o próximo porquê que você
-   quer, e segue o Sabe Por Quê.
+   quer, e segue a Ciência Desenhada.
 4. **Ouvido:** Se você quer viajar rápido, o jeito mais simples é pegar um avião. Mas, quando ele começa a descer, o seu
    ouvido tampa… e dói. [PAUSA] É que, atrás do tímpano, existe uma salinha fechada, cheia de ar. Essa é a orelha média.
    Lá em cima, a cabine fica com o ar mais fraco, como no alto de uma montanha de dois mil metros. Na descida, o ar de
@@ -94,7 +94,7 @@ corações, e chamada para comentar e seguir o Sabe Por Quê. Voz PT-BR, 1080x19
    E abre um tubinho que liga o ouvido à garganta. Essa é a trompa de Eustáquio. O ar entra, a pressão dos dois lados
    fica igual, e o tímpano volta pro lugar: plec! Esse é o estalo. Mas você dorme na descida, e não engole nada. [PAUSA]
    Aí você masca um chiclete: cada engolida abre o tubo de novo, e o ouvido vai se ajustando sozinho. Parabéns! Você
-   pousou sem dor no ouvido. Comenta o próximo porquê que você quer, e segue o Sabe Por Quê.
+   pousou sem dor no ouvido. Comenta o próximo porquê que você quer, e segue a Ciência Desenhada.
 5. **Bocejo:** Se você quer prestar atenção na aula, o jeito mais simples é ficar bem acordado. Mas o colega do lado
    boceja… e você boceja junto. [PAUSA] Você nem tava com sono. É que o seu cérebro copia quem tá perto, sem pedir
    licença. Só de ver, ouvir, ou até ler sobre bocejo, muita gente boceja também. Esse é o bocejo contagioso. E ele pega
@@ -102,7 +102,7 @@ corações, e chamada para comentar e seguir o Sabe Por Quê. Voz PT-BR, 1080x19
    empatia: o cérebro entra no mesmo ritmo de quem você gosta. Bebê pequeno, até uns quatro anos, quase não pega bocejo.
    Então você desvia o olhar, pra não pegar mais nenhum. Mas aí lê no quadro a palavra bocejo… e boceja de novo. [PAUSA]
    Se você bocejou agora, parabéns! O seu cérebro tá funcionando direitinho. Comenta o próximo porquê que você quer, e
-   segue o Sabe Por Quê.
+   segue a Ciência Desenhada.
 6. **Despertador:** Se você precisa acordar cedo, o jeito mais simples é colocar o despertador pras seis. Mas você abre
    o olho às cinco e cinquenta e cinco… cinco minutos antes. [PAUSA] É que dentro da sua cabeça tem um relógio que não
    usa pilha. Esse é o relógio biológico. Ele acerta a hora pela luz do dia e pela sua rotina. E, de madrugada, começa a
@@ -111,7 +111,7 @@ corações, e chamada para comentar e seguir o Sabe Por Quê. Voz PT-BR, 1080x19
    esperava acordar às nove, não. Então o corpo chega na hora quase pronto, e qualquer barulhinho termina o serviço. Mas
    se você dorme cada dia num horário… o relógio se perde. [PAUSA] Aí você dorme e acorda sempre na mesma hora, e o
    relógio volta a acertar. Parabéns! Você tem um despertador que nunca precisa de bateria. Comenta o próximo porquê que
-   você quer, e segue o Sabe Por Quê.
+   você quer, e segue a Ciência Desenhada.
 7. **Sorvete:** Se você quer se refrescar num dia de calor, o jeito mais rápido é tomar um sorvete. Mas você dá uma
    mordida enorme… e uma dor fina atravessa a testa. [PAUSA] É que o céu da boca é cheio de vasinhos de sangue, bem
    pertinho do gelado. O frio faz eles se fecharem de repente, e logo depois se abrirem de uma vez, pra esquentar a
@@ -120,4 +120,4 @@ corações, e chamada para comentar e seguir o Sabe Por Quê. Voz PT-BR, 1080x19
    frio. Mas todo mundo chama de congelamento do cérebro. Então você encosta a língua no céu da boca. A língua quentinha
    esquenta a região, e a dor some em segundos. Mas você esquece e morde de novo. [PAUSA] Aí você come devagar, deixando
    o sorvete esquentar um pouquinho na boca. Parabéns! Você terminou o sorvete sem dor. Comenta o próximo porquê que você
-   quer, e segue o Sabe Por Quê.
+   quer, e segue a Ciência Desenhada.

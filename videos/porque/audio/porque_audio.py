@@ -1,4 +1,4 @@
-# Soundtrack engine of the "Sabe Por Quê?" shorts, following the measured reference pattern: a calm groove under the
+# Soundtrack engine of the "Ciência Desenhada" shorts, following the measured reference pattern: a calm groove under the
 # voice that tape-stops on each failure, the failure itself (record scratch -> descending "fail" slide -> tape-rewind
 # chatter + streaks), whooshes on the cuts, pops on the yellow terms, sparkles on the ideas, and a party at the end.
 # usage: python porque_audio.py <name>     (cues per video in CUES below)

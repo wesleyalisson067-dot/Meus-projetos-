@@ -379,8 +379,8 @@ export const CtaBar: React.FC<{ t: number; a: number }> = ({ t, a }) => {
         <div style={{ fontSize: 70, color: YELLOW, textShadow: `${strokeTxt(7, "#2a1a08")}, 0 10px 16px rgba(0,0,0,.4)`, marginTop: 6 }}>COMENTA AQUI 👇</div>
       </div>
       <div style={{ position: "absolute", left: 540, top: 1490, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * k2})`, opacity: k2, background: "rgba(13,11,18,.82)",
-        border: "5px solid #ffffff", borderRadius: 26, padding: "12px 34px", fontFamily: FONT, fontWeight: 900, fontSize: 56, color: "#ffffff", whiteSpace: "nowrap",
-        boxShadow: "0 10px 24px rgba(0,0,0,.4)" }}>Sabe Por Quê?</div>
+        border: "5px solid #ffffff", borderRadius: 26, padding: "12px 34px", fontFamily: FONT, fontWeight: 900, fontSize: 54, color: "#ffffff", whiteSpace: "nowrap",
+        boxShadow: "0 10px 24px rgba(0,0,0,.4)" }}>Ciência Desenhada</div>
     </>
   );
 };

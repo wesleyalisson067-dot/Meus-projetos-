@@ -1,4 +1,4 @@
-// Shared sets for the "Sabe Por Quê?" shorts: the house (living room + bedroom side by side, dollhouse cut-away, a
+// Shared sets for the "Ciência Desenhada" shorts: the house (living room + bedroom side by side, dollhouse cut-away, a
 // doorway in the partition), the classroom, the airplane (cabin + the plane outside), the park with the ice-cream
 // cart, the diagram studio, and the painted cross-section panels. Objects that light up yellow when the narration
 // names them get their own material (w.mats[name]) so frame() can recolour them (hl()).
@@ -331,17 +331,38 @@ export const panel = (R: THREE.Group, tex: THREE.Texture, at: V3, w: number, h: 
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lit ? new THREE.MeshLambertMaterial({ map: tex, transparent: true }) : new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
   p.position.set(...at); R.add(p); return p;
 };
-/** a cartoon brain made of bumpy lobes (pink), with a dark centre fissure */
-export const brain = (name: string, w: BaseWorld, at: V3, s = 1, hex = "#f4a0b4") => {
-  const g = new THREE.Group(), m = own(w, name + "Mat", hex);
-  for (let i = 0; i < 26; i++) {
-    const side = i % 2 ? 1 : -1, a = hh(i, 3) * Math.PI, r = 0.75;
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.34 + 0.08 * hh(i, 4), 14, 10), m);
-    p.position.set(side * (0.25 + 0.45 * Math.sin(a) * hh(i, 5)), 0.15 + r * 0.6 * Math.sin(a), r * Math.cos(a) * 1.15);
-    p.castShadow = true; g.add(p);
+/** a cartoon brain: two smooth hemispheres with winding grooves (gyri) painted on, a centre fissure, a small cerebellum and
+ *  a stem. The grooves are a painted texture (dark pink on white) times `hex`, so hl() still turns it yellow. */
+const gyriF = (x: number, y: number, z: number) =>
+  Math.sin(7 * x + 2.4 * Math.sin(5.5 * z + 2.2 * y)) + 0.9 * Math.sin(7.4 * z + 2.1 * Math.sin(4.7 * y + 3 * x)) + 0.8 * Math.sin(6 * y + 2.5 * Math.sin(5.2 * x - 3 * z));
+const gyriTex = (side: number) => ctex("gyri" + side, 1024, 512, (g) => {
+  const W = 1024, H = 512, img = g.createImageData(W, H);
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const u = px / W, v = py / H, th = Math.PI * v, ph = 2 * Math.PI * u;
+    const x = -Math.cos(ph) * Math.sin(th), y = Math.cos(th), z = Math.sin(ph) * Math.sin(th);
+    const n = Math.abs(gyriF(x * side + 0.3, y, z)), k = Math.min(1, Math.max(0, (n - 0.16) / 0.12));  // 0 on the groove line, 1 off it
+    const e = k * k * (3 - 2 * k), c = 0.66 + 0.34 * e, i = (py * W + px) * 4;
+    img.data[i] = 255 * c; img.data[i + 1] = 255 * (0.8 + 0.2 * e) * c; img.data[i + 2] = 255 * (0.85 + 0.15 * e) * c; img.data[i + 3] = 255;
   }
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.82, 24, 18), m); core.scale.set(1.15, 0.8, 1.25); core.position.y = 0.2; g.add(core);
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.6, 12), col("#e88aa0")); stem.position.set(0, -0.45, 0.25); g.add(stem);
+  g.putImageData(img, 0, 0);
+});
+const lobeGeo = (side: number) => {
+  const geo = new THREE.SphereGeometry(1, 72, 48), pos = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const f = gyriF(v.x * side + 0.3, v.y, v.z), bump = 1 + 0.025 * Math.sin(f);       // gentle swell between grooves
+    pos.setXYZ(i, side * 0.38 + v.x * 0.64 * bump, v.y * (v.y < 0 ? 0.55 : 0.7) * bump, v.z * 0.98 * bump);
+  }
+  geo.computeVertexNormals(); return geo;
+};
+export const brain = (name: string, w: BaseWorld, at: V3, s = 1, hex = "#f4a0b4") => {
+  const g = new THREE.Group(), inner = new THREE.Group(), base = own(w, name + "Mat", hex) as THREE.MeshLambertMaterial;
+  inner.rotation.y = 1.0; g.add(inner);       // three-quarter profile by default: reads as a brain (lobes + cerebellum + stem)
+  base.map = gyriTex(1); base.needsUpdate = true;
+  const geo = lobeGeo(1);
+  [1, -1].forEach((side) => { const lobe = new THREE.Mesh(geo, base); lobe.position.y = 0.35; lobe.scale.x = side; lobe.castShadow = true; inner.add(lobe); });   // right hemisphere mirrored
+  const cer = new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 28), base); cer.scale.set(1.2, 0.58, 0.8); cer.position.set(0, -0.08, -0.7); inner.add(cer);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.62, 14), col("#e88aa0")); stem.position.set(0, -0.3, -0.18); stem.rotation.x = -0.25; inner.add(stem);
   g.position.set(...at); g.scale.setScalar(s); w.add(name, g);
   return g;
 };
