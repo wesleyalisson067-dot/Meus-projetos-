@@ -20,6 +20,6 @@ for ((a=0; a<TOTAL; a+=STEP)); do
   echo "chunk $a-$b done $(date +%T)"
 done
 ls out/$NAME/chunks/c_*.mp4 | sed "s#^#file '$PWD/#; s#\$#'#" > out/$NAME/list.txt
-ffmpeg -v error -y -f concat -safe 0 -i out/$NAME/list.txt -c copy out/$NAME/video_raw.mp4
+ffmpeg -v error -y -f concat -safe 0 -i out/$NAME/list.txt -c copy out/$NAME/video_raw.tmp.mp4 && mv out/$NAME/video_raw.tmp.mp4 out/$NAME/video_raw.mp4
 rm -rf "$TMPDIR"/remotion-* 2>/dev/null
 echo ALLDONE $NAME
