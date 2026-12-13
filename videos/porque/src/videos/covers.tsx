@@ -6,7 +6,7 @@ import { CamInfo, Stage } from "./common/world";
 import { Pose3 } from "./common/char3d";
 import { FrontOpts, Pen, INK } from "./bridge/toon";
 import { Cam, V3 } from "./common/engine";
-import { VOCE, FRIENDS, qmarkD, exclD, sweatD, zD, textD } from "./common/people";
+import { VOCE, FRIENDS, qmarkD, exclD, sweatD, zD } from "./common/people";
 import * as comodoS from "./comodo/story";
 import * as comodoC from "./comodo/scene";
 import * as peS from "./pe_dorme/story";
@@ -68,10 +68,10 @@ export const CapaComodo = makeCover({
 });
 
 // ---------------- 2. o pé que dorme ----------------
-const C2 = peS.STAND;
+const C2: V3 = [peS.STAND[0] + 0.35, 0, peS.STAND[2] + 1.25];
 export const CapaPeDorme = makeCover({
   base: base(peS, peC, "pe_dorme_mix.wav", "#f6e8cf"), id: 3, t: 0.5,
-  cam: shot(C2, 20, 3.4, 1.25, 1.02, 42, 0.04),
+  cam: shot(C2, 12, 3.1, 1.5, 1.28, 44, 0.04),
   stage: stg(({ put, fx }) => {
     put({ i: 1, o: VOCE }, C2, { expr: "shock", blink: 0, tilt: -7, look: 0.4, p3: { handL: [-0.62, 1.05, 0.05], handR: [0.6, 1.25, 0.05], poleL: [-0.3, -1, -0.3], poleR: [0.3, -1, -0.3], legs: [0, 0.04, 0.06, 0.75, 1.6] } } as FO, 0.95);
     const foot: V3 = [C2[0] + 0.1, 0.42, C2[2] + 0.2];
@@ -85,12 +85,12 @@ export const CapaPeDorme = makeCover({
 // ---------------- 3. o holofote ----------------
 const C3: V3 = [holoS.DX, 0, -1.4];
 export const CapaHolofote = makeCover({
-  base: base(holoS, holoC, "holofote_mix.wav", "#2c2a3e"), id: 6, t: 1,
-  cam: shot(C3, 0, 2.7, 1.15, 1.45, 46, 0.03),
+  base: base(holoS, holoC, "holofote_mix.wav", "#2c2a3e"), id: 5, t: 15.13,
+  cam: shot(C3, 0, 3.0, 1.2, 1.55, 46, 0.03),
   stage: stg(({ put, fx }) => {
     put({ i: 1, o: VOCE }, C3, { expr: "shock", blink: 0, p3: { handL: [-0.27, 1.38, 0.17], handR: [0.27, 1.38, 0.17], hop: 0.02 } } as FO, 0.92);
-    const E: [number, number, number][] = [[-1.05, 1.95, -0.6], [1.05, 2.1, -0.7], [-1.3, 1.25, -0.4], [1.3, 1.35, -0.3], [-0.75, 2.45, -1.0], [0.8, 2.55, -1.1], [-1.4, 0.65, -0.2], [1.4, 0.75, -0.2]];
-    E.forEach(([x, y, z], k) => fx("eyes" + k, holoC.eyesD, [C3[0] + x, y, C3[2] + z], 0.3, 0.3, { rot: 0.15 * Math.sin(k * 2.1) }));
+    const E: [number, number, number][] = [[-0.72, 1.7, -0.2], [0.75, 1.85, -0.3], [-0.8, 1.05, -0.1], [0.82, 1.2, -0.05], [-0.62, 2.2, -0.6], [0.65, 2.3, -0.7], [-0.85, 0.45, 0], [0.86, 0.62, 0]];
+    E.forEach(([x, y, z], k) => fx("eyes" + k, holoC.eyesD, [C3[0] + x, y, C3[2] + z], 0.36, 0.36, { rot: 0.15 * Math.sin(k * 2.1) }));
     fx("swt", sweatD, [C3[0] + 0.36, 1.68, C3[2] + 0.1], 0.13, 0.17);
     fx("swt2", sweatD, [C3[0] - 0.38, 1.55, C3[2] + 0.1], 0.1, 0.13);
   }),
@@ -101,9 +101,9 @@ export const CapaHolofote = makeCover({
 const C4 = ouvS.SEAT;
 export const CapaOuvido = makeCover({
   base: base(ouvS, ouvC, "ouvido_mix.wav"), id: 4, t: 0.5,
-  cam: shot(C4, 192, 1.55, 1.28, 1.15, 50, 0.04),
+  cam: { pos: [1.1, 1.75, -10.4], look: [0.95, 1.12, -8.24], fov: 44, roll: 0.04 },
   stage: over(ouvC, 4, [1, 2], ({ put, fx }) => {
-    put({ i: 1, o: VOCE }, C4, { mode: "sit", expr: "pained", blink: 0, headTilt: -6, p3: { handL: [-0.33, 1.42, 0], handR: [0.33, 1.42, 0] } } as FO, 0.92);
+    put({ i: 1, o: VOCE }, C4, { mode: "sit", expr: "pained", blink: 0, headTilt: -6, p3: { handL: [-0.36, 1.42, 0.06], handR: [0.36, 1.42, 0.06] } } as FO, 0.92);
     put({ i: 2, o: FRIENDS[0] }, ouvS.NEIGH, { mode: "sit", expr: "sleep", blink: 0, headTilt: 12 }, 0.9);
     const ear = (s: number): V3 => [C4[0] + s * 0.36, C4[1] + 0.86, C4[2]];
     fx("pain1", ouvC.painD, ear(1), 0.5, 0.5); fx("pain2", ouvC.painD, ear(-1), 0.42, 0.42);
@@ -115,12 +115,12 @@ export const CapaOuvido = makeCover({
 // ---------------- 5. o bocejo ----------------
 export const CapaBocejo = makeCover({
   base: base(bocS, bocC, "bocejo_mix.wav", "#f6e8cf"), id: 4, t: 0.5,
-  cam: { pos: [-1.55, 1.5, -3.45], look: [-0.1, 1.15, -1.03], fov: 44, roll: 0.03 },
-  stage: over(bocC, 4, [1, 2], ({ put, fx }) => {
+  cam: { pos: [-0.95, 1.6, -2.45], look: [-0.5, 1.2, -0.6], fov: 50, roll: 0.03 },
+  stage: over(bocC, 4, [1, 2, 15, 16], ({ put, fx }) => {
     put({ i: 1, o: VOCE }, bocS.YOU, { mode: "sit", expr: "yawn", blink: 0, headTilt: 8, p3: { handL: [-0.05, 1.3, 0.33], armR: [0.5, 2.3, 0.6], nod: -0.22 } } as FO, 0.88);
-    put({ i: 2, o: FRIENDS[6] }, bocS.MATE, { mode: "sit", expr: "yawn", blink: 0, headTilt: -10, p3: { armL: [0.3, 2.4, 0.5], armR: [0.3, 2.4, 0.5], nod: -0.25 } } as FO, 0.86);
+    put({ i: 2, o: FRIENDS[6] }, bocS.seatAt(2, 2), { mode: "sit", expr: "yawn", blink: 0, headTilt: -10, p3: { armL: [0.3, 2.4, 0.5], armR: [0.3, 2.4, 0.5], nod: -0.25 } } as FO, 0.86);
     fx("yl1", bocC.yawnLinesD, [bocS.YOU[0] - 0.38, 1.78, bocS.YOU[2]], 0.3, 0.3);
-    fx("yl2", bocC.yawnLinesD, [bocS.MATE[0] + 0.36, 1.78, bocS.MATE[2]], 0.3, 0.3);
+    fx("yl2", bocC.yawnLinesD, [bocS.seatAt(2, 2)[0] + 0.36, 1.78, bocS.seatAt(2, 2)[2]], 0.3, 0.3);
   }),
   cInf: 7, focus: [bocS.YOU[0], 1.3, bocS.YOU[2]],
 });
@@ -129,12 +129,12 @@ export const CapaBocejo = makeCover({
 const C6: V3 = [2.78, 0.44, -3.62];
 export const CapaDespertador = makeCover({
   base: base(despS, despC, "despertador_mix.wav", "#1c2236"), id: 3, t: 99,
-  cam: shot(C6, 8, 2.4, 1.55, 1.25, 44, -0.03),
+  cam: shot(C6, 8, 2.4, 1.7, 1.42, 44, -0.03),
   stage: stg(({ put, fx }) => {
     put({ i: 1, o: VOCE }, C6, { mode: "sit", expr: "shock", blink: 0, p3: { yaw: 0, handL: [-0.27, 1.38, 0.17], handR: [0.27, 1.38, 0.17], lean: -0.05 } } as FO, 0.92);
-    fx("alarm", alarmD, [C6[0] - 0.62, 1.78, C6[2] + 0.2], 0.62, 0.62, { rot: 0.12 });
-    fx("zap1", zapD("#ffd84a"), [C6[0] - 0.62, 1.78, C6[2] + 0.18], 1.0, 1.0, { rot: 2.2 });
-    fx("ex", exclD, [C6[0] + 0.48, 1.85, C6[2] + 0.1], 0.36, 0.36, { rot: -0.2 });
+    fx("alarm", alarmD, [C6[0] + 0.36, 1.5, C6[2] + 0.3], 0.46, 0.56, { rot: -0.12 });
+    fx("zap1", zapD("#ffd84a"), [C6[0] + 0.36, 1.5, C6[2] + 0.28], 0.8, 0.95, { rot: -0.6 });
+    fx("ex", exclD, [C6[0] - 0.46, 1.62, C6[2] + 0.1], 0.36, 0.36, { rot: 0.2 });
     for (let k = 0; k < 3; k++) fx("spk" + k, sparkD("#ffd84a"), [C6[0] + 0.55 - 0.3 * k, 2.15 - 0.05 * k, C6[2]], 0.1, 0.1);
   }),
   cInf: 8, focus: [C6[0], 1.3, C6[2]],
@@ -144,14 +144,13 @@ export const CapaDespertador = makeCover({
 const C7 = sorS.YOUP;
 export const CapaSorvete = makeCover({
   base: base(sorS, sorC, "sorvete_mix.wav"), id: 3, t: 0.3,
-  cam: shot(C7, 8, 2.3, 1.45, 1.38, 42, 0.04),
+  cam: shot(C7, 8, 2.3, 1.6, 1.52, 42, 0.04),
   stage: stg(({ put, fx }) => {
-    put({ i: 1, o: VOCE }, C7, { expr: "pained", blink: 0, prop: "icecream", headTilt: -8, p3: { handL: [-0.06, 1.66, 0.3], poleL: [-1, -0.2, 0.3], handR: [0.36, 1.2, 0.3], poleR: [1, -0.6, -0.4] } } as FO, 0.92);
-    fx("bolt1", sorC.boltD, [C7[0] - 0.42, 1.85, C7[2] + 0.2], 0.42, 0.42, { rot: 0.5 });
-    fx("bolt2", sorC.boltD, [C7[0] + 0.45, 1.92, C7[2] + 0.15], 0.34, 0.34, { rot: 2.4 });
+    put({ i: 1, o: VOCE }, C7, { expr: "pained", blink: 0, prop: "icecream", headTilt: -8, p3: { handL: [-0.24, 1.62, 0.17], poleL: [-1, -0.5, 0.2], handR: [0.36, 1.2, 0.3], poleR: [1, -0.6, -0.4] } } as FO, 0.92);
+    fx("bolt1", sorC.boltD, [C7[0] - 0.45, 1.72, C7[2] + 0.2], 0.4, 0.42, { rot: 0.5 });
+    fx("bolt2", sorC.boltD, [C7[0] + 0.48, 1.5, C7[2] + 0.15], 0.3, 0.34, { rot: 2.4 });
     fx("snow1", sorC.snowD, [C7[0] - 0.55, 1.35, C7[2] + 0.1], 0.18, 0.18);
     fx("snow2", sorC.snowD, [C7[0] + 0.6, 1.55, C7[2] + 0.1], 0.14, 0.14);
-    fx("ouch", textD("AI!", "#ff5a4a", 120, 14), [C7[0] + 0.05, 2.12, C7[2]], 0.42, 0.42, { rot: -0.12 });
   }),
   cInf: 9, focus: [C7[0], 1.45, C7[2]],
 });
