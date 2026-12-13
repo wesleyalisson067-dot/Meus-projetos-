@@ -92,10 +92,11 @@ def base_sfx(name, W, DUR, fails, cuts, terms, sparkles, party):
         place(out, pan(ding(r, 2093, 0.5), 0.1) * 0.06, tm - 0.04)
     for tm in sparkles:
         sparkle(out, r, tm)
-    # party: confetti pops + kids' hurrah + applause
+    # end party sound (confetti pops + applause) removed at the user's request; the random draws are kept
+    # so every other sound of each video stays exactly the same
     for k in range(14):
-        place(out, pan(pop(r, r.uniform(600, 1400)), r.uniform(-0.7, 0.7)) * 0.12, party + 0.05 + 0.07 * k)
-    place(out, widen(G.applause(min(3.0, DUR - party), r, people=24), r) * 0.25, party + 0.1)
+        pan(pop(r, r.uniform(600, 1400)), r.uniform(-0.7, 0.7))
+    widen(G.applause(min(3.0, DUR - party), r, people=24), r)
     return out, r
 
 

@@ -30,8 +30,8 @@ export const build = (R: THREE.Group, b: Batch, _bn: Batch, w: BaseWorld) => {
   spotlight(w, "spotYou", [DX, 0, -1.4], 4.4, 1.0);
   SPOTS.forEach((p, i) => spotlight(w, "spot" + i, p, 4.2, 0.75));
   // the blanket pulled up to the chest + the sheet fold (over "you" lying in bed, shot 4)
-  box(b, HX + HOUSE.bed[0] - 0.8, 0.5, -3.5, HX + HOUSE.bed[0] + 0.8, 0.68, -2.3, col("#5a8fe0"));
-  box(b, HX + HOUSE.bed[0] - 0.8, 0.5, -3.58, HX + HOUSE.bed[0] + 0.8, 0.71, -3.47, col("#f4f1ea"));
+  box(b, HX + HOUSE.bed[0] - 0.8, 0.5, -3.42, HX + HOUSE.bed[0] + 0.8, 0.8, -2.3, col("#5a8fe0"));
+  box(b, HX + HOUSE.bed[0] - 0.8, 0.5, -3.5, HX + HOUSE.bed[0] + 0.8, 0.83, -3.38, col("#f4f1ea"));
   // a little stage edge
   box(b, DX - 3, 0, -3.2, DX + 3, 0.06, 0.4, col("#3a3450"));
 };
@@ -89,7 +89,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 4: {
       // lying in bed, face up (the card is laid flat on the mattress, head on the pillow, the blanket up to the chest)
       const bedAt: V3 = [HX + HOUSE.bed[0], 0.63, -2.62];
-      you(bedAt, { mode: "stand", expr: t > W.viu - 0.1 ? "shock" : "worried", look: Math.sin(t * 1.3) * 0.4 }, false);
+      // braços esticados ao lado do corpo, debaixo do cobertor (o susto não levanta as mãos)
+      you(bedAt, { mode: "stand", expr: t > W.viu - 0.1 ? "shock" : "worried", look: Math.sin(t * 1.3) * 0.4, p3: { armL: [0, 0.12, 0.05], armR: [0, 0.12, 0.05] } } as Parameters<typeof put>[2], false);
       Object.assign(out.places[out.places.length - 1], { pitch: -Math.PI / 2, yaw: 0, roll: 0 });
       if (t > W.lembra - 0.1) { const u = clamp01((t - W.lembra + 0.1) / 0.25); fx("thought", thoughtD, [bedAt[0] + 0.5, 1.3, -4.05], 0.6 * u, 0.6 * u); }
       if (t > W.parece - 0.1) for (let k = 0; k < 9; k++) { const u = clamp01((t - W.parece - 0.12 * k) / 0.15); const a = (k / 9) * Math.PI * 2; fx("eyes", eyesD, [bedAt[0] + 0.75 * Math.cos(a), 1.05 + 0.45 * Math.sin(a), -3.75], 0.22 * u, 0.22 * u); }
