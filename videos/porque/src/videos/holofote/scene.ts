@@ -111,7 +111,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const p: V3 = wk.p;
       put({ i: 3, o: { ...FRIENDS[4], jacket: "#ff9ab8" } }, p, { mode: wk.moving ? "stroll" : "stand", phase: wk.phase, facing: wk.facing, expr: t > W.vergonhosa ? "nervous" : "smile" }, 0.9);
       const tc = Math.hypot(cam.pos.x - p[0], cam.pos.z - p[2]) || 1;
-      fx("shirt", funnyShirtD, [p[0] + (0.08 * (cam.pos.x - p[0])) / tc, 0.84, p[2] + (0.08 * (cam.pos.z - p[2])) / tc], 0.3, 0.3);
+      fx("shirt", funnyShirtD, [p[0] + (0.2 * (cam.pos.x - p[0])) / tc, 0.84, p[2] + (0.2 * (cam.pos.z - p[2])) / tc], 0.26, 0.26);
       SEATED.forEach(([r, c], k) => { if (noticed(k)) { const s = seat(r, c); fx("eyes", eyesD, [s[0], 1.78, s[2]], 0.24, 0.24); } });
       break;
     }
