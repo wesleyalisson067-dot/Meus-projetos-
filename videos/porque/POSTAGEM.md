@@ -1,0 +1,70 @@
+# Agenda de postagem — YouTube @ciencias_desenhada3d (aprovada pelo usuário)
+
+Canal: UCnw4E0fkLColvggemV9zu5Q (vidIQ). 1 por dia às 18:00 America/Sao_Paulo (-03:00). Público, não é para crianças.
+Miniatura: out/capas/capa_<nome>.jpg. Vídeo: videos/<nome>_3d.mp4.
+
+| Data (18:00 -03:00) | Arquivo | Título |
+|---|---|---|
+| 2026-12-14 | comodo | Por que você esquece o que ia fazer quando passa pela porta? 🚪🧠 |
+| 2026-12-15 | bocejo | Por que bocejo é contagioso? (você vai bocejar) 🥱 |
+| 2026-12-16 | sorvete | Por que sorvete dá dor de cabeça? 🍦🧠 |
+| 2026-12-17 | pe_dorme | Por que o pé dorme e depois formiga? 🦶⚡ |
+| 2026-12-18 | ouvido | Por que o ouvido tampa e dói no avião? ✈️👂 |
+| 2026-12-19 | holofote | Todo mundo viu seu tropeço? A ciência diz que não 🔦 |
+| 2026-12-20 | despertador | Por que você acorda minutos antes do despertador? ⏰ |
+
+## Descrições
+
+### comodo
+Passar por uma porta faz o cérebro "fechar o episódio" e guardar a memória em outra gaveta: é o limite de evento. Num estudo de 2011, quem atravessava portas esquecia mais do que quem andava a mesma distância sem porta.
+
+Qual é o próximo porquê? Comenta aqui 👇
+#shorts #curiosidades #ciencia #cerebro #memoria
+
+### bocejo
+Ver, ouvir ou até ler sobre bocejo faz muita gente bocejar. Ele pega mais entre família e amigos, por isso muitos cientistas ligam o bocejo contagioso à empatia.
+
+Qual é o próximo porquê? Comenta aqui 👇
+#shorts #curiosidades #ciencia #bocejo #cerebro
+
+### sorvete
+O gelado fecha e abre os vasinhos do céu da boca, e o nervo trigêmeo confunde o cérebro, que sente a dor na testa. Nome oficial: cefaleia por estímulo frio.
+
+Qual é o próximo porquê? Comenta aqui 👇
+#shorts #curiosidades #ciencia #sorvete #corpohumano
+
+### pe_dorme
+Cruzar a perna aperta um nervo e os vasos que levam sangue até ele. Quando o sangue volta, o nervo dispara sinais bagunçados: é a parestesia, o formigamento.
+
+Qual é o próximo porquê? Comenta aqui 👇
+#shorts #curiosidades #ciencia #corpohumano #nervo
+
+### ouvido
+Na descida, a pressão de fora empurra o tímpano. Engolir abre a trompa de Eustáquio, iguala a pressão e o ouvido estala.
+
+Qual é o próximo porquê? Comenta aqui 👇
+#shorts #curiosidades #ciencia #aviao #viagem
+
+### holofote
+Num experimento, estudantes com uma camiseta vergonhosa acharam que metade da turma tinha reparado. Na verdade, menos de 1 em cada 4 percebeu. É o efeito holofote.
+
+Qual é o próximo porquê? Comenta aqui 👇
+#shorts #curiosidades #psicologia #ciencia #efeitoholofote
+
+### despertador
+O relógio biológico começa a preparar o corpo antes do alarme, soltando cortisol. Num experimento na Alemanha, quem esperava acordar às 6h já tinha esses hormônios subindo uma hora antes.
+
+Qual é o próximo porquê? Comenta aqui 👇
+#shorts #curiosidades #ciencia #sono #relogiobiologico
+
+## Estado (postId / publicationId / situação)
+Miniaturas já na biblioteca vidIQ (imageId):
+- comodo 2cfac5bb-419a-4006-96ad-d72852955758
+- bocejo 4b5d76a5-2f9c-4dc6-b32a-b58b350b3056
+- sorvete 430ba952-46c2-4c8d-9e2b-02b8c7efcfc3
+- pe_dorme 9ab76408-015f-414c-8579-3d0f3ef25fd2
+- ouvido 1e6bba19-5280-4243-8cd0-3b88b7c12153
+- holofote 8ea51ea2-2545-4019-a3fb-bce721f0b20f
+- despertador 87e0f1f7-971a-4751-9dff-f6dffef54366
+Vídeos: enviar com vidiq_video_upload (localFile) quando cada final.mp4 ficar pronto; depois 1 draft por vídeo,
+privacyStatus public, publishAt <data>T18:00:00-03:00, categoryId 27 (Education), thumbnailImageId acima.
