@@ -70,8 +70,8 @@ export const { shotAt, layersAt } = shotTools(SHOTS, XFADE);
 // ---------------- camera ----------------
 const L = (x: number, y: number, z: number): V3 => [x, y, z];
 const MED = (f0: number, roll = 0.03) => (f: number) => zoom(L(0.4, 1.55, -0.5), L(0.3, 1.35, -2.2), 46, f, f0, 0.003, { roll });
-const BITE = (f0: number) => (f: number) => zoom(L(0.35, 1.62, -0.3), L(0.3, 1.45, -2.2), 46, f, f0, 0.003, { roll: -0.02 });
-const FACEC = (f0: number) => (f: number) => push(L(0.32, 1.72, -1.0), L(0.3, 1.66, -2.2), f, f0, 0.003, { fov: 44, roll: 0.04 });
+const BITE = (f0: number) => (f: number) => zoom(L(0.35, 1.5, -0.3), L(0.3, 1.3, -2.2), 46, f, f0, 0.003, { roll: -0.02 });
+const FACEC = (f0: number) => (f: number) => push(L(0.32, 1.5, -1.0), L(0.3, 1.46, -2.2), f, f0, 0.003, { fov: 44, roll: 0.04 });
 const TONGUE = (f0: number) => (f: number) => zoom(L(DX + 0.6, 1.78, 0.6), L(DX + 0.62, 1.7, -1.6), 46, f, f0, 0.003);
 const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: (f) => push(L(-0.2, 1.5, 1.4), L(-0.4, 1.0, -2.5), f, 0, 0.002, { fov: 52 }) }],

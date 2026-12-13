@@ -55,7 +55,7 @@ export const frame = (id: number, t: number, w: BaseWorld) => {
 };
 
 // ---------------- effect drawings ----------------
-const eyesD = (p: Pen) => { for (const x of [62, 138]) { p.ell(x, 100, 34, 44, "#ffffff", 8); p.ell(x + 6, 108, 14, 18, INK, 0); } };
+export const eyesD = (p: Pen) => { for (const x of [62, 138]) { p.ell(x, 100, 34, 44, "#ffffff", 8); p.ell(x + 6, 108, 14, 18, INK, 0); } };
 const funnyShirtD = (p: Pen) => { p.ell(100, 100, 80, 80, "#ffd84a", 8); p.ell(70, 82, 12, 18, INK, 0); p.ell(130, 82, 12, 18, INK, 0); p.poly([[55, 120], [145, 120], [100, 172]], "#e2453c", 7); };
 const thoughtD = (p: Pen) => {
   p.ell(100, 88, 92, 72, "#ffffff", 8); p.ell(40, 172, 14, 12, "#ffffff", 6); p.ell(22, 192, 8, 7, "#ffffff", 5);

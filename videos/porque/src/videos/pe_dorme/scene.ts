@@ -134,14 +134,14 @@ export const frame = (id: number, t: number, w: BaseWorld) => {
   });
 };
 
-const antD = (k: number) => (p: Pen) => {
+export const antD = (k: number) => (p: Pen) => {
   const g = p.g; g.save(); g.translate(100, 100); g.rotate(k);
   p.ell(-40, 0, 26, 20, INK, 0); p.ell(0, 0, 18, 15, INK, 0); p.ell(36, 0, 24, 18, INK, 0);
   for (const s of [-1, 1]) for (const x of [-12, 0, 12]) p.stroke([[x, 0], [x - 10, s * 38]], 7, INK);
   p.stroke([[50, -8], [70, -30]], 6, INK); p.stroke([[50, 8], [70, 30]], 6, INK);
   g.restore();
 };
-const wiggleD = (p: Pen) => { for (let i = 0; i < 3; i++) p.stroke([[40 + 55 * i, 150], [55 + 55 * i, 100], [40 + 55 * i, 50]], 10, "#ffffff"); };
+export const wiggleD = (p: Pen) => { for (let i = 0; i < 3; i++) p.stroke([[40 + 55 * i, 150], [55 + 55 * i, 100], [40 + 55 * i, 50]], 10, "#ffffff"); };
 
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const { out, put, fx, burst } = director(t, cam);

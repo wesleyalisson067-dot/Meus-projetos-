@@ -85,7 +85,7 @@ const Inner: React.FC<{ id: number; kit: Kit; spec: ShortSpec; fw: number }> = (
   return <primitive object={world.root} dispose={null} />;
 };
 
-const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; spec: ShortSpec; fw: number }> = ({ id, kit, alpha, spec, fw }) => (
+export const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; spec: ShortSpec; fw: number }> = ({ id, kit, alpha, spec, fw }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas width={1080} height={1920} {...(props().post?.dpr ? { dpr: props().post!.dpr } : {})} shadows gl={{ alpha: false, antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
       camera={{ fov: 40, near: 0.05, far: 1500 }}>

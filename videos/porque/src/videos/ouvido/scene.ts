@@ -139,8 +139,8 @@ export const frame = (id: number, t: number, w: BaseWorld) => {
 };
 
 // ---------------- effect drawings ----------------
-const corkD = (p: Pen) => { p.poly([[50, 40], [150, 40], [135, 160], [65, 160]], "#c98a52", 9); for (const [x, y] of [[80, 80], [115, 100], [90, 130]]) p.ell(x, y, 8, 6, "#8a5a3c", 0); };
-const painD = (p: Pen) => { for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; p.stroke([[100 + 40 * Math.cos(a), 100 + 40 * Math.sin(a)], [100 + 88 * Math.cos(a), 100 + 88 * Math.sin(a)]], 13, "#ff3b30"); } };
+export const corkD = (p: Pen) => { p.poly([[50, 40], [150, 40], [135, 160], [65, 160]], "#c98a52", 9); for (const [x, y] of [[80, 80], [115, 100], [90, 130]]) p.ell(x, y, 8, 6, "#8a5a3c", 0); };
+export const painD = (p: Pen) => { for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; p.stroke([[100 + 40 * Math.cos(a), 100 + 40 * Math.sin(a)], [100 + 88 * Math.cos(a), 100 + 88 * Math.sin(a)]], 13, "#ff3b30"); } };
 const airD = (p: Pen) => p.ell(100, 100, 70, 70, "#8fd8ff", 10);
 const gumD = (p: Pen) => { p.ell(100, 100, 88, 88, "#ff8ac0", 9); p.ell(70, 70, 18, 14, "#ffd0e8", 0); };
 const glupD = textD("GLUP!", "#ffffff", 120, 14);

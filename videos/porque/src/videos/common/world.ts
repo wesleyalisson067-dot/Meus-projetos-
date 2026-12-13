@@ -141,6 +141,7 @@ export class BaseWorld {
   }
   /** 3D cast: one Char3D per person (by index + occurrence), facing from the real motion (stage sampled around t),
    *  standing / sitting people turned toward the camera of the current camera segment (fixed between cuts) */
+  private fallBox = new THREE.Box3();
   private pose3D(id: number, t: number, f: number, places: Place3[], ci: CamInfo) {
     const keyed = (ps: Place3[]) => { const n: Record<number, number> = {}, m = new Map<string, Place3>(); for (const p of ps) { const i = p.c3!.i; n[i] = (n[i] ?? 0) + 1; m.set(i + "|" + n[i], p); } return m; };
     const memo = new Map<number, Map<string, Place3>>();
@@ -166,7 +167,9 @@ export class BaseWorld {
       ch.root.scale.setScalar(sc);
       const mode = c3.fo.mode ?? "stand";
       let yaw: number;
-      if (p.yaw !== undefined && p.pitch !== undefined) yaw = p.yaw;
+      const fy = (c3.fo as { p3?: { yaw?: number } }).p3?.yaw;
+      if (fy !== undefined) yaw = fy;
+      else if (p.yaw !== undefined && p.pitch !== undefined) yaw = p.yaw;
       else {
         let toCam = Math.atan2(cs.pos[0] - p.x, cs.pos[2] - p.z);
         if (mode === "sit") { const base = Math.abs(toCam) < Math.PI / 2 ? 0 : Math.PI; let d = toCam - base; d = Math.atan2(Math.sin(d), Math.cos(d)); toCam = base + Math.max(-0.45, Math.min(0.45, d)); }
@@ -183,6 +186,12 @@ export class BaseWorld {
       ch.root.rotation.set(p.pitch ?? 0, yaw, p.roll ?? 0);
       ch.pose(c3.fo, t, c3.i);
       ch.root.visible = true;
+      if (mode === "fall") {
+        // caído: encosta o ponto mais baixo do boneco no chão (nada atravessa o piso)
+        ch.root.updateMatrixWorld(true);
+        const lo = this.fallBox.setFromObject(ch.root, true).min.y;
+        ch.root.position.y += 0.01 - lo;
+      }
     }
     for (const ch of this.chars.values()) if (!used.has(ch)) ch.root.visible = false;
   }

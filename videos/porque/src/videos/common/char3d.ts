@@ -8,7 +8,7 @@ import { NOINK } from "../bridge/ink";
 import type { Outfit, Expr, FrontOpts } from "../bridge/toon";
 
 const GRAD = (() => {
-  const d = new Uint8Array([178, 228, 255]);
+  const d = new Uint8Array([200, 236, 255]);
   const t = new THREE.DataTexture(d, 3, 1, THREE.RedFormat);
   t.minFilter = THREE.NearestFilter; t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
   return t;
@@ -155,14 +155,45 @@ const G = {
 };
 class Limb {
   root = new THREE.Group(); mid = new THREE.Group(); tip = new THREE.Group();
-  constructor(parent: THREE.Object3D, a: THREE.BufferGeometry, b: THREE.BufferGeometry, la: number, lb: number, mat: THREE.Material) {
+  m1: THREE.Mesh; m2: THREE.Mesh;
+  constructor(parent: THREE.Object3D, a: THREE.BufferGeometry, b: THREE.BufferGeometry, private la: number, private lb: number, mat: THREE.Material) {
     const m1 = new THREE.Mesh(a, mat), m2 = new THREE.Mesh(b, mat);
+    this.m1 = m1; this.m2 = m2;
     m1.castShadow = m2.castShadow = true;
     this.root.add(m1); this.mid.position.y = -la; this.root.add(this.mid); this.mid.add(m2);
     this.tip.position.y = -lb; this.mid.add(this.tip);
     parent.add(this.root);
   }
+  /** estica o membro (desenho animado): k = 1 tamanho normal */
+  stretch(k: number) { this.m1.scale.y = k; this.m2.scale.y = k; this.mid.position.y = -this.la * k; this.tip.position.y = -this.lb * k; }
+  /** IK de dois ossos: põe a ponta (mão/pé) em `target` (coordenadas do pai), cotovelo puxado pra `pole` */
+  reach(target: THREE.Vector3, pole: THREE.Vector3) {
+    const S = this.root.position, d0 = IK.d.copy(target).sub(S), d = Math.max(1e-4, d0.length());
+    const L0 = this.la + this.lb, k = Math.max(1, d / (L0 * 0.97));
+    this.stretch(k);
+    const a = this.la * k, b = this.lb * k;
+    const u = IK.u.copy(d0).divideScalar(d);
+    const w = IK.w.copy(pole).addScaledVector(u, -pole.dot(u));
+    if (w.lengthSq() < 1e-6) w.set(0, 0, -1).addScaledVector(u, u.z);
+    w.normalize();
+    const cA = Math.min(1, Math.max(-1, (a * a + d * d - b * b) / (2 * a * d))), sA = Math.sqrt(1 - cA * cA);
+    const e1 = IK.e1.copy(u).multiplyScalar(cA).addScaledVector(w, sA).normalize();
+    const E = IK.E.copy(S).addScaledVector(e1, a);
+    const e2 = IK.e2.copy(target).sub(E).normalize();
+    const cC = Math.min(1, Math.max(-1, e1.dot(e2)));
+    const bend = Math.acos(cC);
+    const Y = IK.Y.copy(e1).negate();
+    const Z = IK.Z.copy(e2).addScaledVector(e1, -cC);
+    if (Z.lengthSq() < 1e-6) Z.copy(w).negate(); 
+    Z.normalize();
+    const X = IK.X.crossVectors(Y, Z).normalize();
+    IK.m.makeBasis(X, Y, Z);
+    this.root.quaternion.setFromRotationMatrix(IK.m);
+    this.mid.rotation.set(-bend, 0, 0);
+  }
 }
+const IK = { d: new THREE.Vector3(), u: new THREE.Vector3(), w: new THREE.Vector3(), e1: new THREE.Vector3(), e2: new THREE.Vector3(), E: new THREE.Vector3(),
+  X: new THREE.Vector3(), Y: new THREE.Vector3(), Z: new THREE.Vector3(), m: new THREE.Matrix4(), t: new THREE.Vector3(), p: new THREE.Vector3() };
 /** sorvete de casquinha (pra mão direita) */
 const iceCream = () => {
   const g = new THREE.Group();
@@ -173,6 +204,10 @@ const iceCream = () => {
   return g;
 };
 
+/** pose livre: braço [pra frente, pro lado, cotovelo] (rad); legs [coxaE, joelhoE, abertura, coxaD, joelhoD] */
+export type Pose3 = { armL?: [number, number, number, number?]; armR?: [number, number, number, number?]; lean?: number; hop?: number; nod?: number; legs?: [number, number, number, number, number]; yaw?: number; turn?: number;
+  /** IK: mão esquerda/direita num ponto do corpo (x pro lado do braço direito, y pra cima a partir do chão, z pra frente) */
+  handL?: [number, number, number]; handR?: [number, number, number]; poleL?: [number, number, number]; poleR?: [number, number, number] };
 export class Char3D {
   root = new THREE.Group();
   hips = new THREE.Group();
@@ -184,7 +219,7 @@ export class Char3D {
   cone: THREE.Group;
   constructor(o: Outfit) {
     const skin = o.skin ?? "#ffe0bf";
-    const add = <T extends THREE.Mesh>(m: T, parent: THREE.Object3D) => { m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
+    const add = <T extends THREE.Mesh>(m: T, parent: THREE.Object3D) => { m.castShadow = true; m.receiveShadow = false; parent.add(m); return m; };
     add(new THREE.Mesh(BEAN, toon(o.jacket)), this.body);
     // capuz / gola do moletom e bolso: dá volume à roupa
     const hood = add(new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.045, 10, 24), toon(mixHex(o.jacket, "#000000", 0.12))), this.body);
@@ -247,7 +282,7 @@ export class Char3D {
     const ph = walking ? (fo.phase ?? 0) * Math.PI * 2 : 0;
     const tt = t + seed * 1.37;
     // reset
-    for (const l of [this.legL, this.legR, this.armL, this.armR]) { l.root.rotation.set(0, 0, 0); l.mid.rotation.set(0, 0, 0); l.root.position.y = l === this.legL || l === this.legR ? 0.62 : 1.1; }
+    for (const l of [this.legL, this.legR, this.armL, this.armR]) { l.stretch(1); l.root.rotation.set(0, 0, 0); l.mid.rotation.set(0, 0, 0); l.root.position.y = l === this.legL || l === this.legR ? 0.62 : 1.1; }
     this.hips.position.set(0, 0, 0); this.hips.rotation.set(0, 0, 0);
     this.head.rotation.set(0, 0, 0);
     const swing = walking ? Math.sin(ph) * 0.5 * st : 0;
@@ -266,8 +301,9 @@ export class Char3D {
       this.armL.root.rotation.set(-0.5, 0, -0.22); this.armL.mid.rotation.x = -0.9;
       this.armR.root.rotation.set(-0.5, 0, 0.22); this.armR.mid.rotation.x = -0.9;
     } else if (mode === "fall") {
-      this.legL.root.rotation.set(0.25, 0, -0.35); this.legL.mid.rotation.x = 0.5;
-      this.legR.root.rotation.set(-0.35, 0, 0.3); this.legR.mid.rotation.x = 0.8;
+      // caído de lado: pernas abrem pra frente/trás (abrir pro lado enfiaria uma perna no chão)
+      this.legL.root.rotation.set(0.55, 0, -0.06); this.legL.mid.rotation.x = 0.6;
+      this.legR.root.rotation.set(-0.5, 0, 0.06); this.legR.mid.rotation.x = 0.9;
       this.armL.root.rotation.set(-0.6, 0, -2.2); this.armL.mid.rotation.x = -0.4;
       this.armR.root.rotation.set(-0.6, 0, 2.3); this.armR.mid.rotation.x = -0.4;
     } else {
@@ -299,6 +335,19 @@ export class Char3D {
       if (fo.expr === "laugh") { this.armL.root.rotation.set(-0.7, 0, -0.3); this.armL.mid.rotation.x = -1.4; }
     }
     if (fo.expr === "sleep") blinkV = 0;
+    // poses livres (capas): ângulos de ombro/cotovelo e corpo por cima de tudo
+    const P = (fo as FrontOpts & { p3?: Pose3 }).p3;
+    if (P) {
+      if (P.armL) { this.armL.root.rotation.set(-P.armL[0], -(P.armL[3] ?? 0), -P.armL[1]); this.armL.mid.rotation.x = -P.armL[2]; }
+      if (P.armR) { this.armR.root.rotation.set(-P.armR[0], P.armR[3] ?? 0, P.armR[1]); this.armR.mid.rotation.x = -P.armR[2]; }
+      if (P.lean !== undefined) this.hips.rotation.x = -P.lean;
+      if (P.hop !== undefined) this.hips.position.y += P.hop;
+      if (P.nod !== undefined) this.head.rotation.x = P.nod;
+      if (P.turn !== undefined) this.hips.rotation.y = P.turn;
+      if (P.handL) this.armL.reach(IK.t.set(...P.handL), IK.p.set(...(P.poleL ?? [-1, -0.4, -0.5])));
+      if (P.handR) this.armR.reach(IK.t.set(...P.handR), IK.p.set(...(P.poleR ?? [1, -0.4, -0.5])));
+      if (P.legs) { this.legL.root.rotation.set(-P.legs[0], 0, -P.legs[2]); this.legL.mid.rotation.x = P.legs[1]; this.legR.root.rotation.set(-P.legs[3], 0, P.legs[2]); this.legR.mid.rotation.x = P.legs[4]; }
+    }
     // corpo inclinado (graus, + = pra direita da tela) e cabeça
     this.hips.rotation.z += -((fo.tilt ?? 0) * Math.PI) / 180 * 0.8;
     const look = Math.max(-1, Math.min(1, fo.look ?? 0));

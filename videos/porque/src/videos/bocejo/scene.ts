@@ -56,7 +56,7 @@ const eyeD = (p: Pen) => { p.poly([[10, 100], [60, 50], [140, 50], [190, 100], [
 const earD = (p: Pen) => { p.ell(100, 100, 62, 82, "#f2b48a", 9); p.ell(108, 100, 30, 46, "#d88a6a", 0); };
 const bookD = (p: Pen) => { p.poly([[15, 45], [100, 65], [185, 45], [185, 160], [100, 180], [15, 160]], "#ffffff", 9); p.stroke([[100, 65], [100, 180]], 8, INK); for (const y of [85, 110, 135]) { p.stroke([[30, y], [85, y + 8]], 5, "#9aa4b8"); p.stroke([[115, y + 8], [170, y]], 5, "#9aa4b8"); } };
 const batteryD = (p: Pen) => { p.poly([[20, 55], [170, 55], [170, 145], [20, 145]], "#ffffff", 9); p.poly([[170, 80], [190, 80], [190, 120], [170, 120]], INK, 0); for (let i = 0; i < 4; i++) p.poly([[34 + 34 * i, 68], [60 + 34 * i, 68], [60 + 34 * i, 132], [34 + 34 * i, 132]], "#5ee08a", 0); };
-const yawnLinesD = (p: Pen) => { for (let i = 0; i < 3; i++) p.stroke([[40 + 55 * i, 160], [60 + 55 * i, 40]], 9, "#9fd8ff"); };
+export const yawnLinesD = (p: Pen) => { for (let i = 0; i < 3; i++) p.stroke([[40 + 55 * i, 160], [60 + 55 * i, 40]], 9, "#9fd8ff"); };
 const noD = textD("✗", "#ff3b30", 160, 14);
 
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
