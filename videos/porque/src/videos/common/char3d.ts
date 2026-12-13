@@ -22,7 +22,7 @@ export const toon = (c: string) => {
 const mixHex = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 
 // ---------------------------------------------------------------- rosto
-const INKC = "#241726";
+const INKC = "#141012", BROW = "#4a2c1c", LIP = "#6e1a1e";
 type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "spiral";
 type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
 const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: MouthK }> = {
@@ -58,9 +58,9 @@ export const faceTex = (expr: Expr, blink: number, look: number) => {
   const g = cv.getContext("2d")!;
   g.fillStyle = INKC; g.strokeStyle = INKC; g.lineCap = "round"; g.lineJoin = "round";
   const F = FACE[expr] ?? FACE.neutral;
-  const ey = 236, ex = [190, 322];
+  const ey = 236, ex = [178, 334];
   const ell = (x: number, y: number, rx: number, ry: number) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
-  const shine = (x: number, y: number, r: number) => { g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.fillStyle = INKC; };
+  const shine = (_x: number, _y: number, _r: number) => {}; // low-poly: olho preto liso, sem brilho
   const eye = (kind: EyeK, x: number, side: number) => {
     const open = kind === "dot" || kind === "small" || kind === "shock" || kind === "lid";
     if (open && blink >= 1) kind = "dash";
@@ -68,7 +68,7 @@ export const faceTex = (expr: Expr, blink: number, look: number) => {
     g.lineWidth = 16;
     switch (kind) {
       case "dot": case "small": {
-        const rx = kind === "dot" ? 25 : 18, ry = (kind === "dot" ? 35 : 25) * (blink > 0 ? 0.45 : 1);
+        const rx = kind === "dot" ? 34 : 25, ry = (kind === "dot" ? 36 : 27) * (blink > 0 ? 0.45 : 1);
         ell(px, ey, rx, ry); shine(px + rx * 0.3, ey - ry * 0.38, rx * 0.34); break;
       }
       case "lid": {
@@ -79,8 +79,7 @@ export const faceTex = (expr: Expr, blink: number, look: number) => {
       case "slit": g.beginPath(); g.moveTo(x - 30, ey + 4); g.lineTo(x + 30, ey + 4); g.stroke(); break;
       case "shock": {
         const ry = 48 * (blink > 0 ? 0.5 : 1);
-        g.fillStyle = "#ffffff"; ell(px, ey, 36, ry); g.fillStyle = INKC; g.lineWidth = 9; g.beginPath(); g.ellipse(px, ey, 36, ry, 0, 0, Math.PI * 2); g.stroke();
-        ell(px, ey, 13, 15 * (blink > 0 ? 0.5 : 1)); break;
+        ell(px, ey - 4, 38, ry * 0.92); break;
       }
       case "happy": g.beginPath(); g.moveTo(x - 30, ey + 10); g.quadraticCurveTo(x, ey - 36, x + 30, ey + 10); g.stroke(); break;
       case "dash": g.beginPath(); g.moveTo(x - 30, ey + 6); g.quadraticCurveTo(x, ey + 18, x + 30, ey + 6); g.stroke(); break;
@@ -94,15 +93,17 @@ export const faceTex = (expr: Expr, blink: number, look: number) => {
   };
   eye(F.eye[0], ex[0], -1); eye(F.eye[1], ex[1], 1);
   // sobrancelhas: [interna, externa] (+ = desce), 1 u ~ 5 px
-  g.lineWidth = 19;
-  const by = expr === "shock" ? 150 : 170;
+  // sobrancelhas: barrinhas retas marrons
+  g.lineWidth = 26; g.lineCap = "butt"; g.strokeStyle = BROW;
+  const by = expr === "shock" ? 146 : 168;
   for (const [x, s] of [[ex[0], -1], [ex[1], 1]] as [number, number][]) {
-    g.beginPath(); g.moveTo(x + 36 * s, by + F.brow[1] * 5); g.lineTo(x - 30 * s, by + F.brow[0] * 5); g.stroke();
+    g.beginPath(); g.moveTo(x + 44 * s, by + F.brow[1] * 5); g.lineTo(x - 40 * s, by + F.brow[0] * 5); g.stroke();
   }
+  g.lineCap = "round"; g.strokeStyle = LIP; g.fillStyle = LIP;
   // boca
   const mx = 256, my = 352;
   g.lineWidth = 16;
-  const red = (x: number, y: number, rx: number, ry: number) => { g.fillStyle = "#e05a62"; ell(x, y, rx, ry); g.fillStyle = INKC; };
+  const red = (x: number, y: number, rx: number, ry: number) => { g.fillStyle = "#d4555c"; ell(x, y, rx, ry); g.fillStyle = LIP; };
   switch (F.mouth) {
     case "dash": g.beginPath(); g.moveTo(mx - 30, my + 4); g.lineTo(mx + 30, my + 4); g.stroke(); break;
     case "frown": g.beginPath(); g.moveTo(mx - 38, my + 22); g.quadraticCurveTo(mx, my - 14, mx + 38, my + 22); g.stroke(); break;
@@ -122,7 +123,7 @@ export const faceTex = (expr: Expr, blink: number, look: number) => {
       g.stroke(); break;
     }
     case "teeth": {
-      g.fillStyle = "#ffffff"; g.fillRect(mx - 46, my - 10, 92, 36); g.fillStyle = INKC;
+      g.fillStyle = "#ffffff"; g.fillRect(mx - 46, my - 10, 92, 36); g.fillStyle = LIP;
       g.lineWidth = 9; g.strokeRect(mx - 46, my - 10, 92, 36); g.beginPath(); g.moveTo(mx - 46, my + 8); g.lineTo(mx + 46, my + 8); g.stroke();
       break;
     }
@@ -137,20 +138,25 @@ export const faceTex = (expr: Expr, blink: number, look: number) => {
   return t;
 };
 
-// ---------------------------------------------------------------- corpo
-const BEAN = (() => {
-  const pts = [[0.0, 0.0], [0.13, 0.015], [0.2, 0.08], [0.225, 0.2], [0.22, 0.34], [0.2, 0.46], [0.165, 0.56], [0.1, 0.62], [0.0, 0.645]].map(([x, y]) => new THREE.Vector2(x, y));
-  const g = new THREE.LatheGeometry(pts, 40);
-  g.scale(1, 1, 0.82);
-  return g;
-})();
-const seg = (len: number, r: number) => { const g = new THREE.CapsuleGeometry(r, len, 4, 10); g.translate(0, -len / 2, 0); return g; };
+// ---------------------------------------------------------------- corpo (low-poly: facetas chapadas, membros de bloco)
+const lpMats = new Map<string, THREE.MeshLambertMaterial>();
+/** material low-poly: cada faceta com um tom (flatShading); a geometria guarda normais lisas, então o contorno não
+ *  desenha as facetas */
+export const lp = (c: string) => {
+  let m = lpMats.get(c);
+  if (!m) { const col = new THREE.Color(c); m = new THREE.MeshLambertMaterial({ color: col, flatShading: true, emissive: col.clone().multiplyScalar(0.3) }); lpMats.set(c, m); }
+  return m;
+};
+const prism = (len: number, r: number, sides = 7) => { const g = new THREE.CylinderGeometry(r * 0.94, r, len, sides); g.translate(0, -len / 2, 0); return g; };
+const ico = (r: number, d = 1) => new THREE.IcosahedronGeometry(r, d);
 const G = {
-  head: new THREE.SphereGeometry(0.3, 48, 32),
-  upperArm: seg(0.22, 0.03), lowerArm: seg(0.22, 0.03),
-  thigh: seg(0.27, 0.036), shin: seg(0.27, 0.034),
-  hand: new THREE.SphereGeometry(0.058, 16, 12),
-  shoe: new THREE.SphereGeometry(0.085, 18, 12),
+  head: ico(0.3, 2),
+  upperArm: prism(0.22, 0.046), lowerArm: prism(0.22, 0.043),
+  thigh: prism(0.27, 0.066, 8), shin: prism(0.27, 0.052),
+  hand: ico(0.072), elbow: ico(0.046), knee: ico(0.054),
+  sleeve: ico(0.096), shoe: new THREE.BoxGeometry(0.12, 0.08, 0.21),
+  torso: (() => { const g = new THREE.CylinderGeometry(0.19, 0.228, 0.5, 8); g.scale(1, 1, 0.72); g.rotateY(Math.PI / 8); return g; })(),
+  shorts: (() => { const g = new THREE.CylinderGeometry(0.2, 0.226, 0.2, 8); g.scale(1, 1, 0.74); g.rotateY(Math.PI / 8); return g; })(),
   face: new THREE.PlaneGeometry(0.52, 0.52),
 };
 class Limb {
@@ -220,55 +226,54 @@ export class Char3D {
   constructor(o: Outfit) {
     const skin = o.skin ?? "#ffe0bf";
     const add = <T extends THREE.Mesh>(m: T, parent: THREE.Object3D) => { m.castShadow = true; m.receiveShadow = false; parent.add(m); return m; };
-    add(new THREE.Mesh(BEAN, toon(o.jacket)), this.body);
-    // capuz / gola do moletom e bolso: dá volume à roupa
-    const hood = add(new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.045, 10, 24), toon(mixHex(o.jacket, "#000000", 0.12))), this.body);
-    hood.position.set(0, 0.6, -0.02); hood.rotation.x = Math.PI / 2 + 0.25;
-    const pocket = add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.03), toon(mixHex(o.jacket, "#000000", 0.15))), this.body);
-    pocket.position.set(0, 0.2, 0.18); pocket.rotation.x = -0.12;
+    // tronco de bloco na cor da camiseta + bermuda
+    const torso = add(new THREE.Mesh(G.torso, lp(o.jacket)), this.body); torso.position.y = 0.33;
+    const shorts = add(new THREE.Mesh(G.shorts, lp(o.pants)), this.body); shorts.position.y = 0.04;
     this.body.position.y = 0.6;
     this.hips.add(this.body);
-    // cabeça + rosto + cabelo
-    const head = add(new THREE.Mesh(G.head, toon(skin)), this.head);
-    head.scale.set(1, 0.95, 0.94);
+    // cabeça facetada + rosto + nariz + cabelo de cuia
+    const head = add(new THREE.Mesh(G.head, lp(skin)), this.head);
+    head.scale.set(1.04, 0.95, 0.94);
     this.faceMat = new THREE.MeshBasicMaterial({ map: faceTex("smile", 0, 0), transparent: true, depthWrite: false });
     const face = new THREE.Mesh(G.face, this.faceMat);
     face.position.set(0, -0.015, 0.286); face.layers.set(NOINK); face.renderOrder = 2;
     this.head.add(face);
-    const hair = o.hair ?? "#3a2418";
-    const cap = (c: string, theta: number, tilt = -0.2) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(0.31, 40, 20, 0, Math.PI * 2, 0, theta), toon(c)), this.head); m.position.y = 0.04; m.rotation.x = tilt; return m; };
+    const nose = add(new THREE.Mesh(ico(0.042), lp(mixHex(skin, "#c8785a", 0.18))), this.head);
+    nose.position.set(0, -0.045, 0.29); nose.scale.set(1, 0.9, 0.8);
+    const hair = o.hair ?? "#6b4226";
+    const cap = (c: string, theta: number, tilt: number, r = 0.318) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 7, 0, Math.PI * 2, 0, theta), lp(c)), this.head); m.position.y = 0.03; m.rotation.x = tilt; return m; };
     if (o.hat === "cap") {
       cap(o.cap ?? "#e2453c", Math.PI * 0.44, -0.1);
-      const visor = add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 32, 1, false, -Math.PI / 2, Math.PI), toon(mixHex(o.cap ?? "#e2453c", "#000000", 0.3))), this.head);
-      visor.position.set(0, 0.11, 0.2); visor.scale.set(1, 1, 0.9);
+      const visor = add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.025, 0.16), lp(mixHex(o.cap ?? "#e2453c", "#000000", 0.3))), this.head);
+      visor.position.set(0, 0.12, 0.3); visor.rotation.x = 0.12;
     } else {
-      // cabelo: calota inclinada pra trás (cobre a nuca, deixa a testa) + franja
-      cap(hair, Math.PI * 0.53, -0.62);
-      const fringe = add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), toon(hair)), this.head);
-      fringe.position.set(0.08, 0.215, 0.19); fringe.scale.set(1.7, 0.55, 0.8); fringe.rotation.z = -0.15;
-      const fr2 = add(new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), toon(hair)), this.head);
-      fr2.position.set(-0.1, 0.235, 0.17); fr2.scale.set(1.4, 0.5, 0.8);
+      cap(hair, Math.PI * 0.5, -0.35);
     }
     // orelhas
-    for (const s of [-1, 1]) { const e = add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), toon(skin)), this.head); e.position.set(0.3 * s, -0.05, 0.03); e.scale.set(0.5, 1, 0.8); }
+    for (const s of [-1, 1]) { const e = add(new THREE.Mesh(ico(0.06), lp(skin)), this.head); e.position.set(0.305 * s, -0.04, 0.02); e.scale.set(0.5, 1, 0.75); }
     this.head.position.y = 0.6 + 0.62 + 0.24;
     this.hips.add(this.head);
-    const armCol = mixHex(o.jacket, "#241726", 0.35), legCol = mixHex(o.pants, "#241726", 0.25);
-    this.armL = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, toon(armCol));
-    this.armR = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, toon(armCol));
+    // braços: manga bufante da camiseta + braço de bloco cor de pele + punho
+    this.armL = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, lp(skin));
+    this.armR = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, lp(skin));
     for (const [a, s] of [[this.armL, -1], [this.armR, 1]] as [Limb, number][]) {
       a.root.position.set(0.19 * s, 1.1, 0);
-      const hand = add(new THREE.Mesh(G.hand, toon(skin)), a.tip); hand.position.y = -0.02;
+      const sl = add(new THREE.Mesh(G.sleeve, lp(o.jacket)), a.root); sl.position.y = -0.04; sl.scale.set(1, 1.12, 1);
+      add(new THREE.Mesh(G.elbow, lp(skin)), a.mid);
+      const hand = add(new THREE.Mesh(G.hand, lp(skin)), a.tip); hand.position.y = -0.02;
     }
     this.hold.position.y = -0.04;
     this.armR.tip.add(this.hold);
     this.cone = iceCream(); this.cone.visible = false; this.hold.add(this.cone);
-    this.legL = new Limb(this.hips, G.thigh, G.shin, 0.27, 0.27, toon(legCol));
-    this.legR = new Limb(this.hips, G.thigh, G.shin, 0.27, 0.27, toon(legCol));
+    // pernas: coxa na cor da bermuda, canela cor de pele, sapato de caixa
+    this.legL = new Limb(this.hips, G.thigh, G.shin, 0.27, 0.27, lp(o.pants));
+    this.legR = new Limb(this.hips, G.thigh, G.shin, 0.27, 0.27, lp(o.pants));
     for (const [l, s] of [[this.legL, -1], [this.legR, 1]] as [Limb, number][]) {
-      l.root.position.set(0.085 * s, 0.62, 0);
-      const shoe = add(new THREE.Mesh(G.shoe, toon(o.boots === "#f4f1ea" ? "#f4f1ea" : o.boots)), l.tip);
-      shoe.position.set(0, -0.03, 0.05); shoe.scale.set(1, 0.6, 1.55);
+      l.root.position.set(0.09 * s, 0.62, 0);
+      l.m2.material = lp(skin);
+      add(new THREE.Mesh(G.knee, lp(skin)), l.mid);
+      const shoe = add(new THREE.Mesh(G.shoe, lp(o.boots === "#f4f1ea" ? "#f4f1ea" : mixHex(o.boots, "#3b2418", 0.35))), l.tip);
+      shoe.position.set(0, -0.035, 0.04);
     }
     this.root.add(this.hips);
     this.root.rotation.order = "YXZ";
