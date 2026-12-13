@@ -9,7 +9,7 @@ Decisões do usuário (não perguntar de novo):
   (quantos caracteres sobraram, quando renova e o link de assinatura que `account_get_usage` devolve). Não trocar para
   outra voz por conta própria.
 - **Postagem:** YouTube @ciencias_desenhada3d (platformAccountId `UCnw4E0fkLColvggemV9zu5Q`, via vidIQ), um por dia às
-  18:00 de Brasília (`T18:00:00-03:00`), domingo a sábado da semana seguinte à execução, `privacyStatus` public,
+  18:00 de Brasília (`T18:00:00-03:00`), segunda a domingo da semana seguinte à execução (a tarefa roda domingo 18:37), `privacyStatus` public,
   `categoryId` 27 (Educação), "não é para crianças", capa como `thumbnailImageId`.
 - Estilo: bonecos 3D low-poly com rosto claro e brilhando (já em `src/videos/common/char3d.ts`), capa no primeiro quadro.
 
