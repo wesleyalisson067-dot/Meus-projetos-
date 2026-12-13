@@ -91,6 +91,9 @@ export const faceTex = (expr: Expr, blink: number, look: number) => {
       }
     }
   };
+  // bochechas rosadas (cor viva no rosto)
+  for (const x of [ex[0] - 22, ex[1] + 22]) { const gr = g.createRadialGradient(x, 318, 4, x, 318, 46); gr.addColorStop(0, "rgba(255,110,130,0.55)"); gr.addColorStop(1, "rgba(255,110,130,0)"); g.fillStyle = gr; g.fillRect(x - 50, 268, 100, 100); }
+  g.fillStyle = INKC;
   eye(F.eye[0], ex[0], -1); eye(F.eye[1], ex[1], 1);
   // sobrancelhas: [interna, externa] (+ = desce), 1 u ~ 5 px
   // sobrancelhas: barrinhas retas marrons
@@ -142,10 +145,25 @@ export const faceTex = (expr: Expr, blink: number, look: number) => {
 const lpMats = new Map<string, THREE.MeshLambertMaterial>();
 /** material low-poly: cada faceta com um tom (flatShading); a geometria guarda normais lisas, então o contorno não
  *  desenha as facetas */
-export const lp = (c: string) => {
-  let m = lpMats.get(c);
-  if (!m) { const col = new THREE.Color(c); m = new THREE.MeshLambertMaterial({ color: col, flatShading: true, emissive: col.clone().multiplyScalar(0.3) }); lpMats.set(c, m); }
+export const lp = (c: string, glow = 0.36, sat = true) => {
+  const key = c + "|" + glow + "|" + sat;
+  let m = lpMats.get(key);
+  if (!m) {
+    // cores vivas: satura um pouco; glow = quanto da cor ela emite sozinha (sombra mais clara, quase brilhando)
+    const col = new THREE.Color(c), hsl = { h: 0, s: 0, l: 0 };
+    if (sat) { col.getHSL(hsl); col.setHSL(hsl.h, Math.min(1, hsl.s * 1.18 + 0.04), hsl.l); }
+    m = new THREE.MeshLambertMaterial({ color: col, flatShading: true, emissive: col.clone().multiplyScalar(glow) });
+    lpMats.set(key, m);
+  }
   return m;
+};
+/** pele: clara, viva e quase brilhando (mais luz própria que a roupa) */
+const skinMat = (c: string) => {
+  const col = new THREE.Color(c), hsl = { h: 0, s: 0, l: 0 };
+  col.getHSL(hsl); const kl = Math.max(0, Math.min(1, (hsl.l - 0.6) / 0.22));
+  col.setHSL(hsl.h, hsl.s + (1 - hsl.s) * 0.2 * kl, Math.min(0.9, hsl.l + (1 - hsl.l) * 0.12));
+  // pele clara brilha mais; pele morena brilha menos, pra não virar laranja
+  return lp("#" + col.getHexString(), 0.34 + 0.4 * kl, false);
 };
 const prism = (len: number, r: number, sides = 7) => { const g = new THREE.CylinderGeometry(r * 0.94, r, len, sides); g.translate(0, -len / 2, 0); return g; };
 const ico = (r: number, d = 1) => new THREE.IcosahedronGeometry(r, d);
@@ -232,13 +250,13 @@ export class Char3D {
     this.body.position.y = 0.6;
     this.hips.add(this.body);
     // cabeça facetada + rosto + nariz + cabelo de cuia
-    const head = add(new THREE.Mesh(G.head, lp(skin)), this.head);
+    const head = add(new THREE.Mesh(G.head, skinMat(skin)), this.head);
     head.scale.set(1.04, 0.95, 0.94);
     this.faceMat = new THREE.MeshBasicMaterial({ map: faceTex("smile", 0, 0), transparent: true, depthWrite: false });
     const face = new THREE.Mesh(G.face, this.faceMat);
     face.position.set(0, -0.015, 0.286); face.layers.set(NOINK); face.renderOrder = 2;
     this.head.add(face);
-    const nose = add(new THREE.Mesh(ico(0.042), lp(mixHex(skin, "#c8785a", 0.18))), this.head);
+    const nose = add(new THREE.Mesh(ico(0.042), skinMat(mixHex(skin, "#e08a6a", 0.15))), this.head);
     nose.position.set(0, -0.045, 0.29); nose.scale.set(1, 0.9, 0.8);
     const hair = o.hair ?? "#6b4226";
     const cap = (c: string, theta: number, tilt: number, r = 0.318) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 7, 0, Math.PI * 2, 0, theta), lp(c)), this.head); m.position.y = 0.03; m.rotation.x = tilt; return m; };
@@ -250,17 +268,17 @@ export class Char3D {
       cap(hair, Math.PI * 0.5, -0.35);
     }
     // orelhas
-    for (const s of [-1, 1]) { const e = add(new THREE.Mesh(ico(0.06), lp(skin)), this.head); e.position.set(0.305 * s, -0.04, 0.02); e.scale.set(0.5, 1, 0.75); }
+    for (const s of [-1, 1]) { const e = add(new THREE.Mesh(ico(0.06), skinMat(skin)), this.head); e.position.set(0.305 * s, -0.04, 0.02); e.scale.set(0.5, 1, 0.75); }
     this.head.position.y = 0.6 + 0.62 + 0.24;
     this.hips.add(this.head);
     // braços: manga bufante da camiseta + braço de bloco cor de pele + punho
-    this.armL = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, lp(skin));
-    this.armR = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, lp(skin));
+    this.armL = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, skinMat(skin));
+    this.armR = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, skinMat(skin));
     for (const [a, s] of [[this.armL, -1], [this.armR, 1]] as [Limb, number][]) {
       a.root.position.set(0.19 * s, 1.1, 0);
       const sl = add(new THREE.Mesh(G.sleeve, lp(o.jacket)), a.root); sl.position.y = -0.04; sl.scale.set(1, 1.12, 1);
-      add(new THREE.Mesh(G.elbow, lp(skin)), a.mid);
-      const hand = add(new THREE.Mesh(G.hand, lp(skin)), a.tip); hand.position.y = -0.02;
+      add(new THREE.Mesh(G.elbow, skinMat(skin)), a.mid);
+      const hand = add(new THREE.Mesh(G.hand, skinMat(skin)), a.tip); hand.position.y = -0.02;
     }
     this.hold.position.y = -0.04;
     this.armR.tip.add(this.hold);
@@ -270,8 +288,8 @@ export class Char3D {
     this.legR = new Limb(this.hips, G.thigh, G.shin, 0.27, 0.27, lp(o.pants));
     for (const [l, s] of [[this.legL, -1], [this.legR, 1]] as [Limb, number][]) {
       l.root.position.set(0.09 * s, 0.62, 0);
-      l.m2.material = lp(skin);
-      add(new THREE.Mesh(G.knee, lp(skin)), l.mid);
+      l.m2.material = skinMat(skin);
+      add(new THREE.Mesh(G.knee, skinMat(skin)), l.mid);
       const shoe = add(new THREE.Mesh(G.shoe, lp(o.boots === "#f4f1ea" ? "#f4f1ea" : mixHex(o.boots, "#3b2418", 0.35))), l.tip);
       shoe.position.set(0, -0.035, 0.04);
     }
