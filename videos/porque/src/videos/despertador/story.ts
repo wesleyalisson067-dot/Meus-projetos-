@@ -8,7 +8,7 @@ import WORDS from "../../../voice/despertador/words.json";
 
 export const words = WORDS as Wd[];
 export const W = wordTimes(words);
-export const TOTAL = F(53.81 + 0.6);
+export const TOTAL = F(51.32 + 0.6);
 export const DX = 1000, DX2 = 2000;
 
 const fail = (resume: number, back: number): FailDef => ({ at: resume - 1.45, back });

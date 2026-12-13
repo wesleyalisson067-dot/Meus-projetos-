@@ -7,7 +7,7 @@ import WORDS from "../../../voice/comodo/words.json";
 
 export const words = WORDS as Wd[];
 export const W = wordTimes(words);
-export const TOTAL = F(53.37 + 0.6);
+export const TOTAL = F(52.05 + 0.6);
 export const DX = 1000;
 export const P = { brain: [DX, 1.45, -1.3] as V3, drawers: [DX + 8, 0, -1.4] as V3, lanes: [DX + 16, 0, -1.4] as V3 };
 

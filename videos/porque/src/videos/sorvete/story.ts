@@ -7,7 +7,7 @@ import WORDS from "../../../voice/sorvete/words.json";
 
 export const words = WORDS as Wd[];
 export const W = wordTimes(words);
-export const TOTAL = F(54.30 + 0.6);
+export const TOTAL = F(53.00 + 0.6);
 export const DX = 1000;
 
 const fail = (resume: number, back: number): FailDef => ({ at: resume - 1.45, back });
