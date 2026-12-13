@@ -15,5 +15,5 @@ ffmpeg -nostdin -v error -y -loop 1 -framerate 30 -t "$(python3 -c "print($COVER
   -c:a aac -b:a 192k -ar 48000 -c:v:1 copy -disposition:v:1 attached_pic -t "$DUR" "$OUT.tmp.mp4" < /dev/null || exit 1
 mv "$OUT.tmp.mp4" "$OUT"
 python3 scripts/short_qa.py "$OUT" out/$NAME/qa < /dev/null > out/$NAME/qa.txt 2>&1
-cp "$OUT" ../$NAME.mp4
-echo "FINAL $NAME -> videos/$NAME.mp4"
+cp "$OUT" ../${NAME}_3d.mp4
+echo "FINAL $NAME -> videos/${NAME}_3d.mp4"

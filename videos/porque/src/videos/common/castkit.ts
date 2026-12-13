@@ -30,11 +30,16 @@ export const lidAt = (t: number, i: number) => {
 };
 const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v, 40) : v));
 export type Who = { i: number; o: Outfit };
+/** modo 3D: os bonecos viram Char3D (char3d.ts) no lugar dos cartões; o cartão continua calculado (chave, tamanho) */
+export const USE3D = true;
+export type Place3 = Place & { c3?: { o: Outfit; fo: FrontOpts; i: number } };
 export const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, fo: FrontOpts, scale = 1): Place => {
   const d = cam.pos.distanceTo(tmp.set(x, y + 1.2 * scale, z)) / scale;
   const [w, h, k] = tier(d);
   const f2: FrontOpts = { ...fo, light: light2D(cam), seed: (who.i % 7) + 1 };
-  return { key: `F|${fkey(who.o)}|${fkey(f2)}`, x, y, z, scale, draw: (p) => bodyFront(p, who.o, f2), size: [w, h, k] };
+  const pl: Place3 = { key: `F|${fkey(who.o)}|${fkey(f2)}`, x, y, z, scale, draw: (p) => bodyFront(p, who.o, f2), size: [w, h, k] };
+  if (USE3D) pl.c3 = { o: who.o, fo: f2, i: who.i };
+  return pl;
 };
 const CONTACT: Record<"day" | "golden", [number, number, number]> = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33] };
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
@@ -47,6 +52,11 @@ export const blob = (out: Stage, x: number, y: number, z: number, sc = 1) => {
   const cc = hexOf(CONTACT[LNAME], 1);
   out.fx.push({ key: `blob|contact|${cc}`, cw: 128, ch: 128, draw: (p) => fxContact(p, cc), x, y: y + 0.03, z, w: 0.52 * sc, h: 0.4 * sc, flat: true, rot });
 };
+/** só a sombra de contato (o boneco 3D já projeta a sombra de verdade) */
+export const contact = (out: Stage, x: number, y: number, z: number, sc = 1) => {
+  const cc = hexOf(CONTACT[LNAME], 1);
+  out.fx.push({ key: `blob|contact|${cc}`, cw: 128, ch: 128, draw: (p) => fxContact(p, cc), x, y: y + 0.03, z, w: 0.46 * sc, h: 0.36 * sc, flat: true, rot: 0 });
+};
 export const talk = (t: number, a: number, b: number, open: Expr, shut: Expr) => (t > a && t < b && Math.floor(t * 8) % 2 ? open : shut);
 
 /** a director for one stage() call */
@@ -55,7 +65,7 @@ export const director = (t: number, cam: CamInfo) => {
   const out: Stage = { places: [], fx: [] };
   const put = (who: Who, at: V3, fo: FrontOpts, scale = 1, sh = true) => {
     out.places.push(person(cam, who, at[0], at[1], at[2], { mode: "stand", blink: lidAt(t, who.i), ...fo }, scale));
-    if (sh) blob(out, at[0], at[1], at[2], scale);
+    if (sh && !USE3D) blob(out, at[0], at[1], at[2], scale);
   };
   const fx = (key: string, draw: (p: Pen) => void, at: V3, w: number, h: number, extra: { cw?: number; ch?: number; rot?: number; soft?: boolean; flat?: boolean } = {}) =>
     out.fx.push({ key, cw: extra.cw ?? 200, ch: extra.ch ?? 200, draw, x: at[0], y: at[1], z: at[2], w, h, rot: extra.rot, soft: extra.soft, flat: extra.flat });

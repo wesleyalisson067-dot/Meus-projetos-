@@ -6,7 +6,7 @@ import WORDS from "../../../voice/holofote/words.json";
 
 export const words = WORDS as Wd[];
 export const W = wordTimes(words);
-export const TOTAL = F(46.79 + 0.6);
+export const TOTAL = F(47.24 + 0.6);
 export const DX = 1000, HX = -60;
 
 const fail = (resume: number, back: number): FailDef => ({ at: resume - 1.45, back });

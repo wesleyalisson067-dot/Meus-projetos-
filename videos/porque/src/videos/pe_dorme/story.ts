@@ -6,7 +6,7 @@ import WORDS from "../../../voice/pe_dorme/words.json";
 
 export const words = WORDS as Wd[];
 export const W = wordTimes(words);
-export const TOTAL = F(49.15 + 0.6);
+export const TOTAL = F(49.59 + 0.6);
 export const DX = 1000;
 export const LEG: V3 = [DX, 1.9, -1.5];
 

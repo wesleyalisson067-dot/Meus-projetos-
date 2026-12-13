@@ -7,7 +7,7 @@ import WORDS from "../../../voice/ouvido/words.json";
 
 export const words = WORDS as Wd[];
 export const W = wordTimes(words);
-export const TOTAL = F(50.09 + 0.6);
+export const TOTAL = F(50.54 + 0.6);
 export const DX = 1000;
 /** the ear panel centre (studio) */
 export const EAR: V3 = [DX, 1.95, -1.6];

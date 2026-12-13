@@ -10,6 +10,8 @@ import { TONE, CHAR, untone } from "../bridge/shade";
 import { NOINK } from "../bridge/ink";
 import { Pool, Actor, Fx, Place, FxPlace } from "../bridge/cast";
 import { FPS, ShotDef, Cam, V3 } from "./engine";
+import { Char3D } from "./char3d";
+import type { Place3 } from "./castkit";
 
 export const loadKit = async (): Promise<Kit> => ({});
 export type Stage = { places: Place[]; fx: FxPlace[] };
@@ -75,6 +77,8 @@ export class BaseWorld {
   private sky: THREE.Mesh; private skyM: THREE.ShaderMaterial; private fog = new THREE.Fog("#bccbec", 25, 420);
   private sunCache = new Map<number, THREE.Vector3>();
   private clouds: THREE.Mesh[] = [];
+  private chars = new Map<string, Char3D>();
+  private cutCache = new Map<number, number[]>();
   private frustum = new THREE.Frustum(); private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
   constructor(private spec: WorldSpec) {
@@ -119,6 +123,70 @@ export class BaseWorld {
     return v;
   }
 
+  /** frames where the camera cuts inside a shot (a jump bigger than a normal glide) */
+  private cuts(id: number) {
+    let c = this.cutCache.get(id);
+    if (c) return c;
+    const s = this.spec.SHOTS.find((x) => x.id === id)!;
+    c = [s.a];
+    let prev = this.spec.camAt(id, s.a);
+    for (let f = s.a + 1; f < s.b; f++) {
+      const k = this.spec.camAt(id, f);
+      const d = Math.hypot(k.pos[0] - prev.pos[0], k.pos[1] - prev.pos[1], k.pos[2] - prev.pos[2]) + Math.hypot(k.look[0] - prev.look[0], k.look[1] - prev.look[1], k.look[2] - prev.look[2]);
+      if (d > 0.35) c.push(f);
+      prev = k;
+    }
+    this.cutCache.set(id, c);
+    return c;
+  }
+  /** 3D cast: one Char3D per person (by index + occurrence), facing from the real motion (stage sampled around t),
+   *  standing / sitting people turned toward the camera of the current camera segment (fixed between cuts) */
+  private pose3D(id: number, t: number, f: number, places: Place3[], ci: CamInfo) {
+    const keyed = (ps: Place3[]) => { const n: Record<number, number> = {}, m = new Map<string, Place3>(); for (const p of ps) { const i = p.c3!.i; n[i] = (n[i] ?? 0) + 1; m.set(i + "|" + n[i], p); } return m; };
+    const memo = new Map<number, Map<string, Place3>>();
+    const at = (tt: number) => { const k = Math.round(tt * 1000); let m = memo.get(k); if (!m) { m = keyed((this.spec.stage(id, tt, ci).places as Place3[]).filter((p) => p.c3)); memo.set(k, m); } return m; };
+    const now = keyed(places);
+    const vel = (key: string, tt: number): [number, number] | null => {
+      const a = at(tt - 0.05).get(key), b = at(tt + 0.05).get(key);
+      if (!a || !b) return null;
+      const vx = (b.x - a.x) / 0.1, vz = (b.z - a.z) / 0.1;
+      return Math.hypot(vx, vz) > 0.25 ? [vx, vz] : null;
+    };
+    const cuts = this.cuts(id); let seg = cuts[0]; for (const c of cuts) if (c <= f) seg = c;
+    const cs = this.spec.camAt(id, seg);
+    const used = new Set<Char3D>();
+    for (const [key, p] of now) {
+      const c3 = p.c3!;
+      const ck = key + "|" + JSON.stringify(c3.o);
+      let ch = this.chars.get(ck);
+      if (!ch) { ch = new Char3D(c3.o); this.chars.set(ck, ch); this.root.add(ch.root); }
+      used.add(ch);
+      const sc = (p.scale ?? 1) * 0.97;
+      ch.root.position.set(p.x, p.y, p.z);
+      ch.root.scale.setScalar(sc);
+      const mode = c3.fo.mode ?? "stand";
+      let yaw: number;
+      if (p.yaw !== undefined && p.pitch !== undefined) yaw = p.yaw;
+      else {
+        let toCam = Math.atan2(cs.pos[0] - p.x, cs.pos[2] - p.z);
+        if (mode === "sit") { const base = Math.abs(toCam) < Math.PI / 2 ? 0 : Math.PI; let d = toCam - base; d = Math.atan2(Math.sin(d), Math.cos(d)); toCam = base + Math.max(-0.45, Math.min(0.45, d)); }
+        const v = mode === "sit" ? null : vel(key, t);
+        if (v) yaw = Math.atan2(v[0], v[1]);
+        else {
+          yaw = toCam;
+          for (const back of [0.12, 0.25, 0.4, 0.55]) {
+            const vb = mode === "sit" ? null : vel(key, t - back);
+            if (vb) { const ty = Math.atan2(vb[0], vb[1]); let d = toCam - ty; d = Math.atan2(Math.sin(d), Math.cos(d)); const u = back / 0.6; yaw = ty + d * u * u * (3 - 2 * u); break; }
+          }
+        }
+      }
+      ch.root.rotation.set(p.pitch ?? 0, yaw, p.roll ?? 0);
+      ch.pose(c3.fo, t, c3.i);
+      ch.root.visible = true;
+    }
+    for (const ch of this.chars.values()) if (!used.has(ch)) ch.root.visible = false;
+  }
+
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const t = f / FPS, s = this.spec.SHOTS.find((x) => x.id === id)!, L = LIGHTS[s.light], K = LOOK[s.light];
     const c = this.spec.camAt(id, f);
@@ -154,7 +222,10 @@ export class BaseWorld {
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0;
     const usedA: Actor[] = [];
+    const p3 = (stg.places as Place3[]).filter((p) => p.c3);
+    this.pose3D(id, t, f, p3, { pos: cam.position, right, sun: sunDir, light: s.light });
     for (const p of stg.places) {
+      if ((p as Place3).c3) continue;
       const sc2 = p.scale ?? 1;
       if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y + 1.1 * sc2, p.z), 3.5 * sc2))) continue;
       const a = this.actor(ai++);
