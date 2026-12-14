@@ -157,8 +157,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // the neighbour (reading), the passengers across the aisle and in the row behind
     put({ i: 2, o: FRIENDS[0] }, NEIGH, { mode: "sit", expr: id === 19 ? "grin" : id === 15 ? "sleep" : "neutral", look: -0.6 }, 0.9, false);
     if (id !== 19 && id !== 15) fx("book", bookD, [NEIGH[0], 0.98, NEIGH[2] - 0.12], 0.3, 0.3);
-    for (const [k, s] of [[0, -1], [1, -1]] as const) { const p = CABIN.seat(8, s, k as 0 | 1); put({ i: 3 + k, o: FRIENDS[3 + k] }, [p[0], 0.46, p[2] - 0.24], { mode: "sit", expr: id === 19 ? "laugh" : id === 15 ? "sleep" : k ? "smile" : "neutral", look: 0.4 }, 0.9, false); }
-    for (const [k, s] of [[0, 1], [1, 1], [0, -1]] as const) { const p = CABIN.seat(7, s, k as 0 | 1); put({ i: 6 + k + (s < 0 ? 2 : 0), o: FRIENDS[(5 + k + (s < 0 ? 2 : 0)) % 8] }, [p[0], 0.46, p[2] - 0.24], { mode: "sit", expr: id === 19 ? "grin" : "neutral", look: 0.2 * k }, 0.88, false); }
+    for (const [k, s] of [[0, -1], [1, -1]] as const) { const p = CABIN.seat(8, s, k as 0 | 1); put({ i: 3 + k, o: FRIENDS[3 + k] }, [p[0] + (k ? 0.09 : -0.09) * s, 0.46, p[2] - 0.24], { mode: "sit", expr: id === 19 ? "laugh" : id === 15 ? "sleep" : k ? "smile" : "neutral", look: 0.4 }, 0.9, false); }
+    for (const [k, s] of [[0, 1], [1, 1], [0, -1]] as const) { const p = CABIN.seat(7, s, k as 0 | 1); put({ i: 6 + k + (s < 0 ? 2 : 0), o: FRIENDS[(5 + k + (s < 0 ? 2 : 0)) % 8] }, [p[0] + (k ? 0.09 : -0.09) * s, 0.46, p[2] - 0.24], { mode: "sit", expr: id === 19 ? "grin" : "neutral", look: 0.2 * k }, 0.88, false); }
     if (id === 19) for (let k = 0; k < 4; k++) { const u = (t * 3 + k * 0.25) % 1; fx("clap" + (u < 0.5 ? 0 : 1), clapD, [-0.8 + 0.55 * k, 1.5 + 0.06 * Math.sin(t * 9 + k), -7.6], 0.22, 0.22); }
   }
   switch (id) {

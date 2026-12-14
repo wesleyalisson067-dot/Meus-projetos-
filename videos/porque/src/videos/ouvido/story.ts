@@ -14,8 +14,9 @@ export const EAR: V3 = [DX, 1.95, -1.6];
 export const MOUNT: V3 = [DX - 3.4, 0, -2.2];
 export const DRUM: V3 = [DX + 2.9, 0, -1.0];
 /** you: front-row (row 8) window seat, right side; the card sits just in front of the cushion */
-export const SEAT: V3 = [1.05, 0.46, -8.24];
-export const NEIGH: V3 = [0.55, 0.46, -8.24];
+export const SEAT: V3 = [1.16, 0.46, -8.24];
+// a little apart from SEAT: at 0.5 m the two seated bodies went into each other
+export const NEIGH: V3 = [0.44, 0.46, -8.24];
 
 const fail = (resume: number, back: number): FailDef => ({ at: resume - 1.45, back });
 export const FAILS: FailDef[] = [fail(W.e3, W.mas - 0.1), fail(W.ai, W.mas2 - 0.1)];
