@@ -91,7 +91,7 @@ const CAMS: Record<number, Key[]> = {
   8: [{ f: F(W.so), s: (f) => push(L(DX + 0.2, 2.35, 3.5), L(DX + 0.2, 2.3, -1.6), f, F(W.so), 0.002, { fov: 50 }) }],
   9: [{ f: F(W.por), s: MED(F(W.por)) }],
   10: [
-    { f: F(W.o6), s: (f) => push(L(DX + 3.8, 2.1, 3.4), L(DX + 3.8, 1.45, -1.8), f, F(W.o6), 0.002, { fov: 50 }) },
+    { f: F(W.o6), s: (f) => push(L(DX + 3.55, 2.1, 3.4), L(DX + 3.55, 1.45, -1.8), f, F(W.o6), 0.0012, { fov: 50 }) },
     { f: F(W.congelamento) - 3, cut: true, s: (f) => zoom(L(ICEB[0] - 0.1, ICEB[1] + 0.2, 1.4), ICEB, 46, f, F(W.congelamento), 0.004, { roll: -0.04 }) },
   ],
   11: [

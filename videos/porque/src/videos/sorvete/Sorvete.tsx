@@ -16,7 +16,7 @@ export const SorveteShort = makeShort({
     const Pj = projector(cam);
     return (
       <>
-        {id === 1 && <Thermo t={t} a={W.calor - 0.1} b={W.o} level={0.93} label="35°" x={880} y={620} col="#ff3b30" />}
+        {id === 1 && <Thermo t={t} a={W.calor - 0.1} b={W.o} level={0.93} label="35°" x={190} y={620} col="#ff3b30" />}
         {id === 3 && <Term t={t} a={W.mordida - 0.05} b={W.dor - 0.2} text="NHAC!" y={360} size={120} rot={-8} />}
         {id === 4 && <>
           <Term t={t} a={W.ceu - 0.06} b={W.vasinhos - 0.15} text="CÉU DA BOCA" P={Pj} at={off(PAL, 0.32)} size={78} />
