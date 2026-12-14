@@ -14,7 +14,7 @@ export const HolofoteShort = makeShort({
     return (
       <>
         {id === 5 && <>
-          <Term t={t} a={W.tropeco - 0.06} b={W.esse} text="O TROPEÇO" P={Pj} at={[DX + 0.85, 1.7, -1.3]} dy={-120} size={62} rot={5} />
+          <Term t={t} a={W.tropeco - 0.06} b={W.esse} text="O TROPEÇO" x={800} y={400} size={62} rot={5} />
           <Term t={t} a={W.cabelo - 0.06} b={W.esse} text="O CABELO" P={Pj} at={[DX - 0.45, 2.05, -1.3]} dy={-90} size={62} rot={-5} />
           <Term t={t} a={W.roupa - 0.06} b={W.esse} text="A ROUPA" P={Pj} at={[DX + 0.45, 0.9, -1.3]} dy={0} size={62} rot={4} />
         </>}
