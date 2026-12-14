@@ -24,20 +24,23 @@ const clockText = (id: number, t: number): [string, string] =>
   id === 3 ? (t > W.cinco - 0.1 ? ["05:55", ""] : ["05:54", ""]) : id === 7 ? ["04:50", ""] : id === 10 ? ["05:58", ""] :
   id === 12 ? (dayPhase(t) ? ["06:00", ""] : ["22:00", ""]) : id === 14 ? ["06:00", ""] : ["03:00", ""];
 
+// lying in bed: arms straight along the body, under the blanket
+const ARMS_DOWN = { armL: [0, 0.12, 0.05], armR: [0, 0.12, 0.05] };
+
 const bedAt = (b: Batch, x: number, z: number) => {
   // frame + headboard, mattress, the blanket pulled up to the chest, pillow (head toward -z)
   box(b, x - 0.85, 0, z - 1.15, x + 0.85, 1.15, z - 1.03, col("#8a5a3c"));
   box(b, x - 0.82, 0, z - 1.05, x + 0.82, 0.14, z + 1.07, col("#8a5a3c"));
   box(b, x - 0.8, 0.12, z - 1.05, x + 0.8, 0.42, z + 1.05, col("#f4f1ea"));
-  box(b, x - 0.84, 0.3, z - 0.15, x + 0.84, 0.68, z + 1.08, col("#5a8fe0"));
-  box(b, x - 0.84, 0.3, z - 0.23, x + 0.84, 0.71, z - 0.12, col("#f4f1ea"));
+  box(b, x - 0.84, 0.3, z - 0.07, x + 0.84, 0.8, z + 1.08, col("#5a8fe0"));
+  box(b, x - 0.84, 0.3, z - 0.15, x + 0.84, 0.83, z - 0.03, col("#f4f1ea"));
 };
 
 export const build = (R: THREE.Group, b: Batch, _bn: Batch, w: BaseWorld) => {
   house(R, b, w);
   // the blanket pulled up to the chest + the sheet fold over "you" lying in bed
-  box(b, HOUSE.bed[0] - 0.8, 0.5, -3.5, HOUSE.bed[0] + 0.8, 0.68, -2.3, col("#5a8fe0"));
-  box(b, HOUSE.bed[0] - 0.8, 0.5, -3.58, HOUSE.bed[0] + 0.8, 0.71, -3.47, col("#f4f1ea"));
+  box(b, HOUSE.bed[0] - 0.8, 0.5, -3.42, HOUSE.bed[0] + 0.8, 0.8, -2.3, col("#5a8fe0"));
+  box(b, HOUSE.bed[0] - 0.8, 0.5, -3.5, HOUSE.bed[0] + 0.8, 0.83, -3.38, col("#f4f1ea"));
   // the digital alarm clock on the nightstand
   box(b, CLOCK[0] - 0.15, 0.6, CLOCK[2] - 0.17, CLOCK[0] + 0.15, 0.83, CLOCK[2] - 0.01, own(w, "alarmHL", "#e2453c"));
   for (const s of [-1, 1]) R.add(mesh(new THREE.SphereGeometry(0.045, 12, 10), col("#ffd84a"), [CLOCK[0] + s * 0.09, 0.85, CLOCK[2] - 0.09]));
@@ -142,7 +145,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const you = (at: V3, fo: Parameters<typeof put>[2], sh = true) => put({ i: 1, o: VOCE }, at, fo, 0.92, sh);
   const last = () => out.places[out.places.length - 1];
   /** lying face up in the bedroom bed */
-  const lie = (fo: Parameters<typeof put>[2], at: V3 = BED_AT, i = 1, o = VOCE) => { put({ i, o }, at, { mode: "stand", ...fo }, 0.92, false); Object.assign(last(), { pitch: -Math.PI / 2, yaw: 0, roll: 0 }); };
+  const lie = (fo: Parameters<typeof put>[2], at: V3 = BED_AT, i = 1, o = VOCE) => { put({ i, o }, at, { mode: "stand", ...fo, p3: ARMS_DOWN } as Parameters<typeof put>[2], 0.92, false); Object.assign(last(), { pitch: -Math.PI / 2, yaw: 0, roll: 0 }); };
   const zzz = (at: V3, k = 0) => { for (let j = 0; j < 3; j++) { const u = ((t + k) * 0.6 + j / 3) % 1; fx("z", zD, [at[0] + 0.15 + 0.25 * u, at[1] + 0.25 + 0.5 * u, at[2]], 0.12 + 0.1 * u, 0.12 + 0.1 * u); } };
   const pillowHead: V3 = [BED_AT[0], 0.75, -3.75];
   switch (id) {
@@ -205,7 +208,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the 6 o'clock sleeper (left) and the 9 o'clock sleeper (right)
       [0, 1].forEach((i) => {
         const awake = i === 0 && t > W.subindo - 0.1;
-        put({ i: 2 + i, o: i ? FRIENDS[3] : FRIENDS[5] }, sleeperAt(i), { mode: "stand", expr: awake ? "smile_closed" : "sleep" }, 0.92, false);
+        put({ i: 2 + i, o: i ? FRIENDS[3] : FRIENDS[5] }, sleeperAt(i), { mode: "stand", expr: awake ? "smile_closed" : "sleep", p3: ARMS_DOWN } as Parameters<typeof put>[2], 0.92, false);
         Object.assign(last(), { pitch: -Math.PI / 2, yaw: 0, roll: 0 });
         if (!awake) zzz([BEDS[i][0], 0.75, BEDS[i][2] - 0.4], i * 0.37);
       });
