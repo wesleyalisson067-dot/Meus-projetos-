@@ -32,8 +32,8 @@ const bedAt = (b: Batch, x: number, z: number) => {
   box(b, x - 0.85, 0, z - 1.15, x + 0.85, 1.15, z - 1.03, col("#8a5a3c"));
   box(b, x - 0.82, 0, z - 1.05, x + 0.82, 0.14, z + 1.07, col("#8a5a3c"));
   box(b, x - 0.8, 0.12, z - 1.05, x + 0.8, 0.42, z + 1.05, col("#f4f1ea"));
-  box(b, x - 0.84, 0.3, z - 0.07, x + 0.84, 0.8, z + 1.08, col("#5a8fe0"));
-  box(b, x - 0.84, 0.3, z - 0.15, x + 0.84, 0.83, z - 0.03, col("#f4f1ea"));
+  box(b, x - 0.84, 0.3, z + 0.05, x + 0.84, 0.8, z + 1.08, col("#5a8fe0"));
+  box(b, x - 0.84, 0.3, z - 0.03, x + 0.84, 0.83, z + 0.09, col("#f4f1ea"));
 };
 
 export const build = (R: THREE.Group, b: Batch, _bn: Batch, w: BaseWorld) => {
