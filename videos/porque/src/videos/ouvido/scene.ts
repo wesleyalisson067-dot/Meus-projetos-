@@ -11,39 +11,11 @@ import { director, sparkD } from "../common/castkit";
 import { V3, clamp01, hh, ramp } from "../common/engine";
 import { cabin, airliner, studio, own, hl, panel, col, cyl, mesh, CABIN } from "../common/sets";
 import { VOCE, FRIENDS, zD, clapD, textD } from "../common/people";
+import { earTex, ossTex, OSS } from "./earart";
 import { W, DX, EAR, MOUNT, DRUM, SEAT, NEIGH, PL, planeAt, earW, bowAt, outAt, inAt, tubeAt, flowAt, dentAt } from "./story";
 
 const INK = "#241726";
 // ---------------- the ear cross-section (1024 x 1024 canvas -> 3.2 x 3.2 m panel) ----------------
-const earTex = () => ctex("xear", 1024, 1024, (g) => {
-  g.lineJoin = "round"; g.lineCap = "round";
-  const path = (pts: number[][], close = true) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (close) g.closePath(); };
-  // the side of the head (skin) with the outer ear sticking out on the left
-  path([[160, 120], [1024, 60], [1024, 1024], [300, 1024], [260, 860], [180, 720], [150, 560], [150, 300]]);
-  g.fillStyle = "rgba(245,201,160,0.96)"; g.fill(); g.lineWidth = 14; g.strokeStyle = INK; g.stroke();
-  path([[175, 250], [60, 230], [20, 380], [40, 560], [95, 720], [175, 760]], false);
-  g.fillStyle = "rgba(240,180,140,1)"; g.fill(); g.lineWidth = 14; g.stroke();
-  // the skull bone around the middle ear
-  g.fillStyle = "#efdcbc"; path([[440, 330], [800, 300], [900, 420], [880, 640], [760, 700], [560, 700], [440, 640]]); g.fill(); g.lineWidth = 8; g.stroke();
-  // the ear canal (outside air) up to the eardrum
-  g.fillStyle = "#c96a6a"; path([[30, 470], [485, 455], [485, 555], [30, 545]]); g.fill(); g.lineWidth = 8; g.stroke();
-  g.fillStyle = "#ffd9c8"; path([[40, 480], [478, 466], [478, 544], [40, 536]]); g.fill();
-  // the middle ear: the little closed room full of air
-  g.fillStyle = "#fff6ec"; g.beginPath(); g.ellipse(575, 505, 95, 115, 0, 0, 7); g.fill(); g.lineWidth = 10; g.stroke();
-  // the three little bones
-  g.fillStyle = "#ffffff"; g.lineWidth = 6;
-  path([[500, 470], [540, 440], [560, 470], [520, 500]]); g.fill(); g.stroke();
-  path([[560, 470], [600, 455], [610, 500], [575, 505]]); g.fill(); g.stroke();
-  path([[610, 500], [640, 520], [650, 560], [620, 545]]); g.fill(); g.stroke();
-  // the cochlea (snail)
-  g.strokeStyle = "#d86a8a"; g.lineWidth = 18; g.beginPath();
-  for (let i = 0; i < 80; i++) { const a = i * 0.16, r = 70 - i * 0.75; const x = 760 + r * Math.cos(a), y = 470 + r * Math.sin(a); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
-  g.strokeStyle = INK; g.lineWidth = 6; g.stroke();
-  // the Eustachian tube (channel) down to the throat, and the throat
-  g.strokeStyle = INK; g.lineWidth = 44; path([[600, 610], [700, 760], [800, 905], [840, 1024]], false); g.stroke();
-  g.strokeStyle = "#e9a0a8"; g.lineWidth = 30; g.stroke();
-  g.fillStyle = "#c96a6a"; path([[790, 880], [1024, 860], [1024, 1024], [800, 1024]]); g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke();
-});
 /** canvas point -> world, just in front of the panel */
 const EP = (cx: number, cy: number, dz = 0.06) => earW(cx, cy, dz);
 const TUBE: [number, number][] = [[600, 612], [650, 686], [700, 760], [750, 832], [800, 905], [830, 990]];
@@ -57,7 +29,8 @@ const placeChain = (g: THREE.Object3D, pts: V3[], thick = 1) => g.children.forEa
   const a = new THREE.Vector3(...pts[i]), b = new THREE.Vector3(...pts[i + 1]), d = b.clone().sub(a), L = d.length();
   m.position.copy(a.add(b).multiplyScalar(0.5)); m.quaternion.setFromUnitVectors(up, d.normalize()); m.scale.set(thick, L * 1.1, thick);
 });
-const drumPts = (bow: number): V3[] => Array.from({ length: 11 }, (_, i) => { const s = i / 10; return EP(485 + bow * (1 - (2 * s - 1) ** 2), 450 + 110 * s, 0.07); });
+// the eardrum: tilted (top outward, bottom inward) and a shallow cone pulled in at the umbo by the malleus handle
+const drumPts = (bow: number): V3[] => Array.from({ length: 11 }, (_, i) => { const s = i / 10; return EP(470 + 32 * s + (8 + bow) * (1 - (2 * s - 1) ** 2), 450 + 115 * s, 0.07); });
 const tubePts = (): V3[] => { const out: V3[] = []; for (let i = 0; i <= 20; i++) { const u = (i / 20) * (TUBE.length - 1), k = Math.min(TUBE.length - 2, Math.floor(u)), f = u - k; out.push(EP(TUBE[k][0] + (TUBE[k + 1][0] - TUBE[k][0]) * f, TUBE[k][1] + (TUBE[k + 1][1] - TUBE[k][1]) * f, 0.05)); } return out; };
 const TPTS = tubePts();
 const tubeAtU = (u: number): V3 => { const x = clamp01(u) * 19.999, k = Math.floor(x), f = x - k, a = TPTS[k], b = TPTS[k + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + 0.04]; };
@@ -81,10 +54,15 @@ export const build = (R: THREE.Group, b: Batch, _bn: Batch, w: BaseWorld) => {
   studio(R, b, DX, "#f2f6ff", "#cfe0f4", "#d8e4f2");
   panel(R, earTex(), EAR, 3.2, 3.2, true);
   // the eardrum (bendable chain), the middle-ear glow, the tube, the air dots
-  chain(w, "drum", 10, 0.035, own(w, "drumHL", "#f6e2d2"));
+  chain(w, "drum", 10, 0.022, own(w, "drumHL", "#d9d3cb"));
+  // the ossicles on their own layer, rocking about the malleus-incus axis
+  const ossG = new THREE.Group(); ossG.position.set(...EP(OSS.pivot[0], OSS.pivot[1], 0.035));
+  const k = 3.2 / 1024, oc = OSS.x0 + OSS.size / 2, ocy = OSS.y0 + OSS.size / 2;
+  const oss = new THREE.Mesh(new THREE.PlaneGeometry(OSS.size * k, OSS.size * k), new THREE.MeshLambertMaterial({ map: ossTex(), alphaTest: 0.4 }));
+  oss.position.set((oc - OSS.pivot[0]) * k, -(ocy - OSS.pivot[1]) * k, 0); oss.layers.set(NOINK); ossG.add(oss); w.add("oss", ossG);
   const glow = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: "#ffe66a", transparent: true, opacity: 0, depthWrite: false }));
-  glow.scale.set(0.3, 0.36, 1); glow.position.set(...EP(575, 505, 0.02)); glow.layers.set(NOINK); w.add("chamberGlow", glow);
-  const tg = chain(w, "tube", 20, 0.045, own(w, "tubeHL", "#e88a9a")); placeChain(tg, TPTS);
+  glow.scale.set(0.22, 0.36, 1); glow.position.set(...EP(550, 470, 0.02)); glow.layers.set(NOINK); w.add("chamberGlow", glow);
+  const tg = chain(w, "tube", 20, 0.045, own(w, "tubeHL", "#e7a2a0")); placeChain(tg, TPTS);
   for (const [name, n] of [["airOut", 16], ["airIn", 12], ["airFlow", 8]] as const) {
     const g = new THREE.Group();
     for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), glowMat("#8fd8ff", 1.5)); m.userData.i = i; m.layers.set(NOINK); g.add(m); }
@@ -119,6 +97,7 @@ export const frame = (id: number, t: number, w: BaseWorld) => {
   (w.mats.winSky as THREE.MeshBasicMaterial).color.set(id === 19 ? "#ffc890" : "#ffffff");
   // the eardrum
   placeChain(o.drum, drumPts(bowAt(id, t)));
+  o.oss.rotation.z = bowAt(id, t) / OSS.umboR;
   hl(w, "drumHL", id === 5 ? ramp(t, W.timpano - 0.2, 0.25) * (1 - ramp(t, W.salinha - 0.2, 0.3)) : id === 13 && t > W.volta - 0.1 && t < W.esse ? 1 : 0);
   const gl = id === 5 ? ramp(t, W.salinha - 0.2, 0.3) : id === 6 ? 1 : 0;
   ((o.chamberGlow as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.35 * gl * (0.85 + 0.15 * Math.sin(t * 6));
@@ -131,7 +110,7 @@ export const frame = (id: number, t: number, w: BaseWorld) => {
   const dots = (g: THREE.Object3D, n: number, at: (i: number) => V3) => g.children.forEach((m, i) => { m.visible = studioEar && i < n; if (m.visible) m.position.set(...at(i)); });
   const nOut = Math.round(16 * outAt(id, t)), nIn = Math.round(12 * inAt(id, t));
   dots(o.airOut, nOut, (i) => EP(80 + 380 * hh(i, 1) + 14 * Math.sin(t * 3 + i), 485 + 50 * hh(i, 2) + 8 * Math.cos(t * 4 + i), 0.08));
-  dots(o.airIn, nIn, (i) => { const a = hh(i, 3) * 6.28 + t * (0.6 + hh(i, 4)), r = 0.75 * Math.sqrt(hh(i, 5)); return EP(575 + 80 * r * Math.cos(a), 505 + 95 * r * Math.sin(a), 0.08); });
+  dots(o.airIn, nIn, (i) => { const a = hh(i, 3) * 6.28 + t * (0.6 + hh(i, 4)), r = 0.75 * Math.sqrt(hh(i, 5)); return EP(552 + 44 * r * Math.cos(a), 470 + 130 * r * Math.sin(a), 0.08); });
   const fl = flowAt(id, t);
   o.airFlow.children.forEach((m, i) => { m.visible = studioEar && fl > 0.05; if (m.visible) m.position.set(...tubeAtU(1 - (((t * 0.7 + i / 8) % 1)))); });
   // the drum skin
