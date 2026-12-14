@@ -97,7 +97,7 @@ const CAMS: Record<number, Key[]> = {
     { f: F(W.bocejo4 + 0.4), cut: true, s: (f) => zoom(L(-0.55, 1.4, -2.95), L(-0.62, 1.2, -1.05), 46, f, F(W.bocejo4 + 0.4), 0.004, { roll: -0.04 }) },
   ],
   14: [{ f: F(E2), s: (f) => push(L(-0.62, 1.3, -3.1), L(-0.62, 1.2, -1.05), f, F(E2), 0.004, { fov: 44 }) }],
-  15: [{ f: F(W.parabens), s: (f) => zoom(L(-0.1, 1.75, -3.9), L(0.0, 1.05, -1.2), 56, f, F(W.parabens), 0.002, { roll: 0.03 }) }],
+  15: [{ f: F(W.parabens), s: (f) => zoom(L(-0.6, 2.1, -3.9), L(-0.72, 1.05, -1.1), 54, f, F(W.parabens), 0.0015, { roll: 0.03 }) }],
 };
 const KICKS: [number, number][] = [[W.boceja2, 0.3], [W.contagioso, 0.3], [W.empatia, 0.3], [W.palavra, 0.3], [W.boceja4, 0.35], [W.parabens, 0.4]];
 export const { camAt } = camTools(CAMS, KICKS);
