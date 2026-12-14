@@ -16,7 +16,7 @@ export const ComodoShort = makeShort({
     const wk = walk([[SOFA_SIT[0], 0, -2.75], ...PATH_GO.slice(1)], T_IDEA0, T_IDEA1, t);
     return (
       <>
-        {id === 1 && <Term t={t} a={0.3} b={W.carregador - 0.05} text="1%" P={Pj} at={[SOFA_SIT[0] + 0.33, 1.2, SOFA_SIT[2] + 0.3]} dy={-40} size={84} rot={-8} />}
+        {id === 1 && <Term t={t} a={0.3} b={W.carregador - 0.05} text="1%" P={Pj} at={[SOFA_SIT[0] + 0.6, 1.05, SOFA_SIT[2] + 0.3]} dy={-40} size={84} rot={-8} />}
         {id === 7 && <Term t={t} a={W.limite - 0.08} b={W.entao} text={"LIMITE\nDE EVENTO"} P={Pj} at={[0, 2.35, -1.55]} dy={-150} size={100} />}
         {id === 10 && <Term t={t} a={W.memoria - 0.08} b={W.mas2} text={"MEMÓRIA\nDE CONTEXTO"} P={Pj} at={[S[0], 1.25, S[2]]} dy={-330} size={96} />}
         {id === 12 && <Bubble t={t} a={W.carregador2 - 0.08} b={W.repetir + 0.1} text="carregador… carregador…" P={Pj} at={[wk.p[0], 1.85, wk.p[2]]} dy={-220} size={56} />}
