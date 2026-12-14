@@ -158,7 +158,7 @@ export const lp = (c: string, glow = 0.36, sat = true) => {
   return m;
 };
 /** pele: clara, viva e quase brilhando (mais luz própria que a roupa) */
-const skinMat = (c: string) => {
+export const skinMat = (c: string) => {
   const col = new THREE.Color(c), hsl = { h: 0, s: 0, l: 0 };
   col.getHSL(hsl); const kl = Math.max(0, Math.min(1, (hsl.l - 0.6) / 0.22));
   col.setHSL(hsl.h, hsl.s + (1 - hsl.s) * 0.2 * kl, Math.min(0.9, hsl.l + (1 - hsl.l) * 0.12));

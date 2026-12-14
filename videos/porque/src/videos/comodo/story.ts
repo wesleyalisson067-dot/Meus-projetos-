@@ -66,8 +66,8 @@ const CAMS: Record<number, Key[]> = {
     { f: F(W.esquece) - 3, cut: true, s: (f) => zoom(L(1.3, 1.55, 0.6), L(1.05, 1.42, -2.15), 46, f, F(W.esquece), 0.004, { roll: -0.05 }) },
   ],
   4: [
-    { f: F(E1), s: (f) => orbit(L(DX + 0.5, 2.0, 4.6), L(DX, 1.9, -1.2), f, F(E1), 3, { fov: 46 }) },
-    { f: F(W.episodios) - 2, cut: true, s: (f) => zoom(L(DX - 0.3, 2.4, 4.2), L(DX, 2.75, -1.2), 48, f, F(W.episodios), 0.003, { roll: 0.03 }) },
+    { f: F(E1), s: (f) => orbit(L(DX + 0.4, 2.6, 5.8), L(DX - 0.1, 2.0, -1.5), f, F(E1), 3, { fov: 46 }) },
+    { f: F(W.episodios) - 2, cut: true, s: (f) => zoom(L(DX - 0.3, 3.0, 4.6), L(DX, 2.75, -1.3), 50, f, F(W.episodios), 0.003, { roll: 0.03 }) },
   ],
   5: [
     { f: F(W.quando), s: (f) => push(L(-2.6, 1.6, 1.4), L(-0.1, 1.15, -1.55), f, F(W.quando), 0.0022, { fov: 44 }) },

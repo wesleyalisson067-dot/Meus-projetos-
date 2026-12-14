@@ -6,7 +6,8 @@ import { ctex } from "../bridge/paint";
 import { BaseWorld, Stage, CamInfo, textTex } from "../common/world";
 import { director } from "../common/castkit";
 import { V3, ramp, clamp01, lerp } from "../common/engine";
-import { house, HOUSE, studio, brain, own, hl, col, box, mesh } from "../common/sets";
+import { house, HOUSE, studio, own, hl, col, box, mesh } from "../common/sets";
+import { cutHead, runSparks, CutHead } from "../common/anatomy";
 import { VOCE, FRIENDS, walk, qmarkD, bulbD, phoneD, balloonD, clapD } from "../common/people";
 import { W, P, DX, E1, E2, SOFA_SIT, PATH_GO, PATH_BACK, PATH_GO2, T_UP, T_GO, T_STOP, T_BACK0, T_BACK1, T_UP2, T_GO2, T_STOP2, T_IDEA0, T_IDEA1 } from "./story";
 
@@ -19,18 +20,20 @@ const epTex = (k: number) => ctex("ep" + k, 512, 360, (g) => {
   if (k === 2) { g.fillStyle = "#5a8fe0"; g.fillRect(100, 210, 310, 80); g.strokeRect(100, 210, 310, 80); g.fillStyle = "#ffffff"; g.fillRect(110, 170, 120, 45); g.strokeRect(110, 170, 120, 45); }
 });
 
+export const HEAD_C: V3 = [DX - 0.05, 2.15, -1.5];
+let HEAD: CutHead | null = null;
+
 export const build = (R: THREE.Group, b: Batch, _bn: Batch, w: BaseWorld) => {
   house(R, b, w);
   for (const X of [DX, DX + 8, DX + 16]) studio(R, b, X);
-  // the brain on a pedestal + three episode screens
+  // the brain seen from inside a giant cut-open head of yours (on a plinth) + three episode screens above it
   const B0 = P.brain;
-  box(b, B0[0] - 0.7, 0, B0[2] - 0.7, B0[0] + 0.7, 0.72, B0[2] + 0.7, col("#c9b28e"));
-  brain("brain", w, [B0[0], 1.45, B0[2]], 0.95);
+  HEAD = cutHead(R, w, HEAD_C, [1.4, 1.3, 1.15], { skin: VOCE.skin ?? "#f5c9a0", hair: VOCE.hair ?? "#3a2418" });
   for (let k = 0; k < 3; k++) {
     const g = new THREE.Group();
     g.add(mesh(new THREE.BoxGeometry(1.05, 0.78, 0.12), col("#2a2d38"), [0, 0, 0]));
     const s = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.64), new THREE.MeshBasicMaterial({ map: epTex(k) })); s.position.z = 0.065; g.add(s);
-    g.position.set(B0[0] - 0.95 + 0.95 * k, 2.85 + (k === 1 ? 0.3 : 0), B0[2] + 0.3); g.rotation.y = (1 - k) * 0.3; g.scale.setScalar(0.85);
+    g.position.set(B0[0] - 0.95 + 0.95 * k, 4.05 + (k === 1 ? 0.3 : 0), B0[2] + 0.3); g.rotation.y = (1 - k) * 0.3; g.scale.setScalar(0.85);
     w.add("ep" + k, g);
   }
   // the drawer chest: frame + two drawers that slide toward the camera
@@ -78,8 +81,11 @@ export const frame = (id: number, t: number, w: BaseWorld) => {
     o["ep" + k].visible = u > 0;
     o["ep" + k].scale.setScalar(Math.max(0.01, u * (1 + 0.25 * Math.sin(u * Math.PI))));
   }
-  o.brain.rotation.y = id === 4 ? 0.25 * Math.sin(t * 0.9) : 0;
+  o.brain.rotation.y = 0;
   hl(w, "brainMat", 0);
+  // the hippocampus glows while the day is cut into episodes; signals run along the nerves
+  hl(w, "hippo", id === 4 ? 0.1 + 0.25 * ramp(t, W.guarda - 0.1, 0.3) * (0.6 + 0.4 * Math.sin(t * 7)) : 0.1);
+  if (HEAD) runSparks(HEAD, t, id === 4);
   o.drawerTop.position.z = P.drawers[2] + 0.42 + (id === 6 ? 0.6 * (1 - ramp(t, W.fecha + 0.05, 0.4)) : 0.6);
   o.drawerBot.position.z = P.drawers[2] + 0.42 + (id === 6 ? 0.6 * ramp(t, W.abre - 0.05, 0.4) : 0);
   hl(w, "drawerTopFront", 0);
