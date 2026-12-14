@@ -98,8 +98,8 @@ export const HOUSE = {
   sofa: [-1.9, 0, -3.35] as V3, sofaSeat: [-1.9, 0.42, -3.25] as V3, door: [0, 0, -1.55] as V3, stand: [1.45, 0, -3.95] as V3,
   charger: [1.45, 0.64, -3.9] as V3, bed: [2.85, 0, -3.35] as V3, pillow: [2.85, 0.62, -4.05] as V3, tv: [-3.9, 0, -4.0] as V3,
 };
-export const house = (R: THREE.Group, b: Batch, w: BaseWorld, o: { X?: number; Z?: number } = {}) => {
-  const X = o.X ?? 0, Z = o.Z ?? 0, H = 2.75;
+export const house = (R: THREE.Group, b: Batch, w: BaseWorld, o: { X?: number; Z?: number; tableDz?: number } = {}) => {
+  const X = o.X ?? 0, Z = o.Z ?? 0, H = 2.75, TZ = o.tableDz ?? 0;
   const g = (x: number, z: number): [number, number] => [X + x, Z + z];
   const B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: THREE.Material) => box(b, X + x0, y0, Z + z0, X + x1, y1, Z + z1, m);
   // floors: wood in the living room, a lighter wood in the bedroom
@@ -131,8 +131,8 @@ export const house = (R: THREE.Group, b: Batch, w: BaseWorld, o: { X?: number; Z
   // rug + coffee table
   const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshLambertMaterial({ map: ctex("rugL", 256, 160, (gg) => { gg.fillStyle = "#e0685a"; gg.fillRect(0, 0, 256, 160); gg.strokeStyle = "#ffe2a8"; gg.lineWidth = 10; gg.strokeRect(14, 14, 228, 132); gg.strokeRect(34, 34, 188, 92); }) }));
   rug.rotation.x = -Math.PI / 2; rug.position.set(X + S[0], 0.005, Z + S[2] + 1.25); rug.receiveShadow = true; R.add(rug);
-  B(S[0] - 0.55, 0.36, S[2] + 1.0, S[0] + 0.55, 0.42, S[2] + 1.5, col("#a8724a"));
-  for (const [dx, dz] of [[-0.5, 1.05], [0.5, 1.05], [-0.5, 1.45], [0.5, 1.45]]) B(S[0] + dx - 0.03, 0, S[2] + dz - 0.03, S[0] + dx + 0.03, 0.36, S[2] + dz + 0.03, col("#7a4f33"));
+  B(S[0] - 0.55, 0.36, S[2] + TZ + 1.0, S[0] + 0.55, 0.42, S[2] + TZ + 1.5, col("#a8724a"));
+  for (const [dx, dz] of [[-0.5, 1.05], [0.5, 1.05], [-0.5, 1.45], [0.5, 1.45]]) B(S[0] + dx - 0.03, 0, S[2] + TZ + dz - 0.03, S[0] + dx + 0.03, 0.36, S[2] + TZ + dz + 0.03, col("#7a4f33"));
   // tv on a cabinet (left), floor lamp, plant, window + pictures
   const T = HOUSE.tv;
   B(T[0] - 0.7, 0, T[2] - 0.35, T[0] + 0.7, 0.5, T[2] + 0.2, col("#8a5a3c"));

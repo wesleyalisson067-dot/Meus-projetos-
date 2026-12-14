@@ -66,7 +66,8 @@ const tube = (w: BaseWorld, name: string, pts: V3[], r: number, mat: THREE.Mater
 };
 
 export const build = (R: THREE.Group, b: Batch, _bn: Batch, w: BaseWorld) => {
-  house(R, b, w);
+  // the coffee table a bit farther from the sofa: the crossed leg's foot would go into its top
+  house(R, b, w, { tableDz: 0.3 });
   studio(R, b, DX, "#f2f8ff", "#cfe0f4", "#d8e4f2");
   panel(R, legTex(), LEG, PW, PH, true);
   tube(w, "nerve", NPTS, 0.035, own(w, "nerveHL", "#f4ead0"), 0.08);
