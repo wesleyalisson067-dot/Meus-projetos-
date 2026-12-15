@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>NEXUS debug</title>
+<style>html,body{margin:0;height:100%;background:#000}canvas{width:100vw;height:100vh;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+  import { Experience } from '/src/three/Experience.js';
+  const exp = new Experience(document.getElementById('c')); window.__exp = exp;
+  window.__render = (p) => { exp.setProgress(p); exp.dirty = true; exp.frame(); };
+  const p = parseFloat(new URLSearchParams(location.search).get('p') || '0.3');
+  window.__render(p);
+  window.__shot = (pos, tgt, fov = 30) => {
+    exp.update(0.75);
+    exp.car.rotation.y = 0;
+    exp.renderer.toneMappingExposure = 1;
+    exp.scene.environmentIntensity = 1;
+    const L = exp.stage.lights; L.redFront.intensity = 0; L.rimL.intensity = L.rimR.intensity = 0; L.key.intensity = 60; L.hemi.intensity = 0.3;
+    exp.bloom.strength = 0.25; exp.stage.poolMat.opacity = 0; exp.stage.glowMat.opacity = 0;
+    exp.mats.headlight.color.setScalar(2); exp.mats.redLight.color.setRGB(2, 0.1, 0.1);
+    exp.camera.position.set(...pos); exp.camera.lookAt(...tgt); exp.camera.fov = fov; exp.camera.updateProjectionMatrix();
+    exp.composer.render();
+  };
+  window.__ready = true;
+</script></body></html>
