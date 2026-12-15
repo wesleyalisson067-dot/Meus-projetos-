@@ -2890,9 +2890,10 @@ function humPose(look,st,t){
   if(K==='hurt'){o.hx=-1;return H('hurt')}
   if(K==='dodge')return H('jump');
   if(K==='attack'){ // recua, avança no golpe e volta
-    if(p<.22){const k=p/.22;o.hx=-Math.round(k);o.tx=-Math.round(k);o.ty=Math.round(k)}
-    else if(p<.55){o.hx=2;o.tx=1;o.ldy=-1;o.rdy=-1}
-    else{const k=1-(p-.55)/.45;o.hx=Math.round(k*2);o.tx=Math.round(k)}
+    // preparação: o braço da arma sobe e o corpo recua; golpe: desce e o corpo avança; recuperação: volta ao lugar
+    if(p<.22){const k=p/.22;o.hx=-Math.round(k);o.tx=-Math.round(k);o.ty=Math.round(k);o.rdy=-Math.round(3*k)}
+    else if(p<.55){const k=(p-.22)/.33;o.hx=2;o.tx=Math.round(1+k);o.hy=1;o.ldy=-1;o.rdy=Math.round(-3+5*k)}
+    else{const k=1-(p-.55)/.45;o.hx=Math.round(k*2);o.tx=Math.round(k);o.rdy=Math.round(2*k)}
     return H('run')}
   if(K==='chop'){ // levanta a ferramenta e desce o corpo no impacto
     const k=Math.sin(p*Math.PI);o.ty=Math.round(2*k);o.hy=Math.round(k);o.ldy=o.rdy=p<.4?-1:1;o.hx=p>=.4&&p<.8?1:0;return H('idle')}
@@ -2903,9 +2904,11 @@ function humPose(look,st,t){
     // uma perna de cada vez: cada uma sobe e avança só para a frente na sua vez; a outra fica no chão
     const u=st.u,run=st.run,mv=st.mv,up=(1-Math.cos(u*Math.PI))/2,pl=u*Math.PI,pr=pl+Math.PI;
     const amp=run?3:2,fw=run?2:1,sl=Math.max(0,Math.sin(pl)),sr=Math.max(0,Math.sin(pr));
-    o.by=-Math.round(up*(run?4:2)*mv);o.hx=Math.round((run?2:1)*mv);o.tx=Math.round(run?mv:0);o.hy=up>.5?0:1;
+    o.by=-Math.round(up*(run?5:3)*mv);o.hx=Math.round((run?2:1)*mv);o.tx=Math.round(run?mv:0);o.hy=up>.5?0:1;
     o.lDy=-Math.round(sl*amp*mv);o.lDx=0; // a perna só sobe e desce, sempre debaixo do corpo
     o.rDy=-Math.round(sr*amp*mv);o.rDx=0;
+    // os braços balançam em oposição às pernas (o braço esquerdo acompanha a perna direita)
+    o.ldy=-Math.round(sr*(run?2:1)*mv);o.rdy=-Math.round(sl*(run?2:1)*mv);
     return H(run?'run':'walk')}
   const b=Math.sin(t*2.2+st.ph);o.ty=b>0?1:0;o.hy=b>.55?1:0; // respiração
   return H('idle');
@@ -2995,14 +2998,15 @@ function creatureAnim(c,t,S,w){
 function itemArt(id){const d=ITEMS[id];if(!d)return null;return HELM_ART[id]?.img||(d.ic?sprCanvas(d.ic):HI_ICONS.has(id)?hiIcon(id):(id==='campfire'||id==='torch')?fireArt(id==='torch'?'torch':'camp',0):procIcon(id))}
 function weaponArt(id){const d=ITEMS[id];return d.ic?sprCanvas(d.ic):HI_ICONS.has(id)?hiIcon(id):procIcon(id)}
 // arma na mão: maior, girando num arco durante o golpe, com rastro
-function drawWeapon(id,x,y,flip,swing,kind,lunge){
+// hdx/hdy: deslocamento da mão (braço e corpo), para a arma sair da mão e não flutuar
+function drawWeapon(id,x,y,flip,swing,kind,lunge,hdx=0,hdy=0){
   const ic=weaponArt(id);if(!ic)return;const d=ITEMS[id],ranged=d.weapon?.ranged;
   const s=(ITEMS[id].ic?30:30*1.4)/Math.max(ic.width,ic.height),w=ic.width*s,h=ic.height*s;
   let ang;
   if(ranged)ang=-Math.PI/4+(swing>=0?-.15*Math.sin(swing*Math.PI):0);
   else if(swing>=0){const e=1-Math.pow(1-swing,3);ang=lerp(-2.5,.55,e)}
   else ang=-1.05;
-  const hx=Math.round((x+(flip?-1:1)*(ranged?6:4+lunge))*D),hy=Math.round((y-12)*D);
+  const hx=Math.round((x+(flip?-1:1)*(ranged?6:4+lunge+hdx))*D),hy=Math.round((y-7+hdy)*D);
   ctx.save();ctx.translate(hx,hy);if(flip)ctx.scale(-1,1);
   if(swing>=0&&!ranged&&kind!=='chop'){ctx.strokeStyle='rgba(255,255,255,'+(.55*(1-swing))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,h*.95,-2.4,lerp(-2.4,.6,Math.min(1,swing*1.2)));ctx.stroke();
     ctx.strokeStyle='rgba(180,220,255,'+(.4*(1-swing))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,h*.75,-2.2,lerp(-2.2,.5,Math.min(1,swing*1.2)));ctx.stroke()}
@@ -3014,6 +3018,7 @@ function drawPlayer(t){
   if(pl.atkAnim>(pl._la||0)+.001)pl._ad=pl.atkAnim;pl._la=pl.atkAnim;
   const st=HST;st.kind=fr;st.u=pl.walk;st.run=!!pl.sprintA;st.mv=pl.mv;st.p=pl.atkAnim>0?1-pl.atkAnim/(pl._ad||.25):0;st.ph=0;
   const art=humPose(look,st,t),flip=pl.face<0;
+  const hdx=_o.tx||0,hdy=(_o.ty||0)+(_o.rdy||0); // onde está a mão neste quadro
   const bob=_o.by/D,jump=pl.dodge>0?Math.sin((1-pl.dodge/CFG.dodgeTime)*Math.PI)*8:0;
   shadow(P.x+2,P.y+3,jump?8:10);
   if(!art){RC(P.x-4,P.y-14,8,16,'#3b5bdb');return}
@@ -3022,9 +3027,9 @@ function drawPlayer(t){
   const showW=h&&(ITEMS[h.id].tool||ITEMS[h.id].weapon||ITEMS[h.id].cat==='tool2')&&!['dead','sleep','hurt','pickup','build'].includes(fr);
   const behind=showW&&pl.fy<-.5&&swing<0;
   for(const g of R.trail){ctx.globalAlpha=g.t/.28*.45;blit(whiteOf(art),g.x,g.y+5,flip);ctx.globalAlpha=1}
-  if(behind)drawWeapon(h.id,P.x,y,flip,swing,pl.atkKind,lunge);
+  if(behind)drawWeapon(h.id,P.x,y,flip,swing,pl.atkKind,lunge,hdx,hdy);
   if(fr==='dead'||fr==='sleep'||fr==='hurt'||fr==='dodge')blit(img,P.x+(flip?-lunge:lunge),y,flip,pl.dodge>0?.85:1);else humDraw(art,P.x+(flip?-lunge:lunge),y,flip,1,img);
-  if(showW&&!behind)drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge);
+  if(showW&&!behind)drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy);
   if(fr==='sleep'&&Math.floor(t*2)%2)RC(P.x+6,y-26,2,2,'#bbdefb');
   if(R.craftFx&&R.craftFx.t>0){const f=R.craftFx,cx=P.x,cy=y-34;
     if(!f.done){const k=f.t/.85;for(let i=0;i<8;i++){const a=t*7+i*.785,rr=4+k*12;RC(cx+Math.cos(a)*rr-1,cy+Math.sin(a)*rr*.6-1,2,2,i%2?'#ffd54f':'#fff3c4')}if(Math.random()<.4)R.parts.push({x:cx+(Math.random()-.5)*10,y:y-6,vx:(Math.random()-.5)*40,vy:-30-Math.random()*30,t:.3,col:'#ffcc80'})}
