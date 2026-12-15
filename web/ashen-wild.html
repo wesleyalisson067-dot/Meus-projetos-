@@ -280,6 +280,8 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 'use strict';
 // ================================================================ constantes e arte
 const TILE=16, CHUNK=16, LOAD_R=2, DAY=900, NIGHT=480, D=2;
+// deserto: regiões grandes e contínuas (quanto menor o limite, maior o deserto)
+const DESERT_T=.12;
 const slotKey=n=>n===1?'ashenwild.save.v1':'ashenwild.slot.'+n;let curSlot=1,pendingDel=0,renaming=0;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function slotNames(){try{return JSON.parse(localStorage.getItem('ashenwild.slotnames')||'{}')||{}}catch(e){return{}}}
@@ -416,7 +418,13 @@ const RES={
   pebble:{shape:'pebble',hp:1,tool:'',c:'#9a9a9a',c2:'#c9c9c9',o:'#3a3a3a',drops:[['stone',1,2,1]]},
   cactus:{shape:'cactus',hp:10,tool:'',c:'#4caf50',c2:'#81c784',o:'#1b4d1e',drops:[['fiber',1,2,1],['water',0,1,.3]]},
   ruin:{shape:'pillar',hp:80,tool:'pickaxe',tier:1,c:'#a39e95',c2:'#d0cbc1',o:'#3e3a34',drops:[['stone',3,5,1]]},
-  ruin_chest:{shape:'treasure',hp:1,tool:'',noHit:true,drops:[]}
+  ruin_chest:{shape:'treasure',hp:1,tool:'',noHit:true,drops:[]},
+  // templo do deserto: paredes invisíveis (bloqueiam), a fachada desenhada e o baú lá dentro
+  temple_wall:{shape:'hidden',hp:9999,tool:'',noHit:true,drops:[]},
+  temple_art:{shape:'landmark',hp:9999,tool:'',noHit:true,drops:[]},
+  temple_chest:{shape:'treasure',hp:1,tool:'',noHit:true,drops:[]},
+  // entrada da caverna do deserto: a boca na rocha (bloqueia; o E abre o interior)
+  cave_mouth:{shape:'cavemouth',hp:9999,tool:'',noHit:true,drops:[]}
 };
 const LOOT=[['coin',10,25,1],['iron',1,3,.7],['gold',1,2,.4],['potion',1,2,.6],['arrow',4,10,.6],['coal',2,4,.5],['potion_strength',1,1,.2],['potion_speed',1,1,.2],['leather_helmet',1,1,.15],['bow',1,1,.15],['spear',1,1,.08],['gold_helmet',1,1,.05]];
 const CREA={
@@ -453,7 +461,7 @@ const CREA={
   lich:{name:'Lich',spr:'c_lich',beh:'aggressive',hp:240,dmg:12,def:4,spd:28,xp:220,det:120,chase:170,rng:14,cd:1.2,sz:10,boss:true,light:30,shoot:{kind:'orb',dmg:10,cd:2.4,range:150,speed:120,n:3},summon:true,drops:[]},
   dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:9,spread:.8},fireSlam:true,sty:'slam',drops:[['gold',5,8,1],['diamond',2,4,1],['ash_helmet',1,1,.3]]}
 };
-// nível mínimo do jogador para a criatura passar a aparecer no mundo
+// nível a partir do qual o jogador consegue DERROTAR a criatura (todas aparecem sempre; abaixo disso o golpe não causa dano)
 const CLVL={fox:1,chicken:1,cow:1,deer:1,sheep:1,turtle:1,reindeer:1,arctic_fox:1,slime:1,zombie:1,boar:2,eagle:2,skeleton:2,spider:3,shroom:3,snake:3,bat:4,boar2:4,wolf:5,bear:6,arctic_wolf:6,panther:8,golem:9,polar_bear:8,blood_spider:10,demon:11,spider_boss:13,lava_golem:14,dragon:18,ghost:5,bone_golem:10,lich:16};
 for(const k in CREA)CREA[k].lvl=CLVL[k]||99;
 // ================================================================ comportamento das criaturas (etapa 3)
@@ -622,16 +630,16 @@ function ih(x,y,s){let h=Math.imul(x,374761393)+Math.imul(y,668265263)+s|0;h=Mat
 // onde cada minério pode nascer: [recurso, biomas, chance de a área ter um veio]
 const ORE_ZONES=[['ore_diamond',['mountain','volcanic'],.025],['ore_gold',['mountain','desert'],.15],['ore_iron',['mountain','frozen'],.14],['ore_coal',['mountain','volcanic','frozen'],.22]];
 function makeGen(seed){
-  const nh=makeNoise(seed),nt=makeNoise(seed+101),nm=makeNoise(seed+202),ny=makeNoise(seed+303);
+  const nh=makeNoise(seed),nt=makeNoise(seed+101),nm=makeNoise(seed+202),ny=makeNoise(seed+303),nd=makeNoise(seed+404);
   const cache=new Map();
   const hash=(x,y,s)=>{let h=(seed^Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(s,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296};
   const bcache=new Map();
   function baseInfo(x,y){
     const k=key(x,y);let v=bcache.get(k);if(v)return v;
-    const h=nh(x,y,.018),t=nt(x,y,.0065),m=nm(x,y,.011),my=ny(x,y,.022);
+    const h=nh(x,y,.018),t=nt(x,y,.0065),m=nm(x,y,.011),my=ny(x,y,.022),dd=nd(x,y,.0028);
     const terrain=h<-.24?'water':h<-.19?'sand':'land';
     let biome='forest';
-    if(my>.36)biome='dark_forest';else if(h>.27)biome=t<-.24?'frozen':'mountain';else if(t>.32&&m>-.05)biome='volcanic';else if(t>.2&&m<-.05)biome='desert';
+    if(my>.36)biome='dark_forest';else if(h>.27)biome=t<-.24?'frozen':'mountain';else if(t>.32&&m>-.05)biome='volcanic';else if(dd>DESERT_T&&m<.3)biome='desert';
     else if(t<-.24)biome='frozen';else if(m>.14&&h<-.08)biome='swamp';else if(m>.2)biome='dark_forest';else if(m<-.16)biome='field';
     v={terrain,biome,deep:h<-.32,peak:h>.4,h};
     if(bcache.size>90000)bcache.clear();
@@ -685,12 +693,28 @@ function makeGen(seed){
     for(let oy=-3;oy<=3;oy++)for(let ox=-3;ox<=3;ox++)if(info(x+ox,y+oy).terrain!=='land')return null;
     return{x,y};
   }
+  // caverna do deserto: uma boca na rocha por pedaço escolhido (nunca junto de um templo ou ruína)
+  function caveAt(cx,cy){
+    if(Math.abs(cx)+Math.abs(cy)<4||hash(cx,cy,150)>.07||templeAt(cx,cy)||ruinAt(cx,cy))return null;
+    const x=cx*CHUNK+8,y=cy*CHUNK+10;if(villageOf(x,y))return null;
+    for(let oy=-6;oy<=6;oy++)for(let ox=-6;ox<=6;ox++){const i=info(x+ox,y+oy);if(i.terrain!=='land'||i.biome!=='desert')return null}
+    return{x,y}
+  }
   function inRuin(x,y){const r=ruinAt(fdiv(x,CHUNK),fdiv(y,CHUNK));return r&&Math.max(Math.abs(x-r.x),Math.abs(y-r.y))<=3?r:null}
+  // templo do deserto: ~1 a cada 20 pedaços de deserto. Ocupa 12x8 tiles, com a porta no sul; o centro fica dentro do próprio pedaço
+  function templeAt(cx,cy){
+    if(Math.abs(cx)+Math.abs(cy)<4||hash(cx,cy,140)>.05)return null;
+    const x=cx*CHUNK+8,y=cy*CHUNK+10;if(villageOf(x,y))return null;
+    for(let oy=-9;oy<=8;oy++)for(let ox=-7;ox<=6;ox++){const i=info(x+ox,y+oy);if(i.terrain!=='land'||i.biome!=='desert')return null}
+    return{x,y}
+  }
   // ---- vilas: uma por célula de 80x80 tiles (55%), mais uma garantida perto do início
   const VCELL=80,vcache=new Map();let spawnPt=null,extra=null;
   const VTYPES=['cabin','house','hut','cabin','tower','hut','windmill','house'];
   const N1=['Vale','Pedra','Bosque','Rio','Monte','Brasa','Cinza','Lobo','Corvo','Alva','Freixo','Carvalho'],N2=['Velho','Verde','Claro','do Norte','Sombrio','Dourado','da Névoa','das Cinzas','Alto','Fundo'];
-  function villageOK(x,y){const i=info(x,y);if(i.terrain!=='land'||['mountain','volcanic','mystic'].includes(i.biome))return false;let bad=0;for(let a=0;a<16;a++){const g=a/16*6.283;if(info(Math.round(x+Math.cos(g)*14),Math.round(y+Math.sin(g)*12)).terrain==='water')bad++}return bad<=2}
+  function villageOK(x,y){const i=info(x,y);if(i.terrain!=='land'||['mountain','volcanic','mystic'].includes(i.biome))return false;
+    for(let a=0;a<16;a++){const g=a/16*6.283;if(info(Math.round(x+Math.cos(g)*16),Math.round(y+Math.sin(g)*14)).biome==='volcanic')return false}
+    let bad=0;for(let a=0;a<16;a++){const g=a/16*6.283;if(info(Math.round(x+Math.cos(g)*14),Math.round(y+Math.sin(g)*12)).terrain==='water')bad++}return bad<=2}
   function line(x0,y0,x1,y1,f){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)f(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n))}
   function buildVillage(cx,cy,salt){
     const r=mulberry(((seed^Math.imul(cx,92821)^Math.imul(cy,68917))+salt)>>>0);
@@ -742,7 +766,7 @@ function makeGen(seed){
     for(let r=0;r<400;r+=2)for(let y=-r;y<=r;y+=2)for(let x=-r;x<=r;x+=2){if(Math.abs(x)!==r&&Math.abs(y)!==r)continue;if(safe(x,y))return{x,y}}
     return{x:0,y:0};
   }
-  return{info,volcanoAt,volcanoCenter,resourceAt,findSpawn,hash,ruinAt,inRuin,seed,villagesNear,villageOf,setSpawn,isPath,isPlaza};
+  return{info,volcanoAt,volcanoCenter,resourceAt,findSpawn,hash,ruinAt,inRuin,templeAt,caveAt,seed,villagesNear,villageOf,setSpawn,isPath,isPlaza};
 }
 
 // ================================================================ inventário
@@ -1276,8 +1300,13 @@ function applyStatus(c,type,t,p){
   s[type]=Math.max(s[type]||0,t);if(p!==undefined)s[type+'p']=p;
   if(type==='freeze')s.slow=0;
 }
+// nível insuficiente: a criatura não recebe dano e o jogador é avisado
+function tooWeak(c){
+  if(S.p.lvl>=(c.d.lvl||1))return false;
+  floatText(c.x,c.y-20,`precisa do nível ${c.d.lvl}`,'#90caf9');return true;
+}
 function dotHit(c,dmg,el){ // dano contínuo: ignora defesa e não empurra
-  if(!R.creatures.includes(c))return;const real=Math.max(1,Math.round(dmg*elemMult(c,el)));c.hp-=real;c.flash=.08;floatText(c.x,c.y-18,'-'+real,ELEMS[el].c);c.aggro=true;if(c.hp<=0)killCreature(c)}
+  if(!R.creatures.includes(c)||tooWeak(c))return;const real=Math.max(1,Math.round(dmg*elemMult(c,el)));c.hp-=real;c.flash=.08;floatText(c.x,c.y-18,'-'+real,ELEMS[el].c);c.aggro=true;if(c.hp<=0)killCreature(c)}
 function stepStatus(c,dt){
   const s=c.st;if(!s)return false;
   for(const k of ['burn','slow','freeze','root','weak','fear','stun'])if(s[k]>0)s[k]=Math.max(0,s[k]-dt);
@@ -1297,6 +1326,7 @@ function pushCreature(c,mx,my){ // empurrão: não é travado por enraizar/conge
 // ---------------- dano nas criaturas (fl: 1 = pesado: tremor e pausa curta; 2 = suave: sem empurrão nem tropeço)
 function hitCreature(c,dmg,kb=4,el=null,fl=0){
   if(!R.creatures.includes(c))return;
+  if(tooWeak(c)){c.aggro=true;return}
   const heavy=fl&1,soft=fl&2;let mult=1;
   if(el){mult=elemMult(c,el);dmg*=mult}else if(c.d.phys)dmg*=c.d.phys;
   if(c.st&&c.st.freeze>0)dmg*=1.25; // gelo quebradiço
@@ -1721,7 +1751,8 @@ function makeResident(v,i){
   return{id:i,name:pick(NAMES),prof:null,hung:0,wt:0,busy:false,st:'Sem profissão',look:{hair:pick(['h_blond','h_black','h_gray','h_red','h_brown',null]),cloth:pick(['c_blue','c_green','c_tan','c_white','c_red','c_orange']),scarf:pick([null,'c_blue','c_green','c_tan','c_white'])}}
 }
 function tryFoundVillage(k){
-  const [bx,by]=unkey(k);let home=false;for(const [kk,st] of Object.entries(S.structs)){const b=BUILD[st.type];if(!b.rest||st.type==='bed')continue;const [x,y]=unkey(kk);if(Math.hypot(x-bx,y-by)<=12)home=true}
+  const [bx,by]=unkey(k);if(gen.info(bx,by).biome==='volcanic'){toast('Nas Terras Vulcânicas não dá para fundar vila');return}
+  let home=false;for(const [kk,st] of Object.entries(S.structs)){const b=BUILD[st.type];if(!b.rest||st.type==='bed')continue;const [x,y]=unkey(kk);if(Math.hypot(x-bx,y-by)<=12)home=true}
   if(!home){toast('Coloque a bandeira perto (até 12 passos) da sua casa para fundar uma vila');return}
   openPanel('found',{k});
 }
@@ -1749,15 +1780,30 @@ function setProf(i,p){
   r.prof=nv;r.busy=false;r.wt=0;r.st=nv?'A caminho':'Sem profissão';const n=R.npcs.find(x=>x.r===r);if(n){if(n.carry){v.dep[n.carry.id]=(v.dep[n.carry.id]||0)+n.carry.q;const site=v.builds.find(b=>b.tr&&b.tr[n.carry.id]>0);if(site)site.tr[n.carry.id]=Math.max(0,site.tr[n.carry.id]-n.carry.q);n.carry=null}n.role=nv==='guard'?'guard':'villager';n.look=profLook(r);n.tgT=0}
   v.hap=villageHap(v);toast(`${r.name} agora é ${nv?PROFS[nv].n:'sem profissão'}`);beep(500,.08,'triangle',.04)
 }
+// layout planejado da sua vila: cada tipo de obra tem a sua área, em ordem de preferência.
+// Casas em anéis ao redor da praça (norte e laterais), plantação ao sul, torre ao norte, poço logo ao lado da praça.
+const V_HOUSE_ANG=[-90,-45,-135,0,180,-22,-158,-67,-112,22,158];
+function vSlots(v,type){
+  const P=(a,r)=>{const g=a*Math.PI/180;return[Math.round(v.x+Math.cos(g)*r*1.2),Math.round(v.y+Math.sin(g)*r*.85)]};
+  let list;
+  if(type==='well')list=[[90,3],[0,3],[180,3],[270,3]];
+  else if(type==='torch')list=[[45,3],[135,3],[225,3],[315,3],[45,6],[135,6],[225,6],[315,6]];
+  else if(type==='farm')list=[[60,12],[90,12],[120,12],[60,9],[90,9],[120,9],[75,15],[105,15]];
+  else if(type==='watchtower')list=[[-90,12],[-60,12],[-120,12],[-90,15]];
+  else list=[5,9,13].flatMap(r=>V_HOUSE_ANG.map(a=>[a,r]));
+  return list.map(([a,r])=>P(a,r));
+}
 function siteFree(type,ax,ay){
-  for(const [x,y] of footprint(type,ax,ay)){const i=gen.info(x,y);if(i.terrain!=='land'||gen.villageOf(x,y)||gen.inRuin(x,y))return false;
+  for(const [x,y] of footprint(type,ax,ay)){const i=gen.info(x,y);if(i.terrain!=='land'||i.biome==='volcanic'||gen.villageOf(x,y)||gen.inRuin(x,y))return false;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=key(x+dx,y+dy);if(R.occ.has(k)||R.vocc.has(k))return false}
     if(Math.abs(x-S.myVillage.x)<=1&&Math.abs(y-S.myVillage.y)<=1)return false}
   return true;
 }
 function startNextBuild(){
   const v=S.myVillage,fromPlan=(v.plan||0)<VPLAN.length,plan=fromPlan?VPLAN[v.plan]:v.queue.length?{type:v.queue[0]}:null;if(!plan||!v.res.length)return;
-  for(let r=3;r<=14;r++)for(let k=0;k<24;k++){const a=k/24*6.283+r,ax=Math.round(v.x+Math.cos(a)*r*1.2),ay=Math.round(v.y+Math.sin(a)*r*.85);
+  // primeiro tenta o layout planejado; só se nenhum lugar couber, procura em espiral (como antes)
+  const spots=[...vSlots(v,plan.type),...Array.from({length:12*24},(_,n)=>{const r=3+Math.floor(n/24),a=(n%24)/24*6.283+r;return[Math.round(v.x+Math.cos(a)*r*1.2),Math.round(v.y+Math.sin(a)*r*.85)]})];
+  for(const [ax,ay] of spots){
     if(!siteFree(plan.type,ax,ay))continue;
     const c=VCOST(plan.type),b={type:plan.type,ax,ay,prog:0,dur:BUILD[plan.type].sz[0]*BUILD[plan.type].sz[1]*14+30,need:c,has:{wood:0,stone:0},tr:{wood:0,stone:0}};if(plan.shop)b.shop=plan.shop;
     v.builds.push(b);if(fromPlan)v.plan++;else v.queue.shift();
@@ -1933,6 +1979,23 @@ function loadChunk(cx,cy){
     const kind=gen.resourceAt(tx,ty);
     if(kind)R.res.set(k,{kind,tx,ty,x:tx*TILE+8,y:ty*TILE+8,hp:RES[kind].hp,flash:0,ck,v:Math.floor(gen.hash(tx,ty,9)*3)});
   }
+  // templo: paredes (bloqueiam), fachada e baú; dois guardas esqueletos do lado de dentro
+  {const tp=gen.templeAt(cx,cy);
+    if(tp){
+      const put=(tx,ty,kind)=>R.res.set(key(tx,ty),{kind,tx,ty,x:tx*TILE+8,y:ty*TILE+8,hp:RES[kind].hp,flash:0,ck,v:0});
+      for(let oy=-9;oy<=-2;oy++)for(let ox=-6;ox<=5;ox++){
+        const edge=oy===-9||oy===-2||ox===-6||ox===5;
+        const door=oy===-2&&(ox===0||ox===-1);
+        if(!edge||door)continue;
+        put(tp.x+ox,tp.y+oy,'temple_wall');
+      }
+      put(tp.x,tp.y-9,'temple_art');
+      if(!S.removed[key(tp.x,tp.y-6)])put(tp.x,tp.y-6,'temple_chest');
+      spawnCreature('skeleton',(tp.x-3)*TILE+8,(tp.y-4)*TILE+8,ck);
+      spawnCreature('skeleton',(tp.x+3)*TILE+8,(tp.y-4)*TILE+8,ck);
+    }
+  }
+  {const cv=gen.caveAt(cx,cy);if(cv)R.res.set(key(cv.x,cv.y),{kind:'cave_mouth',tx:cv.x,ty:cv.y,x:cv.x*TILE+8,y:cv.y*TILE+8,hp:9999,flash:0,ck,v:0})}
   const rng=mulberry((S.seed^Math.imul(cx,73856093)^Math.imul(cy,19349663))>>>0);
   const nearSpawn=(tx,ty)=>Math.hypot(tx-S.spawn.x,ty-S.spawn.y)<18;
   const ruin=gen.ruinAt(cx,cy);
@@ -1945,7 +2008,6 @@ function loadChunk(cx,cy){
     const tx=cx*CHUNK+Math.floor(rng()*CHUNK),ty=cy*CHUNK+Math.floor(rng()*CHUNK);
     if(!tileFree(tx,ty))continue;
     for(const [kind,ch] of Object.entries(BIOMES[gen.info(tx,ty).biome].cr)){
-      if(CREA[kind].lvl>S.p.lvl&&rng()>.25)continue;
       if(rng()<ch*4){if(!((nearSpawn(tx,ty)||gen.villageOf(tx,ty))&&CREA[kind].beh!=='passive'))spawnCreature(kind,tx*TILE+8,ty*TILE+8,ck);break}
     }
   }
@@ -2122,9 +2184,11 @@ function grant(id,n,x,y){
   const left=invAdd(S.inv,id,n);if(n-left>0)toast(`+${n-left} ${ITEMS[id].name}`);
   if(left>0){S.bags.push({x,y,items:[{id,n:left}]});toast('Inventário cheio: itens ficaram no chão')}
 }
+// XP necessário para subir do nível L para o L+1 (curva mais difícil: 100, 320, 660, 1120...)
+const xpNeed=l=>60*l*l+40*l;
 function addXp(n){
   const P=S.p;P.xp+=n;
-  while(P.xp>=50*P.lvl){P.xp-=50*P.lvl;P.lvl++;P.pts+=2;toast(`Nível ${P.lvl}! +2 pontos de atributo (C)`);{POWERS.filter(p=>p.lvl===P.lvl).forEach((nw,i)=>setTimeout(()=>toast(`✦ Novo poder${nw.el?' de '+ELEMS[nw.el].n:''}: ${nw.name}! ${input.touch?'Botão acima da barra':'Tecla '+nw.k}`),1600+i*1800))}beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
+  while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;P.pts+=2;toast(`Nível ${P.lvl}! +2 pontos de atributo (C)`);{POWERS.filter(p=>p.lvl===P.lvl).forEach((nw,i)=>setTimeout(()=>toast(`✦ Novo poder${nw.el?' de '+ELEMS[nw.el].n:''}: ${nw.name}! ${input.touch?'Botão acima da barra':'Tecla '+nw.k}`),1600+i*1800))}beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
 }
 function hurtPlayer(dmg,fx,fy,kind){
   const pl=R.pl;if(pl.dead||pl.dodge>0||pl.ifr>0)return;
@@ -2135,7 +2199,8 @@ function hurtPlayer(dmg,fx,fy,kind){
   if(pl.ward>0)real*=.5;
   if(pl.shield>0){const a=Math.min(pl.shield,real);pl.shield-=a;real-=a;pl.shieldHit=.3;burst(S.p.x,S.p.y-14,'#4fa3ff',6);if(real<=0){pl.ifr=.3;floatText(S.p.x,S.p.y-30,'bloqueado','#90caf9');beep(600,.05,'sine');return}}
   S.p.hp=Math.max(0,S.p.hp-real);pl.ifr=.45;pl.hurt=.3;pl.sleep=0;beep(90,.1,'sawtooth');burst(S.p.x,S.p.y-14,'#e5484d',6);floatText(S.p.x,S.p.y-30,'-'+Math.round(real),'#ff8a80');R.shake=Math.max(R.shake,.12);
-  const l=Math.hypot(S.p.x-fx,S.p.y-fy)||1;movePlayer((S.p.x-fx)/l*6,(S.p.y-fy)/l*6);
+  // o empurrão não vale dentro de casa ou caverna (senão a pancada levaria o jogador para fora pela porta)
+  const l=Math.hypot(S.p.x-fx,S.p.y-fy)||1;if(!R.inside)movePlayer((S.p.x-fx)/l*6,(S.p.y-fy)/l*6);
   if(S.p.hp<=0)die();
 }
 function movePlayer(mx,my){
@@ -2151,7 +2216,7 @@ function die(){
   $('#death').hidden=false;toast('Parte dos recursos ficou numa bolsa no local');beep(70,.4,'sawtooth',.07);
 }
 function respawn(){
-  const P=S.p,pl=R.pl;R.inside=null;pl.dead=false;P.x=P.rx;P.y=P.ry;P.hp=maxHp();P.hu=Math.max(P.hu,50);P.th=Math.max(P.th,50);P.en=maxEn()*.5;pl.ifr=1.2;
+  const P=S.p,pl=R.pl;if(R.inside&&R.inside.kind==='cave')leaveCave();R.inside=null;pl.dead=false;P.x=P.rx;P.y=P.ry;P.hp=maxHp();P.hu=Math.max(P.hu,50);P.th=Math.max(P.th,50);P.en=maxEn()*.5;pl.ifr=1.2;
   $('#death').hidden=true;refreshChunks(true);toast('Você voltou à vida');
 }
 function mouseWorld(){return{x:(camI+input.mouse.x/ip)/D,y:(camJ+input.mouse.y/ip)/D}}
@@ -2266,7 +2331,8 @@ function nearestInteractable(){
   let best=null,bd=CFG.interact;
   for(const k of Object.keys(S.structs)){const d=structDist(k,S.p.x,S.p.y);if(d<bd){bd=d;best={kind:'struct',k,st:S.structs[k]}}}
   S.bags.forEach((b,i)=>{const d=Math.hypot(b.x-S.p.x,b.y-S.p.y);if(d<bd){bd=d;best={kind:'bag',i,b}}});
-  for(const r of R.res.values())if(r.kind==='ruin_chest'){const d=Math.hypot(r.x-S.p.x,r.y-S.p.y);if(d<bd){bd=d;best={kind:'treasure',r}}}
+  for(const r of R.res.values())if(r.kind==='ruin_chest'||r.kind==='temple_chest'){const d=Math.hypot(r.x-S.p.x,r.y-S.p.y);if(d<bd){bd=d;best={kind:'treasure',r}}}
+  for(const r of R.res.values())if(r.kind==='cave_mouth'){const d=Math.hypot(r.x-S.p.x,r.y+4-S.p.y);if(d<bd){bd=d;best={kind:'cave',r}}}
   for(const n of R.npcs){if(n.hidden)continue;const d=Math.hypot(n.x-S.p.x,n.y-S.p.y);if(d<bd){bd=d;best={kind:'npc',n}}}
   for(const v of R.villages.values())for(const b of v.builds){if(b.type!=='farm'&&b.type!=='well'||b.prog<1)continue;for(const [tx,ty] of footprint(b.type,b.ax,b.ay)){const d=Math.hypot(tx*TILE+8-S.p.x,ty*TILE+8-S.p.y);if(d<bd){bd=d;best={kind:b.type==='well'?'well':'vfarm',b,v}}}}
   for(const v of R.villages.values())for(const b of v.builds){if(!BUILD[b.type].rest||b.prog<1)continue;for(const [tx,ty] of footprint(b.type,b.ax,b.ay)){const d=Math.hypot(tx*TILE+8-S.p.x,ty*TILE+8-S.p.y);if(d<bd){bd=d;best={kind:'vhouse',b,v}}}}
@@ -2279,7 +2345,46 @@ function enterHouse(kind,opts){
   if(kind==='shop')R.inside.merchant={x:W/2*TILE,y:2.5*TILE,look:opts.look,name:opts.name};
   S.p.x=W/2*TILE;S.p.y=(H-1.4)*TILE;R.pl.fx=0;R.pl.fy=-1;R.parts.length=0;beep(300,.08,'triangle');
 }
-function exitHouse(){const o=R.inside.out;R.inside=null;S.p.x=o.x;S.p.y=o.y;beep(260,.08,'triangle')}
+function exitHouse(){const o=R.inside.out;if(R.inside.kind==='cave')leaveCave();R.inside=null;S.p.x=o.x;S.p.y=o.y;beep(260,.08,'triangle')}
+// ---------------- caverna do deserto: monstros próprios, sempre dentro da sala
+// ao entrar, a lista de monstros do mundo é guardada e trocada pela da caverna; ao sair, volta tudo como estava
+function mkFoe(kind,x,y){const d=creatureFor(kind);return{kind,d,beh:d.beh,x,y,hx:x,hy:y,hp:d.hp,state:'idle',t:0,tx:x,ty:y,atk:0,hurt:0,flash:0,prov:false,lsx:0,lsy:0,ck:'cave',fx:1,night:false,walk:0,rec:0,aw:0,ret:0,dsh:0,shootT:1,sumT:6,aggro:true,cd:0}}
+function enterCave(r){
+  const tier=1+Math.floor(gen.hash(r.tx,r.ty,160)*3);
+  const kinds=tier===1?['snake','skeleton','bat']:tier===2?['skeleton','spider','bat','snake']:['bone_golem','spider','skeleton','bat'];
+  const foes=[];for(let i=0;i<6;i++)foes.push(mkFoe(kinds[i%kinds.length],(3+(i%3)*2)*TILE+8,(2+Math.floor(i/3)*2)*TILE+8));
+  R.worldCreatures=R.creatures;R.creatures=foes;
+  enterHouse('cave',{beds:0,seed:tier,title:`Caverna do deserto · nível ${tier}`});
+  toast(`Caverna do deserto (nível ${tier}): vença os monstros para subir de nível`);beep(220,.2,'sawtooth',.04);
+}
+function leaveCave(){if(R.worldCreatures){R.creatures=R.worldCreatures;R.worldCreatures=null}}
+// monstros da caverna: perseguem quem está perto e atacam por contato, sem sair da sala
+function caveUpdate(dt){
+  const P=S.p;
+  for(const c of R.creatures){
+    c.cd=Math.max(0,(c.cd||0)-dt);if(c.flash>0)c.flash=Math.max(0,c.flash-dt);
+    const dx=P.x-c.x,dy=P.y-c.y,dist=Math.hypot(dx,dy)||1;
+    if(dist<230&&dist>12){
+      const sp=c.d.spd*dt*.9,nx=c.x+dx/dist*sp,ny=c.y+dy/dist*sp;
+      if(insideFree(nx,c.y))c.x=nx;if(insideFree(c.x,ny))c.y=ny;
+      c.walk=(c.walk||0)+dt*6;
+    }
+    if(dist<=16&&c.cd<=0&&c.d.dmg>0){c.cd=c.d.cd||1.5;hurtPlayer(c.d.dmg,c.x,c.y,'mob')}
+  }
+}
+// interior da caverna: rocha, tochas e a saída no sul
+function drawCaveRoom(I,W,H,t){
+  camI=Math.round(W/2*D-cv.width/2);camJ=Math.round(H/2*D-cv.height/2);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#07060a';ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(1,0,0,1,-camI,-camJ);
+  for(let y=0;y<I.H;y++)for(let x=0;x<I.W;x++){const v=(x*7+y*13)%5;RC(x*16,y*16,16,16,v<2?'#4a4550':v<4?'#413d47':'#3a3640');if(v===0)RC(x*16+4,y*16+5,3,2,'#2f2b34')}
+  RC(0,0,W,18,'#25222b');for(let x=0;x<I.W;x++)RC(x*16+(x%2?3:9),4,4,2,'#37333d');
+  RC(0,0,6,H,'#25222b');RC(W-6,0,6,H,'#25222b');
+  RC(W/2-10,H-8,20,8,'#0a0908');
+  for(const [tx,ty] of [[2,3],[I.W-3,3],[Math.floor(I.W/2),2]]){const f=Math.sin(t*9+tx)*.5+.5;RC(tx*16+7,ty*16+5,2,4,'#ff9800');RC(tx*16+7,ty*16+3,2,2,'#ffeb3b');RC(tx*16+6,ty*16+8,4,1,'#ff9800');ctx.globalAlpha=.25+f*.15;RC(tx*16-4,ty*16-2,24,20,'#ff9800');ctx.globalAlpha=1}
+  for(const c of R.creatures)drawCreature(c,t);
+  drawPlayer(t);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(0,0,cv.width,cv.height);
+}
 function enterOwn(k){const st=S.structs[k];st.items=st.items||Array(12).fill(null);const c=structCenter(k),lv=st.lvl||1;enterHouse('own',{key:k,beds:lv+1,lvl:lv,seed:1,title:`Sua casa (nível ${lv})`});R.inside.out={x:c.x,y:c.y+8}}
 function insideFree(x,y){const I=R.inside;if(x<TILE+5||x>(I.W-1)*TILE-5||y<TILE*1.9||y>(I.H-.6)*TILE)return false;if(furnBlocks(x,y))return false;
   for(const b of I.beds)if(x>b.x*TILE-9&&x<b.x*TILE+TILE+9&&y>b.y*TILE-4&&y<b.y*TILE+TILE*1.7)return false;
@@ -2320,6 +2425,7 @@ function insidePrompt(){const I=R.inside,P=S.p;
   return I.kind==='own'?'E · melhorar a casa':'A porta fica embaixo'}
 function drawInterior(t){
   const I=R.inside,W=I.W*TILE,H=I.H*TILE,shop=I.kind==='shop',stone=I.stone||I.lvl>=2;
+  if(I.kind==='cave'){drawCaveRoom(I,W,H,t);return}
   camI=Math.round(W/2*D-cv.width/2);camJ=Math.round(H/2*D-cv.height/2);
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0b0806';ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(1,0,0,1,-camI,-camJ);
   for(let y=1;y<I.H;y++)for(let x=0;x<I.W;x++){RC(x*16,y*16,16,16,(x+y)%2?(shop?'#6b4a30':'#7a5434'):(shop?'#634428':'#714c2e'));RC(x*16,y*16+7,16,1,'#4a3020');RC(x*16+(y%2?4:11),y*16,1,7,'#4a3020');RC(x*16+(y%2?11:4),y*16+8,1,8,'#4a3020')}
@@ -2362,6 +2468,7 @@ function interact(){
     if(b.shop){const sd=SHOPS.find(x=>x.id===b.shop);enterHouse('shop',{shopDef:sd,stock:sd.stock,title:`Loja: ${sd.title}`,look:{hair:['h_black','h_brown','h_gray'][h2%3],cloth:sd.id==='smith'?'c_tan':sd.id==='grocery'?'c_green':'c_purple',scarf:'gold'},name:NAMES[h2%NAMES.length]})}
     else enterHouse('house',{beds:3,seed:h2,stone:b.type!=='cabin',title:'Casa da vila'});
     R.inside.out={x:c.x,y:c.y+8};return}
+  if(it.kind==='cave'){enterCave(it.r);return}
   if(it.kind==='treasure'){
     const r=it.r;let any=false;
     for(const [id,a,b,ch] of LOOT)if(Math.random()<=ch){const n=a+Math.floor(Math.random()*(b-a+1));grant(id,n,r.x,r.y);any=true}
@@ -2448,7 +2555,7 @@ function update(dt){
     }
     pl.sprintA=pl.sprint||(pl.sprintA&&pl.spdA>55);pl.mv+=((pl.spdA>10?1:0)-pl.mv)*Math.min(1,dt*12);
   }
-  if(!R.inside){refreshChunks(false);nightSpawns(dt)}
+  if(!R.inside){refreshChunks(false);nightSpawns(dt)}else if(R.inside.kind==='cave')caveUpdate(dt);
   if(!R.inside){for(const c of [...R.creatures])updateCreature(c,dt);
   for(const n of R.npcs)updateNpc(n,dt);discoverVillages()}
   updatePowers(dt);updateAmbient(dt);updateMyVillage(dt);updateProj(dt);
@@ -2554,11 +2661,45 @@ function drawWaves(c0x,c0y,c1x,c1y,t){const N=CHUNK*TILE*D;WVB=0;
   for(let cy=c0y;cy<=c1y;cy++)for(let cx=c0x;cx<=c1x;cx++){const ck=key(cx,cy),wl=R.water.get(ck);if(!wl||!wl.length)continue;const o=waveLayer(ck,wl);const n=o.fr.length;if(!n)continue;
     const p=(t*.55)%n,i=Math.floor(p),f=p-i,A=o.fr[i],B=o.fr[(i+1)%n];ctx.globalAlpha=(1-f)*.85;ctx.drawImage(A,cx*N,cy*N,N,N);ctx.globalAlpha=f*.85;ctx.drawImage(B,cx*N,cy*N,N,N)}
   ctx.globalAlpha=1}
+// ================================================================ deserto: peças aprovadas do pacote (assets/deserto)
+// as imagens carregam em segundo plano; enquanto não chegam, o jogo usa os desenhos antigos
+const DS_FILES=['adobe_domo','adobe_pequena','adobe_grande','adobe_comprida','adobe_estreita','adobe_barraca','adobe_bancas','adobe_patio','adobe_cerca','templo_parede','templo_cornija','cacto_alto','cacto_alto2','cacto_grupo','cacto_grupo2','cacto_baixo','rocha_pequena','rocha_pequena2','caverna_entrada'];
+const DS_IMG={};for(const n of DS_FILES){const im=new Image();im.src='assets/deserto/'+n+'.png';DS_IMG[n]=im}
+const DS_CACHE=new Map();
+// sprite do pacote na escala pedida, com vizinho mais próximo (pixel art sem borrar)
+function dsArt(n,sc){
+  const im=DS_IMG[n];if(!im||!im.complete||!im.naturalWidth)return null;
+  const w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc)),k=n+'@'+w;
+  let c=DS_CACHE.get(k);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,w,h);DS_CACHE.set(k,c)}
+  return c}
+// cactos e rochas que nascem no deserto
+const DS_PROP={cactus:[['cacto_alto',.3],['cacto_alto2',.3],['cacto_grupo',.27],['cacto_grupo2',.27],['cacto_baixo',.3]],rock:[['rocha_pequena',.5],['rocha_pequena2',.5]]};
+function dsPropFor(r){
+  const L=DS_PROP[r.kind];if(!L)return null;
+  const tx=Math.floor(r.x/TILE),ty=Math.floor(r.y/TILE);if(gen.info(tx,ty).biome!=='desert')return null;
+  const p=L[(((tx*31+ty*17)%L.length)+L.length)%L.length];return dsArt(p[0],p[1])}
+// construções de vila no deserto: casas de adobe (escala para ficar do tamanho das casas do jogo)
+const ADOBE={hut:['adobe_pequena',2],cabin:['adobe_domo',1.3],house:['adobe_comprida',1.8],chalet:['adobe_grande',1.6],tilehouse:['adobe_estreita',2],manor:['adobe_comprida',2.6],watchtower:['adobe_estreita',1.3],windmill:['adobe_domo',1.2],tower:['adobe_estreita',1.6],farm:['adobe_patio',2]};
+function adobeArt(type,c){
+  const a=ADOBE[type];if(!a)return null;
+  if(gen.info(Math.floor(c.x/TILE),Math.floor(c.y/TILE)).biome!=='desert')return null;
+  return dsArt(a[0],a[1])}
+// fachada do templo: parede e degraus num único desenho, ancorado na base da parede
+let TEMPLE_ART=null;
+function templeArt(){
+  if(TEMPLE_ART)return TEMPLE_ART;
+  const w=dsArt('templo_parede',.75),s=dsArt('templo_cornija',.75);if(!w||!s)return null;
+  const c=document.createElement('canvas');c.width=Math.max(w.width,s.width);c.height=w.height+s.height;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(w,Math.round((c.width-w.width)/2),0);g.drawImage(s,Math.round((c.width-s.width)/2),w.height);
+  TEMPLE_ART={c,steps:s.height};return TEMPLE_ART}
 function drawRes(r,t){
   const d=RES[r.kind];
+  if(d.shape==='hidden')return;
+  if(d.shape==='landmark'){const ta=templeArt();if(ta)blit(ta.c,(r.tx+.5)*TILE,(r.ty+8)*TILE+ta.steps);return}
+  if(d.shape==='cavemouth'){const a=dsArt('caverna_entrada',.5);if(a)blit(a,(r.tx+.5)*TILE,(r.ty+1)*TILE);return}
   if(d.shape==='treasure'){const c=sprCanvas('s_chest'),g=Math.sin(t*3)*.5+.5;shadow(r.x,r.y+5,14);blit(c,r.x,r.y+6);
     ctx.globalAlpha=.35+g*.45;for(let i=0;i<4;i++)RC(r.x-8+((i*7+Math.floor(t*4))%16),r.y-14-((i*5+Math.floor(t*6))%10),1,1,'#fff59d');ctx.globalAlpha=1;return}
-  const s=resSprite(r.kind,r.v||0);if(!s)return;
+  const s=dsPropFor(r)||resSprite(r.kind,r.v||0);if(!s)return;
   const tall=d.shape==='tree'||d.shape==='pine'||d.shape==='dead',soft=d.shape==='bush'||d.shape==='grass'||d.shape==='herb'||d.shape==='cactus';
   const img=r.flash>0?whiteOf(s):s,x=r.x+(r.flash>0?Math.sin(t*60):0),y=r.y+(tall?8:5);
   const behind=tall&&mode==='play'&&S.p.y<r.y+2&&Math.abs(S.p.x-r.x)<img.width/D*.42&&S.p.y>y-img.height/D+4;if(behind)ctx.globalAlpha=.5;
@@ -2569,7 +2710,7 @@ function drawRes(r,t){
 }
 function drawStruct(k,st,t){drawBuildAt(st.type,structCenter(k),t,st)}
 function drawSite(type,c,t,st){
-  const b=BUILD[type],w=b.sz[0]*TILE,hgt=b.sz[0]*TILE*.8+12,p=st.prog,art=type==='well'?procStruct('well'):type==='torch'?fireArt('torch',0):sprCanvas(b.spr),stage=p<.15?0:p<.45?1:2;
+  const b=BUILD[type],w=b.sz[0]*TILE,hgt=b.sz[0]*TILE*.8+12,p=st.prog,art=type==='well'?procStruct('well'):type==='torch'?fireArt('torch',0):(adobeArt(type,c)||sprCanvas(b.spr)),stage=p<.15?0:p<.45?1:2;
   // 1) terreno preparado
   RC(c.x-w/2-3,c.y-6,w+6,7,'#4a3520');RC(c.x-w/2-1,c.y-5,w+2,5,'#6d4c34');for(let i=0;i<w;i+=4)RC(c.x-w/2+i,c.y-4+((i*7)%3),2,1,'#523a24');
   if(stage===0){for(const sx of [-1,1])RC(c.x+sx*(w/2)-1,c.y-10,2,10,'#8d6e43');RC(c.x-w/2,c.y-9,w,1,'#e6dcc8');RC(c.x-w/2,c.y-5,w,1,'#e6dcc8')}
@@ -2598,7 +2739,7 @@ function drawBuildAt(type,c,t,st){
     if(g>=0)for(const [ox,oy] of [[-5,-11],[1,-11],[-5,-5],[1,-5]]){const x=c.x+ox+1,y=c.y+oy+2,wh=st.crop==='wheat';if(g===0)RC(x,y-1,1,2,'#7cb342');else if(g===1){RC(x,y-3,1,4,'#689f38');RC(x+1,y-2,1,2,'#8bc34a')}else if(g===2){RC(x,y-5,1,6,'#558b2f');RC(x+1,y-4,1,4,'#7cb342');RC(x-1,y-3,1,3,'#7cb342')}else if(wh){RC(x,y-7,1,8,'#c9a227');RC(x+1,y-6,1,7,'#e0c050');RC(x-1,y-5,1,5,'#c9a227');RC(x,y-8,2,2,'#f0d878')}else{RC(x-1,y-4,3,3,'#4caf50');RC(x,y-6,1,3,'#66bb6a');RC(x,y-1,2,2,'#ff8a1f')}}
     return}
   if(type==='bed'){blit(procStruct('bed'),c.x,c.y);return}
-  const art=sprCanvas(st&&st.lvl>=3?'s_tower':st&&st.lvl===2?'s_house':b.spr);if(!art)return;
+  const art=adobeArt(type,c)||sprCanvas(st&&st.lvl>=3?'s_tower':st&&st.lvl===2?'s_house':b.spr);if(!art)return;
   blit(art,c.x,c.y);
   if(st&&st.shop){RC(c.x-15,c.y-13,13,9,'#2a1a10');RC(c.x-14,c.y-12,11,7,'#c9a66b');RC(c.x-12,c.y-10,7,1,'#3a2614');RC(c.x-12,c.y-8,5,1,'#3a2614');RC(c.x-9,c.y-15,1,2,'#2a1a10')}
   if((type==='cabin'||type==='house'||type==='hut')&&Math.random()<.05)R.parts.push({x:c.x+(type==='hut'?6:13),y:c.y-46,vx:3,vy:-14,t:1.2,col:Math.random()<.5?'#9e9e9e':'#bdbdbd'});
@@ -2872,7 +3013,8 @@ function draw(t){
     for(const [x,y] of footprint(type,tx,ty)){ctx.fillRect(x*TILE*D,y*TILE*D,TILE*D,TILE*D);ctx.strokeRect(x*TILE*D+.5,y*TILE*D+.5,TILE*D-1,TILE*D-1)}
     const b=BUILD[type],art=b.spr?sprCanvas(b.spr):procStruct(type);if(art)blit(art,(tx-Math.floor((b.sz[0]-1)/2)+b.sz[0]/2)*TILE,(ty+1)*TILE,false,.55)}
   const list=[],inView=(x,y,m=40)=>x>camX-m&&x<camX+VW+m&&y>camY-m&&y<camY+VH+m*2;
-  for(const r of R.res.values())if(inView(r.x,r.y))list.push([r.y,0,r]);
+  // a fachada do templo cresce para cima a partir da base: usa a base para ordenar e uma margem grande para não sumir
+  for(const r of R.res.values()){const sh=RES[r.kind].shape,big=sh==='landmark',mouth=sh==='cavemouth';if(big?inView(r.x,r.y+120,190):mouth?inView(r.x,r.y+8,80):inView(r.x,r.y))list.push([big?r.y+120:mouth?r.y+8:r.y,0,r])}
   for(const [k,st] of Object.entries(S.structs)){const c=structCenter(k);if(inView(c.x,c.y,90))list.push([c.y-(BUILD[st.type].pass?14:2),1,[k,st]])}
   for(const v of R.villages.values())for(const b of v.builds){const c=centerOf(b.type,b.ax,b.ay);if(inView(c.x,c.y,90))list.push([c.y-(BUILD[b.type].pass?14:2),5,[b,c]])}
   for(const n of R.npcs)if(!n.hidden&&inView(n.x,n.y))list.push([n.y,6,n]);
@@ -2963,14 +3105,14 @@ function updateHud(){
   $('#bHp').style.width=pct(P.hp,maxHp());$('#bHu').style.width=pct(P.hu,100);$('#bTh').style.width=pct(P.th,100);$('#bEn').style.width=pct(P.en,maxEn());
   $('#vHp').textContent=Math.ceil(P.hp);$('#vHu').textContent=Math.ceil(P.hu);$('#vTh').textContent=Math.ceil(P.th);$('#vEn').textContent=Math.floor(P.en);
   const buffs=(P.buffs.spd>0?` · Veloz ${Math.ceil(P.buffs.spd)}s`:'')+(P.buffs.str>0?` · Forte ${Math.ceil(P.buffs.str)}s`:'');
-  $('#lvl').textContent=`${S.heroName?S.heroName+' · ':''}Nível ${P.lvl} · XP ${P.xp}/${50*P.lvl}${P.pts?` · ${P.pts} pts`:''}${defense()?` · Defesa ${defense()}`:''}${buffs}`;
+  $('#lvl').textContent=`${S.heroName?S.heroName+' · ':''}Nível ${P.lvl} · XP ${P.xp}/${xpNeed(P.lvl)}${P.pts?` · ${P.pts} pts`:''}${defense()?` · Defesa ${defense()}`:''}${buffs}`;
   const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60),tx=Math.floor(P.x/TILE),ty=Math.floor(P.y/TILE),i=gen.info(tx,ty);
   const ln=document.createElement('span');ln.textContent=`Dia ${S.day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · ${dayPhase()}`;
   const sm=document.createElement('small'),vl=R.inside?null:(gen.villageOf(tx,ty)||(S.myVillage&&Math.hypot(tx-S.myVillage.x,ty-S.myVillage.y)<14?S.myVillage:null));sm.textContent=R.inside?(R.inside.title||'Dentro de casa'):(vl?(/^vila /i.test(vl.name)?vl.name:`Vila ${vl.name}`):gen.inRuin(tx,ty)?'Ruínas Antigas':BIOMES[i.biome].name)+(P.hu<20?' · Com fome':'')+(P.th<20?' · Com sede':'');
   $('#clock').replaceChildren(ln,sm);
   renderHotbar();renderPowers();
   const it=R.pl.dead||R.inside?null:nearestInteractable(),pr=$('#prompt');
-  if(it){pr.hidden=false;pr.textContent=it.kind==='bag'?'E · pegar bolsa':it.kind==='treasure'?'E · abrir tesouro':it.kind==='npc'?(it.n.role==='merchant'?`E · negociar com ${it.n.name}`:it.n.role==='elder'?`E · falar com o ancião ${it.n.name}`:`E · falar com ${it.n.name}`):it.kind==='well'?'E · usar o poço':it.kind==='vfarm'?'E · colher na plantação da vila':it.kind==='vhouse'?(it.b.shop?`E · entrar na loja (${SHOPS.find(x=>x.id===it.b.shop).title})`:'E · entrar na casa'):promptFor(it.st)}else pr.hidden=true;
+  if(it){pr.hidden=false;pr.textContent=it.kind==='bag'?'E · pegar bolsa':it.kind==='treasure'?'E · abrir tesouro':it.kind==='cave'?'E · entrar na caverna':it.kind==='npc'?(it.n.role==='merchant'?`E · negociar com ${it.n.name}`:it.n.role==='elder'?`E · falar com o ancião ${it.n.name}`:`E · falar com ${it.n.name}`):it.kind==='well'?'E · usar o poço':it.kind==='vfarm'?'E · colher na plantação da vila':it.kind==='vhouse'?(it.b.shop?`E · entrar na loja (${SHOPS.find(x=>x.id===it.b.shop).title})`:'E · entrar na casa'):promptFor(it.st)}else pr.hidden=true;
   if(R.inside){pr.hidden=false;pr.textContent=insidePrompt()}
   const qd=$('#quest');qd.hidden=!S.quest;if(S.quest)qd.textContent=`Missão: ${questText(S.quest)} (${questProg(S.quest)}/${S.quest.n})${questDone()?' · volte ao ancião':''}`;
   let boss=null,bd=240;for(const c of R.creatures)if(c.d.boss){const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;boss=c}}
@@ -3075,7 +3217,7 @@ function renderPanel(){
     h+=`<div><b style="font:600 15px var(--px)">Você</b><div class="grid">${S.inv.map((s,i)=>slotHtml(s,i,false,'pinv')).join('')}</div></div></div>`;
   }
   else if(panel.name==='char'){
-    h+=head('Personagem')+`<p>Nível ${P.lvl} · XP ${P.xp}/${50*P.lvl} · <b style="color:var(--ember)">${P.pts} ponto(s) livres</b></p>`;
+    h+=head('Personagem')+`<p>Nível ${P.lvl} · XP ${P.xp}/${xpNeed(P.lvl)} · <b style="color:var(--ember)">${P.pts} ponto(s) livres</b></p>`;
     h+='<div class="cols"><div>';
     for(const [k,[n,desc]] of Object.entries(ATTRS))h+=`<div class="attr"><div><b>${n}</b> <span style="color:var(--mute);font-size:13px">${desc}</span></div><b>${P.attr[k]}</b><button class="btn sm" data-a="pt" data-k="${k}" ${P.pts?'':'disabled'}>+</button></div>`;
     h+='</div><div>';
@@ -3306,7 +3448,7 @@ function buildBook(){
   for(const b of Object.values(BIOMES))for(const k of Object.keys(b.cr))(wh[k]=wh[k]||[]).push?(wh[k].push(b.name)):0;
   const where=k=>typeof wh[k]==='string'?wh[k]:(wh[k]||[]).join(', ');
   const found=Object.entries(CREA).filter(([k])=>where(k));
-  add('Criaturas',chunk(found,5).map((a,i)=>(i?'':`<p>Cada criatura tem o seu lugar. Abaixo está <b>onde encontrar</b> cada uma. As que aparecem à noite surgem perto de você, longe de fogueiras, casas e vilas. <b>Criaturas fortes podem aparecer a qualquer momento</b>, mas são raras. Elas têm a mesma vida sempre: se o seu nível e a sua força forem baixos, você não consegue vencê-las. O número ao lado de cada uma é o nível recomendado para enfrentá-la.</p>`)+a.map(([k,c])=>`<div class="rc sm"><canvas class="cr" width="40" height="32" data-k="${k}"></canvas><div><b>${esc(c.name)}</b><small>${begLbl(c)} · ${c.cls} · vida ${c.hp}${c.dmg?' · dano '+c.dmg:''}</small>${resLine(k)?`<small>${esc(resLine(k))}</small>`:''}<small>📍 ${esc(where(k))} · nível recomendado ${c.lvl}</small></div></div>`).join('')));
+  add('Criaturas',chunk(found,5).map((a,i)=>(i?'':`<p>Cada criatura tem o seu lugar. Abaixo está <b>onde encontrar</b> cada uma. As que aparecem à noite surgem perto de você, longe de fogueiras, casas e vilas. Todas podem aparecer a qualquer momento. O número ao lado de cada uma é o <b>nível mínimo para derrotá-la</b>: abaixo dele, seus golpes não causam dano.</p>`)+a.map(([k,c])=>`<div class="rc sm"><canvas class="cr" width="40" height="32" data-k="${k}"></canvas><div><b>${esc(c.name)}</b><small>${begLbl(c)} · ${c.cls} · vida ${c.hp}${c.dmg?' · dano '+c.dmg:''}</small>${resLine(k)?`<small>${esc(resLine(k))}</small>`:''}<small>📍 ${esc(where(k))} · derrotar a partir do nível ${c.lvl}</small></div></div>`).join('')));
   add('Dicas',[`<p>• Primeira fogueira: 5 galhos + 4 pedras.<br>• Faça a <b>bancada</b> logo (10 madeiras, 4 pedras).<br>• Guarde tudo num <b>baú</b> perto da casa.<br>• Leve comida e água para as montanhas.<br>• Use <b>esquiva</b> contra monstros grandes.<br>• Dê boas-vindas às vilas: lá tem comida e moedas.<br>• Capacete de ouro e bolas de fogo derrubam chefes.<br>• Explore os biomas: cada um tem seus minérios.</p>`]);
   BOOK.chap=chap;BOOK.pages=pages;
   // índice vai no começo (vira a página 0)
