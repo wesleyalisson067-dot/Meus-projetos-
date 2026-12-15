@@ -73,5 +73,7 @@ Agendados (YouTube nativo, privado até a hora):
 - comodo 14/12 18:00 — postId cc85440d-b467-4b87-a42f-ff5759d94bbb, pub b9b52c1e-4370-4ff4-84f7-902f475d42bb, https://www.youtube.com/watch?v=g45X6MdYYd4 (versão com o cérebro de dentro da cabeça, sem som de festa; a antiga 9HrSDwoUfDk ficou privada sem data)
 - bocejo 15/12 18:00 — postId 166c13da-b7a9-4054-82d6-d8739f4b2781, pub a4ca6c5a-2b60-49a3-aaaf-272963089f15, https://www.youtube.com/watch?v=5Fgr4S21nI8
 - sorvete 16/12 18:00 — postId 324b7735-222b-4cdc-90c4-b1cbafa9fd63, pub 871917d4-a87c-4667-9302-d8ddd77948d0, https://www.youtube.com/watch?v=JXyHEP0CXFs (versão corrigida, enviada 14/12; a antiga g4a7DfsVTMY ficou privada sem data)
-- pe_dorme 17/12 18:00 — postId 69e0ccb8-671f-4c90-ac25-f62141a7672e, pub 13a52cf1-5c70-4f34-bfb9-d50a9defff32, https://www.youtube.com/watch?v=F-6id8x02XU
+- pe_dorme 17/12 18:00 — postId 69e0ccb8-671f-4c90-ac25-f62141a7672e, pub c62e2d68-54fe-4ba2-823a-0f336462e739, https://www.youtube.com/watch?v=KmPn8J0HlSc (versão corrigida, enviada 15/12; a antiga F-6id8x02XU ficou privada sem data)
+- ouvido 18/12 18:00 — postId fa7e2e33-b3bc-46f6-9787-b10f9428157b, pub e9706031-0f5a-4a06-af7d-64b32c2db70a, https://www.youtube.com/watch?v=uy9QNvBy-eA (com o corte anatômico do ouvido)
+- holofote 19/12 18:00 — postId 42e33400-db88-4a74-bf61-0c86acf15a4b, pub a8b386ed-ff9c-412a-9e94-b52dfa26a54e, https://www.youtube.com/watch?v=a1y5jH_DYrY
 Limite do vidIQ grátis: 3 envios ao YouTube por dia, renova 05:00 de Brasília (meia-noite do Pacífico).
