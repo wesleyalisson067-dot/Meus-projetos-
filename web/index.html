@@ -760,6 +760,8 @@ function makeGen(seed){
 
 // ================================================================ inventário
 const stackOf=id=>ITEMS[id]?.stack||1;
+// durabilidade máxima de qualquer item com desgaste: ferramentas têm tool.dur, armas corpo a corpo têm weapon.dur
+const maxDur=id=>ITEMS[id]?.tool?.dur??ITEMS[id]?.weapon?.dur??1;
 function newStack(id,n){const s={id,n};if(ITEMS[id]?.tool)s.dur=ITEMS[id].tool.dur;else if(ITEMS[id]?.weapon&&!ITEMS[id].weapon.ranged)s.dur=ITEMS[id].weapon.dur;return s}
 function invAdd(inv,id,n){
   let left=n;const max=stackOf(id);
@@ -2995,7 +2997,7 @@ function renderHotbar(){
   $('#hotbar').innerHTML=S.inv.slice(0,5).map((s,i)=>slotHtml(s,i,i===S.sel,'hot',i+1)).join('');
 }
 function slotHtml(s,i,on,role,k){
-  const dur=s&&s.dur!=null?`<span class="d"><b style="width:${s.dur/ITEMS[s.id].tool.dur*100}%"></b></span>`:'';
+  const dur=s&&s.dur!=null?`<span class="d"><b style="width:${s.dur/maxDur(s.id)*100}%"></b></span>`:'';
   return`<button class="slot${on?' on':''}" data-role="${role}" data-i="${i}" title="${s?ITEMS[s.id].name:''}">${k?`<span class="k">${k}</span>`:''}${s?`<img alt="" src="${icon(s.id)}">${s.n>1?`<span class="n">${s.n}</span>`:''}`:''}${dur}</button>`;
 }
 
@@ -3018,7 +3020,7 @@ function renderPanel(){
   if(panel.name==='inv'){
     h+=head('Inventário')+`<p>Toque num item para ver as ações. Os 5 primeiros espaços são a barra de atalhos.</p><div class="grid">${S.inv.map((s,i)=>slotHtml(s,i,i===S.sel,'inv',i<5?i+1:'')).join('')}</div>`;
     const s=pick!=null?S.inv[pick]:null;h+='<div class="detail">';
-    if(s){const d=ITEMS[s.id];h+=`<b>${d.name}</b> <span style="color:var(--mute)">× ${s.n}${s.dur!=null?` · durabilidade ${s.dur}/${d.tool.dur}`:''}</span><div style="color:var(--mute);font-size:13px">${itemDesc(d)}</div><div class="row" style="margin-top:8px">`;
+    if(s){const d=ITEMS[s.id];h+=`<b>${d.name}</b> <span style="color:var(--mute)">× ${s.n}${s.dur!=null?` · durabilidade ${s.dur}/${maxDur(s.id)}`:''}</span><div style="color:var(--mute);font-size:13px">${itemDesc(d)}</div><div class="row" style="margin-top:8px">`;
       if(d.food)h+=`<button class="btn sm main" data-a="use">${/water|potion|bucket/.test(s.id)?'Beber':'Comer'}</button>`;
       if(d.armor)h+=`<button class="btn sm main" data-a="wear">Vestir</button>`;
       if(pick>=5)h+=`<button class="btn sm" data-a="equip">Pôr no atalho ${S.sel+1}</button>`;else if(pick!==S.sel)h+=`<button class="btn sm" data-a="select">Segurar</button>`;
@@ -3437,16 +3439,19 @@ function drawCreatePreview(now){
   if(art){const lift=seq[f]==='jump'?6:0;g2.drawImage(art,Math.round(48-art.width/2),Math.round(88-art.height-lift))}
 }
 function frame(now){
-  const dt=Math.min(.05,(now-(R?R.last:now))/1000);if(R)R.last=now;
-  if(S){
-    if(mode==='play'&&!panel){const hs=R.hitstop>0?(R.hitstop-=dt,.12):1;update(dt*hs)}
-    if(R.craftFx){R.craftFx.t-=dt;if(R.craftFx.t<=0)R.craftFx=null}
-    if(panel&&panel.name==='create')drawCreatePreview(now);
-    else if(mode==='menu'){for(const c of [...R.creatures])updateCreature(c,dt);R.parts=R.parts.filter(p=>(p.t-=dt)>0);menuHero(now)}
-    draw(now/1000);
-    if(mode==='play'){R.hudT-=dt;if(R.hudT<=0){R.hudT=.1;updateHud()}}
-  }
+  // o próximo quadro é pedido ANTES do trabalho: um erro isolado não pode mais parar o jogo para sempre
   requestAnimationFrame(frame);
+  try{
+    const dt=Math.min(.05,(now-(R?R.last:now))/1000);if(R)R.last=now;
+    if(S){
+      if(mode==='play'&&!panel){const hs=R.hitstop>0?(R.hitstop-=dt,.12):1;update(dt*hs)}
+      if(R.craftFx){R.craftFx.t-=dt;if(R.craftFx.t<=0)R.craftFx=null}
+      if(panel&&panel.name==='create')drawCreatePreview(now);
+      else if(mode==='menu'){for(const c of [...R.creatures])updateCreature(c,dt);R.parts=R.parts.filter(p=>(p.t-=dt)>0);menuHero(now)}
+      draw(now/1000);
+      if(mode==='play'){R.hudT-=dt;if(R.hudT<=0){R.hudT=.1;updateHud()}}
+    }
+  }catch(e){if(!frame.err){frame.err=1;console.error('Erro no quadro do jogo:',e)}}
 }
 function boot(data){
   resize();
