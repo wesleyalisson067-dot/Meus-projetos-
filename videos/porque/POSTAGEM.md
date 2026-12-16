@@ -76,4 +76,7 @@ Agendados (YouTube nativo, privado até a hora):
 - pe_dorme 17/12 18:00 — postId 69e0ccb8-671f-4c90-ac25-f62141a7672e, pub c62e2d68-54fe-4ba2-823a-0f336462e739, https://www.youtube.com/watch?v=KmPn8J0HlSc (versão corrigida, enviada 15/12; a antiga F-6id8x02XU ficou privada sem data)
 - ouvido 18/12 18:00 — postId fa7e2e33-b3bc-46f6-9787-b10f9428157b, pub e9706031-0f5a-4a06-af7d-64b32c2db70a, https://www.youtube.com/watch?v=uy9QNvBy-eA (com o corte anatômico do ouvido)
 - holofote 19/12 18:00 — postId 42e33400-db88-4a74-bf61-0c86acf15a4b, pub a8b386ed-ff9c-412a-9e94-b52dfa26a54e, https://www.youtube.com/watch?v=a1y5jH_DYrY
+- despertador 20/12 18:00 — postId 6507ce17-c700-4dd8-bd65-6e5c4adfa18a, pub 147b4ad1-48f1-4af1-97d8-471ad48eb6c0, https://www.youtube.com/watch?v=l0_V58EgaiA (enviado 16/12, versão sem som de festa)
+
+Conferido em 16/12: os 7 da semana estão no YouTube, privados com data, todos na versão sem o som de festa no final.
 Limite do vidIQ grátis: 3 envios ao YouTube por dia, renova 05:00 de Brasília (meia-noite do Pacífico).
