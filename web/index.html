@@ -1207,7 +1207,7 @@ const input={keys:new Set(),mouse:{x:0,y:0,active:false,t:0},stick:{x:0,y:0,spri
 function freshState(seed){
   gen=makeGen(seed);const sp=gen.findSpawn();gen.setSpawn(sp);const x=sp.x*TILE+8,y=sp.y*TILE+8;
   return{v:1,seed,t:60,day:1,clock:60,p:{x,y,rx:x,ry:y,hp:100,hu:100,th:100,en:100,lvl:1,xp:0,pts:0,sp:0,adr:0,attr:{vit:1,str:1,agi:1,res:1,ene:1},eq:{head:null,body:null},buffs:{spd:0,str:0}},
-    inv:Array(20).fill(null),sel:0,removed:{},structs:{},bags:[],spawn:sp,seen:{},quest:null,found:{},vfarm:{},look:null,sk:{learned:{hero:1},slots:['hero',null,null,null]}};
+    inv:Array(20).fill(null),sel:0,removed:{},structs:{},bags:[],spawn:sp,seen:{},quest:null,found:{},vfarm:{},look:null,sk:{learned:{},slots:[null,null,null,null]}};
 }
 function freshRuntime(){
   return{res:new Map(),creatures:[],chunks:new Set(),ground:new Map(),gjobs:new Map(),pcd:{},water:new Map(),foam:new Map(),amb:[],viewTrees:[],wind:0,rings:[],trail:[],nBfly:0,mini:new Map(),parts:[],proj:[],eproj:[],fx:[],hitstop:0,flash:0,occ:new Map(),texts:[],
@@ -1508,7 +1508,6 @@ const TREES={war:{n:'Guerreiro',c:'#e5484d'},hunt:{n:'Caçador',c:'#6bdc4a'},ass
 const ADR_MAX=4,SLOT_KEYS=['Q','R','T','G'],SLOT_CODES=['KeyQ','KeyR','KeyT','KeyG'];
 const AB=(id,tree,name,lvl,adr,cd,val,desc,passive)=>({id,tree,name,lvl,adr,cd,val,desc,passive:!!passive});
 const MABIL=[
-  AB('hero','war','Golpe Heroico',1,1,1.2,[2.2,2.8,3.4],'Golpe forte no inimigo à frente. Dano ×{v}.'),
   AB('vigor','war','Vigor',2,0,0,[5,10,15],'Passiva: +{v}% de vida máxima.',1),
   AB('kick','war','Chute Espartano',3,1,5,[.7,1,1.4],'Empurra o inimigo com força e o atordoa por {v}s.'),
   AB('rhythm','war','Ritmo de Batalha',5,0,0,[20,40,60],'Passiva: +{v}% de adrenalina ao acertar golpes.',1),
@@ -1559,9 +1558,6 @@ function castMartial(a){
   P.adr=Math.max(0,(P.adr||0)-a.adr);R.pcd[a.id]=a.cd*(1-.08*(rk-1));pl.sleep=0;R.combatT=0;powSig='';
 }
 const MCASTS={
-  hero(rk,a){const c=coneFoe(50,.2,false);if(!c){toast('Sem inimigo à frente');return false}const pl=R.pl;
-    pl.atkAnim=.25;pl.atkKind='attack';pl.atk=Math.max(pl.atk,.3);
-    zap(c,meleeBase()*a.val[rk-1],12,null,1,null);burst(c.x,c.y-8,'#fff3c4',14);ring(c.x,c.y-6,2,24,.3,'255,235,160');R.shake=Math.max(R.shake,.12);beep(260,.12,'sawtooth',.06)},
   kick(rk,a){const c=coneFoe(40,.25,false);if(!c){toast('Sem inimigo à frente');return false}const P=S.p,pl=R.pl,dx=c.x-P.x,dy=c.y-P.y,d=Math.hypot(dx,dy)||1;
     pl.atkAnim=.25;pl.atkKind='attack';
     zap(c,meleeBase()*.7,0,null,2,{stun:a.val[rk-1]});pushCreature(c,dx/d*48,dy/d*48);burst(c.x,c.y-6,'#d7ccc8',12);ring(c.x,c.y-4,2,22,.3,'220,200,170');R.shake=Math.max(R.shake,.1);beep(150,.14,'square',.06)},
@@ -1632,7 +1628,6 @@ function skillsHtml(){
 }
 // ícones das habilidades de combate (pixel art 16x16)
 const MICON={
-  hero(g,Q){for(let i=0;i<10;i++)Q(3+i,11-i,2,2,i<8?'#e8eef5':'#fff');Q(2,10,5,2,'#c69a6a');Q(4,12,1,3,'#8a5a36');Q(11,2,3,2,'#fff')},
   kick(g,Q){Q(4,2,5,7,'#8a5232');Q(4,8,9,4,'#6d4428');Q(11,9,3,3,'#3a2414');Q(3,12,11,2,'#2a1810');Q(14,5,2,1,'#fff3c4');Q(13,3,2,1,'#fff3c4');Q(14,7,2,1,'#fff3c4');Q(5,3,2,4,'#b87a4a')},
   smash(g,Q){Q(5,1,7,5,'#9aa5b1');Q(5,1,7,1,'#dfe6ec');Q(7,6,3,8,'#8a5232');Q(1,13,14,2,'#ffcc80');Q(2,12,2,1,'#fff3c4');Q(12,12,2,1,'#fff3c4')},
   wind2(g,Q){MICON.vigor(g,Q);Q(1,13,6,1,'#9fe8ff');Q(9,14,6,1,'#9fe8ff')},
@@ -3602,9 +3597,10 @@ function migrate(d){
   // armadura vestida que saiu do jogo: volta para a mochila como material
   for(const sl of ['head','body']){const id=d.p.eq[sl];if(id&&!ITEMS[id]){const r=conv({id,n:1});d.p.eq[sl]=null;if(r){const j=d.inv.indexOf(null);if(j>=0)d.inv[j]=r}}}
   // sistema de habilidades: quem já tinha poderes os mantém e ganha pontos para as habilidades de combate
-  if(!d.sk){const lv=d.p.lvl||1,learned={hero:1};for(const p of POWERS)if(lv>=p.lvl)learned[p.id]=1;
+  if(!d.sk){const lv=d.p.lvl||1,learned={};for(const p of POWERS)if(lv>=p.lvl)learned[p.id]=1;
     const first=POWERS.filter(p=>p.el&&p.tier===1&&lv>=p.lvl).map(p=>p.id);
-    d.sk={learned,slots:['hero',learned.dash?'dash':null,learned.shield?'shield':null,first[0]||null]};d.p.sp=Math.max(0,lv-1)}
+    d.sk={learned,slots:[learned.dash?'dash':null,learned.shield?'shield':null,first[0]||null,first[1]||null]};d.p.sp=Math.max(0,lv-1)}
+  if(d.sk.learned.hero){delete d.sk.learned.hero;d.sk.slots=d.sk.slots.map(x=>x==='hero'?null:x)} // Golpe Heroico saiu: a espada fica na mão, sem botão de ataque
   d.p.sp=d.p.sp||0;d.p.adr=d.p.adr||0;
   if(d.quest&&d.quest.id==='crystal')d.quest=null;return d;
 }
