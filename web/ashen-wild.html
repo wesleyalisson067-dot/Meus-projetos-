@@ -2818,6 +2818,13 @@ function drawCreature(c,t){
   const top=y-art.height/D-3;
   if(!c.d.boss&&c.hp<c.d.hp){RC(c.x-7,top,14,2,'#000a');RC(c.x-7,top,14*c.hp/c.d.hp,2,'#e5484d')}
 }
+// punho da frente (x,y em pixels do sprite) de cada quadro novo: é ali que o cabo da arma fica
+const HAND={hero_idle:[25.5,33.5],hero_idle2:[25.5,33.5],hero_walk:[24.5,32.5],hero_run:[33.6,23],hero_jump1:[27.9,18],hero_jump2:[27.9,24.4],hero_jump3:[27.6,33]};
+// redesenha o punho por cima do cabo, para a mão segurar a arma
+function coverHand(art,hp,flip,x,y,ox,oy){
+  const r=2,sx=Math.round(hp[0])-r,sy=Math.round(hp[1])-r,n=2*r+1,ix=Math.round(x*D),iy=Math.round(y*D);
+  ctx.save();ctx.translate(ix,iy);if(flip)ctx.scale(-1,1);
+  ctx.drawImage(art,sx,sy,n,n,-Math.round(art.width*.5)+sx+ox,-art.height+sy+oy,n,n);ctx.restore()}
 const SWORD_IDS=new Set(['sword','iron_sword']); // com estas na mão, o golpe usa os quadros com a espada desenhada
 const HERO={idle:'hero_idle',idle2:'hero_idle2',jump1:'hero_jump1',jump2:'hero_jump2',jump3:'hero_jump3',atk1:'hero_atk1',atk2:'hero_atk2',atk3:'hero_atk3',atk4:'hero_atk4',walk:'hero_walk',run:'hero_run',jump:'hero_jump',attack:'hero_attack',gather:'hero_gather',build:'hero_build',hurt:'hero_hurt',dead:'hero_dead',sleep:'hero_sleep'};
 // ================================================================ animação procedural (rig)
@@ -2855,7 +2862,7 @@ function feetOf(c){return rigVar(c,'f',()=>{const w=c.width,h=c.height,rows=Math
 const _o={hx:0,hy:0,tx:0,ty:0,ax:0,ldy:0,rdy:0,by:0};
 const HST={kind:'idle',u:0,run:false,mv:0,p:0,ph:0,jp:0};
 function humPose(look,st,t){
-  const o=_o;o.hx=o.hy=o.tx=o.ty=o.ax=o.ldy=o.rdy=o.by=0;o.lDx=o.lDy=o.rDx=o.rDy=0;const K=st.kind,H=n=>recolor(HERO[n],look),p=Math.min(1,Math.max(0,st.p));
+  const o=_o;o.hx=o.hy=o.tx=o.ty=o.ax=o.ldy=o.rdy=o.by=0;o.lDx=o.lDy=o.rDx=o.rDy=0;o.pose=null;const K=st.kind,H=n=>{o.pose=HERO[n];return recolor(HERO[n],look)},p=Math.min(1,Math.max(0,st.p));
   if(K==='dead')return H('dead');if(K==='sleep')return H('sleep');
   if(K==='hurt'){o.hx=-1;return H('hurt')}
   if(K==='dodge'){const q=st.jp||0;return H(q<.33?'jump1':q<.67?'jump2':'jump3')}
@@ -2969,14 +2976,15 @@ function itemArt(id){const d=ITEMS[id];if(!d)return null;return HELM_ART[id]?.im
 function weaponArt(id){const d=ITEMS[id];return d.ic?sprCanvas(d.ic):HI_ICONS.has(id)?hiIcon(id):procIcon(id)}
 // arma na mão: maior, girando num arco durante o golpe, com rastro
 // hdx/hdy: deslocamento da mão (braço e corpo), para a arma sair da mão e não flutuar
-function drawWeapon(id,x,y,flip,swing,kind,lunge,hdx=0,hdy=0,arcOnly=false){
+function drawWeapon(id,x,y,flip,swing,kind,lunge,hdx=0,hdy=0,arcOnly=false,hand=null){
   const ic=weaponArt(id);if(!ic)return;const d=ITEMS[id],ranged=d.weapon?.ranged;
   const s=(ITEMS[id].ic?30:30*1.4)/Math.max(ic.width,ic.height),w=ic.width*s,h=ic.height*s;
   let ang;
   if(ranged)ang=-Math.PI/4+(swing>=0?-.15*Math.sin(swing*Math.PI):0);
   else if(swing>=0){const e=1-Math.pow(1-swing,3);ang=lerp(-2.5,.55,e)}
   else ang=-1.05;
-  const hx=Math.round((x+(flip?-1:1)*(ranged?6:4+lunge+hdx))*D),hy=Math.round((y-7+hdy)*D);
+  let hx=Math.round((x+(flip?-1:1)*(ranged?6:4+lunge+hdx))*D),hy=Math.round((y-7+hdy)*D);
+  if(hand){hx=Math.round(x*D+(flip?-1:1)*hand.dx);hy=Math.round(y*D+hand.dy)} // cabo exatamente no punho
   ctx.save();ctx.translate(hx,hy);if(flip)ctx.scale(-1,1);
   if(swing>=0&&!ranged&&kind!=='chop'){ctx.strokeStyle='rgba(255,255,255,'+(.55*(1-swing))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,h*.95,-2.4,lerp(-2.4,.6,Math.min(1,swing*1.2)));ctx.stroke();
     ctx.strokeStyle='rgba(180,220,255,'+(.4*(1-swing))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,h*.75,-2.2,lerp(-2.2,.5,Math.min(1,swing*1.2)));ctx.stroke()}
@@ -2993,6 +3001,7 @@ function drawPlayer(t){
   let art=humPose(look,st,t);const flip=pl.face<0;
   if(bakedAtk){const q=st.p;art=recolor(q<.22?'hero_atk1':q<.4?'hero_atk2':q<.6?'hero_atk3':'hero_atk4',look)||art}
   const hdx=_o.tx||0,hdy=(_o.ty||0)+(_o.rdy||0); // onde está a mão neste quadro
+  const hpt=HAND[_o.pose],hox=(_o.tx||0)+(_o.ax||0),hand=hpt&&art?{dx:hpt[0]-art.width/2+hox,dy:hpt[1]-art.height+hdy}:null;
   const bob=_o.by/D,jump=pl.dodge>0?Math.sin((1-pl.dodge/CFG.dodgeTime)*Math.PI)*8:0;
   shadow(P.x+2,P.y+3,jump?8:10);
   if(!art){RC(P.x-4,P.y-14,8,16,'#3b5bdb');return}
@@ -3001,10 +3010,10 @@ function drawPlayer(t){
   const showW=h&&(ITEMS[h.id].tool||ITEMS[h.id].weapon||ITEMS[h.id].cat==='tool2')&&!['dead','sleep','hurt','pickup','build'].includes(fr)&&!bakedAtk;
   const behind=showW&&pl.fy<-.5&&swing<0;
   for(const g of R.trail){ctx.globalAlpha=g.t/.28*.45;blit(whiteOf(art),g.x,g.y+5,flip);ctx.globalAlpha=1}
-  if(behind)drawWeapon(h.id,P.x,y,flip,swing,pl.atkKind,lunge,hdx,hdy);
+  if(behind)drawWeapon(h.id,P.x,y,flip,swing,pl.atkKind,lunge,hdx,hdy,false,hand);
   if(bakedAtk)blit(img,P.x+(flip?-lunge:lunge),y,flip,1,heroAnchor(art));
   else if(fr==='dead'||fr==='sleep'||fr==='hurt'||fr==='dodge')blit(img,P.x+(flip?-lunge:lunge),y,flip,pl.dodge>0?.85:1);else humDraw(art,P.x+(flip?-lunge:lunge),y,flip,1,img);
-  if(showW&&!behind)drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy);
+  if(showW&&!behind){drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy,false,hand);if(hand&&!ITEMS[h.id].weapon?.ranged)coverHand(art,hpt,flip,P.x+(flip?-lunge:lunge),y,hox,hdy)}
   if(bakedAtk)drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy,true); // só o rastro do golpe
   if(fr==='sleep'&&Math.floor(t*2)%2)RC(P.x+6,y-26,2,2,'#bbdefb');
   if(R.craftFx&&R.craftFx.t>0){const f=R.craftFx,cx=P.x,cy=y-34;
