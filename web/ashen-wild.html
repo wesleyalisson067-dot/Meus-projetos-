@@ -248,15 +248,12 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
       <div id="topbtns">
         <button class="btn sm" data-ui="inv">Inventário</button>
         <button class="btn sm" data-ui="char">Personagem</button>
-        <button class="btn sm" data-ui="skills">Habilidades</button>
         <button class="btn sm" data-ui="book">Livro</button>
         <button class="btn sm" data-ui="pause">Pausa</button>
       </div>
     </div>
     <div id="prompt" hidden></div>
     <div id="hotbar" class="plate"></div>
-    <div id="adr"></div>
-    <div id="powers"></div>
   </div>
   <div id="touch" hidden>
     <div id="stick"><div id="knob"></div></div>
@@ -277,7 +274,6 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
       <div id="logo" role="img" aria-label="Wildsworn"><img src="logo_top.png" alt=""><h1>WILDSWORN</h1></div>
       <img id="banner" src="biomes.jpg" alt="Biomas: floresta, montanhas, deserto, floresta sombria, pântano, neve e vulcão">
       <div id="slots" class="slots"></div>
-      <p class="new"><b>Novo:</b> página de Habilidades (K) com árvores Guerreiro, Caçador, Assassino e Elementos, adrenalina que enche ao bater, quatro espaços de habilidade (Q, R, T, G), espada de ferro e ouro como moeda.</p>
       <div class="keys" id="keys">
         <kbd>W A S D</kbd><span>mover · Shift corre</span>
         <kbd>Clique esq.</kbd><span>atacar, coletar, atirar, construir</span>
@@ -1386,7 +1382,7 @@ function elIcon(g,Q,id){
 // ---------------- fileira de poderes: apoio (Investida, Escudo) + botão de elemento + habilidades do elemento ativo
 let powSig='';
 function renderPowers(){
-  const box=$('#powers');if(!box)return;const P=S.p,k=skOf(),inside=!!R.inside;
+  const box=$('#powers');if(!box)return; // sem HUD de habilidadesconst P=S.p,k=skOf(),inside=!!R.inside;
   const sig=(inside?'i':'')+k.slots.map(id=>{const a=id&&abilOf(id);if(!a)return'_';return id+Math.ceil(R.pcd[id]||0)+(a.power?(P.en>=a.en?'y':'n'):((P.adr||0)>=a.adr-1e-6?'y':'n'))}).join('|');
   if(sig===powSig)return;powSig=sig;
   if(inside){box.innerHTML='';return}
@@ -2340,7 +2336,7 @@ function grant(id,n,x,y){
 const xpNeed=l=>60*l*l+40*l;
 function addXp(n){
   const P=S.p;P.xp+=n;
-  while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;P.pts+=2;P.sp=(P.sp||0)+1;toast(`Nível ${P.lvl}! +2 pontos de atributo (C) e +1 de habilidade (K)`);{POWERS.filter(p=>p.lvl===P.lvl).forEach((nw,i)=>setTimeout(()=>toast(`✦ Novo poder${nw.el?' de '+ELEMS[nw.el].n:''}: ${nw.name}! Aprenda em Habilidades (K)`),1600+i*1800))}beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
+  while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;P.pts+=2;toast(`Nível ${P.lvl}! +2 pontos de atributo (C)`);beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
 }
 function hurtPlayer(dmg,fx,fy,kind){
   const pl=R.pl;if(pl.dead||pl.dodge>0||pl.ifr>0)return;
@@ -3322,7 +3318,7 @@ function updateHud(){
   const ln=document.createElement('span');ln.textContent=`Dia ${S.day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · ${dayPhase()}`;
   const sm=document.createElement('small'),vl=R.inside?null:(gen.villageOf(tx,ty)||(S.myVillage&&Math.hypot(tx-S.myVillage.x,ty-S.myVillage.y)<14?S.myVillage:null));sm.textContent=R.inside?(R.inside.title||'Dentro de casa'):(vl?(/^vila /i.test(vl.name)?vl.name:`Vila ${vl.name}`):gen.inRuin(tx,ty)?'Ruínas Antigas':BIOMES[i.biome].name)+(P.hu<20?' · Com fome':'')+(P.th<20?' · Com sede':'');
   $('#clock').replaceChildren(ln,sm);
-  renderHotbar();renderPowers();renderAdr();
+  renderHotbar();
   const it=R.pl.dead||R.inside?null:nearestInteractable(),pr=$('#prompt');
   if(it){pr.hidden=false;pr.textContent=it.kind==='bag'?'E · pegar bolsa':it.kind==='treasure'?'E · abrir tesouro':it.kind==='cave'?'E · entrar na caverna':it.kind==='templedoor'?'E · entrar no templo':it.kind==='npc'?(it.n.role==='merchant'?`E · negociar com ${it.n.name}`:it.n.role==='elder'?`E · falar com o ancião ${it.n.name}`:`E · falar com ${it.n.name}`):it.kind==='well'?'E · usar o poço':it.kind==='vfarm'?'E · colher na plantação da vila':it.kind==='vhouse'?(it.b.shop?`E · entrar na loja (${SHOPS.find(x=>x.id===it.b.shop).title})`:'E · entrar na casa'):promptFor(it.st)}else pr.hidden=true;
   if(R.inside){pr.hidden=false;pr.textContent=insidePrompt()}
@@ -3437,7 +3433,6 @@ function renderPanel(){
     for(const [slot,label] of [['head','Cabeça'],['body','Corpo']]){const id=P.eq[slot];
       h+=`<div class="eq">${id?`<img alt="" src="${icon(id)}">`:'<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'}<div><b style="font:600 14px var(--px)">${label}</b><div style="color:var(--mute);font-size:13px">${id?`${ITEMS[id].name} · defesa +${ITEMS[id].armor.def}${HELM_BONUS[id]?'<br>'+HELM_BONUS[id]:''}`:'vazio'}</div></div>${id?`<button class="btn sm" data-a="unwear" data-k="${slot}">Tirar</button>`:''}</div>`}
     h+=`<p style="margin-top:8px">Vida ${Math.ceil(P.hp)}/${maxHp()} · Energia ${Math.floor(P.en)}/${maxEn()} · Defesa ${defense()} · Dano ×${dmgMul().toFixed(2)} · Velocidade ×${(1+(P.attr.agi-1)*.03).toFixed(2)}</p></div></div>`;
-    h+=`<p style="margin-top:10px"><button class="btn" data-a="openskills">Abrir Habilidades (K)</button></p>`;
   }
   else if(panel.name==='talk'){
     const n=panel.npc;let src='';try{src=recolor('hero_idle',n.look).toDataURL()}catch(e){}
@@ -3587,6 +3582,7 @@ function migrate(d){
   if(!d.sk){const lv=d.p.lvl||1,learned={};for(const p of POWERS)if(lv>=p.lvl)learned[p.id]=1;
     const first=POWERS.filter(p=>p.el&&p.tier===1&&lv>=p.lvl).map(p=>p.id);
     d.sk={learned,slots:[learned.dash?'dash':null,learned.shield?'shield':null,first[0]||null,first[1]||null]};d.p.sp=Math.max(0,lv-1)}
+  d.sk={learned:{},slots:[null,null,null,null]}; // habilidades e poderes foram retirados do jogo
   if(d.sk.learned.hero){delete d.sk.learned.hero;d.sk.slots=d.sk.slots.map(x=>x==='hero'?null:x)} // Golpe Heroico saiu: a espada fica na mão, sem botão de ataque
   d.p.sp=d.p.sp||0;d.p.adr=d.p.adr||0;
   if(d.quest&&d.quest.id==='crystal')d.quest=null;return d;
@@ -3667,9 +3663,6 @@ function buildBook(){
   add('Armas',chunk(gear(d=>d.weapon),8).map(a=>a.map(line).join('')));
   add('Ferramentas',chunk(gear(d=>d.tool),8).map(a=>a.map(line).join('')));
   add('Armaduras e capacetes',[...chunk(gear(d=>d.armor),5).map(a=>a.map(line).join('')),`<p>Cada <b>capacete</b> dá um bônus extra além da defesa:</p>`+Object.entries(HELM_BONUS).map(([id,t])=>`<div class="rc sm"><img src="${icon(id)}" alt=""><div><b>${esc(ITEMS[id].name)}</b><small>${esc(t)}</small></div></div>`).join('')]);
-  {const abLine=a=>`<div class="bm"><b>${esc(a.name)}</b><small>${esc(TREES[a.tree].n)} · ${a.passive?'passiva':a.adr+' de adrenalina, recarga '+a.cd+'s'} · nível ${a.lvl}: ${esc(a.desc.replace('{v}',a.val[0]+' a '+a.val[2]))}</small></div>`;
-  add('Habilidades',[`<p>Abra a página <b>Habilidades</b> (tecla K ou o botão no topo) para aprender e equipar habilidades. Você ganha <b>1 ponto de habilidade por nível</b>: aprender custa 1, melhorar para o nível 2 custa 2 e para o nível 3 custa 3.</p><p><b>Adrenalina:</b> a barra de 4 segmentos, acima dos espaços de habilidade, enche quando você acerta golpes. As habilidades de combate gastam segmentos. Longe das lutas ela esvazia aos poucos.</p><p><b>Espaços:</b> quatro habilidades ficam equipadas, nas teclas <b>Q, R, T e G</b> (ou nos botões da tela). As <b>passivas</b> funcionam sempre que aprendidas.</p><p><b>Árvores:</b> <b>Guerreiro</b> (corpo a corpo), <b>Caçador</b> (arco e besta), <b>Assassino</b> (golpes rápidos) e <b>Elementos</b> (poderes mágicos, que gastam energia).</p>`,...chunk(MABIL,5).map(a=>a.map(abLine).join(''))])}
-  add('Poderes',[`<p>Cada poder é aprendido, com pontos de habilidade, na página <b>Habilidades</b> (tecla K). Os poderes de <b>apoio</b> são a Investida e o Escudo de Energia. Os outros são organizados em <b>8 elementos</b>, e cada elemento tem 3 habilidades: a <b>básica</b> (rápida e barata), a <b>especial</b> (mais forte, com recarga) e a <b>avançada</b> (grande impacto, custa mais energia).</p><p>Equipe os poderes nos quatro espaços (teclas Q, R, T e G, ou os botões da tela).</p><p><b>Efeitos:</b> queimar, desacelerar, congelar (o alvo congelado sofre mais dano), prender com raízes, atordoar, empurrar, enfraquecer e assustar. Cada criatura tem fraquezas e resistências: veja no capítulo Criaturas.</p>`,...chunk(ELORDER,2).map(a=>a.map(bookPowerEl).join('')),`<p>`+POWERS.filter(p=>!p.el).map(p=>`<b>${esc(p.name)}</b> (tecla ${p.k}, nível ${p.lvl}): ${esc(p.desc)} · ${p.en} de energia, recarga ${p.cd}s`).join('<br>')+`</p>`]);
   const blds=Object.keys(ITEMS).filter(id=>ITEMS[id].cat==='building');
   add('Construção',[`<p>Segure a construção na barra de atalhos e <b>clique no chão</b> perto de você para colocar. Para pegar de volta, chegue perto e use <b>Recolher</b> (ou a tecla X). Bancadas, fogueiras e baús voltam inteiros ao inventário.</p><p><b>Baú:</b> guarda itens, aperte E. <b>Cama:</b> pula a noite. <b>Portas e portões</b> abrem com E. <b>Espinhos</b> ferem invasores. <b>Torres</b> revelam o mapa ao redor.</p><p><b>Casa própria:</b> a Cabana pode evoluir para Casa de Pedra e depois Casa Grande, e todas protegem você dos monstros.</p>`,...chunk(blds,8).map(a=>a.map(line).join(''))]);
   add('Vilas e moradores',[
@@ -3711,7 +3704,6 @@ addEventListener('keydown',e=>{
   if(c==='Tab'){e.preventDefault();panel?.name==='inv'?closePanel():openPanel('inv');return}
   if(c==='Escape'){panel?closePanel():openPanel('pause');return}
   if(c==='KeyC'){panel?.name==='char'?closePanel():openPanel('char');return}
-  if(c==='KeyK'){panel?.name==='skills'?closePanel():openPanel('skills');return}
   if(c==='KeyM'){panel?.name==='map'?closePanel():openPanel('map');return}
   if(c==='KeyB'){panel?.name==='book'?closePanel():openPanel('book');return}
   if(panel?.name==='book'&&panel.pg>=0){if(c==='ArrowRight'||c==='KeyD')document.querySelector('#pcard [data-a=bkn]')?.click();else if(c==='ArrowLeft'||c==='KeyA')document.querySelector('#pcard [data-a=bkp]')?.click();return}
@@ -3723,7 +3715,6 @@ addEventListener('keydown',e=>{
   if(c==='KeyX')demolish();
   if(c==='KeyZ')sleepGround();
   if(c==='KeyF'||c==='KeyJ')primary();
-  {const si=SLOT_CODES.indexOf(c);if(si>=0)useSlot(si)}
 });
 addEventListener('keyup',e=>input.keys.delete(e.code));
 addEventListener('blur',()=>input.keys.clear());
@@ -3735,7 +3726,6 @@ cv.addEventListener('wheel',e=>{if(mode!=='play'||panel)return;S.sel=(S.sel+(e.d
 $('#hotbar').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b){S.sel=+b.dataset.i;hotSig=''}});
 $('#topbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||mode!=='play')return;const u=b.dataset.ui;panel?.name===u?closePanel():openPanel(u)});
 mini.addEventListener('click',()=>{if(mode==='play')openPanel('map')});
-$('#powers').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||mode!=='play'||panel)return;e.preventDefault();e.stopPropagation();useSlot(+b.dataset.s);powSig=''});
 function enableTouch(){if(input.touch)return;input.touch=true;document.body.classList.add('touch');input.mouse.active=false;$('#touch').hidden=mode!=='play'}
 addEventListener('touchstart',enableTouch,{passive:true});
 if(matchMedia('(pointer:coarse)').matches)enableTouch(); // celular: controles prontos antes do primeiro toque
