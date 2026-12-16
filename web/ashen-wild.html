@@ -2997,9 +2997,10 @@ function drawPlayer(t){
   const fr=heroKind(),LK=S.look||{},look={hair:LK.hair||null,helm:P.eq.head||null,cloth:P.eq.body?ARMOR_RAMP[P.eq.body]:(LK.cloth||null),scarf:LK.scarf||null,skin:LK.skin||null};
   if(pl.atkAnim>(pl._la||0)+.001)pl._ad=pl.atkAnim;pl._la=pl.atkAnim;
   const st=HST;st.kind=fr;st.u=pl.walk;st.run=!!pl.sprintA;st.mv=pl.mv;st.p=pl.atkAnim>0?1-pl.atkAnim/(pl._ad||.25):0;st.ph=0;st.jp=pl.dodge>0?1-pl.dodge/CFG.dodgeTime:0;
-  const h0=held(),bakedAtk=fr==='attack'&&h0&&SWORD_IDS.has(h0.id);
+  // com uma espada na mão, o herói usa SEMPRE as imagens com a espada desenhada (nada de arma separada)
+  const h0=held(),swordSet=!!(h0&&SWORD_IDS.has(h0.id)&&['attack','move','idle','dodge'].includes(fr)),bakedAtk=swordSet&&fr==='attack';
   let art=humPose(look,st,t);const flip=pl.face<0;
-  if(bakedAtk){const q=st.p;art=recolor(q<.22?'hero_atk1':q<.4?'hero_atk2':q<.6?'hero_atk3':'hero_atk4',look)||art}
+  if(swordSet){const q=st.p;art=recolor(fr==='attack'?(q<.22?'hero_atk1':q<.4?'hero_atk2':q<.6?'hero_atk3':'hero_atk4'):fr==='dodge'?'hero_atk2':'hero_atk4',look)||art}
   const hdx=_o.tx||0,hdy=(_o.ty||0)+(_o.rdy||0); // onde está a mão neste quadro
   const hpt=HAND[_o.pose],hox=(_o.tx||0)+(_o.ax||0),hand=hpt&&art?{dx:hpt[0]-art.width/2+hox,dy:hpt[1]-art.height+hdy}:null;
   const bob=_o.by/D,jump=pl.dodge>0?Math.sin((1-pl.dodge/CFG.dodgeTime)*Math.PI)*8:0;
@@ -3007,11 +3008,11 @@ function drawPlayer(t){
   if(!art){RC(P.x-4,P.y-14,8,16,'#3b5bdb');return}
   const swing=pl.atkAnim>0?1-pl.atkAnim/.25:-1,lunge=pl.atkKind==='attack'&&swing>=0?Math.sin(swing*Math.PI)*3:0;
   const y=P.y+5+bob-jump,img=pl.hurt>.2?whiteOf(art):art,h=held();
-  const showW=h&&(ITEMS[h.id].tool||ITEMS[h.id].weapon||ITEMS[h.id].cat==='tool2')&&!['dead','sleep','hurt','pickup','build'].includes(fr)&&!bakedAtk;
+  const showW=h&&(ITEMS[h.id].tool||ITEMS[h.id].weapon||ITEMS[h.id].cat==='tool2')&&!['dead','sleep','hurt','pickup','build'].includes(fr)&&!swordSet;
   const behind=showW&&pl.fy<-.5&&swing<0;
   for(const g of R.trail){ctx.globalAlpha=g.t/.28*.45;blit(whiteOf(art),g.x,g.y+5,flip);ctx.globalAlpha=1}
   if(behind)drawWeapon(h.id,P.x,y,flip,swing,pl.atkKind,lunge,hdx,hdy,false,hand);
-  if(bakedAtk)blit(img,P.x+(flip?-lunge:lunge),y,flip,1,heroAnchor(art));
+  if(swordSet)blit(img,P.x+(flip?-lunge:lunge),y,flip,pl.dodge>0?.85:1,heroAnchor(art));
   else if(fr==='dead'||fr==='sleep'||fr==='hurt'||fr==='dodge')blit(img,P.x+(flip?-lunge:lunge),y,flip,pl.dodge>0?.85:1);else humDraw(art,P.x+(flip?-lunge:lunge),y,flip,1,img);
   if(showW&&!behind){drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy,false,hand);if(hand&&!ITEMS[h.id].weapon?.ranged)coverHand(art,hpt,flip,P.x+(flip?-lunge:lunge),y,hox,hdy)}
   if(bakedAtk)drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy,true); // só o rastro do golpe
