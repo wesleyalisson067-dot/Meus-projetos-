@@ -124,6 +124,19 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 .touch #powers button b{display:none}
 #powers button.el{border-radius:50%;background:#0b0b14cc}
 #powers button.el b{display:block;font-size:10px}
+#powers button.empty{border-style:dashed;border-color:#6b5a4a;background:#0006}
+#powers button.empty em{position:absolute;inset:0;display:grid;place-items:center;font:700 20px var(--px);color:#6b5a4a;font-style:normal}
+#powers button u{position:absolute;left:3px;bottom:2px;font:700 9px var(--px);color:#ffd54f;text-decoration:none;text-shadow:0 0 2px #000;letter-spacing:-1px}
+#adr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;pointer-events:none}
+#adr i{display:block;width:36px;height:8px;background:#000a;border:1px solid #6b5a4a;border-radius:3px;overflow:hidden}
+#adr i b{display:block;height:100%;background:linear-gradient(#ffe082,#ff9800)}
+#adr i.full{border-color:#ffd54f;box-shadow:0 0 6px #ffb300}
+.touch #adr{left:auto;transform:none;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(334px + env(safe-area-inset-bottom,0px))}
+.sks{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.sks .sk{display:flex;align-items:center;gap:6px;background:#0007;border:2px solid #6b5a4a;border-radius:8px;padding:4px 8px;min-width:150px}
+.sks .sk b{font:700 13px var(--px);color:#ffb27f}
+.sks .sk img{width:28px;height:28px;image-rendering:pixelated}
+.sks .sk span{font-size:13px;flex:1}
 .touch #powers{left:auto;transform:none;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(276px + env(safe-area-inset-bottom,0px))}
 .touch #powers button{width:52px;height:52px}
 .power{display:flex;gap:8px;align-items:center;margin:4px 0}.power img{width:32px;height:32px;image-rendering:pixelated}.power.lock{opacity:.45}
@@ -211,6 +224,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
   .touch #powers{left:auto;transform:none;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(182px + env(safe-area-inset-bottom,0px));gap:6px}
   .touch #powers button{width:46px;height:46px}
   .touch #powers button img{width:34px;height:34px}
+  .touch #adr{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(236px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 
@@ -234,12 +248,14 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
       <div id="topbtns">
         <button class="btn sm" data-ui="inv">Inventário</button>
         <button class="btn sm" data-ui="char">Personagem</button>
+        <button class="btn sm" data-ui="skills">Habilidades</button>
         <button class="btn sm" data-ui="book">Livro</button>
         <button class="btn sm" data-ui="pause">Pausa</button>
       </div>
     </div>
     <div id="prompt" hidden></div>
     <div id="hotbar" class="plate"></div>
+    <div id="adr"></div>
     <div id="powers"></div>
   </div>
   <div id="touch" hidden>
@@ -261,7 +277,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
       <div id="logo" role="img" aria-label="Wildsworn"><img src="logo_top.png" alt=""><h1>WILDSWORN</h1></div>
       <img id="banner" src="biomes.jpg" alt="Biomas: floresta, montanhas, deserto, floresta sombria, pântano, neve e vulcão">
       <div id="slots" class="slots"></div>
-      <p class="new"><b>Novo:</b> poderes que liberam com o nível (Investida, Escudo, Bola de Fogo e Onda de Choque), capacetes com bônus, casa própria que evolui, plantação, balde e panela para água doce, e lojas nas vilas com preços em moedas.</p>
+      <p class="new"><b>Novo:</b> página de Habilidades (K) com árvores Guerreiro, Caçador, Assassino e Elementos, adrenalina que enche ao bater, quatro espaços de habilidade (Q, R, T, G), espada de ferro e ouro como moeda.</p>
       <div class="keys" id="keys">
         <kbd>W A S D</kbd><span>mover · Shift corre</span>
         <kbd>Clique esq.</kbd><span>atacar, coletar, atirar, construir</span>
@@ -1177,8 +1193,8 @@ let S=null,gen=null,R=null,mode='menu',panel=null,ip=2,VW=320,VH=180,camI=0,camJ
 const input={keys:new Set(),mouse:{x:0,y:0,active:false,t:0},stick:{x:0,y:0,sprint:false},touch:false};
 function freshState(seed){
   gen=makeGen(seed);const sp=gen.findSpawn();gen.setSpawn(sp);const x=sp.x*TILE+8,y=sp.y*TILE+8;
-  return{v:1,seed,t:60,day:1,clock:60,p:{x,y,rx:x,ry:y,hp:100,hu:100,th:100,en:100,lvl:1,xp:0,pts:0,attr:{vit:1,str:1,agi:1,res:1,ene:1},eq:{head:null,body:null},buffs:{spd:0,str:0}},
-    inv:Array(20).fill(null),sel:0,removed:{},structs:{},bags:[],spawn:sp,seen:{},quest:null,found:{},vfarm:{},look:null};
+  return{v:1,seed,t:60,day:1,clock:60,p:{x,y,rx:x,ry:y,hp:100,hu:100,th:100,en:100,lvl:1,xp:0,pts:0,sp:0,adr:0,attr:{vit:1,str:1,agi:1,res:1,ene:1},eq:{head:null,body:null},buffs:{spd:0,str:0}},
+    inv:Array(20).fill(null),sel:0,removed:{},structs:{},bags:[],spawn:sp,seen:{},quest:null,found:{},vfarm:{},look:null,sk:{learned:{hero:1},slots:['hero',null,null,null]}};
 }
 function freshRuntime(){
   return{res:new Map(),creatures:[],chunks:new Set(),ground:new Map(),gjobs:new Map(),pcd:{},water:new Map(),foam:new Map(),amb:[],viewTrees:[],wind:0,rings:[],trail:[],nBfly:0,mini:new Map(),parts:[],proj:[],eproj:[],fx:[],hitstop:0,flash:0,occ:new Map(),texts:[],
@@ -1186,13 +1202,13 @@ function freshRuntime(){
     pl:{fx:0,fy:1,face:1,dodge:0,dx:0,dy:0,atk:0,atkAnim:0,atkKind:'attack',ifr:0,hurt:0,dead:false,deadT:0,walk:0,edelay:0,moving:false,sprint:false,sleep:0,vx:0,vy:0,spdA:0,mv:0,sprintA:false,_ad:.25,_la:0},
     last:performance.now(),hudT:0,saveT:0,nightT:0,miniT:0,lastChunk:'',shake:0};
 }
-const maxHp=()=>100+(S.p.attr.vit-1)*10, maxEn=()=>100+(S.p.attr.ene-1)*10;
+const maxHp=()=>Math.round((100+(S.p.attr.vit-1)*10)*(1+abilVal('vigor')/100)), maxEn=()=>100+(S.p.attr.ene-1)*10;
 const defense=()=>['head','body'].reduce((a,k)=>a+(S.p.eq[k]?ITEMS[S.p.eq[k]].armor.def:0),0);
 const dmgMul=()=>(1+(S.p.attr.str-1)*.08)*(S.p.buffs.str>0?1.5:1);
 // bônus de cada capacete (como na arte de referência)
 const HELM_BONUS={leather_helmet:'Bônus: +8% de velocidade'};
 const headIs=id=>S.p.eq.head===id;
-const critChance=()=>.05;
+const critChance=()=>.05+abilVal('crit')/100;
 // poderes que o personagem aprende ao subir de nível (começam fracos e crescem com o nível)
 // ================================================================ elementos e poderes (etapa 3)
 // 8 elementos x 3 tipos (básico, especial, avançado) + 2 poderes de apoio (Investida e Escudo).
@@ -1238,7 +1254,7 @@ const POWERS=[
   PW('darkblast','shadow',2,'Explosão Escura',17,34,11,11,100,'Esfera que implode e explode, enfraquecendo quem estiver perto'),
   PW('shadowwave','shadow',3,'Onda de Sombras',22,60,26,12,112,'Onda escura que fere, enfraquece e assusta')
 ];
-const powerDmg=base=>(base+S.p.lvl*1.2)*dmgMul();
+const powerDmg=base=>(base+S.p.lvl*1.2)*dmgMul()*(R.abMul||1);
 const powerIconC={};
 function powerIcon(id){
   if(powerIconC[id])return powerIconC[id];const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),Q=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
@@ -1246,6 +1262,7 @@ function powerIcon(id){
   else if(id==='shield'){Q(3,2,10,8,'#1e5aa8');Q(4,10,8,2,'#1e5aa8');Q(5,12,6,1,'#1e5aa8');Q(7,13,2,1,'#1e5aa8');Q(4,3,8,7,'#4fa3ff');Q(5,10,6,1,'#4fa3ff');Q(5,4,2,4,'#cfe8ff');Q(2,2,1,8,'#0d2f5a');Q(13,2,1,8,'#0d2f5a')}
   else if(id==='fireball'){Q(4,6,8,8,'#c62828');Q(5,4,6,9,'#ff6d00');Q(6,2,4,3,'#ff9800');Q(6,7,4,5,'#ffd54f');Q(7,9,2,2,'#fffde7');Q(3,9,1,3,'#ff6d00');Q(12,8,1,3,'#ff6d00')}
   else if(id==='quake'){for(const [r,col] of [[7,'#5d4037'],[5,'#a1887f'],[3,'#ffcc80']]){g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.ellipse(8,9,r,r*.6,0,0,7);g.stroke()}Q(7,8,2,2,'#fff')}
+  else if(MICON[id])MICON[id](g,Q)
   else elIcon(g,Q,id)
   return powerIconC[id]=c.toDataURL();
 }
@@ -1315,7 +1332,8 @@ function hitCreature(c,dmg,kb=4,el=null,fl=0){
   const heavy=fl&1,soft=fl&2;let mult=1;
   if(el){mult=elemMult(c,el);dmg*=mult}else if(c.d.phys)dmg*=c.d.phys;
   if(c.st&&c.st.freeze>0)dmg*=1.25; // gelo quebradiço
-  const crit=!soft&&Math.random()<critChance();if(crit)dmg*=1.8;
+  const crit=!soft&&Math.random()<critChance();if(crit)dmg*=1.8+abilVal('crit')/60;
+  if(!el&&!soft&&!R.noAdr)gainAdr(crit?.24:.14); // acertar golpes enche a adrenalina
   const real=Math.max(Math.ceil(dmg*.2),Math.round(dmg-c.d.def)),ec=el?ELEMS[el]:null;c.hp-=real;
   if(!soft){c.flash=.15;burst(c.x,c.y-8,crit?'#ffd54f':ec?ec.c2:'#fff',crit?10:4);beep(crit?260:180,.05)}
   floatText(c.x,c.y-20,(crit?'CRÍTICO -':'-')+real+(el&&mult>=1.3?' fraco!':el&&mult<=.5?' resiste':''),crit?'#ffd54f':ec?ec.c2:'#ffe0b2');
@@ -1368,14 +1386,15 @@ function elIcon(g,Q,id){
 // ---------------- fileira de poderes: apoio (Investida, Escudo) + botão de elemento + habilidades do elemento ativo
 let powSig='';
 function renderPowers(){
-  const box=$('#powers');if(!box)return;const P=S.p,inside=!!R.inside;
-  const el=inside?null:activeEl(),many=!inside&&unlockedEls().length>1;
-  const utils=inside?[]:POWERS.filter(p=>!p.el&&P.lvl>=p.lvl),mine=el?skillsOf(el).filter(p=>P.lvl>=p.lvl):[];
-  const sig=(el||'')+'|'+(many?1:0)+'|'+utils.concat(mine).map(p=>p.id+(R.pcd[p.id]>0?Math.ceil(R.pcd[p.id]):0)+(P.en>=p.en?'y':'n')).join('|');
+  const box=$('#powers');if(!box)return;const P=S.p,k=skOf(),inside=!!R.inside;
+  const sig=(inside?'i':'')+k.slots.map(id=>{const a=id&&abilOf(id);if(!a)return'_';return id+Math.ceil(R.pcd[id]||0)+(a.power?(P.en>=a.en?'y':'n'):((P.adr||0)>=a.adr-1e-6?'y':'n'))}).join('|');
   if(sig===powSig)return;powSig=sig;
-  const btn=p=>{const cd=R.pcd[p.id]||0,e=p.el?ELEMS[p.el]:null;
-    return`<button data-p="${p.id}" title="${p.name} (${p.k}) · ${p.en} de energia" class="${P.en<p.en?'low':''}"${e?` style="border-color:${e.c}"`:''}><img alt="" src="${powerIcon(p.id)}"><b>${p.k}</b>${cd>0?`<i style="top:${100-cd/p.cd*100}%"></i><span>${Math.ceil(cd)}</span>`:''}</button>`};
-  box.innerHTML=utils.map(btn).join('')+(many?`<button data-p="_el" class="el" title="Trocar elemento (V): ${ELEMS[el].n}" style="border-color:${ELEMS[el].c}"><img alt="" src="${powerIcon('_el_'+el)}"><b>V</b></button>`:'')+mine.map(btn).join('');
+  if(inside){box.innerHTML='';return}
+  box.innerHTML=k.slots.map((id,i)=>{
+    const a=id&&abilOf(id);
+    if(!a)return`<button data-s="${i}" class="empty" title="Espaço vazio: abra Habilidades (K)"><b>${SLOT_KEYS[i]}</b><em>+</em></button>`;
+    const cd=R.pcd[id]||0,low=a.power?P.en<a.en:(P.adr||0)<a.adr-1e-6,col=a.power&&a.el?ELEMS[a.el].c:TREES[a.tree].c,tot=a.cd||1;
+    return`<button data-s="${i}" title="${a.name} (${SLOT_KEYS[i]}) · ${a.power?a.en+' de energia':a.adr+' de adrenalina'}" class="${low?'low':''}" style="border-color:${col}"><img alt="" src="${powerIcon(id)}"><b>${SLOT_KEYS[i]}</b>${a.power?'':`<u>${'▮'.repeat(a.adr)}</u>`}${cd>0?`<i style="top:${100-cd/tot*100}%"></i><span>${Math.ceil(cd)}</span>`:''}</button>`}).join('');
 }
 // ---------------- lançar poderes
 function heal(n){const P=S.p;n=Math.min(n,maxHp()-P.hp);if(n<=0)return;P.hp+=n;floatText(P.x,P.y-30,'+'+n,'#a5d6a7');for(let i=0;i<8;i++)pt(P.x+rf(-8,8),P.y-rf(4,20),rf(-8,8),-rf(15,35),.6,i%2?'#a5d6a7':'#e8f5e9',2,-20)}
@@ -1459,11 +1478,162 @@ function usePower(id){
   const pw=POWERS.find(p=>p.id===id),P=S.p,pl=R.pl;if(!pw||pl.dead||R.inside||panel)return;
   if(P.lvl<pw.lvl){toast(`${pw.name}: liberado no nível ${pw.lvl}`);return}
   const cd=R.pcd[id]||0;if(cd>0){toast(`${pw.name}: espere ${Math.ceil(cd)}s`);return}
-  if(P.en<pw.en){toast('Energia insuficiente para o poder');return}
-  P.en-=pw.en;pl.edelay=CFG.regenDelay;R.pcd[id]=pw.cd;pl.sleep=0;
-  if(CASTS[id]&&CASTS[id](pw)===false){P.en+=pw.en;R.pcd[id]=0;return}
+  // cada nível da habilidade: +35% de dano, -10% de energia e de espera
+  const rk=Math.max(1,abilRank(id)),ec=Math.round(pw.en*(1-.1*(rk-1))),cdv=pw.cd*(1-.1*(rk-1));
+  if(P.en<ec){toast('Energia insuficiente para o poder');return}
+  P.en-=ec;pl.edelay=CFG.regenDelay;R.pcd[id]=cdv;pl.sleep=0;R.abMul=1+.35*(rk-1);
+  const bad=CASTS[id]&&CASTS[id](pw)===false;R.abMul=1;
+  if(bad){P.en+=ec;R.pcd[id]=0;return}
   if(pw.el)P.el=pw.el;powSig='';
 }
+
+// ================================================================ habilidades (estilo Assassin's Creed Odyssey)
+// ADRENALINA: enche ao acertar golpes e é gasta pelas habilidades de combate (cada uma custa alguns segmentos).
+// PONTOS DE HABILIDADE: 1 por nível. Aprender custa 1; melhorar para o nível 2 custa 2 e para o 3 custa 3.
+// ESPAÇOS: 4 habilidades equipadas (teclas Q, R, T, G). As passivas valem sempre depois de aprendidas.
+const TREES={war:{n:'Guerreiro',c:'#e5484d'},hunt:{n:'Caçador',c:'#6bdc4a'},assn:{n:'Assassino',c:'#b388ff'},elem:{n:'Elementos',c:'#ffd54f'}};
+const ADR_MAX=4,SLOT_KEYS=['Q','R','T','G'],SLOT_CODES=['KeyQ','KeyR','KeyT','KeyG'];
+const AB=(id,tree,name,lvl,adr,cd,val,desc,passive)=>({id,tree,name,lvl,adr,cd,val,desc,passive:!!passive});
+const MABIL=[
+  AB('hero','war','Golpe Heroico',1,1,1.2,[2.2,2.8,3.4],'Golpe forte no inimigo à frente. Dano ×{v}.'),
+  AB('vigor','war','Vigor',2,0,0,[5,10,15],'Passiva: +{v}% de vida máxima.',1),
+  AB('kick','war','Chute Espartano',3,1,5,[.7,1,1.4],'Empurra o inimigo com força e o atordoa por {v}s.'),
+  AB('rhythm','war','Ritmo de Batalha',5,0,0,[20,40,60],'Passiva: +{v}% de adrenalina ao acertar golpes.',1),
+  AB('wind2','war','Segundo Fôlego',5,2,20,[25,35,50],'Recupera {v}% da vida máxima.'),
+  AB('smash','war','Golpe Esmagador',7,2,9,[3,3.8,4.6],'Pancada enorme em área à frente: dano ×{v} e atordoa.'),
+  AB('eye','hunt','Olho de Águia',3,0,0,[8,16,24],'Passiva: +{v}% de dano com arco e besta.',1),
+  AB('multi','hunt','Tiro Múltiplo',4,1,3,[3,4,5],'Dispara {v} flechas em leque. Precisa de arco ou besta.'),
+  AB('devshot','hunt','Tiro Devastador',8,3,10,[4,5,6],'Flecha poderosa que atravessa até 3 inimigos. Dano ×{v}.'),
+  AB('boom','hunt','Flecha Explosiva',12,2,12,[2.5,3.2,4],'Flecha que explode ao acertar e fere quem está em volta. Dano ×{v}.'),
+  AB('crit','assn','Golpe Crítico',4,0,0,[4,8,12],'Passiva: +{v}% de chance de crítico e críticos mais fortes.',1),
+  AB('stab','assn','Golpe Letal',6,1,3,[3,3.8,4.6],'Surge atrás do inimigo e o fere (dano ×{v}), deixando-o sangrando.'),
+  AB('sweep','assn','Rasteira',9,1,7,[.8,1.1,1.5],'Derruba os inimigos em volta: atordoados por {v}s.'),
+  AB('smoke','assn','Névoa',13,2,22,[3,4,5],'Bomba de fumaça: inimigos fogem por {v}s e você fica veloz e invulnerável por um instante.')
+];
+const EABIL=POWERS.map(p=>({id:p.id,tree:'elem',name:p.name,lvl:p.lvl,adr:0,cd:p.cd,en:p.en,el:p.el||null,tier:p.tier||0,desc:p.desc,power:true}));
+const ABIL=MABIL.concat(EABIL);
+const abilOf=id=>ABIL.find(a=>a.id===id);
+function skOf(){return S.sk||(S.sk={learned:{},slots:[null,null,null,null]})}
+function abilRank(id){return skOf().learned[id]||0}
+function abilVal(id){const a=abilOf(id),r=abilRank(id);return a&&a.val&&r?a.val[r-1]:0}
+function gainAdr(n){const P=S.p;P.adr=Math.min(ADR_MAX,(P.adr||0)+n*(1+abilVal('rhythm')/100));R.combatT=0}
+// dano base do golpe corpo a corpo com o que está na mão (as habilidades de combate multiplicam isto)
+function meleeBase(){const h=held(),def=h?ITEMS[h.id]:null,w=def?.weapon;let d=CFG.baseDmg;if(def?.tool)d=def.tool.dmg;else if(w&&!w.ranged)d=w.dmg;return d*dmgMul()}
+function rangedWeapon(){const h=held(),w=h?ITEMS[h.id]?.weapon:null;return w&&w.ranged==='arrow'?w:null}
+function learnAbil(id){
+  const a=abilOf(id),P=S.p,k=skOf();if(!a)return;const r=abilRank(id);
+  if(r>=3){toast('Essa habilidade já está no nível máximo');return}
+  if(P.lvl<a.lvl){toast(`${a.name}: precisa do nível ${a.lvl}`);return}
+  const cost=r+1;if((P.sp||0)<cost){toast(`Faltam pontos de habilidade (custa ${cost})`);return}
+  P.sp-=cost;k.learned[id]=r+1;
+  if(!a.passive&&!k.slots.includes(id)){const j=k.slots.indexOf(null);if(j>=0)k.slots[j]=id}
+  toast(r?`${a.name} melhorou para o nível ${r+1}`:`Aprendeu ${a.name}`);beep(640,.12,'triangle',.05);powSig='';
+}
+function equipAbil(id,slot){const k=skOf();for(let i=0;i<4;i++)if(k.slots[i]===id)k.slots[i]=null;k.slots[slot]=id;powSig=''}
+function useSlot(i){
+  const id=skOf().slots[i];if(!id){toast('Espaço vazio: abra Habilidades (K) para equipar');return}
+  const a=abilOf(id);if(!a)return;
+  if(a.power)usePower(id);else castMartial(a);
+}
+function castMartial(a){
+  const P=S.p,pl=R.pl;if(pl.dead||R.inside||panel)return;
+  const rk=abilRank(a.id);if(!rk||a.passive)return;
+  if(P.lvl<a.lvl){toast(`${a.name}: precisa do nível ${a.lvl}`);return}
+  const cd=R.pcd[a.id]||0;if(cd>0){toast(`${a.name}: espere ${Math.ceil(cd)}s`);return}
+  if((P.adr||0)<a.adr-1e-6){toast(`Falta adrenalina: ${a.name} usa ${a.adr} (bata nos inimigos para encher)`);return}
+  let ok;R.noAdr=true;try{ok=MCASTS[a.id](rk,a)}finally{R.noAdr=false}
+  if(ok===false)return;
+  P.adr=Math.max(0,(P.adr||0)-a.adr);R.pcd[a.id]=a.cd*(1-.08*(rk-1));pl.sleep=0;R.combatT=0;powSig='';
+}
+const MCASTS={
+  hero(rk,a){const c=coneFoe(50,.2,false);if(!c){toast('Sem inimigo à frente');return false}const pl=R.pl;
+    pl.atkAnim=.25;pl.atkKind='attack';pl.atk=Math.max(pl.atk,.3);
+    zap(c,meleeBase()*a.val[rk-1],12,null,1,null);burst(c.x,c.y-8,'#fff3c4',14);ring(c.x,c.y-6,2,24,.3,'255,235,160');R.shake=Math.max(R.shake,.12);beep(260,.12,'sawtooth',.06)},
+  kick(rk,a){const c=coneFoe(40,.25,false);if(!c){toast('Sem inimigo à frente');return false}const P=S.p,pl=R.pl,dx=c.x-P.x,dy=c.y-P.y,d=Math.hypot(dx,dy)||1;
+    pl.atkAnim=.25;pl.atkKind='attack';
+    zap(c,meleeBase()*.7,0,null,2,{stun:a.val[rk-1]});pushCreature(c,dx/d*48,dy/d*48);burst(c.x,c.y-6,'#d7ccc8',12);ring(c.x,c.y-4,2,22,.3,'220,200,170');R.shake=Math.max(R.shake,.1);beep(150,.14,'square',.06)},
+  smash(rk,a){const P=S.p,pl=R.pl,list=[];
+    for(const c of R.creatures){if(HARMLESS(c))continue;const dx=c.x-P.x,dy=(c.y-6)-(P.y-10),d=Math.hypot(dx,dy);if(d>62+c.d.sz*.5||d<1)continue;if((dx*pl.fx+dy*pl.fy)/d<.1)continue;list.push(c)}
+    if(!list.length){toast('Sem inimigos à frente');return false}
+    pl.atkAnim=.3;pl.atkKind='chop';R.shake=.4;R.hitstop=.06;
+    const gx=P.x+pl.fx*30,gy=P.y+pl.fy*20;ring(gx,gy,4,60,.4,'255,200,120');ring(gx,gy,2,36,.3,'255,240,200');beep(90,.3,'square',.08);
+    for(let i=0;i<18;i++)pt(gx+rf(-14,14),gy+rf(-6,6),rf(-60,60),-rf(20,70),rf(.3,.6),i%2?'#a1887f':'#ffcc80',2);
+    for(const c of list)zap(c,meleeBase()*a.val[rk-1],16,null,1,{stun:1})},
+  wind2(rk,a){const P=S.p;if(P.hp>=maxHp()-1){toast('Sua vida já está cheia');return false}
+    heal(Math.round(maxHp()*a.val[rk-1]/100));ring(P.x,P.y-10,3,28,.4,'165,214,167');beep(520,.2,'sine',.05);sparks(P.x,P.y-12,14,['#a5d6a7','#e8f5e9'],60,.5,-20,2);R.pl.atkAnim=.25;R.pl.atkKind='shoot'},
+  multi(rk,a){const w=rangedWeapon();if(!w){toast('Precisa de arco ou besta na mão');return false}if(invCount(S.inv,w.ammo)<1){toast('Sem flechas');return false}
+    invRemove(S.inv,w.ammo,1);const P=S.p,pl=R.pl,n=a.val[rk-1],base=Math.atan2(pl.fy,pl.fx),dm=w.dmg*dmgMul()*(1+abilVal('eye')/100)*.85;
+    for(let i=0;i<n;i++){const an=base+(i-(n-1)/2)*.2;R.proj.push({kind:'arrow',x:P.x+pl.fx*8,y:P.y-12+pl.fy*6,vx:Math.cos(an)*w.speed,vy:Math.sin(an)*w.speed,left:w.range,dmg:dm})}
+    pl.atkAnim=.25;pl.atkKind='shoot';beep(560,.1,'triangle',.05)},
+  devshot(rk,a){const w=rangedWeapon();if(!w){toast('Precisa de arco ou besta na mão');return false}if(invCount(S.inv,w.ammo)<1){toast('Sem flechas');return false}
+    invRemove(S.inv,w.ammo,1);const P=S.p,pl=R.pl,sp=w.speed*1.5;
+    R.proj.push({kind:'arrow',x:P.x+pl.fx*8,y:P.y-12+pl.fy*6,vx:pl.fx*sp,vy:pl.fy*sp,left:w.range*1.3,dmg:w.dmg*dmgMul()*(1+abilVal('eye')/100)*a.val[rk-1],pierce:3,power:true});
+    pl.atkAnim=.3;pl.atkKind='shoot';beep(300,.18,'sawtooth',.06);R.shake=Math.max(R.shake,.08)},
+  boom(rk,a){const w=rangedWeapon();if(!w){toast('Precisa de arco ou besta na mão');return false}if(invCount(S.inv,w.ammo)<1){toast('Sem flechas');return false}
+    invRemove(S.inv,w.ammo,1);const P=S.p,pl=R.pl;
+    R.proj.push({kind:'arrow',x:P.x+pl.fx*8,y:P.y-12+pl.fy*6,vx:pl.fx*w.speed,vy:pl.fy*w.speed,left:w.range,dmg:w.dmg*dmgMul()*(1+abilVal('eye')/100)*a.val[rk-1],boom:40});
+    pl.atkAnim=.25;pl.atkKind='shoot';beep(420,.12,'triangle',.05)},
+  stab(rk,a){const P=S.p,pl=R.pl;let best=null,bd=96;
+    for(const c of R.creatures){if(HARMLESS(c))continue;const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;best=c}}
+    if(!best){toast('Sem inimigo por perto');return false}
+    const dx=best.x-P.x,dy=best.y-P.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+    let nx=best.x+ux*14,ny=best.y+uy*8;if(!boxFree(nx,ny,10,6,'p')){nx=best.x-ux*14;ny=best.y-uy*8}if(!boxFree(nx,ny,10,6,'p')){nx=P.x;ny=P.y}
+    for(let i=0;i<10;i++)pt(P.x+(nx-P.x)*i/10,P.y-8,0,-rf(5,20),rf(.2,.4),i%2?'#b388ff':'#e1bee7',2,0);
+    P.x=nx;P.y=ny;pl.fx=-ux;pl.fy=-uy;pl.face=Math.sign(pl.fx)||pl.face;pl.ifr=Math.max(pl.ifr,.35);pl.atkAnim=.25;pl.atkKind='attack';
+    zap(best,meleeBase()*a.val[rk-1],8,null,1,{burn:[3,2]});sparks(best.x,best.y-8,12,['#e1bee7','#fff'],70,.35,0,2);beep(380,.1,'sawtooth',.05)},
+  sweep(rk,a){const P=S.p,list=foesIn(P.x,P.y,40);if(!list.length){toast('Sem inimigos por perto');return false}
+    R.pl.atkAnim=.3;R.pl.atkKind='chop';ring(P.x,P.y,3,42,.35,'179,136,255');beep(180,.18,'sawtooth',.05);
+    for(const c of list)zap(c,meleeBase()*.8,14,null,2,{stun:a.val[rk-1]})},
+  smoke(rk,a){const P=S.p,pl=R.pl,dur=a.val[rk-1];ring(P.x,P.y-6,4,86,.6,'207,216,220');ring(P.x,P.y-6,2,50,.45,'176,190,197');
+    for(let i=0;i<26;i++)pt(P.x+rf(-12,12),P.y-rf(0,16),rf(-60,60),-rf(10,40),rf(.5,1),i%2?'#cfd8dc':'#90a4ae',3,-10);
+    for(const c of foesIn(P.x,P.y,86,true))applyStatus(c,'fear',dur);
+    P.buffs.spd=Math.max(P.buffs.spd||0,dur+1);pl.ifr=Math.max(pl.ifr,.8);beep(140,.35,'sine',.06)}
+};
+// barra de adrenalina (4 segmentos) acima dos espaços de habilidade
+let adrSig='';
+function renderAdr(){
+  const box=$('#adr');if(!box)return;const a=S.p.adr||0,sig=Math.floor(a*20)+(R.inside?'i':'');if(sig===adrSig)return;adrSig=sig;
+  if(R.inside){box.innerHTML='';return}
+  let h='';for(let i=0;i<ADR_MAX;i++){const f=Math.max(0,Math.min(1,a-i));h+=`<i${f>=.999?' class="full"':''}><b style="width:${f*100}%"></b></i>`}box.innerHTML=h}
+// ---------------- página Habilidades
+function skillsHtml(){
+  const P=S.p,k=skOf(),tab=panel.tab||'war',pick=panel.pick;
+  let h=head('Habilidades')+`<p>Pontos de habilidade: <b style="color:var(--ember)">${P.sp||0}</b> · Nível ${P.lvl} · Adrenalina ${(P.adr||0).toFixed(1)} de ${ADR_MAX}</p><p style="font-size:13px;color:var(--mute);margin:.2em 0">Cada nível dá 1 ponto. Aprender custa 1; melhorar para o nível 2 custa 2 e para o 3 custa 3. A adrenalina enche quando você acerta golpes e é gasta pelas habilidades de combate. As passivas funcionam sempre.</p>`;
+  h+='<div class="sks">'+k.slots.map((id,i)=>{const a=id&&abilOf(id);
+    return`<div class="sk"><b>${SLOT_KEYS[i]}</b>${a?`<img alt="" src="${powerIcon(id)}"><span>${a.name}</span><button class="btn sm" data-a="skun" data-s="${i}">Tirar</button>`:'<span style="color:var(--mute)">vazio</span>'}${pick?`<button class="btn sm main" data-a="skput" data-s="${i}">Colocar aqui</button>`:''}</div>`}).join('')+'</div>';
+  if(pick)h+=`<p style="color:var(--ember);margin:.2em 0">Escolha o espaço para <b>${abilOf(pick).name}</b>.</p>`;
+  h+='<div class="row" style="flex-wrap:wrap;gap:4px;margin:6px 0">'+Object.entries(TREES).map(([t,v])=>`<button class="btn sm${tab===t?' main':''}" data-a="sktab" data-t="${t}" style="border-color:${v.c}">${v.n}</button>`).join('')+'</div>';
+  const card=a=>{
+    const r=abilRank(a.id),lock=P.lvl<a.lvl,cost=r+1,can=!lock&&r<3&&(P.sp||0)>=cost,col=a.el?ELEMS[a.el].c:TREES[a.tree].c,dots='●'.repeat(r)+'○'.repeat(3-r);
+    const meta=a.power?`${a.en} de energia · espera ${a.cd}s`:a.passive?'passiva':`${a.adr} de adrenalina · espera ${a.cd}s`;
+    const desc=a.val?a.desc.replace('{v}',a.val[Math.max(0,r-1)])+(r&&r<3?` <span style="color:var(--mute)">(próximo nível: ${a.val[r]})</span>`:''):a.desc;
+    const b1=r<3?`<button class="btn sm${can?' main':''}" data-a="sklearn" data-id="${a.id}" ${can?'':'disabled'}>${r?'Melhorar':'Aprender'} (${cost})</button>`:'';
+    const b2=r&&!a.passive?`<button class="btn sm" data-a="skpick" data-id="${a.id}">${k.slots.includes(a.id)?'Mover':'Equipar'}</button>`:'';
+    return`<div class="power${lock?' lock':''}" style="border-left:3px solid ${col};padding-left:6px"><img alt="" src="${powerIcon(a.id)}"><div><b style="font:600 14px var(--px)">${a.name}</b> <span style="color:${col}">${dots}</span> <span style="color:var(--mute);font-size:13px">${lock?`liberada no nível ${a.lvl}`:meta}</span><div style="font-size:13px">${desc}</div><div class="row" style="gap:4px;margin-top:3px">${b1}${b2}</div></div></div>`};
+  if(tab==='elem'){
+    h+='<p style="font-size:12px;color:var(--mute)">Cada nível de um poder: +35% de dano e −10% de energia e de espera.</p>';
+    h+='<div style="font:600 13px var(--px);color:#ffd54f;margin-top:6px">Apoio</div>'+ABIL.filter(a=>a.tree==='elem'&&!a.el).map(card).join('');
+    for(const el of ELORDER){const e=ELEMS[el];h+=`<div style="font:600 13px var(--px);color:${e.c};margin-top:8px">${e.n}</div>`+ABIL.filter(a=>a.el===el).map(card).join('')}
+  }else h+=ABIL.filter(a=>a.tree===tab).map(card).join('');
+  return h;
+}
+// ícones das habilidades de combate (pixel art 16x16)
+const MICON={
+  hero(g,Q){for(let i=0;i<10;i++)Q(3+i,11-i,2,2,i<8?'#e8eef5':'#fff');Q(2,10,5,2,'#c69a6a');Q(4,12,1,3,'#8a5a36');Q(11,2,3,2,'#fff')},
+  kick(g,Q){Q(4,2,5,7,'#8a5232');Q(4,8,9,4,'#6d4428');Q(11,9,3,3,'#3a2414');Q(3,12,11,2,'#2a1810');Q(14,5,2,1,'#fff3c4');Q(13,3,2,1,'#fff3c4');Q(14,7,2,1,'#fff3c4');Q(5,3,2,4,'#b87a4a')},
+  smash(g,Q){Q(5,1,7,5,'#9aa5b1');Q(5,1,7,1,'#dfe6ec');Q(7,6,3,8,'#8a5232');Q(1,13,14,2,'#ffcc80');Q(2,12,2,1,'#fff3c4');Q(12,12,2,1,'#fff3c4')},
+  wind2(g,Q){MICON.vigor(g,Q);Q(1,13,6,1,'#9fe8ff');Q(9,14,6,1,'#9fe8ff')},
+  vigor(g,Q){Q(3,3,4,3,'#e5484d');Q(9,3,4,3,'#e5484d');Q(2,5,12,4,'#e5484d');Q(3,9,10,2,'#e5484d');Q(5,11,6,1,'#e5484d');Q(7,12,2,1,'#e5484d');Q(4,4,2,2,'#ff8a80');Q(7,5,2,6,'#fff');Q(5,7,6,2,'#fff')},
+  rhythm(g,Q){Q(9,1,3,3,'#ffd54f');Q(7,3,3,3,'#ffd54f');Q(5,6,6,2,'#ffd54f');Q(7,8,3,3,'#ffd54f');Q(5,11,3,3,'#ffd54f');Q(9,2,1,2,'#fff8e1');Q(6,6,2,1,'#fff8e1')},
+  eye(g,Q){Q(1,6,14,4,'#e8eef5');Q(2,5,12,1,'#e8eef5');Q(2,10,12,1,'#e8eef5');Q(5,5,6,6,'#2f78c4');Q(6,6,4,4,'#4fa3ff');Q(7,7,2,2,'#0b1a2a')},
+  multi(g,Q){for(const y of [3,7,11]){Q(1,y,9,1,'#e0e6ee');Q(10,y-1,2,3,'#ff9800');Q(1,y-1,2,3,'#6bdc4a')}},
+  devshot(g,Q){Q(1,7,12,2,'#e0e6ee');Q(13,5,2,6,'#ffd54f');Q(1,5,3,6,'#6bdc4a');Q(14,7,2,2,'#fffde7');Q(5,6,5,1,'#fff')},
+  boom(g,Q){Q(1,8,8,1,'#e0e6ee');Q(1,7,2,3,'#6bdc4a');Q(9,4,6,8,'#ff9800');Q(10,5,4,6,'#ffd54f');Q(11,7,2,2,'#fff')},
+  crit(g,Q){Q(7,1,2,14,'#ff5252');Q(1,7,14,2,'#ff5252');Q(4,4,8,8,'#ffd54f');Q(6,6,4,4,'#fff');Q(3,3,2,2,'#ff5252');Q(11,3,2,2,'#ff5252');Q(3,11,2,2,'#ff5252');Q(11,11,2,2,'#ff5252')},
+  stab(g,Q){for(let i=0;i<9;i++)Q(4+i,12-i,2,2,'#cfd8dc');Q(2,12,3,3,'#8a5232');Q(3,10,4,1,'#c69a6a');Q(12,3,2,2,'#fff')},
+  sweep(g,Q){Q(1,12,14,1,'#6a3fd0');Q(2,10,12,2,'#b388ff');Q(4,8,8,2,'#e1bee7');Q(6,6,4,2,'#fff')},
+  smoke(g,Q){Q(2,9,12,5,'#cfd8dc');Q(4,5,8,5,'#eceff1');Q(8,3,5,4,'#fff');Q(1,11,3,3,'#b0bec5');Q(12,11,3,3,'#b0bec5')}
+};
 
 function updateAmbient(dt){
   const P=S.p,list=R.amb,tx=Math.floor(P.x/TILE),ty=Math.floor(P.y/TILE),i=gen.info(tx,ty),w=R.wind,night=S.t>=DAY;
@@ -1498,6 +1668,7 @@ function drawAmbient(t){
 }
 function updatePowers(dt){
   const P=S.p,pl=R.pl;for(const k in R.pcd)R.pcd[k]=Math.max(0,R.pcd[k]-dt);
+  R.combatT=(R.combatT||0)+dt;if(R.combatT>7&&P.adr>0)P.adr=Math.max(0,P.adr-.2*dt); // longe das lutas a adrenalina esvazia devagar
   if(pl.shieldT>0){pl.shieldT-=dt;if(pl.shieldT<=0||pl.shield<=0){pl.shieldT=0;pl.shield=0}}
   if(pl.shieldHit>0)pl.shieldHit-=dt;
   if(pl.ward>0&&!pl.dead){pl.ward-=dt;P.hp=Math.min(maxHp(),P.hp+4*dt);pl.wt=(pl.wt||0)-dt;
@@ -2174,7 +2345,7 @@ function grant(id,n,x,y){
 const xpNeed=l=>60*l*l+40*l;
 function addXp(n){
   const P=S.p;P.xp+=n;
-  while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;P.pts+=2;toast(`Nível ${P.lvl}! +2 pontos de atributo (C)`);{POWERS.filter(p=>p.lvl===P.lvl).forEach((nw,i)=>setTimeout(()=>toast(`✦ Novo poder${nw.el?' de '+ELEMS[nw.el].n:''}: ${nw.name}! ${input.touch?'Botão acima da barra':'Tecla '+nw.k}`),1600+i*1800))}beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
+  while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;P.pts+=2;P.sp=(P.sp||0)+1;toast(`Nível ${P.lvl}! +2 pontos de atributo (C) e +1 de habilidade (K)`);{POWERS.filter(p=>p.lvl===P.lvl).forEach((nw,i)=>setTimeout(()=>toast(`✦ Novo poder${nw.el?' de '+ELEMS[nw.el].n:''}: ${nw.name}! Aprenda em Habilidades (K)`),1600+i*1800))}beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
 }
 function hurtPlayer(dmg,fx,fy,kind){
   const pl=R.pl;if(pl.dead||pl.dodge>0||pl.ifr>0)return;
@@ -2255,7 +2426,7 @@ function attack(){
     if(w.ammo&&invCount(S.inv,w.ammo)<1){toast('Sem flechas: fabrique com galho, pedra e fibra');pl.atk=.3;return}
     if(w.energy&&S.p.en<w.energy){toast('Energia insuficiente');pl.atk=.3;return}
     if(w.ammo)invRemove(S.inv,w.ammo,1);if(w.energy){S.p.en-=w.energy;pl.edelay=CFG.regenDelay}
-    R.proj.push({kind:w.ranged,x:S.p.x+pl.fx*8,y:S.p.y-12+pl.fy*6,vx:pl.fx*w.speed,vy:pl.fy*w.speed,left:w.range,dmg:w.dmg*dmgMul()});
+    R.proj.push({kind:w.ranged,x:S.p.x+pl.fx*8,y:S.p.y-12+pl.fy*6,vx:pl.fx*w.speed,vy:pl.fy*w.speed,left:w.range,dmg:w.dmg*dmgMul()*(1+abilVal('eye')/100)});
     pl.atk=w.cd;pl.atkAnim=.25;pl.atkKind='shoot';beep(w.ranged==='fire'?260:520,.07,w.ranged==='fire'?'sawtooth':'triangle',.04);return;
   }
   let dmg=CFG.baseDmg,reach=CFG.reach,cd=CFG.atkCd,tool='',tier=0,kb=4;
@@ -2270,7 +2441,7 @@ function attack(){
   if(!best){beep(500,.02,'square',.02);return}
   if(best.isC){hitCreature(best.o,dmg,kb);if(tool||(w&&!w.ranged))wearTool();return}
   const r=best.o,rd=RES[r.kind];
-  if(rd.tool&&(rd.tool!==tool||tier<(rd.tier||0))){toast(rd.tool==='axe'?'Preciso de um machado':['Preciso de uma picareta','Preciso de uma picareta','Preciso de uma picareta de ferro','Preciso de uma picareta de ouro','Preciso de uma picareta de diamante'][rd.tier||0]);beep(110,.05);return}
+  if(rd.tool&&(rd.tool!==tool||tier<(rd.tier||0))){toast(rd.tool==='axe'?'Preciso de um machado':['Preciso de uma picareta','Preciso de uma picareta','Preciso de uma picareta de ferro'][rd.tier||0]);beep(110,.05);return}
   r.hp-=dmg;r.flash=.12;burst(r.x,r.y-8,['rock','pebble','pillar'].includes(rd.shape)?'#cfcfcf':'#8bc34a',5);beep(rd.shape==='rock'?140:220,.05);
   if(tool||(w&&!w.ranged))wearTool();
   if(r.hp<=0){
@@ -2285,7 +2456,13 @@ function updateProj(dt){
     if(p.sk)projTrail(p,dt);else if(p.kind==='fire')R.parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*10,vy:-10,t:.25,col:Math.random()<.5?'#ff9800':'#ffeb3b'});
     let hit=null;for(const c of R.creatures)if(Math.hypot(c.x-p.x,c.y-8-p.y)<c.d.sz+6){hit=c;break}
     if(hit&&p.sk){projHit(p,hit);R.proj.splice(R.proj.indexOf(p),1);continue}
-    if(hit){hitCreature(hit,p.dmg);if(p.kind==='fire')burst(p.x,p.y,'#ff7043',12);if(p.power){R.rings.push({x:p.x,y:p.y,r:3,max:26,t:.35,T:.35,col:'255,140,40'});burst(p.x,p.y,'#ffd54f',16);R.shake=Math.max(R.shake,.12)}R.proj.splice(R.proj.indexOf(p),1);continue}
+    if(hit){
+      if(p.hitSet&&p.hitSet.has(hit))continue; // flecha que atravessa: já acertou este alvo
+      hitCreature(hit,p.dmg);if(p.kind==='fire')burst(p.x,p.y,'#ff7043',12);
+      if(p.power){R.rings.push({x:p.x,y:p.y,r:3,max:26,t:.35,T:.35,col:'255,140,40'});burst(p.x,p.y,'#ffd54f',16);R.shake=Math.max(R.shake,.12)}
+      if(p.boom){const bx=p.x,by=p.y;R.noAdr=true;for(const c of foesIn(bx,by,p.boom,true))if(c!==hit)zap(c,p.dmg*.6,6,null,2,null);R.noAdr=false;ring(bx,by,3,p.boom+6,.35,'255,140,40');ring(bx,by,1,p.boom*.6,.25,'255,235,120');sparks(bx,by,14,['#ff9800','#ffd54f','#fff3c4'],90,.5,-20,2);R.shake=Math.max(R.shake,.12);beep(140,.14,'sawtooth',.06)}
+      if(p.pierce>1){(p.hitSet=p.hitSet||new Set()).add(hit);p.pierce--;continue}
+      R.proj.splice(R.proj.indexOf(p),1);continue}
     if(p.left<=0||blocksShot(p.x,p.y+8)){if(p.sk)projHit(p,null);else burst(p.x,p.y,p.kind==='fire'?'#ff7043':'#bcaaa4',4);R.proj.splice(R.proj.indexOf(p),1)}
   }
   for(const p of [...R.eproj]){
@@ -3150,7 +3327,7 @@ function updateHud(){
   const ln=document.createElement('span');ln.textContent=`Dia ${S.day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · ${dayPhase()}`;
   const sm=document.createElement('small'),vl=R.inside?null:(gen.villageOf(tx,ty)||(S.myVillage&&Math.hypot(tx-S.myVillage.x,ty-S.myVillage.y)<14?S.myVillage:null));sm.textContent=R.inside?(R.inside.title||'Dentro de casa'):(vl?(/^vila /i.test(vl.name)?vl.name:`Vila ${vl.name}`):gen.inRuin(tx,ty)?'Ruínas Antigas':BIOMES[i.biome].name)+(P.hu<20?' · Com fome':'')+(P.th<20?' · Com sede':'');
   $('#clock').replaceChildren(ln,sm);
-  renderHotbar();renderPowers();
+  renderHotbar();renderPowers();renderAdr();
   const it=R.pl.dead||R.inside?null:nearestInteractable(),pr=$('#prompt');
   if(it){pr.hidden=false;pr.textContent=it.kind==='bag'?'E · pegar bolsa':it.kind==='treasure'?'E · abrir tesouro':it.kind==='cave'?'E · entrar na caverna':it.kind==='templedoor'?'E · entrar no templo':it.kind==='npc'?(it.n.role==='merchant'?`E · negociar com ${it.n.name}`:it.n.role==='elder'?`E · falar com o ancião ${it.n.name}`:`E · falar com ${it.n.name}`):it.kind==='well'?'E · usar o poço':it.kind==='vfarm'?'E · colher na plantação da vila':it.kind==='vhouse'?(it.b.shop?`E · entrar na loja (${SHOPS.find(x=>x.id===it.b.shop).title})`:'E · entrar na casa'):promptFor(it.st)}else pr.hidden=true;
   if(R.inside){pr.hidden=false;pr.textContent=insidePrompt()}
@@ -3256,6 +3433,7 @@ function renderPanel(){
     h+=`<div class="cols"><div><b style="font:600 15px var(--px)">Baú</b><div class="grid">${st.items.map((s,i)=>slotHtml(s,i,false,'chest')).join('')}</div></div>`;
     h+=`<div><b style="font:600 15px var(--px)">Você</b><div class="grid">${S.inv.map((s,i)=>slotHtml(s,i,false,'pinv')).join('')}</div></div></div>`;
   }
+  else if(panel.name==='skills'){h+=skillsHtml()}
   else if(panel.name==='char'){
     h+=head('Personagem')+`<p>Nível ${P.lvl} · XP ${P.xp}/${xpNeed(P.lvl)} · <b style="color:var(--ember)">${P.pts} ponto(s) livres</b></p>`;
     h+='<div class="cols"><div>';
@@ -3264,7 +3442,7 @@ function renderPanel(){
     for(const [slot,label] of [['head','Cabeça'],['body','Corpo']]){const id=P.eq[slot];
       h+=`<div class="eq">${id?`<img alt="" src="${icon(id)}">`:'<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'}<div><b style="font:600 14px var(--px)">${label}</b><div style="color:var(--mute);font-size:13px">${id?`${ITEMS[id].name} · defesa +${ITEMS[id].armor.def}${HELM_BONUS[id]?'<br>'+HELM_BONUS[id]:''}`:'vazio'}</div></div>${id?`<button class="btn sm" data-a="unwear" data-k="${slot}">Tirar</button>`:''}</div>`}
     h+=`<p style="margin-top:8px">Vida ${Math.ceil(P.hp)}/${maxHp()} · Energia ${Math.floor(P.en)}/${maxEn()} · Defesa ${defense()} · Dano ×${dmgMul().toFixed(2)} · Velocidade ×${(1+(P.attr.agi-1)*.03).toFixed(2)}</p></div></div>`;
-    h+=powersPanelHtml();
+    h+=`<p style="margin-top:10px"><button class="btn" data-a="openskills">Abrir Habilidades (K)</button></p>`;
   }
   else if(panel.name==='talk'){
     const n=panel.npc;let src='';try{src=recolor('hero_idle',n.look).toDataURL()}catch(e){}
@@ -3377,6 +3555,12 @@ $('#panel').addEventListener('click',e=>{
     case 'lrand':{const pk=a2=>a2[Math.floor(Math.random()*a2.length)][0];panel.look={hair:pk(CREATE_OPTS.hair),skin:pk(CREATE_OPTS.skin),cloth:pk(CREATE_OPTS.cloth),scarf:pk(CREATE_OPTS.scarf)};break}
     case 'cback':closePanel();$('#menu').hidden=false;return;
     case 'cgo':{const {slot,seed,look}=panel,nm=(($('#heroName')||{}).value||panel.heroName||'').trim().slice(0,16);closePanel();curSlot=slot;start(freshState(seed));S.look=look;S.heroName=nm||'Herói';toast(`${slotName(slot)}: colete galhos, pedras e fibras. Para beber, ache um poço numa vila ou faça um balde.`);save(true);beep(440,.1,'triangle');return}
+    case 'sktab':panel.tab=b.dataset.t;panel.pick=null;break;
+    case 'sklearn':learnAbil(b.dataset.id);break;
+    case 'skpick':{const id=b.dataset.id,k=skOf(),j=k.slots.indexOf(null);if(j>=0&&!k.slots.includes(id)){equipAbil(id,j);break}panel.pick=panel.pick===id?null:id;break}
+    case 'skput':{if(panel.pick){equipAbil(panel.pick,+b.dataset.s);panel.pick=null}break}
+    case 'skun':{skOf().slots[+b.dataset.s]=null;powSig='';break}
+    case 'openskills':openPanel('skills');return;
     case 'pt':{const k=b.dataset.k;if(S.p.pts>0){S.p.pts--;S.p.attr[k]++;if(k==='vit')S.p.hp+=10}break}
     case 'save':save(false);break;
     case 'sound':soundOn=!soundOn;break;
@@ -3404,6 +3588,11 @@ function migrate(d){
   d.inv=fix(d.inv);for(const st of Object.values(d.structs))if(st.items)st.items=fix(st.items);for(const b of d.bags||[])if(b.items)b.items=fix(b.items).filter(Boolean);
   // armadura vestida que saiu do jogo: volta para a mochila como material
   for(const sl of ['head','body']){const id=d.p.eq[sl];if(id&&!ITEMS[id]){const r=conv({id,n:1});d.p.eq[sl]=null;if(r){const j=d.inv.indexOf(null);if(j>=0)d.inv[j]=r}}}
+  // sistema de habilidades: quem já tinha poderes os mantém e ganha pontos para as habilidades de combate
+  if(!d.sk){const lv=d.p.lvl||1,learned={hero:1};for(const p of POWERS)if(lv>=p.lvl)learned[p.id]=1;
+    const first=POWERS.filter(p=>p.el&&p.tier===1&&lv>=p.lvl).map(p=>p.id);
+    d.sk={learned,slots:['hero',learned.dash?'dash':null,learned.shield?'shield':null,first[0]||null]};d.p.sp=Math.max(0,lv-1)}
+  d.p.sp=d.p.sp||0;d.p.adr=d.p.adr||0;
   if(d.quest&&d.quest.id==='crystal')d.quest=null;return d;
 }
 function loadSave(n=curSlot){try{const t=localStorage.getItem(slotKey(n));return t?migrate(JSON.parse(t)):null}catch(e){return null}}
@@ -3482,7 +3671,9 @@ function buildBook(){
   add('Armas',chunk(gear(d=>d.weapon),8).map(a=>a.map(line).join('')));
   add('Ferramentas',chunk(gear(d=>d.tool),8).map(a=>a.map(line).join('')));
   add('Armaduras e capacetes',[...chunk(gear(d=>d.armor),5).map(a=>a.map(line).join('')),`<p>Cada <b>capacete</b> dá um bônus extra além da defesa:</p>`+Object.entries(HELM_BONUS).map(([id,t])=>`<div class="rc sm"><img src="${icon(id)}" alt=""><div><b>${esc(ITEMS[id].name)}</b><small>${esc(t)}</small></div></div>`).join('')]);
-  add('Poderes',[`<p>Ao subir de nível você aprende poderes. Os poderes de <b>apoio</b> são a Investida e o Escudo de Energia. Os outros são organizados em <b>8 elementos</b>, e cada elemento tem 3 habilidades: a <b>básica</b> (rápida e barata), a <b>especial</b> (mais forte, com recarga) e a <b>avançada</b> (grande impacto, custa mais energia).</p><p>Só um elemento fica <b>ativo</b> por vez. ${'No celular, o botão redondo troca o elemento e os três botões ao lado usam as habilidades dele. No teclado, V troca o elemento e T, G e H usam as habilidades.'}</p><p><b>Efeitos:</b> queimar, desacelerar, congelar (o alvo congelado sofre mais dano), prender com raízes, atordoar, empurrar, enfraquecer e assustar. Cada criatura tem fraquezas e resistências: veja no capítulo Criaturas.</p>`,...chunk(ELORDER,2).map(a=>a.map(bookPowerEl).join('')),`<p>`+POWERS.filter(p=>!p.el).map(p=>`<b>${esc(p.name)}</b> (tecla ${p.k}, nível ${p.lvl}): ${esc(p.desc)} · ${p.en} de energia, recarga ${p.cd}s`).join('<br>')+`</p>`]);
+  {const abLine=a=>`<div class="bm"><b>${esc(a.name)}</b><small>${esc(TREES[a.tree].n)} · ${a.passive?'passiva':a.adr+' de adrenalina, recarga '+a.cd+'s'} · nível ${a.lvl}: ${esc(a.desc.replace('{v}',a.val[0]+' a '+a.val[2]))}</small></div>`;
+  add('Habilidades',[`<p>Abra a página <b>Habilidades</b> (tecla K ou o botão no topo) para aprender e equipar habilidades. Você ganha <b>1 ponto de habilidade por nível</b>: aprender custa 1, melhorar para o nível 2 custa 2 e para o nível 3 custa 3.</p><p><b>Adrenalina:</b> a barra de 4 segmentos, acima dos espaços de habilidade, enche quando você acerta golpes. As habilidades de combate gastam segmentos. Longe das lutas ela esvazia aos poucos.</p><p><b>Espaços:</b> quatro habilidades ficam equipadas, nas teclas <b>Q, R, T e G</b> (ou nos botões da tela). As <b>passivas</b> funcionam sempre que aprendidas.</p><p><b>Árvores:</b> <b>Guerreiro</b> (corpo a corpo), <b>Caçador</b> (arco e besta), <b>Assassino</b> (golpes rápidos) e <b>Elementos</b> (poderes mágicos, que gastam energia).</p>`,...chunk(MABIL,5).map(a=>a.map(abLine).join(''))])}
+  add('Poderes',[`<p>Cada poder é aprendido, com pontos de habilidade, na página <b>Habilidades</b> (tecla K). Os poderes de <b>apoio</b> são a Investida e o Escudo de Energia. Os outros são organizados em <b>8 elementos</b>, e cada elemento tem 3 habilidades: a <b>básica</b> (rápida e barata), a <b>especial</b> (mais forte, com recarga) e a <b>avançada</b> (grande impacto, custa mais energia).</p><p>Equipe os poderes nos quatro espaços (teclas Q, R, T e G, ou os botões da tela).</p><p><b>Efeitos:</b> queimar, desacelerar, congelar (o alvo congelado sofre mais dano), prender com raízes, atordoar, empurrar, enfraquecer e assustar. Cada criatura tem fraquezas e resistências: veja no capítulo Criaturas.</p>`,...chunk(ELORDER,2).map(a=>a.map(bookPowerEl).join('')),`<p>`+POWERS.filter(p=>!p.el).map(p=>`<b>${esc(p.name)}</b> (tecla ${p.k}, nível ${p.lvl}): ${esc(p.desc)} · ${p.en} de energia, recarga ${p.cd}s`).join('<br>')+`</p>`]);
   const blds=Object.keys(ITEMS).filter(id=>ITEMS[id].cat==='building');
   add('Construção',[`<p>Segure a construção na barra de atalhos e <b>clique no chão</b> perto de você para colocar. Para pegar de volta, chegue perto e use <b>Recolher</b> (ou a tecla X). Bancadas, fogueiras e baús voltam inteiros ao inventário.</p><p><b>Baú:</b> guarda itens, aperte E. <b>Cama:</b> pula a noite. <b>Portas e portões</b> abrem com E. <b>Espinhos</b> ferem invasores. <b>Torres</b> revelam o mapa ao redor.</p><p><b>Casa própria:</b> a Cabana pode evoluir para Casa de Pedra e depois Casa Grande, e todas protegem você dos monstros.</p>`,...chunk(blds,8).map(a=>a.map(line).join(''))]);
   add('Vilas e moradores',[
@@ -3524,6 +3715,7 @@ addEventListener('keydown',e=>{
   if(c==='Tab'){e.preventDefault();panel?.name==='inv'?closePanel():openPanel('inv');return}
   if(c==='Escape'){panel?closePanel():openPanel('pause');return}
   if(c==='KeyC'){panel?.name==='char'?closePanel():openPanel('char');return}
+  if(c==='KeyK'){panel?.name==='skills'?closePanel():openPanel('skills');return}
   if(c==='KeyM'){panel?.name==='map'?closePanel():openPanel('map');return}
   if(c==='KeyB'){panel?.name==='book'?closePanel():openPanel('book');return}
   if(panel?.name==='book'&&panel.pg>=0){if(c==='ArrowRight'||c==='KeyD')document.querySelector('#pcard [data-a=bkn]')?.click();else if(c==='ArrowLeft'||c==='KeyA')document.querySelector('#pcard [data-a=bkp]')?.click();return}
@@ -3535,8 +3727,7 @@ addEventListener('keydown',e=>{
   if(c==='KeyX')demolish();
   if(c==='KeyZ')sleepGround();
   if(c==='KeyF'||c==='KeyJ')primary();
-  if(c==='KeyQ')usePower('dash');else if(c==='KeyR')usePower('shield');else if(c==='KeyV')cycleEl();
-  else{const ti={KeyT:1,KeyG:2,KeyH:3}[c];if(ti){const el=activeEl(),pw=el&&POWERS.find(p=>p.el===el&&p.tier===ti);if(pw)usePower(pw.id)}}
+  {const si=SLOT_CODES.indexOf(c);if(si>=0)useSlot(si)}
 });
 addEventListener('keyup',e=>input.keys.delete(e.code));
 addEventListener('blur',()=>input.keys.clear());
@@ -3548,7 +3739,7 @@ cv.addEventListener('wheel',e=>{if(mode!=='play'||panel)return;S.sel=(S.sel+(e.d
 $('#hotbar').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b){S.sel=+b.dataset.i;hotSig=''}});
 $('#topbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||mode!=='play')return;const u=b.dataset.ui;panel?.name===u?closePanel():openPanel(u)});
 mini.addEventListener('click',()=>{if(mode==='play')openPanel('map')});
-$('#powers').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||mode!=='play'||panel)return;e.preventDefault();e.stopPropagation();if(b.dataset.p==='_el')cycleEl();else usePower(b.dataset.p);powSig=''});
+$('#powers').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||mode!=='play'||panel)return;e.preventDefault();e.stopPropagation();useSlot(+b.dataset.s);powSig=''});
 function enableTouch(){if(input.touch)return;input.touch=true;document.body.classList.add('touch');input.mouse.active=false;$('#touch').hidden=mode!=='play'}
 addEventListener('touchstart',enableTouch,{passive:true});
 if(matchMedia('(pointer:coarse)').matches)enableTouch(); // celular: controles prontos antes do primeiro toque
