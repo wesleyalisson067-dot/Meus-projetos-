@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entre dois polos — Transtorno bipolar</title>
+<meta name="claude:search" content="Um site explicativo sobre o transtorno bipolar, em português, para pacientes e familiares. Ao rolar a página, uma onda de partículas de luz sobe quente e agitada na mania, afunda fria e lenta na depressão e se estabiliza com o tratamento. Traz tipos, sinais, tratamento, convivência, mitos e onde buscar ajuda no Brasil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--ink:#eef0f6;--dim:#a3a9ba;--warm:#ff9a5a;--cold:#6f8dff;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(7,8,13,.88) 0%,rgba(7,8,13,.55) 42%,rgba(7,8,13,0) 70%)}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:24px;padding:18px clamp(16px,5vw,64px);background:linear-gradient(rgba(7,8,13,.85),rgba(7,8,13,0))}
+.logo{font-weight:600;letter-spacing:-.01em;color:var(--ink);text-decoration:none;font-size:18px}
+.logo i{font-family:'Instrument Serif',serif;font-weight:400;font-size:21px}
+nav{display:flex;gap:22px;margin-left:auto;overflow-x:auto}
+nav a{color:var(--dim);text-decoration:none;font-size:14px;white-space:nowrap;padding:10px 0}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+.help{flex:none;background:var(--ink);color:#07080d;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;text-decoration:none}
+main{position:relative;z-index:2}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(16px,5vw,64px);max-width:1240px}
+.kick{font-size:14px;color:var(--dim);margin:0 0 14px}
+h1,h2{font-weight:600;letter-spacing:-.025em;line-height:1.04;margin:0 0 22px}
+h1{font-size:clamp(44px,7.5vw,96px)}
+h2{font-size:clamp(36px,5vw,64px)}
+h1 em,h2 em{display:block;font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.01em}
+.warm em{color:#ffc39c}.cold em{color:#b4c3ff}
+p{max-width:34em;color:#d3d7e2;margin:0 0 16px}
+.lead{font-size:clamp(18px,2vw,21px)}
+.cue{margin-top:48px;font-size:14px;color:var(--dim)}
+.cue::after{content:"";display:block;width:1px;height:56px;margin-top:12px;background:linear-gradient(var(--dim),transparent)}
+ul.signs{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;max-width:44em}
+ul.signs li{padding:10px 0 10px 18px;border-top:1px solid var(--line);position:relative;color:#e4e7ef}
+ul.signs li::before{content:"";position:absolute;left:0;top:19px;width:7px;height:7px;border-radius:50%;background:currentColor}
+.warm ul.signs li::before{background:var(--warm)}.cold ul.signs li::before{background:var(--cold)}
+.note{margin-top:22px;padding:14px 18px;border-radius:12px;background:rgba(255,255,255,.06);max-width:40em;font-size:15px;color:#d3d7e2}
+.types{display:grid;gap:0;margin-top:10px;max-width:46em}
+.types div{display:grid;grid-template-columns:10em minmax(0,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--line)}
+.types b{font-family:'Instrument Serif',serif;font-weight:400;font-size:28px;line-height:1.1}
+.types p{margin:0}
+.bar{height:6px;border-radius:3px;margin-top:10px;background:linear-gradient(90deg,var(--cold),var(--warm))}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;max-width:52em;margin-top:8px}
+.cols h3{font-size:19px;margin:0 0 6px;font-weight:600}
+.cols p{font-size:16px}
+.myth{max-width:46em;margin-top:6px}
+.myth div{padding:18px 0;border-top:1px solid var(--line)}
+.myth s{display:block;color:var(--dim);text-decoration-color:rgba(255,154,90,.7);font-size:15px;margin-bottom:4px}
+.myth span{font-size:17px;color:#eef0f6}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:16px 0 28px;max-width:52em}
+.nums div{border-top:2px solid var(--ink);padding-top:14px}
+.nums b{display:block;font-size:clamp(44px,6vw,72px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.nums span{font-size:15px;color:#d3d7e2}
+footer{position:relative;z-index:2;padding:40px clamp(16px,5vw,64px) 60px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;background:rgba(7,8,13,.85)}
+footer p{color:var(--dim);font-size:14px;max-width:60em}
+.phase{position:fixed;right:clamp(16px,5vw,64px);bottom:28px;z-index:3;font-size:13px;color:var(--dim);text-align:right;border-right:1px solid var(--line);padding-right:14px}
+.phase b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+a{color:#ffc39c}
+a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(max-width:760px){
+ nav{display:none}.help{margin-left:auto}
+ .veil{background:linear-gradient(180deg,rgba(7,8,13,.35),rgba(7,8,13,.82) 45%,rgba(7,8,13,.82))}
+ ul.signs,.cols,.nums{grid-template-columns:minmax(0,1fr)}
+ .types div{grid-template-columns:minmax(0,1fr);gap:6px}
+ .phase{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="veil"></div>
+
+<header>
+ <a class="logo" href="#inicio">Entre dois <i>polos</i></a>
+ <nav aria-label="Seções">
+  <a href="#o-que-e">O que é</a>
+  <a href="#mania">Sinais</a>
+  <a href="#tipos">Tipos</a>
+  <a href="#tratamento">Tratamento</a>
+  <a href="#mitos">Mitos</a>
+ </nav>
+ <a class="help" href="#ajuda">Preciso de ajuda</a>
+</header>
+
+<main>
+ <section id="inicio" data-s="calm" data-l="Equilíbrio">
+  <p class="kick">Um guia para pacientes e familiares</p>
+  <h1>Entre dois polos.<em>Existe equilíbrio.</em></h1>
+  <p class="lead">O transtorno bipolar muda o humor, a energia e a forma de viver o dia. Ele tem nome, tem explicação e tem tratamento.</p>
+  <p class="cue">Role a página e veja o humor se mover</p>
+ </section>
+
+ <section id="o-que-e" data-s="wave" data-l="Oscilação">
+  <p class="kick">O que é</p>
+  <h2>Mais que mudar de humor.<em>Uma condição de saúde.</em></h2>
+  <p>O transtorno bipolar é uma condição de saúde mental em que a pessoa passa por <b>episódios</b>: períodos de dias ou semanas de humor muito elevado ou irritável (mania ou hipomania) e períodos de depressão. Entre eles, costuma haver fases de estabilidade.</p>
+  <p>Ele atinge cerca de 1 a 2 em cada 100 pessoas e costuma começar no fim da adolescência ou no início da vida adulta. Não é fraqueza nem falta de força de vontade. Genética, biologia do cérebro e acontecimentos da vida influenciam juntos.</p>
+  <p>Todo mundo tem altos e baixos. A diferença está na <b>intensidade</b>, na <b>duração</b> e no quanto o episódio atrapalha a vida, o trabalho e as relações.</p>
+ </section>
+
+ <section id="mania" class="warm" data-s="mania" data-l="Mania">
+  <p class="kick">Sinais da mania e da hipomania</p>
+  <h2>Tudo acelera.<em>Até demais.</em></h2>
+  <p>Na mania, a energia sobe muito e o julgamento fica prejudicado. A hipomania é uma forma mais leve e mais curta, que muitas vezes parece só “um ótimo momento”.</p>
+  <ul class="signs">
+   <li>Euforia ou irritação fora do comum</li>
+   <li>Pouca necessidade de sono, sem cansaço</li>
+   <li>Fala rápida, difícil de interromper</li>
+   <li>Pensamentos acelerados, ideias pulando</li>
+   <li>Sensação de grandeza ou de poderes especiais</li>
+   <li>Distração fácil, muitos projetos ao mesmo tempo</li>
+   <li>Gastos, apostas ou decisões impulsivas</li>
+   <li>Comportamentos de risco, inclusive sexuais</li>
+  </ul>
+  <p class="note">Em episódios graves podem surgir delírios ou alucinações. Isso pede avaliação médica urgente.</p>
+ </section>
+
+ <section id="depressao" class="cold" data-s="dep" data-l="Depressão">
+  <p class="kick">Sinais da depressão</p>
+  <h2>Tudo pesa.<em>Até levantar.</em></h2>
+  <p>Na fase depressiva, a energia cai e o mundo perde a cor. Ela costuma durar mais que a mania e é a fase em que muitas pessoas procuram ajuda pela primeira vez.</p>
+  <ul class="signs">
+   <li>Tristeza, vazio ou desesperança</li>
+   <li>Perda de interesse no que antes dava prazer</li>
+   <li>Cansaço e lentidão, mesmo com descanso</li>
+   <li>Dormir demais ou de menos</li>
+   <li>Mudança no apetite e no peso</li>
+   <li>Dificuldade de concentrar e decidir</li>
+   <li>Culpa excessiva ou sensação de inutilidade</li>
+   <li>Pensamentos de morte ou de suicídio</li>
+  </ul>
+  <p class="note">Também existem <b>episódios mistos</b>: sinais das duas fases ao mesmo tempo, como tristeza intensa com agitação e pensamentos acelerados. São momentos de risco maior e merecem atenção.</p>
+ </section>
+
+ <section id="tipos" data-s="wave" data-l="Oscilação">
+  <p class="kick">Tipos</p>
+  <h2>Nem toda onda<em>tem a mesma altura.</em></h2>
+  <div class="types">
+   <div><b>Tipo I</b><p>Pelo menos um episódio de <b>mania</b>, com duração de uma semana ou mais, ou grave a ponto de exigir internação. Episódios de depressão são comuns, mas não são obrigatórios para o diagnóstico.</p></div>
+   <div><b>Tipo II</b><p>Pelo menos um episódio de <b>hipomania</b> (quatro dias ou mais) e pelo menos um de <b>depressão maior</b>. Nunca houve mania completa. A depressão costuma ocupar mais tempo.</p></div>
+   <div><b>Ciclotimia</b><p>Por dois anos ou mais (um ano em crianças e adolescentes), muitos períodos de sintomas hipomaníacos e depressivos mais leves, que não chegam a formar episódios completos.</p></div>
+  </div>
+  <p class="note">Só um profissional de saúde mental, em geral um psiquiatra, pode fazer o diagnóstico. Ele conversa com a pessoa e, quando possível, com a família sobre o histórico dos episódios.</p>
+ </section>
+
+ <section id="tratamento" data-s="treat" data-l="Tratamento">
+  <p class="kick">Tratamento</p>
+  <h2>A onda não some.<em>Ela fica mais calma.</em></h2>
+  <p>O transtorno bipolar não tem cura, mas tem tratamento. Com acompanhamento contínuo, a maioria das pessoas reduz bastante a frequência e a força dos episódios.</p>
+  <div class="cols">
+   <div><h3>Medicação</h3><p>Estabilizadores de humor, como o lítio e alguns anticonvulsivantes, e certos antipsicóticos. Antidepressivos sozinhos podem provocar uma “virada” para a mania, por isso são usados com cuidado e sempre com orientação médica.</p></div>
+   <div><h3>Psicoterapia</h3><p>Psicoeducação, terapia cognitivo-comportamental, terapia interpessoal e de ritmos sociais e terapia familiar ajudam a reconhecer sinais cedo e a lidar com o dia a dia.</p></div>
+   <div><h3>Rotina e sono</h3><p>Horários regulares de dormir e acordar protegem o humor. Noites sem dormir podem disparar um episódio. Álcool e outras drogas pioram o quadro.</p></div>
+   <div><h3>Continuidade</h3><p>Não pare nem mude a medicação por conta própria, mesmo se estiver bem. Estar bem costuma ser sinal de que o tratamento está funcionando.</p></div>
+  </div>
+ </section>
+
+ <section id="convivencia" data-s="stable" data-l="Estabilidade">
+  <p class="kick">Convivência</p>
+  <h2>Ninguém atravessa<em>isso sozinho.</em></h2>
+  <div class="cols">
+   <div><h3>Para quem tem o diagnóstico</h3><p>Anote o humor, o sono e a energia de cada dia. Descubra seus sinais de alerta, como dormir menos ou falar mais rápido. Monte com sua equipe um plano para quando eles aparecerem e combine com alguém de confiança o que fazer.</p></div>
+   <div><h3>Para a família e os amigos</h3><p>Aprenda sobre o transtorno e separe a pessoa da doença: os sintomas não são escolhas nem falta de caráter. Observe mudanças sem julgar, apoie o tratamento e participe do plano de crise quando for convidado.</p></div>
+   <div><h3>Cuide de quem cuida</h3><p>Cuidar cansa. Grupos de apoio para familiares, terapia e pausas fazem parte de cuidar bem por muito tempo.</p></div>
+   <div><h3>Uma vida possível</h3><p>Com tratamento, muitas pessoas com transtorno bipolar estudam, trabalham, se relacionam e criam filhos. O diagnóstico é um ponto de partida.</p></div>
+  </div>
+ </section>
+
+ <section id="mitos" data-s="stable" data-l="Estabilidade">
+  <p class="kick">Mitos</p>
+  <h2>O que se diz<em>e o que é verdade.</em></h2>
+  <div class="myth">
+   <div><s>“Bipolar é quem muda de humor toda hora.”</s><span>Os episódios duram dias, semanas ou meses. Mudar de humor várias vezes no mesmo dia, sozinho, não define o transtorno.</span></div>
+   <div><s>“É falta de força de vontade.”</s><span>É uma condição de saúde com bases biológicas. Ninguém sai de um episódio só porque quer.</span></div>
+   <div><s>“Pessoas com bipolaridade são perigosas.”</s><span>A grande maioria não é violenta. Elas correm mais risco de sofrer violência e de se machucar do que de machucar alguém.</span></div>
+   <div><s>“Melhorou, pode parar o remédio.”</s><span>Parar por conta própria é uma das causas mais comuns de recaída. Qualquer mudança deve ser feita junto com o médico.</span></div>
+   <div><s>“A mania é a parte boa.”</s><span>A mania pode destruir finanças, relações e a saúde, e costuma ser seguida por depressão.</span></div>
+  </div>
+ </section>
+
+ <section id="ajuda" data-s="stable" data-l="Estabilidade">
+  <p class="kick">Onde buscar ajuda no Brasil</p>
+  <h2>Pedir ajuda<em>é parte do tratamento.</em></h2>
+  <div class="nums">
+   <div><b>188</b><span>CVV, apoio emocional e prevenção do suicídio. Ligação gratuita, 24 horas. Também por chat em cvv.org.br</span></div>
+   <div><b>192</b><span>SAMU, para emergências: risco de vida, crise grave, tentativa de suicídio</span></div>
+   <div><b>CAPS</b><span>Centros de Atenção Psicossocial do SUS. Procure também a UBS mais perto de você</span></div>
+  </div>
+  <p>Se você ou alguém próximo está pensando em suicídio, não espere: ligue para o 188 ou o 192, ou vá a uma UPA ou a um pronto-socorro. Não deixe a pessoa sozinha.</p>
+  <p>Para famílias, a <a href="https://www.abrata.org.br">ABRATA</a> (Associação Brasileira de Familiares, Amigos e Portadores de Transtornos Afetivos) oferece informação e grupos de apoio.</p>
+ </section>
+</main>
+
+<footer>
+ <p>Este site tem fins informativos e não substitui a avaliação de um profissional de saúde. Se você reconheceu esses sinais em você ou em alguém próximo, procure um médico ou um serviço de saúde mental.</p>
+</footer>
+
+<div class="phase" aria-live="polite">Fase do humor<b id="ph">Equilíbrio</b></div>
+
+<script>
+{
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),ph=document.getElementById('ph');
+const secs=[...document.querySelectorAll('section[data-s]')];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a: amplitude, s: velocidade, w: calor (0 frio, 1 quente), b: brilho, j: agitação, o: deslocamento vertical
+const S={
+ calm:{a:.05,s:.35,w:.5,b:.75,j:.004,o:0},
+ wave:{a:.17,s:.6,w:.5,b:.85,j:.01,o:0},
+ mania:{a:.27,s:2.6,w:.95,b:1.15,j:.05,o:-.13},
+ dep:{a:.06,s:.12,w:.02,b:.62,j:.002,o:.18},
+ treat:{a:.1,s:.5,w:.5,b:.85,j:.006,o:0},
+ stable:{a:.04,s:.32,w:.5,b:.95,j:.003,o:0}
+};
+const K=['a','s','w','b','j','o'];
+let W,H,dpr,cur={...S.calm},t=0,last=performance.now();
+const cold=[111,141,255],warm=[255,154,90];
+const dust=Array.from({length:150},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,v:Math.random()*.6+.4}));
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+const ro=new ResizeObserver(size);ro.observe(cv);size();
+function target(){
+ const mid=scrollY+innerHeight/2,c=secs.map(s=>s.offsetTop+s.offsetHeight/2);
+ let i=0;while(i<c.length-1&&c[i+1]<mid)i++;
+ const j=Math.min(i+1,c.length-1);
+ let f=j===i?0:(mid-c[i])/(c[j]-c[i]);f=Math.max(0,Math.min(1,f));f=f*f*(3-2*f);
+ const A=S[secs[i].dataset.s],B=S[secs[j].dataset.s],o={};
+ for(const k of K)o[k]=A[k]+(B[k]-A[k])*f;
+ const n=f<.5?secs[i]:secs[j];if(ph.textContent!==n.dataset.l)ph.textContent=n.dataset.l;
+ return o;
+}
+function col(m,al){const r=cold.map((c,i)=>Math.round(c+(warm[i]-c)*m));return`rgba(${r[0]},${r[1]},${r[2]},${al})`}
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ const tg=target(),e=1-Math.exp(-dt*3);
+ for(const k of K)cur[k]+=(tg[k]-cur[k])*e;
+ const {a,s,w,b,j,o}=cur;
+ t+=dt*s*(reduce?.2:1);
+ cx.fillStyle='#07080d';cx.fillRect(0,0,W,H);
+ const cy=H*(.5+o);
+ const g=cx.createRadialGradient(W*.62,cy,0,W*.62,cy,Math.max(W,H)*.6);
+ g.addColorStop(0,col(w,.16*b));g.addColorStop(1,'rgba(7,8,13,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.globalCompositeOperation='lighter';
+ for(const d of dust){
+  d.y+=o*dt*d.v*.6;d.x+=dt*.004*d.v*(1+s);
+  if(d.y<0)d.y+=1;if(d.y>1)d.y-=1;if(d.x>1)d.x-=1;
+  cx.fillStyle=col(w,.35*b*d.v);cx.beginPath();cx.arc(d.x*W,d.y*H,d.r,0,6.283);cx.fill();
+ }
+ const L=7,step=W>760?7:6,sp=H*(.012+a*.09);
+ for(let l=0;l<L;l++){
+  const k1=.0042+l*.0003,k2=.011-l*.0006,p1=l*.9,p2=l*1.7,off=(l-(L-1)/2)*sp;
+  for(let x=-step;x<W+step;x+=step){
+   const X=x,u=x/W;
+   const env=.35+.65*Math.sin(Math.PI*Math.min(1,Math.max(0,u*1.05)));
+   let dy=a*H*env*(.72*Math.sin(X*k1+t*1.6+p1)+.28*Math.sin(X*k2-t*1.1+p2));
+   dy+=j*H*Math.sin(X*.09+t*9+l*3)*Math.sin(X*.031-t*5);
+   const y=cy+off+dy;
+   const m=Math.max(0,Math.min(1,w+(-(dy)/(H*.3))*.55));
+   const r=(.7+.9*b)*(1-Math.abs(l-(L-1)/2)/L*.6);
+   cx.fillStyle=col(m,Math.min(1,.7*b));
+   cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();
+  }
+ }
+ cx.globalCompositeOperation='source-over';
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
