@@ -59,13 +59,14 @@ footer{position:relative;z-index:2;padding:40px clamp(16px,5vw,64px) 60px;border
 footer p{color:var(--dim);font-size:14px;max-width:60em}
 .phase{position:fixed;right:clamp(16px,5vw,64px);bottom:28px;z-index:3;font-size:13px;color:var(--dim);text-align:right;border-right:1px solid var(--line);padding-right:14px}
 .phase b{display:block;color:var(--ink);font-weight:500;font-size:15px}
-.sc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;justify-content:normal;min-height:175vh}
-.sc .scene{position:sticky;top:96px;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a0c13;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sc{display:block;min-height:175vh;padding-right:calc(min(46vw,600px) + clamp(32px,8vw,120px))}
+.sc .scene.on{opacity:1;visibility:visible}
+.sc .scene{position:fixed;top:50%;right:clamp(16px,5vw,64px);width:min(46vw,600px);transform:translateY(-46%);z-index:3;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a0c13;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .scene canvas{display:block;width:100%;aspect-ratio:4/3}
 .scene figcaption{padding:12px 18px 14px;font-family:'Instrument Serif',serif;font-size:clamp(19px,2vw,24px);line-height:1.2;border-top:1px solid var(--line);min-height:2.6em}
 @media(max-width:760px){
- .sc{display:flex;flex-direction:column;min-height:0;gap:20px}
- .sc .scene{order:-1;top:64px;z-index:3}
+ .sc{min-height:0;padding-right:clamp(16px,5vw,64px);padding-top:calc((100vw - 32px)*.625 + 150px)}
+ .sc .scene{top:64px;left:16px;right:16px;width:auto;transform:none}
  .scene canvas{aspect-ratio:16/10}
 }
 a{color:#ffc39c}
@@ -394,7 +395,7 @@ S.bench={wall:'#16110f',sky:['#ffd2a6','#e98f62'],glow:'255,190,140',ga:.22,win:
   fig(st,body({f:-1,hx:200,hy:150,...b,to:b.to-br*.6,ta:0,sa:90,tb:4,sb:86}));
  }};
 const views=[...document.querySelectorAll('canvas[data-scene]')].map(c=>{
- const st={c,x:c.getContext('2d'),sc:S[c.dataset.scene],sec:c.closest('section'),cap:c.parentNode.querySelector('figcaption'),p:0,w:0,h:0,s:1,ox:0,oy:0};
+ const st={c,x:c.getContext('2d'),sc:S[c.dataset.scene],sec:c.closest('section'),cap:c.parentNode.querySelector('figcaption'),fig:c.parentNode,on:false,p:0,w:0,h:0,s:1,ox:0,oy:0};
  st.T=q=>[st.ox+q[0]*st.s,st.oy+q[1]*st.s];
  const fit=()=>{const d=Math.min(devicePixelRatio||1,2);st.w=c.clientWidth;st.h=c.clientHeight;c.width=st.w*d;c.height=st.h*d;
   st.s=Math.min(st.w/290,st.h/176);st.ox=(st.w-290*st.s)/2-2*st.s;st.oy=(st.h-176*st.s)/2-26*st.s;st.x.setTransform(d,0,0,d,0,0)};
@@ -403,8 +404,10 @@ const views=[...document.querySelectorAll('canvas[data-scene]')].map(c=>{
 function tick(now){
  const t=now/1000,vh=innerHeight;
  for(const st of views){
-  const r=st.sec.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;
-  const target=cl((vh*.55-r.top)/Math.max(1,r.height-vh*.75));
+  const r=st.sec.getBoundingClientRect(),on=r.top<vh*.5&&r.bottom>vh*.5;
+  if(on!==st.on){st.on=on;st.fig.classList.toggle('on',on)}
+  if(r.bottom<-50||r.top>vh+50)continue;
+  const target=cl((vh*.5-r.top)/Math.max(1,r.height-vh));
   st.p+=(target-st.p)*.1;
   st.sc.draw(st,st.p,t);
   const txt=st.sc.caps.find(c=>st.p<c[0])[1];if(st.cap.textContent!==txt)st.cap.textContent=txt;
