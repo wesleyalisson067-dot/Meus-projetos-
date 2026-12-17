@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entre dois polos — Transtorno bipolar</title>
-<meta name="claude:search" content="Um site explicativo sobre o transtorno bipolar, em português, para pacientes e familiares. Ao rolar a página, uma onda de partículas de luz sobe quente e agitada na mania, afunda fria e lenta na depressão e se estabiliza com o tratamento. Cenas em silhueta mostram situações reais, como levantar da cama sem energia ou andar de madrugada sem sono. Traz tipos, sinais, tratamento, convivência, mitos e onde buscar ajuda no Brasil.">
+<meta name="claude:search" content="Um site explicativo sobre o transtorno bipolar, em português, para pacientes e familiares. Ao rolar a página, uma onda de partículas de luz sobe quente e agitada na mania, afunda fria e lenta na depressão e se estabiliza com o tratamento. Uma janela sempre visível mostra, em silhueta, situações reais, como levantar da cama sem energia ou andar de madrugada sem sono. Traz tipos, sinais, tratamento, convivência, mitos e onde buscar ajuda no Brasil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@ main{position:relative;z-index:2}
 section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(16px,5vw,64px);max-width:1240px}
 .kick{font-size:14px;color:var(--dim);margin:0 0 14px}
 h1,h2{font-weight:600;letter-spacing:-.025em;line-height:1.04;margin:0 0 22px}
-h1{font-size:clamp(44px,7.5vw,96px)}
+h1{font-size:clamp(44px,5.6vw,80px)}
 h2{font-size:clamp(36px,5vw,64px)}
 h1 em,h2 em{display:block;font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.01em}
 .warm em{color:#ffc39c}.cold em{color:#b4c3ff}
@@ -59,20 +59,24 @@ footer{position:relative;z-index:2;padding:40px clamp(16px,5vw,64px) 60px;border
 footer p{color:var(--dim);font-size:14px;max-width:60em}
 .phase{position:fixed;right:clamp(16px,5vw,64px);bottom:28px;z-index:3;font-size:13px;color:var(--dim);text-align:right;border-right:1px solid var(--line);padding-right:14px}
 .phase b{display:block;color:var(--ink);font-weight:500;font-size:15px}
-.sc{display:block;min-height:175vh;padding-right:calc(min(46vw,600px) + clamp(32px,8vw,120px))}
-.sc .scene.on{opacity:1;visibility:visible}
-.sc .scene{position:fixed;top:50%;right:clamp(16px,5vw,64px);width:min(46vw,600px);transform:translateY(-46%);z-index:3;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a0c13;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sc{min-height:175vh}
+.scene{position:fixed;top:50%;right:clamp(16px,5vw,64px);width:min(44vw,580px);transform:translateY(-46%);z-index:3;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a0c13;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.scene canvas,.scene figcaption{transition:opacity .22s}
+.scene.swap canvas,.scene.swap figcaption{opacity:0}
+section{padding-right:calc(min(44vw,580px) + clamp(40px,8vw,120px))}
 .scene canvas{display:block;width:100%;aspect-ratio:4/3}
 .scene figcaption{padding:12px 18px 14px;font-family:'Instrument Serif',serif;font-size:clamp(19px,2vw,24px);line-height:1.2;border-top:1px solid var(--line);min-height:2.6em}
 @media(max-width:760px){
- .sc{min-height:0;padding-right:clamp(16px,5vw,64px);padding-top:calc((100vw - 32px)*.625 + 150px)}
- .sc .scene{top:64px;left:16px;right:16px;width:auto;transform:none}
+ .sc{min-height:150vh}
+ section{padding-right:clamp(16px,5vw,64px);padding-top:calc((100vw - 32px)*.625 + 130px)}
+ .scene{top:64px;left:16px;right:16px;width:auto;transform:none}
  .scene canvas{aspect-ratio:16/10}
 }
 a{color:#ffc39c}
 a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media(max-width:760px){
  nav{display:none}.help{margin-left:auto}
+ header{background:#07080d;padding-block:12px}
  .veil{background:linear-gradient(180deg,rgba(7,8,13,.35),rgba(7,8,13,.82) 45%,rgba(7,8,13,.82))}
  ul.signs,.cols,.nums{grid-template-columns:minmax(0,1fr)}
  .types div{grid-template-columns:minmax(0,1fr);gap:6px}
@@ -97,14 +101,14 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
 </header>
 
 <main>
- <section id="inicio" data-s="calm" data-l="Equilíbrio">
+ <section id="inicio" data-scene="calm" data-c="Um dia comum." data-s="calm" data-l="Equilíbrio">
   <p class="kick">Um guia para pacientes e familiares</p>
   <h1>Entre dois polos.<em>Existe equilíbrio.</em></h1>
   <p class="lead">O transtorno bipolar muda o humor, a energia e a forma de viver o dia. Ele tem nome, tem explicação e tem tratamento.</p>
   <p class="cue">Role a página e veja o humor se mover</p>
  </section>
 
- <section id="o-que-e" data-s="wave" data-l="Oscilação">
+ <section id="o-que-e" data-scene="calm" data-c="Por fora, nem sempre dá para ver." data-s="wave" data-l="Oscilação">
   <p class="kick">O que é</p>
   <h2>Mais que mudar de humor.<em>Uma condição de saúde.</em></h2>
   <p>O transtorno bipolar é uma condição de saúde mental em que a pessoa passa por <b>episódios</b>: períodos de dias ou semanas de humor muito elevado ou irritável (mania ou hipomania) e períodos de depressão. Entre eles, costuma haver fases de estabilidade.</p>
@@ -112,7 +116,7 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   <p>Todo mundo tem altos e baixos. A diferença está na <b>intensidade</b>, na <b>duração</b> e no quanto o episódio atrapalha a vida, o trabalho e as relações.</p>
  </section>
 
- <section id="mania" class="sc warm" data-s="mania" data-l="Mania">
+ <section id="mania" data-scene="walk" class="sc warm" data-s="mania" data-l="Mania">
  <div class="txt">
   <p class="kick">Sinais da mania e da hipomania</p>
   <h2>Tudo acelera.<em>Até demais.</em></h2>
@@ -129,10 +133,9 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   </ul>
   <p class="note">Em episódios graves podem surgir delírios ou alucinações. Isso pede avaliação médica urgente.</p>
  </div>
- <figure class="scene" aria-hidden="true"><canvas data-scene="walk"></canvas><figcaption></figcaption></figure>
  </section>
 
- <section id="depressao" class="sc cold" data-s="dep" data-l="Depressão">
+ <section id="depressao" data-scene="bed" class="sc cold" data-s="dep" data-l="Depressão">
  <div class="txt">
   <p class="kick">Sinais da depressão</p>
   <h2>Tudo pesa.<em>Até levantar.</em></h2>
@@ -149,10 +152,9 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   </ul>
   <p class="note">Também existem <b>episódios mistos</b>: sinais das duas fases ao mesmo tempo, como tristeza intensa com agitação e pensamentos acelerados. São momentos de risco maior e merecem atenção.</p>
  </div>
- <figure class="scene" aria-hidden="true"><canvas data-scene="bed"></canvas><figcaption></figcaption></figure>
  </section>
 
- <section id="tipos" data-s="wave" data-l="Oscilação">
+ <section id="tipos" data-scene="calm" data-c="Cada história tem o seu ritmo." data-s="wave" data-l="Oscilação">
   <p class="kick">Tipos</p>
   <h2>Nem toda onda<em>tem a mesma altura.</em></h2>
   <div class="types">
@@ -163,7 +165,7 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   <p class="note">Só um profissional de saúde mental, em geral um psiquiatra, pode fazer o diagnóstico. Ele conversa com a pessoa e, quando possível, com a família sobre o histórico dos episódios.</p>
  </section>
 
- <section id="tratamento" class="sc" data-s="treat" data-l="Tratamento">
+ <section id="tratamento" data-scene="pill" class="sc" data-s="treat" data-l="Tratamento">
  <div class="txt">
   <p class="kick">Tratamento</p>
   <h2>A onda não some.<em>Ela fica mais calma.</em></h2>
@@ -175,10 +177,9 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
    <div><h3>Continuidade</h3><p>Não pare nem mude a medicação por conta própria, mesmo se estiver bem. Estar bem costuma ser sinal de que o tratamento está funcionando.</p></div>
   </div>
  </div>
- <figure class="scene" aria-hidden="true"><canvas data-scene="pill"></canvas><figcaption></figcaption></figure>
  </section>
 
- <section id="convivencia" class="sc" data-s="stable" data-l="Estabilidade">
+ <section id="convivencia" data-scene="bench" class="sc" data-s="stable" data-l="Estabilidade">
  <div class="txt">
   <p class="kick">Convivência</p>
   <h2>Ninguém atravessa<em>isso sozinho.</em></h2>
@@ -189,10 +190,9 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
    <div><h3>Uma vida possível</h3><p>Com tratamento, muitas pessoas com transtorno bipolar estudam, trabalham, se relacionam e criam filhos. O diagnóstico é um ponto de partida.</p></div>
   </div>
  </div>
- <figure class="scene" aria-hidden="true"><canvas data-scene="bench"></canvas><figcaption></figcaption></figure>
  </section>
 
- <section id="mitos" data-s="stable" data-l="Estabilidade">
+ <section id="mitos" data-scene="calm" data-c="Por trás de cada mito, uma pessoa." data-s="stable" data-l="Estabilidade">
   <p class="kick">Mitos</p>
   <h2>O que se diz<em>e o que é verdade.</em></h2>
   <div class="myth">
@@ -204,7 +204,7 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   </div>
  </section>
 
- <section id="ajuda" data-s="stable" data-l="Estabilidade">
+ <section id="ajuda" data-scene="calm" data-c="Ninguém precisa atravessar isso sozinho." data-s="stable" data-l="Estabilidade">
   <p class="kick">Onde buscar ajuda no Brasil</p>
   <h2>Pedir ajuda<em>é parte do tratamento.</em></h2>
   <div class="nums">
@@ -216,6 +216,7 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   <p>Para famílias, a <a href="https://www.abrata.org.br">ABRATA</a> (Associação Brasileira de Familiares, Amigos e Portadores de Transtornos Afetivos) oferece informação e grupos de apoio.</p>
  </section>
 </main>
+<figure class="scene" id="scene" aria-hidden="true"><canvas></canvas><figcaption></figcaption></figure>
 
 <footer>
  <p>Este site tem fins informativos e não substitui a avaliação de um profissional de saúde. Se você reconheceu esses sinais em você ou em alguém próximo, procure um médico ou um serviço de saúde mental.</p>
@@ -394,23 +395,39 @@ S.bench={wall:'#16110f',sky:['#ffd2a6','#e98f62'],glow:'255,190,140',ga:.22,win:
   fig(st,body({f:1,hx:95,hy:150,...a,to:a.to+br,ta:0,sa:90,tb:4,sb:86}));
   fig(st,body({f:-1,hx:200,hy:150,...b,to:b.to-br*.6,ta:0,sa:90,tb:4,sb:86}));
  }};
-const views=[...document.querySelectorAll('canvas[data-scene]')].map(c=>{
- const st={c,x:c.getContext('2d'),sc:S[c.dataset.scene],sec:c.closest('section'),cap:c.parentNode.querySelector('figcaption'),fig:c.parentNode,on:false,p:0,w:0,h:0,s:1,ox:0,oy:0};
- st.T=q=>[st.ox+q[0]*st.s,st.oy+q[1]*st.s];
- const fit=()=>{const d=Math.min(devicePixelRatio||1,2);st.w=c.clientWidth;st.h=c.clientHeight;c.width=st.w*d;c.height=st.h*d;
-  st.s=Math.min(st.w/290,st.h/176);st.ox=(st.w-290*st.s)/2-2*st.s;st.oy=(st.h-176*st.s)/2-26*st.s;st.x.setTransform(d,0,0,d,0,0)};
- st.ro=new ResizeObserver(fit);st.ro.observe(c);fit();return st;
-});
+// Calma: alguém lendo perto da janela, respirando (seções sem situação específica)
+S.calm={wall:'#12111a',sky:['#ece8ff','#b9b3e6'],glow:'200,190,255',ga:.2,win:{x0:150,x1:240,y0:40,y1:120},caps:[[2,'']],
+ draw(st,p,t){
+  room(st,this);
+  rect(st,90,150,175,156);rect(st,92,156,96,FLOOR);rect(st,169,156,173,FLOOR);rect(st,88,112,94,156);
+  rect(st,250,150,262,FLOOR);poly(st,[[244,150],[268,150],[264,138],[248,138]]);
+  [[256,138,-110],[256,138,-80],[256,138,-60],[256,138,-95]].forEach(([x0,y0,a],i)=>{const[e1,e2]=go(x0,y0,a,22+i*3,1);st.x.strokeStyle=INK;st.x.lineWidth=2.4*st.s;st.x.beginPath();st.x.moveTo(...st.T([x0,y0]));st.x.quadraticCurveTo(...st.T([x0+(e1-x0)*.3,e2]),...st.T([e1,e2]));st.x.stroke()});
+  const br=reduce?0:Math.sin(t*.9);
+  const J=body({f:1,hx:108,hy:150,to:276+br*.8,hd:318+br*1.2,au:70,af:-30,bu:75,bf:-25,ta:-8,sa:88,tb:-4,sb:86});
+  fig(st,J);
+  const[hx,hy]=J.hand;poly(st,[[hx-2,hy-1],[hx+9,hy-9],[hx+11,hy-7],[hx,hy+1]]);
+ }};
+const fig_=document.getElementById('scene'),c=fig_.querySelector('canvas'),cap=fig_.querySelector('figcaption');
+const st={c,x:c.getContext('2d'),w:0,h:0,s:1,ox:0,oy:0};
+st.T=q=>[st.ox+q[0]*st.s,st.oy+q[1]*st.s];
+const fit=()=>{const d=Math.min(devicePixelRatio||1,2);st.w=c.clientWidth;st.h=c.clientHeight;c.width=st.w*d;c.height=st.h*d;
+ st.s=Math.min(st.w/290,st.h/176);st.ox=(st.w-290*st.s)/2-2*st.s;st.oy=(st.h-176*st.s)/2-26*st.s;st.x.setTransform(d,0,0,d,0,0)};
+const ro=new ResizeObserver(fit);ro.observe(c);fit();
+const secs=[...document.querySelectorAll('section[data-scene]')];
+let cur=null,next=null,swapAt=0,p=0;
 function tick(now){
- const t=now/1000,vh=innerHeight;
- for(const st of views){
-  const r=st.sec.getBoundingClientRect(),on=r.top<vh*.5&&r.bottom>vh*.5;
-  if(on!==st.on){st.on=on;st.fig.classList.toggle('on',on)}
-  if(r.bottom<-50||r.top>vh+50)continue;
-  const target=cl((vh*.5-r.top)/Math.max(1,r.height-vh));
-  st.p+=(target-st.p)*.1;
-  st.sc.draw(st,st.p,t);
-  const txt=st.sc.caps.find(c=>st.p<c[0])[1];if(st.cap.textContent!==txt)st.cap.textContent=txt;
+ const t=now/1000,vh=innerHeight,mid=vh*.5;
+ let sec=secs.find(s=>{const r=s.getBoundingClientRect();return r.top<=mid&&r.bottom>mid})||(scrollY<100?secs[0]:secs[secs.length-1]);
+ if(sec!==cur&&sec!==next){next=sec;swapAt=now+220;fig_.classList.add('swap')}
+ if(next&&now>=swapAt){
+  const keep=cur&&cur.dataset.scene===next.dataset.scene;cur=next;next=null;fig_.classList.remove('swap');
+  const r=cur.getBoundingClientRect();if(!keep)p=cl((mid-r.top)/Math.max(1,r.height-vh));
+ }
+ if(cur){
+  const sc=S[cur.dataset.scene],r=cur.getBoundingClientRect();
+  p+=(cl((mid-r.top)/Math.max(1,r.height-vh))-p)*.1;
+  sc.draw(st,p,t);
+  const txt=cur.dataset.c||sc.caps.find(k=>p<k[0])[1];if(cap.textContent!==txt)cap.textContent=txt;
  }
  requestAnimationFrame(tick);
 }
