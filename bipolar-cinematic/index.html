@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entre dois polos — Transtorno bipolar</title>
-<meta name="claude:search" content="Um site explicativo sobre o transtorno bipolar, em português, para pacientes e familiares. Ao rolar a página, uma onda de partículas de luz sobe quente e agitada na mania, afunda fria e lenta na depressão e se estabiliza com o tratamento. Traz tipos, sinais, tratamento, convivência, mitos e onde buscar ajuda no Brasil.">
+<meta name="claude:search" content="Um site explicativo sobre o transtorno bipolar, em português, para pacientes e familiares. Ao rolar a página, uma onda de partículas de luz sobe quente e agitada na mania, afunda fria e lenta na depressão e se estabiliza com o tratamento. Cenas em silhueta mostram situações reais, como levantar da cama sem energia ou andar de madrugada sem sono. Traz tipos, sinais, tratamento, convivência, mitos e onde buscar ajuda no Brasil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:0}
 .veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(7,8,13,.88) 0%,rgba(7,8,13,.55) 42%,rgba(7,8,13,0) 70%)}
 header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:24px;padding:18px clamp(16px,5vw,64px);background:linear-gradient(rgba(7,8,13,.85),rgba(7,8,13,0))}
 .logo{font-weight:600;letter-spacing:-.01em;color:var(--ink);text-decoration:none;font-size:18px}
@@ -59,6 +59,15 @@ footer{position:relative;z-index:2;padding:40px clamp(16px,5vw,64px) 60px;border
 footer p{color:var(--dim);font-size:14px;max-width:60em}
 .phase{position:fixed;right:clamp(16px,5vw,64px);bottom:28px;z-index:3;font-size:13px;color:var(--dim);text-align:right;border-right:1px solid var(--line);padding-right:14px}
 .phase b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+.sc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;justify-content:normal;min-height:175vh}
+.sc .scene{position:sticky;top:96px;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a0c13;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.scene canvas{display:block;width:100%;aspect-ratio:4/3}
+.scene figcaption{padding:12px 18px 14px;font-family:'Instrument Serif',serif;font-size:clamp(19px,2vw,24px);line-height:1.2;border-top:1px solid var(--line);min-height:2.6em}
+@media(max-width:760px){
+ .sc{display:flex;flex-direction:column;min-height:0;gap:20px}
+ .sc .scene{order:-1;top:64px;z-index:3}
+ .scene canvas{aspect-ratio:16/10}
+}
 a{color:#ffc39c}
 a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media(max-width:760px){
@@ -102,7 +111,8 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   <p>Todo mundo tem altos e baixos. A diferença está na <b>intensidade</b>, na <b>duração</b> e no quanto o episódio atrapalha a vida, o trabalho e as relações.</p>
  </section>
 
- <section id="mania" class="warm" data-s="mania" data-l="Mania">
+ <section id="mania" class="sc warm" data-s="mania" data-l="Mania">
+ <div class="txt">
   <p class="kick">Sinais da mania e da hipomania</p>
   <h2>Tudo acelera.<em>Até demais.</em></h2>
   <p>Na mania, a energia sobe muito e o julgamento fica prejudicado. A hipomania é uma forma mais leve e mais curta, que muitas vezes parece só “um ótimo momento”.</p>
@@ -117,9 +127,12 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
    <li>Comportamentos de risco, inclusive sexuais</li>
   </ul>
   <p class="note">Em episódios graves podem surgir delírios ou alucinações. Isso pede avaliação médica urgente.</p>
+ </div>
+ <figure class="scene" aria-hidden="true"><canvas data-scene="walk"></canvas><figcaption></figcaption></figure>
  </section>
 
- <section id="depressao" class="cold" data-s="dep" data-l="Depressão">
+ <section id="depressao" class="sc cold" data-s="dep" data-l="Depressão">
+ <div class="txt">
   <p class="kick">Sinais da depressão</p>
   <h2>Tudo pesa.<em>Até levantar.</em></h2>
   <p>Na fase depressiva, a energia cai e o mundo perde a cor. Ela costuma durar mais que a mania e é a fase em que muitas pessoas procuram ajuda pela primeira vez.</p>
@@ -134,6 +147,8 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
    <li>Pensamentos de morte ou de suicídio</li>
   </ul>
   <p class="note">Também existem <b>episódios mistos</b>: sinais das duas fases ao mesmo tempo, como tristeza intensa com agitação e pensamentos acelerados. São momentos de risco maior e merecem atenção.</p>
+ </div>
+ <figure class="scene" aria-hidden="true"><canvas data-scene="bed"></canvas><figcaption></figcaption></figure>
  </section>
 
  <section id="tipos" data-s="wave" data-l="Oscilação">
@@ -147,7 +162,8 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   <p class="note">Só um profissional de saúde mental, em geral um psiquiatra, pode fazer o diagnóstico. Ele conversa com a pessoa e, quando possível, com a família sobre o histórico dos episódios.</p>
  </section>
 
- <section id="tratamento" data-s="treat" data-l="Tratamento">
+ <section id="tratamento" class="sc" data-s="treat" data-l="Tratamento">
+ <div class="txt">
   <p class="kick">Tratamento</p>
   <h2>A onda não some.<em>Ela fica mais calma.</em></h2>
   <p>O transtorno bipolar não tem cura, mas tem tratamento. Com acompanhamento contínuo, a maioria das pessoas reduz bastante a frequência e a força dos episódios.</p>
@@ -157,9 +173,12 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
    <div><h3>Rotina e sono</h3><p>Horários regulares de dormir e acordar protegem o humor. Noites sem dormir podem disparar um episódio. Álcool e outras drogas pioram o quadro.</p></div>
    <div><h3>Continuidade</h3><p>Não pare nem mude a medicação por conta própria, mesmo se estiver bem. Estar bem costuma ser sinal de que o tratamento está funcionando.</p></div>
   </div>
+ </div>
+ <figure class="scene" aria-hidden="true"><canvas data-scene="pill"></canvas><figcaption></figcaption></figure>
  </section>
 
- <section id="convivencia" data-s="stable" data-l="Estabilidade">
+ <section id="convivencia" class="sc" data-s="stable" data-l="Estabilidade">
+ <div class="txt">
   <p class="kick">Convivência</p>
   <h2>Ninguém atravessa<em>isso sozinho.</em></h2>
   <div class="cols">
@@ -168,6 +187,8 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
    <div><h3>Cuide de quem cuida</h3><p>Cuidar cansa. Grupos de apoio para familiares, terapia e pausas fazem parte de cuidar bem por muito tempo.</p></div>
    <div><h3>Uma vida possível</h3><p>Com tratamento, muitas pessoas com transtorno bipolar estudam, trabalham, se relacionam e criam filhos. O diagnóstico é um ponto de partida.</p></div>
   </div>
+ </div>
+ <figure class="scene" aria-hidden="true"><canvas data-scene="bench"></canvas><figcaption></figcaption></figure>
  </section>
 
  <section id="mitos" data-s="stable" data-l="Estabilidade">
@@ -267,6 +288,130 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+}
+</script>
+<script>
+{
+// Cenas em silhueta: cada uma avança conforme a sua seção é rolada.
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rad=d=>d*Math.PI/180,sm=x=>x*x*(3-2*x),cl=x=>Math.max(0,Math.min(1,x));
+const go=(x,y,a,l,f)=>[x+f*Math.cos(rad(a))*l,y+Math.sin(rad(a))*l];
+const FLOOR=194,INK='#04050a';
+function kf(list,p){
+ let i=0;while(i<list.length-2&&list[i+1].p<=p)i++;
+ const A=list[i],B=list[i+1],f=sm(cl((p-A.p)/(B.p-A.p))),o={};
+ for(const k in A)o[k]=A[k]+(B[k]-A[k])*f;return o;
+}
+// esqueleto visto de lado; f=1 olha para a direita, f=-1 para a esquerda
+function body(o){
+ const f=o.f||1,hip=[o.hx,o.hy],neck=go(...hip,o.to,50,f),head=go(...neck,o.hd,14,f);
+ const arm=(u,a)=>{const e=go(...neck,u,26,f);return[[neck,e],[e,go(...e,a,24,f)]]};
+ const leg=(t,s)=>{const k=go(...hip,t,32,f),an=go(...k,s,40,f);return[[hip,k],[k,an],[an,go(...an,s-90,10,f)]]};
+ const A=arm(o.au,o.af),B=arm(o.bu,o.bf),LA=leg(o.ta,o.sa),LB=leg(o.tb,o.sb);
+ const W=[10,9,5];
+ return{hip,neck,head,hand:A[1][1],knee:LA[0][1],
+  segs:[...B.map(s=>[s,7]),...LB.map((s,i)=>[s,W[i]]),[[hip,neck],17],...A.map(s=>[s,7]),...LA.map((s,i)=>[s,W[i]])]};
+}
+function fig(st,J){
+ const x=st.x;x.strokeStyle=x.fillStyle=INK;x.lineCap=x.lineJoin='round';
+ for(const[q,w]of J.segs){x.lineWidth=w*st.s;x.beginPath();x.moveTo(...st.T(q[0]));x.lineTo(...st.T(q[1]));x.stroke()}
+ const[hx,hy]=st.T(J.head);x.beginPath();x.arc(hx,hy,10.5*st.s,0,6.283);x.fill();
+}
+const rect=(st,x0,y0,x1,y1,c=INK)=>{const[a,b]=st.T([x0,y0]),[c2,d]=st.T([x1,y1]);st.x.fillStyle=c;st.x.fillRect(a,b,c2-a,d-b)};
+const poly=(st,pts,c=INK)=>{const x=st.x;x.fillStyle=c;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(...st.T(q)):x.moveTo(...st.T(q)));x.closePath();x.fill()};
+const glow=(st,cx,cy,r,rgb,a)=>{const[px,py]=st.T([cx,cy]),g=st.x.createRadialGradient(px,py,0,px,py,r*st.s);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);st.x.fillStyle=g;st.x.fillRect(0,0,st.w,st.h)};
+function room(st,sc){
+ const x=st.x,w=sc.win;x.fillStyle=sc.wall;x.fillRect(0,0,st.w,st.h);
+ const[a,b]=st.T([w.x0,w.y0]),[c,d]=st.T([w.x1,w.y1]),g=x.createLinearGradient(0,b,0,d);
+ g.addColorStop(0,sc.sky[0]);g.addColorStop(1,sc.sky[1]);x.fillStyle=g;x.fillRect(a,b,c-a,d-b);
+ if(sc.moon)glow(st,w.x0+72,w.y0+22,9,'255,236,205',1),glow(st,w.x0+72,w.y0+22,26,'255,236,205',.25);
+ glow(st,(w.x0+w.x1)/2,(w.y0+w.y1)/2,140,sc.glow,sc.ga);
+ poly(st,[[w.x0-30,FLOOR+8],[w.x1+20,FLOOR+8],[w.x1-10,FLOOR],[w.x0+10,FLOOR]],`rgba(${sc.glow},.13)`);
+ rect(st,(w.x0+w.x1)/2-1.5,w.y0,(w.x0+w.x1)/2+1.5,w.y1,'rgba(4,5,10,.55)');
+}
+const S={};
+// Depressão: levantar da cama cansado
+S.bed={wall:'#10131e',sky:['#dfe6ff','#8fa4e6'],glow:'160,180,255',ga:.25,win:{x0:170,x1:270,y0:40,y1:124},
+ caps:[[.12,'Acordou. Mas o corpo não responde.'],[.3,'Cada movimento pede esforço.'],[.5,'Sentar já parece uma conquista.'],[.72,'Os pés no chão. Ainda falta levantar.'],[2,'E o peso continua ali.']],
+ K:[{p:0,hx:125,hy:152,to:180,hd:180,au:0,af:0,bu:0,bf:0,ta:0,sa:0,tb:4,sb:-4},
+  {p:.15,hx:125,hy:152,to:180,hd:180,au:-45,af:151,bu:0,bf:0,ta:-50,sa:50,tb:-46,sb:46},
+  {p:.32,hx:125,hy:152,to:200,hd:200,au:100,af:0,bu:60,bf:20,ta:-30,sa:30,tb:-26,sb:26},
+  {p:.5,hx:125,hy:150,to:260,hd:260,au:100,af:20,bu:100,bf:20,ta:0,sa:0,tb:4,sb:-4},
+  {p:.72,hx:200,hy:152,to:272,hd:270,au:95,af:80,bu:95,bf:80,ta:0,sa:90,tb:4,sb:86},
+  {p:.9,hx:200,hy:152,to:300,hd:340,au:80,af:-75,bu:110,bf:25,ta:0,sa:95,tb:4,sb:91},
+  {p:1,hx:200,hy:152,to:302,hd:342,au:80,af:-75,bu:110,bf:25,ta:0,sa:95,tb:4,sb:91}],
+ draw(st,p,t){
+  room(st,this);
+  rect(st,40,160,210,172);rect(st,40,172,44,FLOOR);rect(st,206,172,210,FLOOR);rect(st,33,118,40,FLOOR);
+  {const[a,b]=st.T([62,156]);st.x.fillStyle=INK;st.x.beginPath();st.x.ellipse(a,b,18*st.s,6*st.s,0,0,6.283);st.x.fill()}
+  const o=kf(this.K,p),br=reduce?0:Math.sin(t*1.1);o.to+=br*1.2;o.hd+=br*1.8;
+  const J=body(o);fig(st,J);
+  const s=sm(cl((p-.2)/.4)),bx=95+65*s,cy=(J.knee[1]-6)*(1-s)+152*s,cx=J.knee[0]*(1-s)+185*s;
+  poly(st,[[bx,160],[bx+4,cy+6],[cx,cy],[210,cy+4],[210,160]]);
+ }};
+// Mania: 3h da manhã, andando de um lado para o outro ao telefone
+S.walk={wall:'#140f14',sky:['#1d2445','#2b2a4a'],moon:1,glow:'255,170,110',ga:.12,win:{x0:150,x1:250,y0:36,y1:118},
+ caps:[[.33,'3h da manhã. Sono? Pra quê.'],[.66,'Uma ideia puxa outra, e outra, e outra.'],[2,'O corpo não para. A cabeça também não.']],
+ draw(st,p,t){
+  room(st,this);
+  glow(st,34,124,110,'255,154,90',.32);
+  rect(st,8,132,62,136);rect(st,10,136,13,FLOOR);rect(st,57,136,60,FLOOR);
+  poly(st,[[22,132],[44,132],[48,116],[26,116]],'#ffb27a');poly(st,[[18,132],[48,132],[48,134],[18,134]]);
+  st.x.fillStyle='#ff9a5a';st.x.font=`600 ${9*st.s}px Inter,sans-serif`;st.x.textAlign='center';
+  st.x.fillText(Math.floor(t)%2||reduce?'03:12':'03 12',...st.T([105,60]));
+  const u=p*3,ph=u%2,f=ph<1?1:-1,pos=ph<1?ph:2-ph,step=p*3*155*.085;
+  const hx=88+150*pos,sw=Math.sin(step),fid=reduce?0:Math.sin(t*7);
+  const o={f,hx,hy:122-1.5*Math.abs(Math.cos(step)),to:281,hd:284+fid*3,au:-30,af:183,
+   bu:90-24*sw,bf:75-24*sw,ta:90+24*sw,sa:98+24*sw+18*Math.max(0,Math.sin(step-1.2)),tb:90-24*sw,sb:98-24*sw+18*Math.max(0,Math.sin(step+1.9))};
+  const J=body(o);fig(st,J);glow(st,J.hand[0],J.hand[1],7,'255,190,140',.9);
+ }};
+// Tratamento: o remédio no mesmo horário
+S.pill={wall:'#17130f',sky:['#fff1dc','#ffc999'],glow:'255,214,170',ga:.22,win:{x0:40,x1:130,y0:40,y1:120},
+ caps:[[.42,'Todo dia, no mesmo horário.'],[.76,'Mesmo nos dias bons.'],[2,'Constância é o que segura a onda.']],
+ K:[{p:0,au:95,af:88,hd:270},{p:.18,au:65,af:50,hd:280},{p:.36,au:-10,af:195,hd:268},{p:.5,au:95,af:88,hd:270},
+  {p:.64,au:65,af:50,hd:280},{p:.84,au:-10,af:195,hd:245},{p:1,au:65,af:50,hd:278}],
+ draw(st,p,t){
+  room(st,this);
+  const[cx,cy]=st.T([225,58]),x=st.x;x.strokeStyle=INK;x.lineWidth=3*st.s;x.beginPath();x.arc(cx,cy,13*st.s,0,6.283);x.stroke();
+  x.lineWidth=2.2*st.s;x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(...st.T([225+7*Math.cos(rad(150)),58+7*Math.sin(rad(150))]));x.moveTo(cx,cy);x.lineTo(...st.T([225,48]));x.stroke();
+  rect(st,180,118,264,122);rect(st,182,122,185,FLOOR);rect(st,259,122,262,FLOOR);rect(st,232,104,240,118);rect(st,231,101,241,105);
+  const o=kf(this.K,p),br=reduce?0:Math.sin(t*1.1);
+  const J=body({f:1,hx:160,hy:122,to:270+br*.6,hd:o.hd,au:o.au,af:o.af,bu:86,bf:90,ta:88,sa:90,tb:92,sb:92});
+  fig(st,J);
+  const g=p>.63&&p<.985?[J.hand[0]+1,J.hand[1]+2]:[187,118];rect(st,g[0]-3,g[1]-11,g[0]+3,g[1]);
+ }};
+// Convivência: estar junto
+S.bench={wall:'#16110f',sky:['#ffd2a6','#e98f62'],glow:'255,190,140',ga:.22,win:{x0:110,x1:200,y0:36,y1:110},
+ caps:[[.3,'Um dia pesado.'],[.65,'Às vezes, ninguém precisa dizer nada.'],[2,'Estar perto já é apoio.']],
+ A:[{p:0,to:295,hd:345,au:75,af:15,bu:80,bf:10},{p:.6,to:295,hd:345,au:75,af:15,bu:80,bf:10},{p:1,to:282,hd:300,au:75,af:15,bu:80,bf:10}],
+ B:[{p:0,to:272,hd:272,au:80,af:10,bu:85,bf:15},{p:.5,to:295,hd:305,au:60,af:10,bu:85,bf:15},{p:1,to:293,hd:300,au:60,af:10,bu:85,bf:15}],
+ draw(st,p,t){
+  room(st,this);
+  glow(st,268,96,90,'255,170,110',.3);rect(st,264,100,272,FLOOR);poly(st,[[258,100],[278,100],[272,86],[264,86]],'#ffb27a');
+  rect(st,62,150,236,156);rect(st,66,156,70,FLOOR);rect(st,228,156,232,FLOOR);
+  const br=reduce?0:Math.sin(t*1.1),a=kf(this.A,p),b=kf(this.B,p);
+  fig(st,body({f:1,hx:95,hy:150,...a,to:a.to+br,ta:0,sa:90,tb:4,sb:86}));
+  fig(st,body({f:-1,hx:200,hy:150,...b,to:b.to-br*.6,ta:0,sa:90,tb:4,sb:86}));
+ }};
+const views=[...document.querySelectorAll('canvas[data-scene]')].map(c=>{
+ const st={c,x:c.getContext('2d'),sc:S[c.dataset.scene],sec:c.closest('section'),cap:c.parentNode.querySelector('figcaption'),p:0,w:0,h:0,s:1,ox:0,oy:0};
+ st.T=q=>[st.ox+q[0]*st.s,st.oy+q[1]*st.s];
+ const fit=()=>{const d=Math.min(devicePixelRatio||1,2);st.w=c.clientWidth;st.h=c.clientHeight;c.width=st.w*d;c.height=st.h*d;
+  st.s=Math.min(st.w/290,st.h/176);st.ox=(st.w-290*st.s)/2-2*st.s;st.oy=(st.h-176*st.s)/2-26*st.s;st.x.setTransform(d,0,0,d,0,0)};
+ st.ro=new ResizeObserver(fit);st.ro.observe(c);fit();return st;
+});
+function tick(now){
+ const t=now/1000,vh=innerHeight;
+ for(const st of views){
+  const r=st.sec.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;
+  const target=cl((vh*.55-r.top)/Math.max(1,r.height-vh*.75));
+  st.p+=(target-st.p)*.1;
+  st.sc.draw(st,st.p,t);
+  const txt=st.sc.caps.find(c=>st.p<c[0])[1];if(st.cap.textContent!==txt)st.cap.textContent=txt;
+ }
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
 }
 </script>
 </body>
