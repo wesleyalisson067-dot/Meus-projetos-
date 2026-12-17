@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia do boneco — três estilos</title>
+<meta name="claude:search" content="Prévia de três estilos de animação para o site Entre dois polos, sobre transtorno bipolar. Ao rolar, a mesma cena acontece em três painéis: um boneco acorda cansado, senta na beirada da cama e leva a mão à cabeça. Os estilos são boneco de partículas, traço de luz e silhueta contra a janela.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--ink:#eef0f6;--dim:#a3a9ba;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.intro,.end{max-width:1240px;margin:0 auto;padding:72px clamp(16px,5vw,64px) 40px}
+h1,h2{font-weight:600;letter-spacing:-.025em;line-height:1.05;margin:0 0 16px}
+h1{font-size:clamp(36px,5vw,56px)}h2{font-size:clamp(28px,4vw,40px)}
+h1 em,h2 em{font-family:'Instrument Serif',serif;font-weight:400;display:block;color:#b4c3ff}
+p{color:#d3d7e2;max-width:40em;margin:0 0 12px}
+.track{height:420vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:16px clamp(16px,5vw,64px);max-width:1400px;margin:0 auto}
+.stage{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.stage b{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(24px,3vw,36px);line-height:1.1}
+.prog{flex:1 1 160px;max-width:280px;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#b4c3ff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0a0c13}
+canvas{display:block;width:100%;aspect-ratio:4/3}
+figcaption{padding:12px 14px 14px;font-size:14px;color:var(--dim);border-top:1px solid var(--line)}
+figcaption b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+.end ol{padding-left:1.2em;max-width:40em;color:#d3d7e2}
+.end li{margin-bottom:8px}
+@media(max-width:820px){
+ .grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ canvas{aspect-ratio:auto;height:22vh}
+ figcaption{padding:6px 12px;font-size:13px}
+ figcaption span{display:none}
+ .stick{gap:10px}
+}
+</style>
+</head>
+<body>
+<section class="intro">
+ <h1>Levantar da cama, cansado.<em>Três jeitos de mostrar.</em></h1>
+ <p>Role a página. A mesma cena acontece nos três estilos ao mesmo tempo: o boneco acorda, senta na cama, coloca os pés no chão e leva a mão à cabeça. O ritmo segue o seu scroll.</p>
+</section>
+
+<div class="track" id="track">
+ <div class="stick">
+  <div class="stage"><b id="cap">Acordou. Mas o corpo não responde.</b><div class="prog"><i id="bar"></i></div></div>
+  <div class="grid">
+   <figure><canvas id="c1"></canvas><figcaption><b>1. Partículas</b><span>Feito dos mesmos pontos de luz da onda do site.</span></figcaption></figure>
+   <figure><canvas id="c2"></canvas><figcaption><b>2. Traço de luz</b><span>Uma linha fina e brilhante, limpa e fácil de ler.</span></figcaption></figure>
+   <figure><canvas id="c3"></canvas><figcaption><b>3. Silhueta</b><span>Recortado contra a luz fria da janela, como num filme.</span></figcaption></figure>
+  </div>
+ </div>
+</div>
+
+<section class="end">
+ <h2>Qual combina mais<em>com o site?</em></h2>
+ <ol>
+  <li><b>Partículas</b>: mais coerente com a onda; na mania o boneco fica laranja e os pontos tremem.</li>
+  <li><b>Traço de luz</b>: o mais legível; dá para o desenho ir se traçando enquanto você rola.</li>
+  <li><b>Silhueta</b>: o mais emocional; a luz da janela muda de cor em cada fase.</li>
+ </ol>
+ <p>Responda no chat com o número escolhido, ou peça uma mistura, por exemplo silhueta com contorno de partículas.</p>
+</section>
+
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// poses: h=quadril, to=tronco, hd=cabeça, au/af=braço perto (superior/antebraço), bu/bf=braço longe, th=coxa, sh=canela (graus, y para baixo)
+const P=[
+ {p:0,  hx:125,hy:152,to:180,hd:180,au:0,  af:0,  bu:0,  bf:0, th:0,  sh:0},
+ {p:.15,hx:125,hy:152,to:180,hd:180,au:-45,af:151,bu:0,  bf:0, th:-50,sh:50},
+ {p:.32,hx:125,hy:152,to:200,hd:200,au:100,af:0,  bu:60, bf:20,th:-30,sh:30},
+ {p:.5, hx:125,hy:150,to:260,hd:260,au:100,af:20, bu:100,bf:20,th:0,  sh:0},
+ {p:.72,hx:200,hy:152,to:272,hd:270,au:95, af:80, bu:95, bf:80,th:0,  sh:90},
+ {p:.9, hx:200,hy:152,to:300,hd:340,au:80, af:-75,bu:110,bf:25,th:0,  sh:95},
+ {p:1,  hx:200,hy:152,to:302,hd:342,au:80, af:-75,bu:110,bf:25,th:0,  sh:95}
+];
+const caps=[[.12,'Acordou. Mas o corpo não responde.'],[.3,'Cada movimento pede esforço.'],[.5,'Sentar já parece uma conquista.'],[.72,'Os pés no chão. Ainda falta levantar.'],[2,'E o peso continua ali.']];
+const sm=x=>x*x*(3-2*x),rad=d=>d*Math.PI/180;
+function pose(p,time){
+ let i=0;while(i<P.length-2&&P[i+1].p<=p)i++;
+ const A=P[i],B=P[i+1],f=sm(Math.max(0,Math.min(1,(p-A.p)/(B.p-A.p)))),o={};
+ for(const k in A)o[k]=A[k]+(B[k]-A[k])*f;
+ const br=Math.sin(time*1.1)*(reduce?0:1);
+ o.to+=br*1.2;o.hd+=br*1.8;
+ return o;
+}
+const go=(x,y,a,l)=>[x+Math.cos(rad(a))*l,y+Math.sin(rad(a))*l];
+function joints(o){
+ const hip=[o.hx,o.hy],neck=go(...hip,o.to,50),head=go(...neck,o.hd,14);
+ const eA=go(...neck,o.au,26),hA=go(...eA,o.af,24),eB=go(...neck,o.bu,26),hB=go(...eB,o.bf,24);
+ const leg=(dt,ds)=>{const k=go(...hip,o.th+dt,32),a=go(...k,o.sh+ds,40),t=go(...a,o.sh+ds-90,10);return[k,a,t]};
+ const [kA,aA,tA]=leg(0,0),[kB,aB,tB]=leg(4,-4);
+ return{hip,neck,head,
+  near:[[neck,eA],[eA,hA],[hip,kA],[kA,aA],[aA,tA]],
+  far:[[neck,eB],[eB,hB],[hip,kB],[kB,aB],[aB,tB]],
+  torso:[hip,neck],knee:kA};
+}
+// cenário
+const bed={x0:40,x1:210,top:160,bot:172,floor:194};
+const win={x0:170,x1:270,y0:40,y1:124};
+function blanket(p,J){
+ const s=sm(Math.max(0,Math.min(1,(p-.2)/.4)));
+ const bx=95+(160-95)*s,cy=(J.knee[1]-6)*(1-s)+152*s,cx=J.knee[0]*(1-s)+185*s;
+ return[[bx,bed.top],[bx+4,cy+6],[cx,cy],[bed.x1,cy+4],[bed.x1,bed.top]];
+}
+function setup(id){
+ const c=document.getElementById(id),x=c.getContext('2d'),st={c,x,w:0,h:0,s:1,ox:0,oy:0};
+ const fit=()=>{const d=Math.min(devicePixelRatio||1,2);st.w=c.clientWidth;st.h=c.clientHeight;c.width=st.w*d;c.height=st.h*d;
+  st.s=Math.min(st.w/290,st.h/180);st.ox=(st.w-290*st.s)/2-5*st.s;st.oy=(st.h-180*st.s)/2-28*st.s;x.setTransform(d,0,0,d,0,0)};
+ const ro=new ResizeObserver(fit);ro.observe(c);fit();return st;
+}
+const V=[setup('c1'),setup('c2'),setup('c3')];
+const T=(st,[a,b])=>[st.ox+a*st.s,st.oy+b*st.s];
+
+// 1. partículas
+const seed=Array.from({length:4000},(_,i)=>{const r=Math.sin(i*12.9898)*43758.5453;return r-Math.floor(r)});
+function dotsAlong(st,a,b,gap,col,size,time,k0){
+ const x=st.x,L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/gap));
+ for(let i=0;i<=n;i++){
+  const k=(k0+i)%4000,u=i/n,jx=(seed[k]-.5)*1.6+Math.sin(time*.8+k)*.35,jy=(seed[(k+7)%4000]-.5)*1.6+Math.cos(time*.7+k)*.35;
+  const [px,py]=T(st,[a[0]+(b[0]-a[0])*u+jx,a[1]+(b[1]-a[1])*u+jy]);
+  x.fillStyle=col(seed[(k+3)%4000]);x.beginPath();x.arc(px,py,size*st.s*(.6+seed[(k+5)%4000]*.7),0,6.283);x.fill();
+ }
+}
+function ring(st,c,r,gap,col,size,time,k0){
+ const n=Math.round(6.283*r/gap);
+ for(let i=0;i<n;i++){const a=i/n*6.283;dotsAlong(st,[c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r],[c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r],1,col,size,time,k0+i*3)}
+}
+function drawParticles(st,J,p,time){
+ const x=st.x;x.fillStyle='#07080d';x.fillRect(0,0,st.w,st.h);
+ x.globalCompositeOperation='lighter';
+ const env=v=>`rgba(111,141,255,${.12+v*.16})`,body=v=>`rgba(150,172,255,${.55+v*.4})`;
+ dotsAlong(st,[0,bed.floor],[290,bed.floor],5,env,.7,time,0);
+ [[[win.x0,win.y0],[win.x1,win.y0]],[[win.x1,win.y0],[win.x1,win.y1]],[[win.x1,win.y1],[win.x0,win.y1]],[[win.x0,win.y1],[win.x0,win.y0]],[[220,win.y0],[220,win.y1]]].forEach((s,i)=>dotsAlong(st,s[0],s[1],4,env,.7,time,100+i*40));
+ [[[bed.x0,bed.top],[bed.x1,bed.top]],[[bed.x0,bed.bot],[bed.x1,bed.bot]],[[bed.x1,bed.top],[bed.x1,bed.floor]],[[bed.x0-4,118],[bed.x0-4,bed.floor]]].forEach((s,i)=>dotsAlong(st,s[0],s[1],3.2,env,.8,time,400+i*60));
+ ring(st,[62,154],6,2.4,env,.8,time,600);
+ const bl=blanket(p,J);for(let i=0;i<bl.length-1;i++)dotsAlong(st,bl[i],bl[i+1],3.2,v=>`rgba(111,141,255,${.25+v*.2})`,.8,time,700+i*50);
+ J.far.forEach((s,i)=>dotsAlong(st,s[0],s[1],2.6,v=>`rgba(111,141,255,${.3+v*.25})`,.85,time,1000+i*40));
+ dotsAlong(st,J.torso[0],J.torso[1],2,body,1.15,time,1300);
+ dotsAlong(st,[J.torso[0][0]+1.5,J.torso[0][1]],[J.torso[1][0]+1.5,J.torso[1][1]],2.4,body,.9,time,1350);
+ J.near.forEach((s,i)=>dotsAlong(st,s[0],s[1],2.2,body,1,time,1500+i*40));
+ ring(st,J.head,10,2.3,body,1,time,1800);ring(st,J.head,5,2.6,v=>`rgba(150,172,255,${.3+v*.3})`,.8,time,1900);
+ x.globalCompositeOperation='source-over';
+}
+// 2. traço de luz
+function drawLine(st,J,p){
+ const x=st.x,s=st.s;x.fillStyle='#07080d';x.fillRect(0,0,st.w,st.h);
+ x.lineCap=x.lineJoin='round';
+ const path=(pts,close)=>{x.beginPath();pts.forEach((q,i)=>{const[a,b]=T(st,q);i?x.lineTo(a,b):x.moveTo(a,b)});if(close)x.closePath();x.stroke()};
+ x.shadowColor='rgba(111,141,255,.8)';
+ x.shadowBlur=4;x.lineWidth=1.1*s;x.strokeStyle='rgba(111,141,255,.45)';
+ path([[0,bed.floor],[290,bed.floor]]);
+ path([[win.x0,win.y0],[win.x1,win.y0],[win.x1,win.y1],[win.x0,win.y1]],true);path([[220,win.y0],[220,win.y1]]);
+ path([[bed.x0-4,bed.floor],[bed.x0-4,118]]);path([[bed.x0,bed.top],[bed.x1,bed.top],[bed.x1,bed.floor]]);path([[bed.x0,bed.bot],[bed.x1,bed.bot]]);
+ {const[a,b]=T(st,[62,155]);x.beginPath();x.ellipse(a,b,17*s,5*s,0,0,6.283);x.stroke()}
+ x.strokeStyle='rgba(111,141,255,.6)';path(blanket(p,J));
+ x.shadowBlur=10;x.strokeStyle='rgba(180,195,255,.5)';x.lineWidth=1.6*s;
+ J.far.forEach(q=>path(q));
+ x.strokeStyle='#dfe6ff';x.lineWidth=2*s;
+ path(J.torso);J.near.forEach(q=>path(q));
+ const[hx,hy]=T(st,J.head);x.beginPath();x.arc(hx,hy,9.5*s,0,6.283);x.stroke();
+ x.shadowBlur=0;
+}
+// 3. silhueta
+function drawSil(st,J,p){
+ const x=st.x,s=st.s;
+ x.fillStyle='#10131e';x.fillRect(0,0,st.w,st.h);
+ const[w0,w1]=[T(st,[win.x0,win.y0]),T(st,[win.x1,win.y1])];
+ const g=x.createLinearGradient(0,w0[1],0,w1[1]);g.addColorStop(0,'#dfe6ff');g.addColorStop(1,'#8fa4e6');
+ x.fillStyle=g;x.fillRect(w0[0],w0[1],w1[0]-w0[0],w1[1]-w0[1]);
+ const glow=x.createRadialGradient((w0[0]+w1[0])/2,(w0[1]+w1[1])/2,0,(w0[0]+w1[0])/2,(w0[1]+w1[1])/2,140*s);
+ glow.addColorStop(0,'rgba(160,180,255,.25)');glow.addColorStop(1,'rgba(160,180,255,0)');x.fillStyle=glow;x.fillRect(0,0,st.w,st.h);
+ const fl=[T(st,[win.x0-30,bed.floor+8]),T(st,[win.x1+20,bed.floor+8]),T(st,[win.x1-10,bed.floor]),T(st,[win.x0+10,bed.floor])];
+ x.fillStyle='rgba(160,180,255,.12)';x.beginPath();fl.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.fill();
+ const ink='#04050a';x.fillStyle=ink;x.strokeStyle=ink;x.lineCap=x.lineJoin='round';
+ const[mx,my]=T(st,[bed.x0,bed.top]),[mx2,my2]=T(st,[bed.x1,bed.bot]);x.fillRect(mx,my,mx2-mx,my2-my);
+ const leg=(a,b)=>{const[p1,p2]=[T(st,[a,b]),T(st,[a+4,bed.floor])];x.fillRect(p1[0],p1[1],p2[0]-p1[0],p2[1]-p1[1])};leg(bed.x0,bed.bot);leg(bed.x1-4,bed.bot);
+ const[hb1,hb2]=[T(st,[bed.x0-7,118]),T(st,[bed.x0,bed.floor])];x.fillRect(hb1[0],hb1[1],hb2[0]-hb1[0],hb2[1]-hb1[1]);
+ {const[a,b]=T(st,[62,156]);x.beginPath();x.ellipse(a,b,18*s,6*s,0,0,6.283);x.fill()}
+ const seg=(q,w)=>{x.lineWidth=w*s;x.beginPath();x.moveTo(...T(st,q[0]));x.lineTo(...T(st,q[1]));x.stroke()};
+ J.far.forEach(q=>seg(q,7));
+ seg(J.torso,17);J.near.forEach((q,i)=>seg(q,i<2?7:i<4?10:5));
+ const[hx,hy]=T(st,J.head);x.beginPath();x.arc(hx,hy,10.5*s,0,6.283);x.fill();
+ const bl=blanket(p,J).map(q=>T(st,q));x.beginPath();bl.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fill();x.lineWidth=3*s;x.stroke();
+ x.fillStyle='rgba(4,5,10,.35)';x.fillRect(0,T(st,[0,bed.floor])[1],st.w,st.h);
+}
+const track=document.getElementById('track'),cap=document.getElementById('cap'),bar=document.getElementById('bar');
+let shown=0;
+function frame(now){
+ const time=now/1000,r=track.getBoundingClientRect(),span=r.height-innerHeight;
+ const target=Math.max(0,Math.min(1,-r.top/span));
+ shown+=(target-shown)*.12;
+ const o=pose(shown,time),J=joints(o);
+ drawParticles(V[0],J,shown,time);drawLine(V[1],J,shown);drawSil(V[2],J,shown);
+ bar.style.width=(shown*100).toFixed(1)+'%';
+ const t=caps.find(c=>shown<c[0])[1];if(cap.textContent!==t)cap.textContent=t;
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
