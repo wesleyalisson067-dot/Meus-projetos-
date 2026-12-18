@@ -63,6 +63,8 @@ footer p{color:var(--dim);font-size:14px;max-width:60em}
 .scene{position:fixed;top:50%;right:clamp(16px,5vw,64px);width:min(44vw,580px);transform:translateY(-46%);z-index:3;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a0c13;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .scene canvas,.scene figcaption{transition:opacity .22s}
 .scene.swap canvas,.scene.swap figcaption{opacity:0}
+.scene{transition:opacity .4s,visibility .4s}.scene.off{opacity:0;visibility:hidden}
+section.noscene{padding-right:clamp(16px,5vw,64px)}
 section{padding-right:calc(min(44vw,580px) + clamp(40px,8vw,120px))}
 .scene canvas{display:block;width:100%;aspect-ratio:4/3}
 .scene figcaption{padding:12px 18px 14px;font-family:'Instrument Serif',serif;font-size:clamp(19px,2vw,24px);line-height:1.2;border-top:1px solid var(--line);min-height:2.6em}
@@ -70,6 +72,7 @@ section{padding-right:calc(min(44vw,580px) + clamp(40px,8vw,120px))}
  .sc{min-height:150vh}
  section{padding-right:clamp(16px,5vw,64px);padding-top:calc((100vw - 32px)*.625 + 130px)}
  .scene{top:64px;left:16px;right:16px;width:auto;transform:none}
+ section.noscene{padding-top:120px}
  .scene canvas{aspect-ratio:16/10}
 }
 a{color:#ffc39c}
@@ -204,7 +207,7 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   </div>
  </section>
 
- <section id="ajuda" data-scene="calm" data-c="Ninguém precisa atravessar isso sozinho." data-s="stable" data-l="Estabilidade">
+ <section id="ajuda" data-scene="none" class="noscene" data-s="stable" data-l="Estabilidade">
   <p class="kick">Onde buscar ajuda no Brasil</p>
   <h2>Pedir ajuda<em>é parte do tratamento.</em></h2>
   <div class="nums">
@@ -423,7 +426,8 @@ function tick(now){
   const keep=cur&&cur.dataset.scene===next.dataset.scene;cur=next;next=null;fig_.classList.remove('swap');
   const r=cur.getBoundingClientRect();if(!keep)p=cl((mid-r.top)/Math.max(1,r.height-vh));
  }
- if(cur){
+ fig_.classList.toggle('off',(next||cur||sec).dataset.scene==='none'||innerHeight+scrollY>=document.documentElement.scrollHeight-4);
+ if(cur&&S[cur.dataset.scene]){
   const sc=S[cur.dataset.scene],r=cur.getBoundingClientRect();
   p+=(cl((mid-r.top)/Math.max(1,r.height-vh))-p)*.1;
   sc.draw(st,p,t);
