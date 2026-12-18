@@ -307,9 +307,10 @@ function kf(list,p){
 }
 // esqueleto visto de lado; f=1 olha para a direita, f=-1 para a esquerda
 function body(o){
- const f=o.f||1,hip=[o.hx,o.hy],neck=go(...hip,o.to,50,f),head=go(...neck,o.hd,14,f);
+ // tl, te e fl encurtam coxa, tronco e pé quando apontam para quem assiste
+ const f=o.f||1,tl=o.tl??1,te=o.te??1,fl=o.fl??1,sl=o.sl??1,hip=[o.hx,o.hy],neck=go(...hip,o.to,50*te,f),head=go(...neck,o.hd,14,f);
  const arm=(u,a)=>{const e=go(...neck,u,26,f);return[[neck,e],[e,go(...e,a,24,f)]]};
- const leg=(t,s)=>{const k=go(...hip,t,32,f),an=go(...k,s,40,f);return[[hip,k],[k,an],[an,go(...an,s-90,10,f)]]};
+ const leg=(t,s)=>{const k=go(...hip,t,32*tl,f),an=go(...k,s,40*sl,f);return[[hip,k],[k,an],[an,go(...an,s-90,10*fl,f)]]};
  const A=arm(o.au,o.af),B=arm(o.bu,o.bf),LA=leg(o.ta,o.sa),LB=leg(o.tb,o.sb);
  const W=[10,9,5];
  return{hip,neck,head,hand:A[1][1],knee:LA[0][1],
@@ -336,13 +337,13 @@ const S={};
 // Depressão: levantar da cama cansado
 S.bed={wall:'#10131e',sky:['#dfe6ff','#8fa4e6'],glow:'160,180,255',ga:.25,win:{x0:170,x1:270,y0:40,y1:124},
  caps:[[.12,'Acordou. Mas o corpo não responde.'],[.3,'Cada movimento pede esforço.'],[.5,'Sentar já parece uma conquista.'],[.72,'Os pés no chão. Ainda falta levantar.'],[2,'E o peso continua ali.']],
- K:[{p:0,hx:125,hy:152,to:180,hd:180,au:0,af:0,bu:0,bf:0,ta:0,sa:0,tb:4,sb:-4},
-  {p:.15,hx:125,hy:152,to:180,hd:180,au:-45,af:151,bu:0,bf:0,ta:-50,sa:50,tb:-46,sb:46},
-  {p:.32,hx:125,hy:152,to:200,hd:200,au:100,af:0,bu:60,bf:20,ta:-30,sa:30,tb:-26,sb:26},
-  {p:.5,hx:125,hy:150,to:260,hd:260,au:100,af:20,bu:100,bf:20,ta:0,sa:0,tb:4,sb:-4},
-  {p:.72,hx:200,hy:152,to:272,hd:270,au:95,af:80,bu:95,bf:80,ta:0,sa:90,tb:4,sb:86},
-  {p:.9,hx:200,hy:152,to:300,hd:340,au:80,af:-75,bu:110,bf:25,ta:0,sa:95,tb:4,sb:91},
-  {p:1,hx:200,hy:152,to:302,hd:342,au:80,af:-75,bu:110,bf:25,ta:0,sa:95,tb:4,sb:91}],
+ K:[{p:0,hx:125,hy:152,to:180,hd:180,au:0,af:0,bu:0,bf:0,ta:0,sa:0,tb:4,sb:-4,tl:1,te:1,fl:1,sl:1},
+  {p:.15,hx:125,hy:152,to:180,hd:180,au:-45,af:151,bu:0,bf:0,ta:-50,sa:50,tb:-46,sb:46,tl:1,te:1,fl:1,sl:1},
+  {p:.32,hx:125,hy:152,to:200,hd:200,au:100,af:0,bu:60,bf:20,ta:-30,sa:30,tb:-26,sb:26,tl:1,te:1,fl:1,sl:1},
+  {p:.5,hx:125,hy:150,to:260,hd:260,au:100,af:20,bu:100,bf:20,ta:0,sa:0,tb:4,sb:-4,tl:1,te:1,fl:1,sl:1},
+  {p:.72,hx:128,hy:147,to:270,hd:270,au:95,af:88,bu:85,bf:92,ta:35,sa:95,tb:42,sb:92,tl:.7,te:1,fl:.6,sl:.9},
+  {p:.9,hx:128,hy:147,to:276,hd:310,au:60,af:-96,bu:70,bf:60,ta:35,sa:95,tb:42,sb:92,tl:.7,te:.8,fl:.6,sl:.9},
+  {p:1,hx:128,hy:147,to:277,hd:312,au:60,af:-96,bu:70,bf:60,ta:35,sa:95,tb:42,sb:92,tl:.7,te:.8,fl:.6,sl:.9}],
  draw(st,p,t){
   room(st,this);
   rect(st,40,160,210,172);rect(st,40,172,44,FLOOR);rect(st,206,172,210,FLOOR);rect(st,33,118,40,FLOOR);
