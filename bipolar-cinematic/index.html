@@ -23,7 +23,8 @@ nav a{color:var(--dim);text-decoration:none;font-size:14px;white-space:nowrap;pa
 nav a:hover,nav a:focus-visible{color:var(--ink)}
 .help{flex:none;background:var(--ink);color:#07080d;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;text-decoration:none}
 main{position:relative;z-index:2}
-section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(16px,5vw,64px);max-width:1240px}
+section{display:flex;flex-direction:column;justify-content:center;padding:88px clamp(16px,5vw,64px);max-width:1240px}
+#inicio{min-height:100vh;padding-top:120px}
 .kick{font-size:14px;color:var(--dim);margin:0 0 14px}
 h1,h2{font-weight:600;letter-spacing:-.025em;line-height:1.04;margin:0 0 22px}
 h1{font-size:clamp(44px,7.5vw,96px)}
@@ -59,7 +60,7 @@ footer{position:relative;z-index:2;padding:40px clamp(16px,5vw,64px) 60px;border
 footer p{color:var(--dim);font-size:14px;max-width:60em}
 .phase{position:fixed;right:clamp(16px,5vw,64px);bottom:28px;z-index:3;font-size:13px;color:var(--dim);text-align:right;border-right:1px solid var(--line);padding-right:14px}
 .phase b{display:block;color:var(--ink);font-weight:500;font-size:15px}
-.sc{min-height:175vh}
+.sc{min-height:115vh}
 .scene{position:fixed;top:50%;right:clamp(16px,5vw,64px);width:min(44vw,580px);transform:translateY(-46%);z-index:3;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a0c13;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .scene canvas,.scene figcaption{transition:opacity .22s}
 .scene.swap canvas,.scene.swap figcaption{opacity:0}
@@ -68,8 +69,8 @@ footer p{color:var(--dim);font-size:14px;max-width:60em}
 .scene canvas{display:block;width:100%;aspect-ratio:4/3}
 .scene figcaption{padding:12px 18px 14px;font-family:'Instrument Serif',serif;font-size:clamp(19px,2vw,24px);line-height:1.2;border-top:1px solid var(--line);min-height:2.6em}
 @media(max-width:760px){
- .sc{min-height:150vh}
- .sc{padding-right:clamp(16px,5vw,64px);padding-top:calc((100vw - 32px)*.625 + 130px)}
+ .sc{min-height:0}
+ .sc{padding-right:clamp(16px,5vw,64px);padding-top:calc((100vw - 32px)*.625 + 110px)}
  .scene{top:64px;left:16px;right:16px;width:auto;transform:none}
  .scene canvas{aspect-ratio:16/10}
 }
@@ -410,12 +411,12 @@ function tick(now){
  if(sec!==cur&&sec!==next){next=sec;swapAt=now+220;fig_.classList.add('swap')}
  if(next&&now>=swapAt){
   const keep=cur&&cur.dataset.scene===next.dataset.scene;cur=next;next=null;fig_.classList.remove('swap');
-  const r=cur.getBoundingClientRect();if(!keep)p=cl((mid-r.top)/Math.max(1,r.height-vh));
+  const r=cur.getBoundingClientRect();if(!keep)p=cl((vh*.85-r.top)/(r.height+vh*.5));
  }
  fig_.classList.toggle('off',(next||cur||sec).dataset.scene==='none'||innerHeight+scrollY>=document.documentElement.scrollHeight-4);
  if(cur&&S[cur.dataset.scene]){
   const sc=S[cur.dataset.scene],r=cur.getBoundingClientRect();
-  p+=(cl((mid-r.top)/Math.max(1,r.height-vh))-p)*.1;
+  p+=(cl((vh*.85-r.top)/(r.height+vh*.5))-p)*.1;
   sc.draw(st,p,t);
   const txt=cur.dataset.c||sc.caps.find(k=>p<k[0])[1];if(cap.textContent!==txt)cap.textContent=txt;
  }
