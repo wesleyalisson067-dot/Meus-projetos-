@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entre dois polos — Transtorno bipolar</title>
-<meta name="claude:search" content="Um site explicativo sobre o transtorno bipolar, em português, para pacientes e familiares. Ao rolar a página, uma onda de partículas de luz sobe quente e agitada na mania, afunda fria e lenta na depressão e se estabiliza com o tratamento. Uma janela sempre visível mostra, em silhueta, situações reais, como levantar da cama sem energia ou andar de madrugada sem sono. Traz tipos, sinais, tratamento, convivência, mitos e onde buscar ajuda no Brasil.">
+<meta name="claude:search" content="Um site explicativo sobre o transtorno bipolar, em português, para pacientes e familiares. Ao rolar a página, uma onda de partículas de luz sobe quente e agitada na mania, afunda fria e lenta na depressão e se estabiliza com o tratamento. Cenas em silhueta mostram situações reais, como levantar da cama sem energia ou andar de madrugada sem sono. Traz tipos, sinais, tratamento, convivência, mitos e onde buscar ajuda no Brasil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@ main{position:relative;z-index:2}
 section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(16px,5vw,64px);max-width:1240px}
 .kick{font-size:14px;color:var(--dim);margin:0 0 14px}
 h1,h2{font-weight:600;letter-spacing:-.025em;line-height:1.04;margin:0 0 22px}
-h1{font-size:clamp(44px,5.6vw,80px)}
+h1{font-size:clamp(44px,7.5vw,96px)}
 h2{font-size:clamp(36px,5vw,64px)}
 h1 em,h2 em{display:block;font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.01em}
 .warm em{color:#ffc39c}.cold em{color:#b4c3ff}
@@ -64,15 +64,13 @@ footer p{color:var(--dim);font-size:14px;max-width:60em}
 .scene canvas,.scene figcaption{transition:opacity .22s}
 .scene.swap canvas,.scene.swap figcaption{opacity:0}
 .scene{transition:opacity .4s,visibility .4s}.scene.off{opacity:0;visibility:hidden}
-section.noscene{padding-right:clamp(16px,5vw,64px)}
-section{padding-right:calc(min(44vw,580px) + clamp(40px,8vw,120px))}
+.sc{padding-right:calc(min(44vw,580px) + clamp(40px,8vw,120px))}
 .scene canvas{display:block;width:100%;aspect-ratio:4/3}
 .scene figcaption{padding:12px 18px 14px;font-family:'Instrument Serif',serif;font-size:clamp(19px,2vw,24px);line-height:1.2;border-top:1px solid var(--line);min-height:2.6em}
 @media(max-width:760px){
  .sc{min-height:150vh}
- section{padding-right:clamp(16px,5vw,64px);padding-top:calc((100vw - 32px)*.625 + 130px)}
+ .sc{padding-right:clamp(16px,5vw,64px);padding-top:calc((100vw - 32px)*.625 + 130px)}
  .scene{top:64px;left:16px;right:16px;width:auto;transform:none}
- section.noscene{padding-top:120px}
  .scene canvas{aspect-ratio:16/10}
 }
 a{color:#ffc39c}
@@ -104,14 +102,14 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
 </header>
 
 <main>
- <section id="inicio" data-scene="calm" data-c="Um dia comum." data-s="calm" data-l="Equilíbrio">
+ <section id="inicio" data-scene="none" data-s="calm" data-l="Equilíbrio">
   <p class="kick">Um guia para pacientes e familiares</p>
   <h1>Entre dois polos.<em>Existe equilíbrio.</em></h1>
   <p class="lead">O transtorno bipolar muda o humor, a energia e a forma de viver o dia. Ele tem nome, tem explicação e tem tratamento.</p>
   <p class="cue">Role a página e veja o humor se mover</p>
  </section>
 
- <section id="o-que-e" data-scene="calm" data-c="Por fora, nem sempre dá para ver." data-s="wave" data-l="Oscilação">
+ <section id="o-que-e" data-scene="none" data-s="wave" data-l="Oscilação">
   <p class="kick">O que é</p>
   <h2>Mais que mudar de humor.<em>Uma condição de saúde.</em></h2>
   <p>O transtorno bipolar é uma condição de saúde mental em que a pessoa passa por <b>episódios</b>: períodos de dias ou semanas de humor muito elevado ou irritável (mania ou hipomania) e períodos de depressão. Entre eles, costuma haver fases de estabilidade.</p>
@@ -157,7 +155,7 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
  </div>
  </section>
 
- <section id="tipos" data-scene="calm" data-c="Cada história tem o seu ritmo." data-s="wave" data-l="Oscilação">
+ <section id="tipos" data-scene="none" data-s="wave" data-l="Oscilação">
   <p class="kick">Tipos</p>
   <h2>Nem toda onda<em>tem a mesma altura.</em></h2>
   <div class="types">
@@ -195,7 +193,7 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
  </div>
  </section>
 
- <section id="mitos" data-scene="calm" data-c="Por trás de cada mito, uma pessoa." data-s="stable" data-l="Estabilidade">
+ <section id="mitos" data-scene="none" data-s="stable" data-l="Estabilidade">
   <p class="kick">Mitos</p>
   <h2>O que se diz<em>e o que é verdade.</em></h2>
   <div class="myth">
@@ -207,7 +205,7 @@ a:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:
   </div>
  </section>
 
- <section id="ajuda" data-scene="none" class="noscene" data-s="stable" data-l="Estabilidade">
+ <section id="ajuda" data-scene="none" data-s="stable" data-l="Estabilidade">
   <p class="kick">Onde buscar ajuda no Brasil</p>
   <h2>Pedir ajuda<em>é parte do tratamento.</em></h2>
   <div class="nums">
@@ -397,18 +395,6 @@ S.bench={wall:'#16110f',sky:['#ffd2a6','#e98f62'],glow:'255,190,140',ga:.22,win:
   const br=reduce?0:Math.sin(t*1.1),a=kf(this.A,p),b=kf(this.B,p);
   fig(st,body({f:1,hx:95,hy:150,...a,to:a.to+br,ta:0,sa:90,tb:4,sb:86}));
   fig(st,body({f:-1,hx:200,hy:150,...b,to:b.to-br*.6,ta:0,sa:90,tb:4,sb:86}));
- }};
-// Calma: alguém lendo perto da janela, respirando (seções sem situação específica)
-S.calm={wall:'#12111a',sky:['#ece8ff','#b9b3e6'],glow:'200,190,255',ga:.2,win:{x0:150,x1:240,y0:40,y1:120},caps:[[2,'']],
- draw(st,p,t){
-  room(st,this);
-  rect(st,90,150,175,156);rect(st,92,156,96,FLOOR);rect(st,169,156,173,FLOOR);rect(st,88,112,94,156);
-  rect(st,250,150,262,FLOOR);poly(st,[[244,150],[268,150],[264,138],[248,138]]);
-  [[256,138,-110],[256,138,-80],[256,138,-60],[256,138,-95]].forEach(([x0,y0,a],i)=>{const[e1,e2]=go(x0,y0,a,22+i*3,1);st.x.strokeStyle=INK;st.x.lineWidth=2.4*st.s;st.x.beginPath();st.x.moveTo(...st.T([x0,y0]));st.x.quadraticCurveTo(...st.T([x0+(e1-x0)*.3,e2]),...st.T([e1,e2]));st.x.stroke()});
-  const br=reduce?0:Math.sin(t*.9);
-  const J=body({f:1,hx:108,hy:150,to:276+br*.8,hd:318+br*1.2,au:70,af:-30,bu:75,bf:-25,ta:-8,sa:88,tb:-4,sb:86});
-  fig(st,J);
-  const[hx,hy]=J.hand;poly(st,[[hx-2,hy-1],[hx+9,hy-9],[hx+11,hy-7],[hx,hy+1]]);
  }};
 const fig_=document.getElementById('scene'),c=fig_.querySelector('canvas'),cap=fig_.querySelector('figcaption');
 const st={c,x:c.getContext('2d'),w:0,h:0,s:1,ox:0,oy:0};
