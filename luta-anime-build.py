@@ -1,24 +1,21 @@
 import subprocess, os
 F="/root/.claude/uploads/39acaf6e-9d03-564f-9c21-644898f9465b/411a6466-1000062591.mp4"
-OUT="/home/user/Meus-projetos-/luta-anime-v3.mp4"
+OUT="/home/user/Meus-projetos-/luta-anime-v4.mp4"
 def run(a): subprocess.run(a,check=True)
 def atempo(s):
     f=[]
     while s<0.5: f.append("atempo=0.5"); s/=0.5
     f.append(f"atempo={s:.4f}"); return ",".join(f)
-S=[ # a,b,speed,opts
- (0.0,4.2,1,dict(push=0.07)),
+S=[
+ (0.0,4.2,1,dict(push=0.06)),
  (4.2,10.9,1,{}),
- (10.9,11.03,1,dict(negate=1,shake=40,hit=1)),
- (11.03,12.7,0.5,dict(lines=1,shake=30)),
- (12.75,14.6,1,dict(trail=1,lines=1,shake=22,flash=1,hit=1)),
- (12.75,14.2,0.45,dict(zoom=(1.55,0.5,0.62),trail=1,flash=1,whoosh=1)),
- (14.6,16.0,0.4,dict(trail=1,lines=1,shake=26,flash=1,hit=1)),
- (16.0,19.9,1,{}),
- (19.9,22.2,1,dict(trail=1,lines=1,shake=24,flash=1,hit=1)),
- (19.9,21.4,0.5,dict(zoom=(1.45,0.5,0.6),trail=1,flash=1,whoosh=1)),
- (22.2,24.6,1,dict(shake=18,flash=1,hit=1)),
- ("freeze",1.1,1,dict(push=0.14)),
+ (10.9,11.0,1,dict(negate=1,shake=34,hit=1)),
+ (11.0,12.7,0.6,dict(lines=1,shake=24)),
+ (12.75,14.6,1,dict(trail=1,shake=20,flash=1,hit=1)),
+ (14.6,16.0,0.6,dict(trail=1,shake=22,flash=1,hit=1)),
+ (16.0,19.9,1,dict(push=0.05)),
+ (19.9,22.2,1,dict(trail=1,lines=1,shake=22,flash=1,hit=1)),
+ (22.2,24.6,1,dict(shake=16,flash=1,hit=1,push=0.08)),
 ]
 os.makedirs("seg",exist_ok=True)
 t0=0; hits=[]; whooshes=[]; lst=[]
@@ -33,7 +30,7 @@ for i,(a,b,sp,o) in enumerate(S):
         else: ch += ["fps=12","fps=24"]
     if o.get("negate"): ch.append("negate,eq=contrast=1.9:saturation=0.15")
     ch.append("hqdn3d=2:2:3:3")
-    if o.get("trail"): ch.append("tmix=frames=4:weights='1 2 3 5'")
+    if o.get("trail"): ch.append("tmix=frames=3:weights='1 2 4'")
     ch.append("scale=1166:2074:flags=lanczos,unsharp=5:5:1.0:5:5:0.0")
     if "push" in o: ch.append(f"scale=w='1166*(1+{o['push']}*t/{dur})':h=-2:eval=frame,crop=1166:2074")
     ch.append("eq=contrast=1.14:saturation=1.35:gamma=0.97,curves=all='0/0 0.25/0.2 0.75/0.82 1/1'")
@@ -56,7 +53,7 @@ for i,(a,b,sp,o) in enumerate(S):
     if o.get("lines"):
         cmd+=["-stream_loop","-1","-i","sl.mov"]; li=2 if freeze else 1
     if o.get("lines"):
-        fc=f"[0:v]{chain}[v];[{li}:v]format=argb,colorchannelmixer=aa=0.55[sl];[v][sl]overlay=format=auto:shortest=1,format=yuv420p[vo]"
+        fc=f"[0:v]{chain}[v];[{li}:v]format=argb,colorchannelmixer=aa=0.3[sl];[v][sl]overlay=format=auto:shortest=1,format=yuv420p[vo]"
     else:
         fc=f"[0:v]{chain},format=yuv420p[vo]"
     if freeze: af=f"[{ai}:a]atrim=0:{dur}[ao]"
