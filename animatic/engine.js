@@ -44,12 +44,12 @@ const PO={
  beat:{lean:40,hu:30,hs:10,bu:-20,bs:-30,au:40,as:70,cu:40,cs:80,sw:110,py:60,hurt:1},
 };
 function pose(n,o={}){return Object.assign({},BASE,PO[n],o)}
-function K(t,n,x,o={}){return Object.assign({t},pose(n),{x},o)}
+function K(t,n,x,o={}){return Object.assign({t},pose(n),{x,n,r0:(PO[n]&&PO[n].rot)||0},o)}
 function mix(a,b,k){const r={};for(const key in b){if(typeof b[key]==='number')r[key]=lerp(a[key]??b[key],b[key],k);else r[key]=b[key]}return r}
 function track(kfs,t){
  if(t<=kfs[0].t)return kfs[0];
  for(let i=0;i<kfs.length-1;i++){const a=kfs[i],b=kfs[i+1];
-  if(t<b.t){const u=clamp((t-a.t)/(b.t-a.t));const e=E[b.e||'out'](u);const m=mix(a,b,e);m.f=a.f;return m}}
+  if(t<b.t){const u=clamp((t-a.t)/(b.t-a.t));const e=E[b.e||'out'](u);const m=mix(a,b,e);m.f=a.f;m.n=(e>=.5?b.n:a.n);m.face=e>=.5?b.face:a.face;return m}}
  return kfs[kfs.length-1];
 }
 // ---------- desenho ----------
