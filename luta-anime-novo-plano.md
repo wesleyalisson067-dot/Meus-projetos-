@@ -46,3 +46,11 @@ Meta de saldo para o vídeo completo: **cerca de 450 a 500 créditos** (inclui r
 ## Regras
 - Mostro o preço antes de gerar, e só gero depois do seu "sim".
 - Primeiro 1 clipe de teste. Se o look de anime agradar, sigo com os outros.
+
+---
+## Atualização: próximo vídeo com IA (quando houver créditos)
+
+- Personagens: usar as fichas do usuário (recortes em `animatic/sprites/`) como imagens de referência (`ingredients`) no vidIQ. Boas referências: `K_stand`, `K_guard`, `K_shield`, `H_stand`, `H_dash`, `H_aurawrap`, `F_big0`.
+- Vídeo NOVO e diferente do animatic: outra história/ordem de cenas, outros golpes, outro cenário (não repetir as 25 cenas). Ideias: duelo noturno na chuva; luta dentro de um castelo em ruínas; final com o guerreiro virando o jogo.
+- Regras: avisar o preço antes; testar 1 clipe (MiniMax H3, ~30 créditos) com as referências; só seguir com o "sim" do usuário.
+- Montagem: cortes de 1–2 s, zoom de impacto, sons, legendas em português.
