@@ -67,8 +67,6 @@ s=ST[1]; add(drum(3.5,40),s+.25,.55,0,.5); add(strings([38,45,50,57,62,66,69,76]
 for i,m in enumerate((62,69,74,76,78,81,86)): add(pluck(m),s+.5+i*.75,.45,(-1)**i*.5,.9)
 for t,m in((2.2,74),(3.7,78),(4.8,81)): add(strings([m],1.9,.35,.9,1.5),s+t,.42,.1,.8)
 n=int(DUR[1]*SR); w=stereo_noise(2); amb(2,filt(w,[180,900],'band')*(.5+.5*lfo(n,.21))[:,None],.75); amb(2,filt(w,[1200,6500],'band')*(.35+.65*lfo(n,.34,2)**2)[:,None],.55)
-for t in(2.6,3.9,5.0): # chamado das criaturas
-    L=int(.9*SR); q=np.arange(L)/SR; f=760+360*np.sin(np.pi*q/.9)**2-240*q; ph=2*np.pi*np.cumsum(f)/SR; add((np.sin(ph)+.4*np.sin(2*ph)+.15*np.sin(3*ph))*env(L,.08,.5)*(1+.3*np.sin(2*np.pi*22*q)),s+t,.050,R.uniform(-.8,.8),2.6)
 # ---- 3 Cratera: tambor na passagem da borda, tensão
 s=ST[2]; add(riser(1.8),s+.2-1.6,.8,0,.3); add(whoosh(2.4,.7,150,1600),s-1.1,.9,0,.4)
 for t,g in((.25,1.0),(1.75,.5),(2.0,.65),(3.25,.95),(4.75,.5),(5.0,.65),(5.5,.35),(5.75,.5)): add(drum(3.2,44),s+t,g*.95,0,.45)
@@ -103,14 +101,10 @@ for t,m,d in((0,78,1.2),(1.1,81,1.0),(1.95,83,.95),(2.75,86,1.5),(4.1,85,.6),(4.
 for t,g in((1.1,.5),(1.4,.6),(2.75,.95),(4.0,.5),(4.25,.65),(4.5,1.1)): add(drum(3.4,42),s+t,g*.9,0,.5)
 n=int(DUR[6]*SR); amb(7,filt(stereo_noise(7),[150,900],'band')*(.5+.5*lfo(n,.25))[:,None],.6,.5,1.5)
 for i,m in enumerate((86,93,98)): add(bell(m,3),s+5.2+i*.4,.35,(-.5,.5,0)[i],1.8)
-# ---- 8 Recife: abafado, bolhas, canto distante
-s=ST[7]; n=int(DUR[7]*SR); w=stereo_noise(8); add(whoosh(2.2,.45,90,900),s-.7,1.1,0,.6); amb(8,filt(w,260)*(.7+.3*lfo(n,.3))[:,None],1.0,.4,.7,.3)
+# ---- 8 Costa: ondas, vento, cordas largas
+s=ST[7]; n=int(DUR[7]*SR); w=stereo_noise(8); add(whoosh(2.2,.45,90,1800),s-.7,.9,0,.6); amb(8,filt(w,[60,500],'band')*(.55+.45*lfo(n,.23))[:,None],.9,.4,.7,.3); amb(8,filt(w,[700,7000],'band')*(.12+.88*lfo(n,.23,-.9)**3)[:,None],.75,.4,.7,.3)
 add(strings([43,50,57,62,66,71],7.0,.9,1.2,.42),s-.1,.66,0,.9); add(choir([62,66,71,74],6.6,1.6,1.4),s+.2,.34,0,1.2); add(sub(31,6.6,.5,1.2),s,.5,0,.1)
-for i,m in enumerate((74,78,81,86,83,78,81,90)): x=pluck(m,2.8,.5); add(filt(np.c_[x,x],1900),s+.6+i*.7,.55,.6*np.cos(i*1.7),1.6)
-for t in np.sort(R.uniform(.1,6,34)): # bolhas subindo
-    L=int(.07*SR); q=np.arange(L)/SR; f=R.uniform(350,1100); add(np.sin(2*np.pi*(f*q+f*5*q*q))*np.exp(-q*50)*np.clip(q/.004,0,1),s+t,.10,R.uniform(-.9,.9),.8)
-for t,f0,k in((1.4,190,1),(3.9,260,-1)): # canto grave das arraias
-    L=int(1.9*SR); q=np.arange(L)/SR; f=f0*(1+.5*np.sin(np.pi*q/1.9*1.3)*k**2-.12*q); ph=2*np.pi*np.cumsum(f*(1+.012*np.sin(2*np.pi*5*q)))/SR; add((np.sin(ph)+.5*np.sin(2*ph)+.2*np.sin(3*ph))*env(L,.4,.9),s+t,.11,.6*k,2.4)
+for i,m in enumerate((74,78,81,86,83,78,81,90)): x=pluck(m,2.8,.5); add(filt(np.c_[x,x],4200),s+.6+i*.7,.55,.6*np.cos(i*1.7),1.6)
 # ---- 9 Vale de lava: percussão, metais graves, crepitar
 s=ST[8]; n=int(DUR[8]*SR); w=stereo_noise(9); add(riser(1.6),s+.2-1.5,.7,0,.3); amb(9,filt(w,140)*(.6+.4*lfo(n,.7))[:,None],2.0,.4,.7,.2); amb(9,filt(w,[300,1800],'band')*(lfo(n,1.1,1)**2)[:,None],.35)
 for t,g in((.2,1.15),(1.2,.45),(1.45,.6),(1.7,.8),(2.7,.5),(3.2,1.1),(4.2,.5),(4.45,.65),(4.7,.85),(5.2,.5),(5.45,.6),(5.7,.8)): add(drum(3.,41),s+t,g*.95,.15*np.sin(t*9),.45)
@@ -129,6 +123,13 @@ amb(10,filt(stereo_noise(10),[900,6000],'band')*(.3+.7*lfo(n,.4)**2)[:,None],.30
 for t in np.sort(R.uniform(.3,5.8,8)):
     p_=R.uniform(-.9,.9); f0=R.uniform(2200,3600)
     for j in range(R.integers(2,5)): L=int(.085*SR); q=np.arange(L)/SR; add(np.sin(2*np.pi*np.cumsum(f0*(1+.35*np.sin(q*37+j)))/SR)*env(L,.015,.05),s+t+j*.11,.050,p_,1.6)
+# dragões: asas quando passam perto da câmera e rugidos ao longe
+def rugido(t0,g,pan,d=2.0,f0=80,lp=1500):
+    L=int(d*SR); q=np.arange(L)/SR; f=f0*(1+.35*np.sin(np.pi*q/d)); ph=2*np.pi*np.cumsum(f)/SR; x=sum(np.sin(ph*k+k)/k**.8 for k in range(1,16))*(.6+.4*np.sin(2*np.pi*25*q+2*np.sin(9*q)))
+    x=np.tanh(1.5*x+1.2*filt(R.normal(size=L),[120,1800],'band'))*np.sin(np.pi*np.clip(q/d,0,1))**.7; add(filt(np.c_[x,x],[60,lp],'band'),t0,g,pan,1.9)
+for c,ts in {2:((.25,1.1,.7),(1.4,.8,.3),(2.5,.45,0)),3:((.5,.8,-.6),(1.8,.6,-.2),(3.2,.35,.1)),4:((1.1,1.1,.3),(2.3,.8,.1),(3.4,.4,0)),5:((.6,.8,-.6),(1.9,.6,-.2),(3.3,.35,.1)),6:((.7,.7,.6),(2.,.6,.3),(3.3,.5,-.1)),7:((.8,.9,-.7),(2.1,.65,-.3),(3.4,.4,.1)),8:((3.4,.4,.1),(4.5,.7,.2),(5.5,1.2,.7)),10:((3.4,.4,0),(4.5,.75,-.1),(5.5,1.2,-.7))}.items():
+    for t,g,p in ts: add(whoosh(1.1,.42,60,750),ST[c-1]+t-.45,1.3*g,p,.4); add(drum(1.5,35),ST[c-1]+t,.40*g,p*.5,.3)
+rugido(ST[1]+3.6,.16,-.4); rugido(ST[2]+3.9,.20,.3,2.3,70); rugido(ST[5]+4.4,.12,.2,2.2,64,900); rugido(ST[6]+5.0,.18,-.4,2.3,72); rugido(ST[7]+2.0,.17,.1,2.1,76)
 # reverberação por convolução com ruído decaindo (sala enorme) e masterização
 L=int(4.2*SR); t=np.arange(L)/SR; ir=np.stack([filt(R.normal(size=L),5200)*np.exp(-t*1.75)*np.clip(t/.02,0,1) for _ in(0,1)],1); ir=filt(ir,120,'high'); ir/=np.sqrt((ir**2).sum(0))
 rv=np.stack([fftconvolve(wet[:,c],ir[:,c])[:N] for c in(0,1)],1); x=filt(dry+rv*.55,24,'high'); x=x/np.quantile(np.abs(x),.999)*.95
