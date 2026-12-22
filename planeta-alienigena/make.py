@@ -100,9 +100,13 @@ def render(s,fr,W,H,K,fade=1.):
     if s==1: z=np.full((8,8),1e9,np.float32); A=B=(np.zeros((8,8,4),np.float32),z,c,-999.); w=0.
     else:
         a=max([k for k in K.k if k<=fr],default=K.k[0]); b=min([k for k in K.k if k>=fr],default=K.k[-1]); w=0. if a==b else (fr-a)/(b-a); w=w*w*(3-2*w); A,B=K.get(a),K.get(b)
-    dn=f'{K.d}/d{s}_{fr:04d}.npz' if K else ''
-    if os.path.exists(dn): # camada dos dragões
-        q=np.load(dn); dc=q['c'].astype(np.float32); x0,y0=q['b']; h_,w_=dc.shape[:2]; h_=min(h_,H-y0); w_=min(w_,W-x0); LR=np.zeros((H,W,4),np.float32); LZ=np.full((H,W),1e9,np.float32); LR[y0:y0+h_,x0:x0+w_]=dc[:h_,:w_]; LZ[y0:y0+h_,x0:x0+w_]=q['z'][:h_,:w_]; L.layer(P(LR),P(LZ))
+    CM=[f'{K.d}/{x}{s}_{fr:04d}.npz' for x in 'da'] if K else []; CM=[f for f in CM if os.path.exists(f)]
+    if CM: # camadas dos dragões e dos astronautas, juntadas pela distância
+        LR=np.zeros((H,W,4),np.float32); LZ=np.full((H,W),1e9,np.float32)
+        for f in CM:
+            q=np.load(f); dc=q['c'].astype(np.float32); x0,y0=q['b']; h_,w_=dc.shape[:2]; h_=min(h_,H-y0); w_=min(w_,W-x0); n,nz=dc[:h_,:w_],q['z'][:h_,:w_]; sl=np.s_[y0:y0+h_,x0:x0+w_]; v,vz=LR[sl],LZ[sl]
+            fr_=(nz<vz)[...,None]; LR[sl]=np.where(fr_,n+v*(1-n[...,3:]),v+n*(1-v[...,3:])); LZ[sl]=np.where(n[...,3]<.02,vz,np.where(v[...,3]<.02,nz,np.minimum(nz,vz)))
+        L.layer(P(LR),P(LZ))
     else: L.layer(None,None)
     p=parts(s,t,c); T=flock(s,t) if os.environ.get('CRIATURAS') else None
     L.frame(s,F(t),W,H,P(c),A[1].shape[1],A[1].shape[0],P(A[0]),P(A[1]),P(A[2]),P(B[0]),P(B[1]),P(B[2]),F(w),F(A[3]),0 if p is None else len(p),None if p is None else P(p),0 if T is None else len(T),None if T is None else P(T),F(fade),fr+1+s*1000,P(o)); return o

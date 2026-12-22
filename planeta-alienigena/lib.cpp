@@ -132,16 +132,16 @@ static void bakep(){if(PM.size())return;PM.resize(PW*PH*2);
   for(int s=0;s<3;s++){float f=s==0?3.f:(s==1?7.f:16.f);V p=n*f;int X=floorf(p.x),Y=floorf(p.y),Z=floorf(p.z);for(int c=-1;c<2;c++)for(int b=-1;b<2;b++)for(int a=-1;a<2;a++){int A=X+a,B=Y+b,C=Z+c;if(r3(A,B,C+s*50)<.62f)continue;V q(A+r3(A,B,C+7),B+r3(A,B,C+8),C+r3(A,B,C+9));float R=.12f+.38f*r3(A,B,C+10);float d=len(p-q)/R;if(d<1.8f)h+=(d<1?d*d*.9f-.65f:.25f*expf(-(d-1)*4))*R/f*.75f;}}
   float w=fbm(n*2.2f+V(5),5);float cl_=fbm(V(n.x*3+w*2.2f,n.y*3-w*1.8f,n.z*5+w)+V(9),9,.56f);PM[(j*PW+i)*2]=h;PM[(j*PW+i)*2+1]=cl_;}}
 static void pmap(V n,float&h,float&c){float u=atan2f(n.y,n.x)/(2*M_PI);u=(u-floorf(u))*PW;float v=(asinf(cl(n.z,-1,1))/M_PI+.5f)*PH-.5f;int i=u,j=cl(v,0,PH-2);float a=u-i,b=cl(v-j);i%=PW;int I=(i+1)%PW;for(int k=0;k<2;k++){float r=mx(mx(PM[(j*PW+i)*2+k],PM[(j*PW+I)*2+k],a),mx(PM[((j+1)*PW+i)*2+k],PM[((j+1)*PW+I)*2+k],a),b);(k?c:h)=r;}}
-static V space(V o,V d,float t){V bg=sky(1,d,t,false);V L=K[1].s1;float b=dot(o,d),c=dot(o,o)-1,q=b*b-c;float ro=.0;V col=bg;float mind=sqrtf(max(0.f,dot(o,o)-b*b));
+static V space(V o,V d,float t){V bg=sky(1,d,t,false);{float a=max(0.f,dot(d,D(-13,15))),lm=dot(bg,V(.3f,.5f,.2f));(void)a;bg=bg*(.35f+.65f*ss(.02f,.12f,lm));}V L=K[1].s1;float b=dot(o,d),c=dot(o,o)-1,q=b*b-c;float ro=.0;V col=bg;float mind=sqrtf(max(0.f,dot(o,o)-b*b));
  if(b<0){if(q>0){float s=-b-sqrtf(q);V n=norm(o+d*s);float sp=t*.012f;auto rot=[&](V v){return V(v.x*cosf(sp)-v.y*sinf(sp),v.x*sinf(sp)+v.y*cosf(sp),v.z);};V m=rot(n);float h,cc;pmap(m,h,cc);
    V tx=norm(cross(V(0,0,1),n)),ty=cross(n,tx);float e=.0016f,h1,h2,c1,c2;pmap(rot(norm(n+tx*e)),h1,c1);pmap(rot(norm(n+ty*e)),h2,c2);bool sea=h<0;
-   V nn=sea?n:norm(n-(tx*(h1-h)+ty*(h2-h))*(.045f/e));float nl=cl(dot(nn,L)),n0=dot(n,L);
-   V land=mx(V(.34f,.13f,.08f),V(.52f,.33f,.19f),ss(.02f,.25f,h));float v=ss(.0f,.25f,fbm(m*6.f,5)+.12f-h*.5f);land=mx(land,V(.05f,.17f,.14f),v*.85f*ss(.22f,.05f,h));land=mx(land,V(.8f,.78f,.8f),ss(.30f,.42f,h+.25f*fabsf(n.z)));
-   V se=mx(V(.02f,.42f,.42f),V(.008f,.06f,.15f),ss(0,.12f,-h));V a=sea?se:land;V r=a*(nl*3.1f);if(sea){V hh=norm(L-d);r=r+V(1,.85f,.7f)*(1.6f*powf(cl(dot(n,hh)),90)*ss(0,.2f,n0));}
-   float cd=ss(.02f,.30f,cc),sh;float hx;pmap(rot(norm(n+L*.008f)),hx,sh);r=r*(1-.55f*ss(.02f,.3f,sh)*(1-cd));float cg=cl(1+(cc-sh)*3.f,.5f,1.4f);r=mx(r,V(1.0f,.95f,.92f)*(ss(-.05f,.5f,n0)*2.0f*cg),cd*.92f);
-   if(n0<.05f&&!sea){float g=ss(.33f,.56f,fbm(m*90.f,4)*1.2f+fbm(m*9.f,3)*.9f);r=r+V(.10f,.85f,.70f)*(g*ss(.05f,-.12f,n0)*.55f*(1-cd));}
-   float fr=powf(1-cl(-dot(n,d)),3.2f);float lit=ss(-.22f,.45f,n0);r=mx(r,V(.35f,.75f,.95f)*(lit*1.7f),cl(fr*.85f+.07f));col=r;}
-  else{float x=(mind-1)/.035f;V p=norm(o+d*(-b));float lit=ss(-.25f,.5f,dot(p,L));float a=expf(-x*2.4f);col=col*(1-.7f*a)+V(.28f,.68f,.95f)*(1.75f*a*lit)+V(.9f,.4f,.2f)*(.3f*a*lit*(1-lit)*3);}
+   V nn=sea?n:norm(n-(tx*(h1-h)+ty*(h2-h))*(.016f/e));float nl=cl(dot(nn,L)),n0=dot(n,L);
+   float fi=fbm(m*38.f,6),gi=fbm(m*150.f,4);cc+=.16f*(fi-.0f)+.07f*gi-.05f;V land=mx(V(.20f,.105f,.070f),V(.33f,.235f,.155f),ss(.02f,.25f,h))*(1+.55f*fi+.25f*gi);float v=ss(.0f,.25f,fbm(m*6.f,5)+.12f-h*.5f);land=mx(land,V(.040f,.082f,.050f)*(1+.5f*fi),v*.85f*ss(.22f,.05f,h));land=mx(land,V(.62f,.63f,.66f),ss(.36f,.46f,.10f*fi+.05f*gi+h+.25f*fabsf(n.z)));
+   V se=mx(V(.018f,.17f,.19f),V(.006f,.026f,.070f),ss(0,.055f,-h+.012f*fi));V a=sea?se:land;V r=a*(nl*3.1f);if(sea){V hh=norm(L-d);r=r+V(1,.85f,.7f)*(.55f*powf(cl(dot(n,hh)),38)*ss(0,.2f,n0));}
+   float cd=ss(.05f,.42f,cc),sh;float hx;pmap(rot(norm(n+L*.008f)),hx,sh);r=r*(1-.55f*ss(.02f,.3f,sh)*(1-cd));float cg=cl(1+(cc-sh)*3.f,.5f,1.4f);r=mx(r,V(1.0f,.95f,.92f)*(ss(-.05f,.6f,n0)*1.65f*cg*(.86f+.5f*fi)),cd*.94f);
+   if(n0<.05f&&!sea){float g=ss(.33f,.56f,fbm(m*90.f,4)*1.2f+fbm(m*9.f,3)*.9f);r=r+V(.16f,.55f,.46f)*(g*g*ss(.05f,-.12f,n0)*.05f*(1-cd));}
+   float fr=powf(1-cl(-dot(n,d)),3.2f);float lit=ss(-.22f,.45f,n0);r=mx(r,V(.26f,.50f,.95f)*(lit*1.05f),cl(fr*.80f+.06f));col=r;}
+  else{float x=(mind-1)/.035f;V p=norm(o+d*(-b));float lit=ss(-.25f,.5f,dot(p,L));float a=expf(-x*4.2f);col=col*(1-.7f*a)+V(.22f,.47f,1.f)*(1.25f*a*lit)+V(.9f,.4f,.2f)*(.3f*a*lit*(1-lit)*3);}
  }
  return col;}
 // ---------- frame
