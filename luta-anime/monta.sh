@@ -1,2 +1,0 @@
-cd /tmp/claude-0/s/365565264877/scratchpad/luta
-ffmpeg -v error -y -f concat -safe 0 -i l.txt -i v2/esq.mp4 -i som.wav -filter_complex "[0:v]split[a][b];[a]trim=end_frame=134,setpts=PTS-STARTPTS[x];[b]trim=start_frame=214,setpts=PTS-STARTPTS[z];[1:v]setpts=PTS-STARTPTS[y];[x][y][z]concat=n=3:v=1[v];[2:a]loudnorm=I=-13:TP=-1.5:LRA=9,aresample=48000[s]" -map "[v]" -map "[s]" -r 24 -c:v libx264 -preset fast -crf 17 -maxrate 24M -bufsize 40M -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart ../luta-de-anime.mp4
