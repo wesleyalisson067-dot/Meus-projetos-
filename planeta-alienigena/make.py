@@ -27,21 +27,31 @@ def creature(p,h,size,ph,col,bank=0.):
 def fish(p,h,size,ph,col): # peixe: corpo achatado que ondula, cauda e nadadeiras
     f=np.array(h,float);f/=np.linalg.norm(f);r=np.cross(f,[0,0,1]);r/=np.linalg.norm(r);u=np.cross(r,f);p=np.array(p);T=[];col=np.array(col)
     ys=[.5,.36,.12,-.15,-.36,-.46];rs=[.01,.12,.20,.15,.055,.03];X=lambda y,a,rr:p+size*(f*y+r*(rr*.42*math.cos(a)+.07*math.sin(ph-(.5-y)*3.4)*(.62-y)*1.4)+u*rr*math.sin(a))
-    for i in range(5):
-        for q in range(8):
-            a,b=q/8*2*math.pi,(q+1)/8*2*math.pi;k=col*(1.25 if math.sin((a+b)/2)<-.2 else .75)*(.55 if i==2 else 1.);A,B,C_,D=X(ys[i],a,rs[i]),X(ys[i+1],a,rs[i+1]),X(ys[i+1],b,rs[i+1]),X(ys[i],b,rs[i]);T+=[np.r_[A,B,C_,k],np.r_[A,C_,D,k]]
+    yn=np.linspace(.5,-.46,13); rs=list(np.interp(yn,ys[::-1],rs[::-1])*np.interp(yn,[-.46,0,.42,.5],[1,1.04,1.12,1])); ys=list(yn)
+    for i in range(12):
+        for q in range(14):
+            a,b=q/14*2*math.pi,(q+1)/14*2*math.pi;ym=(ys[i]+ys[i+1])/2;k=col*(.98-.34*math.sin((a+b)/2))*(1-.5*math.exp(-((ym-.13)/.035)**2)-.4*math.exp(-((ym+.16)/.03)**2))*(.12 if i==1 and abs(math.sin((a+b)/2)-.25)<.25 else 1.);A,B,C_,D=X(ys[i],a,rs[i]),X(ys[i+1],a,rs[i+1]),X(ys[i+1],b,rs[i+1]),X(ys[i],b,rs[i]);T+=[np.r_[A,B,C_,k],np.r_[A,C_,D,k]]
     e=X(-.44,0,0);w=r*.16*math.sin(ph-3.6)*size;T+=[np.r_[e,p+size*(f*-.74+u*.20)+w,p+size*f*-.60+w*.7,col*1.2],np.r_[e,p+size*(f*-.74-u*.20)+w,p+size*f*-.60+w*.7,col*1.2],np.r_[X(.18,1.57,.18),X(-.22,1.57,.10),p+size*(f*-.18+u*.33),col*.9]]
     return T
-def butterfly(p,h,size,ph,col): # borboleta de quatro asas com borda escura
-    f=np.array(h,float);f/=np.linalg.norm(f);r=np.cross(f,[0,0,1]);r/=np.linalg.norm(r);u=np.cross(r,f);p=np.array(p);T=[];col=np.array(col);an=.25+.95*math.sin(ph)
+def _asa(P,n=28): # contorno suave (Catmull-Rom fechada)
+    P=np.array(P,float);k=len(P);O=[]
+    for j in range(n):
+        u=j/n*k;i=int(u);f=u-i;a,b,c,d=P[(i-1)%k],P[i%k],P[(i+1)%k],P[(i+2)%k];O.append(.5*(2*b+(c-a)*f+(2*a-5*b+4*c-d)*f*f+(3*b-a-3*c+d)*f**3))
+    return np.array(O)
+ASAS=((_asa([(.02,.10),(.22,.36),(.52,.60),(.84,.70),(.92,.58),(.80,.34),(.66,.14),(.36,.02),(.06,.0)]),np.array([.22,.14]),1.),(_asa([(.03,.03),(.32,.03),(.58,-.08),(.68,-.28),(.58,-.46),(.44,-.54),(.40,-.80),(.32,-.56),(.14,-.36),(.04,-.14)]),np.array([.16,-.08]),.8))
+def butterfly(p,h,size,ph,col): # borboleta: asas com contorno proprio, nervuras e borda escura
+    f=np.array(h,float);f/=np.linalg.norm(f);r=np.cross(f,[0,0,1]);r/=np.linalg.norm(r);u=np.cross(r,f);p=np.array(p);T=[];col=np.array(col);an=.25+.95*math.sin(ph);esc=np.array([.035,.022,.03])
     for sd in(-1,1):
-        o=r*sd*math.cos(an)+u*math.sin(an);X=lambda a,b:p+size*(o*a+f*b)
-        for c,rx,ry,ks in(((.40,.26),.42,.34,1.),((.30,-.22),.32,.30,.85)):
-            n=12;R_=lambda i,s:(c[0]+rx*s*math.cos(i/n*6.2832),c[1]+ry*s*math.sin(i/n*6.2832)+.10*s*math.cos(i/n*6.2832))
-            for i in range(n):
-                a,b=R_(i,.74),R_(i+1,.74);A,B=R_(i,1.),R_(i+1,1.);T+=[np.r_[X(*c),X(*a),X(*b),col*ks*1.15],np.r_[X(*a),X(*A),X(*B),col*.16],np.r_[X(*a),X(*B),X(*b),col*.16]]
-        T.append(np.r_[p,X(.3,.24),X(.26,-.18),col*.8])
-    for i in range(4): a=i*1.571;v=lambda q:p+size*.03*(r*math.cos(q)+u*math.sin(q));T.append(np.r_[v(a),v(a+1.571),p+size*f*.34,.05,.04,.05]);T.append(np.r_[v(a),v(a+1.571),p-size*f*.36,.05,.04,.05])
+        o=r*sd*math.cos(an)+u*math.sin(an)
+        for O,c,ks in ASAS:
+            n=len(O);rr=(0,.35,.62,.80,.90,1.);V3=[[p+size*(o*q[0]+f*q[1]) for q in c+(O-c)*k] for k in rr]
+            for m,k_ in enumerate((.20,.34,.48,.30,None)):
+                for i in range(n):
+                    kc=esc if k_ is None else col*ks*k_*(.60 if i%4==0 else 1.);j=(i+1)%n;T.append(np.r_[V3[m][i],V3[m+1][i],V3[m+1][j],kc])
+                    if m: T.append(np.r_[V3[m][i],V3[m+1][j],V3[m][j],kc])
+    for i in range(6):
+        v=lambda q:p+size*.032*(r*math.cos(q)+u*math.sin(q));q0,q1=i*1.0472,(i+1)*1.0472;T.append(np.r_[v(q0),v(q1),p+size*f*.26,esc]);T.append(np.r_[v(q0),v(q1),p-size*f*.40,esc])
+    for sd in(-1,1): e=p+size*(f*.46+r*sd*.14+u*.05);T.append(np.r_[p+size*f*.22,e,e+size*(r*.012+f*.012),esc])
     return T
 KIND={(8,0):fish,(8,1):fish,(8,2):fish,(10,0):butterfly,(10,1):butterfly,(5,0):butterfly}
 MULTI={10:[(1.,.30,.55),(.15,.75,1.),(1.,.70,.10),(.75,.35,1.)],5:[(1.,.55,.75),(.65,.55,1.)]}
