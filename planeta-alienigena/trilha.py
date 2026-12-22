@@ -117,6 +117,10 @@ for t,g in((.2,1.15),(1.2,.45),(1.45,.6),(1.7,.8),(2.7,.5),(3.2,1.1),(4.2,.5),(4
 add(strings([28,40,47,52,55,59],3.4,.15,.8,1.5,((0,1),(.4,.65),(1,.9))),s+.2,.80,0,.5); add(strings([36,43,48,55,60,64],3.6,.15,.9,1.8,((0,.9),(.5,.7),(1,1))),s+3.2,.84,0,.6); add(sub(28,3.2,.05,.6),s+.2,.8,0,.1); add(sub(36,3.4,.05,.9),s+3.2,.6,0,.1)
 for t,m,d in((.2,64,1.4),(1.7,67,1.3),(3.2,72,1.4),(4.7,71,1.6)): add(strings([m,m-12,m-24],d+.4,.09,.6,2.3),s+t,.55,.2,.7)
 for t in R.uniform(0,6.3,90): L=int(R.uniform(.004,.02)*SR); add(filt(R.normal(size=L+200),[900,6500],'band')*np.exp(-np.arange(L+200)/(L*.4)),s+t,R.uniform(.03,.16),R.uniform(-1,1),.5)
+# dragão: batidas de asa e rugido grave
+for t,g in((.45,1.),(2.5,.75),(4.3,.7)): add(whoosh(1.1,.42,60,700),s+t-.45,1.5*g,-.4+.2*t,.35); add(drum(1.6,34),s+t,.55*g,-.2,.3)
+L=int(2.3*SR); q=np.arange(L)/SR; f=72*(1+.35*np.sin(np.pi*q/2.3))*(1+.05*filt(R.normal(size=L),18)/.02*.02); ph=2*np.pi*np.cumsum(f)/SR; x=sum(np.sin(ph*k+k)/k**.8 for k in range(1,16))*(.6+.4*np.sin(2*np.pi*27*q+2*np.sin(9*q)))
+x=np.tanh(1.6*x+1.2*filt(R.normal(size=L),[120,1800],'band'))*np.sin(np.pi*np.clip(q/2.3,0,1))**.7; add(filt(np.c_[x,x],[55,2200],'band'),s+1.25,.42,-.2,1.3)
 # ---- 10 Campo de flores: luminoso, cordas em arco e passarinhos
 s=ST[9]; n=int(DUR[9]*SR); add(whoosh(2.,.6,500,5000),s-1.,.45,0,.5); add(strings([45,52,57,61,64,69,73],3.6,.7,.9,1.2),s-.1,.66,0,.7); add(strings([38,50,57,62,66,69,74,78],4.0,.5,1.2,1.4),s+3.0,.72,0,.7); add(sub(33,3.2,.3,.6),s,.45,0,.1); add(sub(38,3.6,.2,1.),s+3.1,.5,0,.1)
 for i,m in enumerate((69,73,76,81,80,76,85,83,81,78,74,78,81,86,85,81,90)): add(pluck(m,2.2,.42),s+.3+i*.36,.46,.6*np.sin(i*1.3),.9)

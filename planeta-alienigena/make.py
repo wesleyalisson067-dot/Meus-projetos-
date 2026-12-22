@@ -77,29 +77,34 @@ def flock(s,t):
             _=glide
     return np.ascontiguousarray(np.array(T,np.float32)) if T else None
 # ---------- partículas: caixa que acompanha a câmera
-PART={2:(70,(14,20,8),.010,(1.5,1.4,1.1),.30),4:(420,(9,13,6),.0085,(2.4,2.0,1.0),.85),5:(300,(9,13,6),.008,(2.6,1.3,1.5),.75),6:(520,(9,14,6),.0105,(.25,2.2,1.8),1.35),7:(90,(16,22,12),.014,(2.4,1.6,1.0),.40),8:(420,(9,14,7),.0075,(.8,1.7,1.7),.42),9:(430,(16,26,14),.014,(5.5,1.5,.22),1.5),10:(300,(10,15,7),.0095,(2.2,1.9,1.1),.60)}
+PART={4:(190,(9,13,6),.0045,(1.8,1.6,1.1),.45),5:(170,(9,13,6),.0045,(2.2,1.4,1.0),.45),6:(260,(9,14,6),.006,(.9,1.9,.7),1.0),9:(430,(16,26,14),.014,(5.5,1.5,.22),1.5),10:(170,(10,15,7),.0050,(1.8,1.6,1.1),.40)}
 def parts(s,t,c):
     if s not in PART: return None
     n,B,sz,col,k=PART[s]; r=np.random.default_rng(900+s); B=np.array(B,float); p0=r.random((n,3))*B; a=r.random((n,3))*6.28; w=r.uniform(.25,.8,(n,3))
-    p=p0+np.array({9:[1.1,.3,2.3],8:[.10,.03,.22]}.get(s,[.16,-.05,.07]))*t+.22*np.sin(w*t+a); ce=c[:3]+c[9:12]*B[1]*.5; p=ce+(p-ce)%B-B/2
+    p=p0+np.array({9:[1.1,.3,2.3]}.get(s,[.16,-.05,.07]))*t+.22*np.sin(w*t+a); ce=c[:3]+c[9:12]*B[1]*.5; p=ce+(p-ce)%B-B/2
     tw=(.55+.45*np.sin(t*r.uniform(.8,2.6,n)+a[:,0]))*k*r.uniform(.3,1.,n)**1.5; col=np.array(col)*np.ones((n,1))
-    if s==6: m=r.random(n); col[m<.25]=(1.6,.45,2.3); col[m>.85]=(.4,.9,2.6)
     d=np.linalg.norm(p-c[:3],axis=1); f=np.clip((d-.5)/1.,0,1)*np.clip((B[1]*.62-d)/2,0,1)
     if s in(4,5,6,8,10): f*=(p[:,2]>heights(s,p[:,:2])+.05)
     return np.ascontiguousarray(np.c_[p,sz*r.uniform(.5,1.5,n),col*(tw*f)[:,None]].astype(np.float32))
 class Keys:
     def __init__(s,d,n):
+        s.d=d
         s.f={int(re.findall(r'_(\d+)\.npz',x)[0]):x for x in glob.glob(f'{d}/k{n}_*.npz') if '.tmp.' not in x}; s.k=sorted(s.f); s.c={}
     def get(s,i):
         if i not in s.c:
             k=np.load(s.f[i]); c=np.nan_to_num(k['c'].astype(np.float32),nan=0,posinf=50); s.c={j:v for j,v in s.c.items() if abs(j-i)<30 and len(s.c)<4}; s.c[i]=(np.ascontiguousarray(c),np.ascontiguousarray(k['z']),np.ascontiguousarray(k['cam']),float(k['wat']))
         return s.c[i]
 def render(s,fr,W,H,K,fade=1.):
+    if s>1: luz(s)
     t=fr/FPS; c=cam(s,t); o=np.empty((H,W,3),np.uint8)
     if s==1: z=np.full((8,8),1e9,np.float32); A=B=(np.zeros((8,8,4),np.float32),z,c,-999.); w=0.
     else:
         a=max([k for k in K.k if k<=fr],default=K.k[0]); b=min([k for k in K.k if k>=fr],default=K.k[-1]); w=0. if a==b else (fr-a)/(b-a); w=w*w*(3-2*w); A,B=K.get(a),K.get(b)
-    p=parts(s,t,c); T=flock(s,t)
+    dn=f'{K.d}/d{s}_{fr:04d}.npz' if K else ''
+    if os.path.exists(dn): # camada dos dragões
+        q=np.load(dn); dc=q['c'].astype(np.float32); x0,y0=q['b']; h_,w_=dc.shape[:2]; h_=min(h_,H-y0); w_=min(w_,W-x0); LR=np.zeros((H,W,4),np.float32); LZ=np.full((H,W),1e9,np.float32); LR[y0:y0+h_,x0:x0+w_]=dc[:h_,:w_]; LZ[y0:y0+h_,x0:x0+w_]=q['z'][:h_,:w_]; L.layer(P(LR),P(LZ))
+    else: L.layer(None,None)
+    p=parts(s,t,c); T=flock(s,t) if os.environ.get('CRIATURAS') else None
     L.frame(s,F(t),W,H,P(c),A[1].shape[1],A[1].shape[0],P(A[0]),P(A[1]),P(A[2]),P(B[0]),P(B[1]),P(B[2]),F(w),F(A[3]),0 if p is None else len(p),None if p is None else P(p),0 if T is None else len(T),None if T is None else P(T),F(fade),fr+1+s*1000,P(o)); return o
 if __name__=='__main__':
     if sys.argv[1]=='cena':
