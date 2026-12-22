@@ -1,0 +1,3 @@
+Leia CLAUDE.md e ROTEIRO.md nesta pasta. Continue o projeto do ponto em que parou e me entregue o vídeo final em MP4 vertical 1080x1920, com trilha sonora, o mais realista e bonito possível. Antes do render final, renderize um quadro de cada cena, olhe as imagens e corrija o que estiver feio. Se este computador tiver placa de vídeo, use a GPU no Blender. Me mostre os quadros de teste antes do render completo.
+
+Veja também os vídeos da pasta referencias e siga esse nível de realismo, sem copiar as cenas.
