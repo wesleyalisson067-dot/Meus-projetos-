@@ -2,7 +2,7 @@
 Objetivo: terminar um vídeo vertical realista (1080x1920, 24 fps, ~62 s) de um planeta totalmente diferente, seguindo `ROTEIRO.md`. Fale com o usuário em português. As referências dele são: arcos de pedra e água turquesa com névoa, selva com cogumelos gigantes, rio de cristais ao entardecer roxo. Criar um mundo original, sem copiar.
 
 ## Preparar (Linux ou WSL; Python 3.13)
-    pip install bpy==5.3.1 OpenEXR opencv-python-headless numpy
+    pip install bpy==5.3.1 OpenEXR opencv-python-headless numpy scipy
     g++ -O3 -march=native -ffast-math -fopenmp -shared -fPIC lib.cpp -o lib.so
 Precisa também de g++ e ffmpeg. No Mac/Windows nativo, a compilação da biblioteca precisa de ajuste.
 
