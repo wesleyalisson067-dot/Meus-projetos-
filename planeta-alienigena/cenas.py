@@ -46,8 +46,9 @@ if s==5:
 if s==7:
     ark=foto('ark','aerial_grass_rock','cliff_side',11,17,topo='leafy_grass',et=3,ti=(1.0,.95,.9)); isl=[island(q,7) for q in(4,9,15)]; im=[build('i%d'%q,x,[ark]) for q,x in enumerate(isl)]
     I=[(-26,-62,74,22,0),(48,20,112,34,1),(-62,92,126,40,2),(16,190,100,46,0),(88,250,178,60,1),(-120,310,172,66,1),(34,430,205,70,2),(30,-105,70,7,2),(74,-28,86,9,0),(-150,560,230,95,0),(150,640,240,100,2)]
+    ILHA=None
     for x,y,z,g,k in I:
-        a=R.random()*6.28; obj(im[k],(x,y,z),(0,0,a),g); v=np.concatenate(isl[k].v); r=np.hypot(v[:,0],v[:,1]); top=np.where((v[:,2]>.05)&(r<.88))[0]
+        a=R.random()*6.28; iq=obj(im[k],(x,y,z),(0,0,a),g); ILHA=iq if x==-26 else ILHA; v=np.concatenate(isl[k].v); r=np.hypot(v[:,0],v[:,1]); top=np.where((v[:,2]>.05)&(r<.88))[0]
         def pl(ms,n,g0,g1,sink=0):
             for q in R.choice(top,min(int(n),len(top)),replace=False): p=v[q]*g; ca_,sa=math.cos(a),math.sin(a); obj(ms[R.integers(len(ms))],(x+p[0]*ca_-p[1]*sa,y+p[0]*sa+p[1]*ca_,z+p[2]-.15-sink),(0,0,R.random()*6.28),g0*(g1/g0)**R.random())
         b=g<12; pl(roxa+verde,2+g*.22,.22 if b else .5,.34 if b else 1.0); pl(arv,6+g*1.6,.6 if b else 1.3,1.1 if b else 2.8); pl(arb,60+g*9,1.,2.8)
@@ -56,8 +57,9 @@ if s==8:
     pe=pedras(0); arb=A('searsia_lucida',lod=1)+A('shrub_04',lod=1); arv=A('island_tree_01','tree_01_LOD1')[:1]+A('tree_small_02','small_02_LOD1')[:1]; cr=A('coast_rocks_05',lod=2)
     planta(pe+cr,14000,(-60,90,-110,420),(1.,7.),lambda p,z,l:(z>-4)&(z<3.5),sink=.25,tilt=.5,maxn=2600); planta(arb,22000,(-170,200,-80,520),(1.5,4.),lambda p,z,l:(z>9)&(l<1.3),maxn=4200); planta(arv,3500,(-170,220,-60,560),(1.3,2.6),lambda p,z,l:(z>18)&(l<.7),maxn=420)
     ro=foto('ro','aerial_grass_rock','cliff_side',7,15,ti=(.80,.82,.84),sat=.62,topo='aerial_grass_rock',et=6,molh=1.5)
+    TORRE=None
     for q,(x,y,r_,h_) in enumerate(((-34,150,10,42),(-62,240,15,66),(-9,98,5,19),(-125,420,24,98),(-30,330,13,52),(-150,250,11,34),(-52,170,6,22))):
-        tm=torre(q+1,r_,h_+7,ro); obj(tm,(x,y,-7),(0,0,0),1.); v=np.empty(len(tm.vertices)*3,np.float32); tm.vertices.foreach_get('co',v); v=v.reshape(-1,3); tp=v[v[:,2]>np.percentile(v[:,2],93)]
+        tm=torre(q+1,r_,h_+7,ro); tq=obj(tm,(x,y,-7),(0,0,0),1.); TORRE=tq if q==2 else TORRE; v=np.empty(len(tm.vertices)*3,np.float32); tm.vertices.foreach_get('co',v); v=v.reshape(-1,3); tp=v[v[:,2]>np.percentile(v[:,2],93)]
         for w_ in tp[R.integers(len(tp),size=int(10+r_*5))]: obj((arb if R.random()<.8 else arv)[R.integers(2)],(x+w_[0],y+w_[1],w_[2]-7.3),(0,0,R.random()*6.28),(1.3+R.random()*2) if R.random()<.8 else 1.4)
         for _ in range(9): a_=R.random()*6.28; g=r_*(.12+.25*R.random()); obj(pe[R.integers(4)],(x+math.cos(a_)*r_*1.35,y+math.sin(a_)*r_*1.35,-.4),(R.normal()*.4,R.normal()*.4,a_),g*.6)
 if s==9:

@@ -152,6 +152,28 @@ def torre(seed,Rr,Hh,mt,n=420,k=380): # pilar de rocha com camadas, fendas verti
     f=1+.30*noise(p*[1,1,.25],1.1/Rr,4)+.34*(noise(p*[1,1,.30],2.2/Rr,7,1)-.5)+.12*noise(p*[.25,.25,3.],3./Rr,5)+.10*noise(p,8./Rr,6); base=1+.30*np.exp(-z/(Hh*.10)); q=V_.ravel(); cap=np.sqrt(np.clip(1-np.clip((q-.90)/.10,0,1)**2,0,1)); r_=Rr*f*base*cap; zz=np.where(q>.90,Hh*.90+(q-.90)*Hh*.55,z)+noise(np.c_[u_*r_[:,None],z*0+seed],2./Rr,6)*Hh*.12*q
     m=M(); i=np.arange(k-1)[:,None]*n; j=np.arange(n)[None]; m.add(np.c_[u_*r_[:,None],zz],np.stack([i+j,i+(j+1)%n,i+n+(j+1)%n,i+n+j],-1).reshape(-1,4),0); return build('torre%d'%seed,m,[mt])
 exec(open(os.path.join(RAIZ,'cenas.py')).read())
+# ---------- dragão pousado: aqui só a sombra e o reflexo; o corpo animado vem de dragao.py
+import dragao as DG
+if s in DG.POUSO:
+    px,py,pg=DG.onde(s); e_,pd=DG.POUSO[s][2],DG.POUSO[s][5]; zp=h1(s,px,py)
+    if isinstance(pd,tuple): base=torre(60+s,pd[0],pd[1],ark if s==2 else q_ if s==9 else foto('ped','mossy_rock','rock_face_03',3,4,molh=max(WAT,-90)),200,140); z0=max(zp,WAT)-pd[1]*.35; alvo=obj(base,(px,py,z0))
+    elif pd=='torre': alvo=TORRE
+    elif pd=='ilha': alvo=ILHA
+    else: alvo=None
+    if alvo:
+        bpy.context.view_layer.update(); mi=alvo.matrix_world.inverted(); zs=[]
+        for ax,ay in((0,0),(.2,-.45),(-.2,-.45),(.2,.3),(-.2,.3)):
+            wx,wy=px+(ax*math.cos(pg)-ay*math.sin(pg))*e_,py+(ax*math.sin(pg)+ay*math.cos(pg))*e_; a_=mi@mathutils.Vector((wx,wy,900)); b_=mi@mathutils.Vector((wx,wy,-900)); ok_,lc,_,_=alvo.ray_cast(a_,(b_-a_).normalized())
+            if ok_: zs.append((alvo.matrix_world@lc).z)
+        zp=float(np.median(zs))
+    for o in list(col.objects): # abre espaço em volta
+        if o is not alvo and o.type=='MESH' and o.data not in(None,) and o.name[0]=='o' and math.hypot(o.location.x-px,o.location.y-py)<e_*(1.9 if s==7 else 1.35) and o.data.name[:3] not in('ter','wat') and (alvo is None or o.location.z>zp-e_*1.2) and max(o.dimensions)<160: bpy.data.objects.remove(o)
+    open(f'{out}/pouso{s}.txt','w').write(str(zp)); pp,pm=DG.pousado(s,zp); sc.frame_set(80); dg=bpy.context.evaluated_depsgraph_get()
+    for o in pm: k_=obj(bpy.data.meshes.new_from_object(o.evaluated_get(dg),depsgraph=dg)); k_.matrix_world=o.evaluated_get(dg).matrix_world.copy(); k_.visible_camera=False
+    for o in list(bpy.data.objects):
+        if o==pp or o.parent==pp or o.type=='ARMATURE': o.hide_render=True
+    for o in pm: o.hide_render=True
+    print('POUSO',px,py,zp,flush=True)
 limpa()
 # ---------- luz e câmera
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;t=w.node_tree;e=equi(s,4096,2048);im=bpy.data.images.new('e',e.shape[1],e.shape[0],float_buffer=True,alpha=False);im.colorspace_settings.name='Linear Rec.709';im.pixels.foreach_set(e.ravel());im.update()
