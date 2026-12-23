@@ -50,7 +50,7 @@ def put(x,t0,a,p=.5):
 def step_(hard=1.): # passo na pedra: batida surda + raspada
     n=int(.22*SR);x=np.arange(n)/SR;v=np.sin(2*np.pi*(95+60*np.exp(-x*60))*x)*np.exp(-x*38)*.8+bp(rg.normal(0,1,n),700,3800)*np.exp(-x*55)*.55*hard;return v*np.minimum(1,x/.002)
 def metal(): # passo do robo: batida + servo curto
-    n=int(.30*SR);x=np.arange(n)/SR;f=620+240*np.sin(np.pi*x/.3);sv=np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*x/.3)**2*.10;return step_(.7)*.7+sv+np.sin(2*np.pi*1850*x)*np.exp(-x*60)*.06
+    n=int(.30*SR);x=np.arange(n)/SR;f=620+240*np.sin(np.pi*x/.3);sv=np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*x/.3)**2*.10;v=sv;v[:int(.22*SR)]+=step_(.7)*.7;return v+np.sin(2*np.pi*1850*x)*np.exp(-x*60)*.06
 gate=lambda a,b,f=.4:env([(0,0),(a,0),(a+f,1),(b,1),(b+f,0),(D,0)])
 for a,b,v in ((9.6,20.2,1.05),(57.6,68.8,1.0),(76.1,82.2,.8)): # quem anda (camera)
     q=a+.1;k=0
