@@ -11,17 +11,38 @@ def mat(name,col,rough=.5,metal=0,em=None,es=0,coat=0,bump=0,bs=400,trans=0):
         tc=t.nodes.new('ShaderNodeTexCoord');n=t.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=bs;b=t.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=bump;b.inputs['Distance'].default_value=.0006
         t.links.new(tc.outputs['Object'],n.inputs['Vector']);t.links.new(n.outputs[0],b.inputs['Height']);t.links.new(b.outputs[0],p['Normal'])
     return m
-def paint(name,col,rough=.32): # tinta com sujeira leve de uso
-    m=mat(name,col,rough,0,coat=.5);t=m.node_tree;p=t.nodes['Principled BSDF'].inputs
-    tc=t.nodes.new('ShaderNodeTexCoord');n=t.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=9;n.inputs['Detail'].default_value=8;r=t.nodes.new('ShaderNodeMapRange');r.inputs[1].default_value=.35;r.inputs[2].default_value=.75;r.inputs[3].default_value=rough-.08;r.inputs[4].default_value=rough+.22
-    x=t.nodes.new('ShaderNodeMix');x.data_type='RGBA';x.inputs[6].default_value=(*col,1);x.inputs[7].default_value=(*[c*.72 for c in col],1);f=t.nodes.new('ShaderNodeMapRange');f.inputs[1].default_value=.5;f.inputs[2].default_value=.9
-    L=t.links.new;L(tc.outputs['Object'],n.inputs['Vector']);L(n.outputs[0],r.inputs[0]);L(r.outputs[0],p['Roughness']);L(n.outputs[0],f.inputs[0]);L(f.outputs[0],x.inputs[0]);L(x.outputs[2],p['Base Color']);return m
+def paint(name,col,rough=.40): # casca pintada: textura fina, riscos, po embaixo, quina gasta e costura do molde
+    m=mat(name,col,rough,0,coat=.12);t=m.node_tree;p=t.nodes['Principled BSDF'].inputs;N=t.nodes.new;L=t.links.new;p['Coat Roughness'].default_value=.18
+    def M_(op,a,b=0.,c=0.):
+        n=N('ShaderNodeMath');n.operation=op
+        for i,v in enumerate((a,b,c)):
+            if isinstance(v,(int,float)):n.inputs[i].default_value=v
+            else:L(v,n.inputs[i])
+        return n.outputs[0]
+    def R_(v,a,b,c=0.,d=1.):
+        n=N('ShaderNodeMapRange');L(v,n.inputs[0])
+        for i,q in enumerate((a,b,c,d)):n.inputs[i+1].default_value=q
+        return n.outputs[0]
+    def X_(f,a,cc):
+        n=N('ShaderNodeMix');n.data_type='RGBA';L(f,n.inputs[0]);L(a,n.inputs[6]);n.inputs[7].default_value=(*cc,1);return n.outputs[2]
+    tc=N('ShaderNodeTexCoord').outputs['Object'];oi=N('ShaderNodeObjectInfo').outputs['Random'];va=N('ShaderNodeVectorMath');L(tc,va.inputs[0]);cb=N('ShaderNodeCombineXYZ');L(M_('MULTIPLY',oi,37.),cb.inputs[0]);L(cb.outputs[0],va.inputs[1]);co=va.outputs[0]
+    def noise(sc,det=4,st=(1,1,1),rg=.5):
+        mp=N('ShaderNodeMapping');mp.inputs['Scale'].default_value=st;L(co,mp.inputs[0]);n=N('ShaderNodeTexNoise');n.inputs['Scale'].default_value=sc;n.inputs['Detail'].default_value=det;n.inputs['Roughness'].default_value=rg;L(mp.outputs[0],n.inputs['Vector']);return n.outputs[0]
+    big=noise(5,8,rg=.62);mid=noise(38,6,rg=.65);sc1=noise(26,3,(1,9,.35));sc2=noise(30,3,(8,1,.6));pt=N('ShaderNodeNewGeometry').outputs['Pointiness']
+    scr=M_('MAXIMUM',R_(sc1,.665,.70),R_(sc2,.675,.71))
+    rgb=N('ShaderNodeRGB');rgb.outputs[0].default_value=(*col,1);cc=X_(M_('MULTIPLY',R_(big,.42,.72),.38),rgb.outputs[0],[q*.55+.012 for q in col])
+    cc=X_(M_('MULTIPLY',R_(mid,.60,.74),.40),cc,(.05,.042,.034))                      # manchas de sujeira
+    cc=X_(M_('MULTIPLY',R_(pt,.495,.44),.65),cc,(.02,.018,.016))                       # po nas frestas
+    cc=X_(M_('MULTIPLY',M_('MULTIPLY',R_(pt,.515,.56),R_(mid,.44,.56)),.75),cc,(.20,.20,.205)) # quina gasta
+    cc=X_(M_('MULTIPLY',scr,.35),cc,[min(1,q*.5+.16) for q in col])
+    L(cc,p['Base Color']);L(M_('ADD',M_('ADD',R_(big,.35,.75,rough-.10,rough+.16),M_('MULTIPLY',scr,.18)),R_(mid,.35,.8,-.05,.12)),p['Roughness'])
+    b=N('ShaderNodeBump');b.inputs['Strength'].default_value=.35;b.inputs['Distance'].default_value=.0005;L(M_('SUBTRACT',M_('MULTIPLY',noise(700,2),.6),scr),b.inputs['Height']);L(b.outputs[0],p['Normal']);return m
 W,D,RB,AL,GL,LED,EYE,JO=range(8) # casca, grafite, borracha, aluminio, visor, led, olho, junta
 def mats(col,led=(.45,.8,1)):
     g=globals().setdefault('_mc',{})
-    if not g:g.update(d=mat('r_grafite',(.022,.023,.026),.42,.2,bump=.25),rb=mat('r_borracha',(.012,.012,.013),.62,bump=.3,bs=900),al=mat('r_aluminio',(.62,.63,.65),.26,1,bump=.15,bs=250),gl=mat('r_visor',(.004,.005,.007),.04,0,coat=1),jo=mat('r_junta',(.09,.092,.1),.35,.8))
+    if not g:g.update(d=paint('r_grafite',(.024,.025,.027),.50),rb=mat('r_borracha',(.012,.012,.013),.62,bump=.3,bs=900),al=mat('r_aluminio',(.62,.63,.65),.26,1,bump=.15,bs=250),gl=mat('r_visor',(.006,.007,.008),.07,0,coat=1),jo=mat('r_junta',(.11,.11,.115),.38,.95,bump=.3,bs=500))
     k=(tuple(col),tuple(led))
-    if k not in g:g[k]=(paint('r_casca',col),mat('r_led',(1,1,1),.4,0,led,1.5),mat('r_olho',(1,1,1),.4,0,led,4))
+    if k not in g:g[k]=(paint('r_casca',col),mat('r_led',(1,1,1),.4,0,led,.8),mat('r_olho',(1,1,1),.4,0,led,.9))
     a=g[k];return [a[0],g['d'],g['rb'],g['al'],g['gl'],a[1],a[2],g['jo']]
 class B: # construtor de malha
     def __init__(s):s.v=[];s.f=[];s.m=[]
@@ -84,7 +105,7 @@ def mesh_pelvis():
     b=B();P=[(-.075,0,0,.085,.07,2.6),(-.02,0,-.004,.128,.088,2.8),(.05,0,-.004,.132,.09,2.8),(.085,0,0,.118,.083,2.6)]
     b.shell(P,D);b.plate(P,35,145,W);b.plate(P,215,325,W)
     for i in range(6):b.lathe((0,0,.088+i*.0125),(0,0,1),[(.082,0),(.098,.003),(.1,.006),(.098,.009),(.082,.012)],RB,40)
-    for x in (-1,1):b.cyl((x*.098,0,0),(1,0,0),.056,.10,JO);b.cyl((x*.151,0,0),(1,0,0),.04,.012,AL);b.cyl((x*.158,0,0),(1,0,0),.027,.004,LED)
+    for x in (-1,1):b.cyl((x*.098,0,0),(1,0,0),.056,.10,JO);b.cyl((x*.151,0,0),(1,0,0),.04,.012,AL);b.cyl((x*.158,0,0),(1,0,0),.027,.004,JO)
     return b
 CH=[(.03,0,0,.118,.082,2.5),(.12,0,.002,.142,.098,2.7),(.22,0,.006,.168,.112,2.9),(.31,0,.002,.176,.108,2.9),(.38,0,-.008,.14,.088,2.6),(.415,0,-.012,.085,.066,2.3)]
 def mesh_torso():
@@ -104,10 +125,10 @@ def mesh_head(style=0): # origem: centro da cabeca
     b.plate(vz,14,166,GL,.0005,.005,40,6,.5)
     if style==0:
         for x in (-1,1):
-            t=math.radians(90-x*21);w=(.012,0,.002,.077,.1012,2.3);c=B.pt(w,t,.0052);nn=V((math.cos(t),math.sin(t)*1.0,0));b.lathe(c,nn,[(.0125,-.002),(.0125,.0006),(.0105,.0008)],EYE,28);b.lathe(c,nn,[(.0068,.0008),(.0066,.0013),(.004,.0015)],GL,24)
+            t=math.radians(90-x*21);w=(.012,0,.002,.077,.1012,2.3);c=B.pt(w,t,.0052);nn=V((math.cos(t),math.sin(t)*1.0,0));b.lathe(c,nn,[(.0125,-.002),(.0125,.0006),(.0105,.0008)],JO,28);b.lathe(c,nn,[(.0068,.0008),(.0066,.0013),(.004,.0015)],GL,24)
     else:
         b.plate([(.004,0,.002,.0768,.1005,2.3),(.012,0,.001,.0775,.1015,2.3)],48,132,EYE,.0045,.0012,40,3,.3)
-    for x in (-1,1):b.cyl((x*.078,-.012,0),(1,0,0),.03,.02,D);b.cyl((x*.0885,-.012,0),(1,0,0),.022,.004,AL);b.cyl((x*.0905,-.012,0),(1,0,0),.012,.003,LED)
+    for x in (-1,1):b.cyl((x*.078,-.012,0),(1,0,0),.03,.02,D);b.cyl((x*.0885,-.012,0),(1,0,0),.022,.004,AL);b.cyl((x*.0905,-.012,0),(1,0,0),.012,.003,JO)
     b.plate([(-.03,0,.003,.072,.094,2.3),(.04,0,0,.079,.103,2.3),(.1,0,-.005,.063,.083,2.2)],250,290,D,0,.004)
     b.shell([(-.15,0,-.012,.034,.034,2),(-.06,0,-.008,.042,.05,2)],D,28);return b
 def mesh_uarm(x):
@@ -117,7 +138,7 @@ def mesh_uarm(x):
     b.cyl((0,0,-.28),(1,0,0),.036,.066,JO);b.cyl((x*.036,0,-.28),(1,0,0),.025,.008,AL);return b
 def mesh_farm(x):
     b=B();P=[(-.015,0,0,.03,.036,2.3),(-.06,0,.002,.041,.046,2.5),(-.13,0,0,.037,.041,2.5),(-.205,0,0,.027,.029,2.4)]
-    b.shell(P,D);b.plate(P[1:],15,165,W);b.plate(P[1:],195,345,W);b.lathe((0,0,-.212),(0,0,1),[(.022,-.012),(.028,-.009),(.028,.006),(.022,.009)],AL,28);b.lathe((0,0,-.2),(0,0,1),[(.029,-.002),(.0305,0),(.029,.002)],LED,28);return b
+    b.shell(P,D);b.plate(P[1:],15,165,W);b.plate(P[1:],195,345,W);b.lathe((0,0,-.212),(0,0,1),[(.022,-.012),(.028,-.009),(.028,.006),(.022,.009)],AL,28);b.lathe((0,0,-.2),(0,0,1),[(.029,-.002),(.0305,0),(.029,.002)],RB,28);return b
 def mesh_hand(x,curl=.35,spread=1.,pinch=0): # palma voltada para dentro (-x*); dedos para -Z
     b=B();b.shell([(-.004,0,0,.013,.02,2.3),(-.03,0,.002,.0155,.036,3),(-.075,0,.002,.0145,.041,3.2),(-.092,0,.002,.012,.039,3)],D,32,.006);b.plate([(-.02,0,.002,.0155,.032,3),(-.05,0,.002,.0155,.039,3),(-.084,0,.002,.0135,.04,3.1)],(-58 if x>0 else 122),(58 if x>0 else 238),W,.001,.004,16)
     for i in range(4):
@@ -129,7 +150,7 @@ def mesh_thigh(x):
     b=B();P=[(-.035,x*.004,0,.055,.062,2.3),(-.09,x*.004,.004,.072,.082,2.5),(-.18,x*.002,.006,.069,.08,2.6),(-.29,0,.004,.055,.063,2.5),(-.355,0,0,.045,.05,2.3)]
     b.shell(P,D);b.plate(P[1:],25,155,W,.004,.009);b.plate(P[1:],205,335,W,.004,.009);b.cyl((0,-.0,-.42),(1,0,0),.05,.094,JO)
     for s in (-1,1):b.cyl((s*.049,0,-.42),(1,0,0),.036,.01,AL);b.box(s*.046-.007,s*.046+.007,-.028,.028,-.42,-.33,D,.005)
-    b.cyl((x*.056,0,-.42),(1,0,0),.02,.004,LED);b.rod((0,-.058,-.25),(0,-.05,-.37),.009,.007,AL);return b
+    b.cyl((x*.056,0,-.42),(1,0,0),.02,.004,JO);b.rod((0,-.058,-.25),(0,-.05,-.37),.009,.007,AL);return b
 def mesh_shank():
     b=B();P=[(-.045,0,-.002,.042,.046,2.3),(-.11,0,-.01,.054,.062,2.5),(-.18,0,-.012,.052,.06,2.5),(-.28,0,-.004,.04,.044,2.4),(-.345,0,0,.032,.034,2.3)]
     b.shell(P,D);b.plate(P,28,152,W,.004,.009);b.plate(P[1:],210,330,W,.004,.007);b.plate([(-.055,0,0,.044,.052,2.3),(0,0,0,.047,.054,2.3),(.045,0,-.002,.041,.046,2.2)],35,145,W,.003,.009,22);b.cyl((0,0,-.42),(1,0,0),.032,.062,JO)

@@ -15,7 +15,7 @@ class NT:""",1).replace("    for x,y,z,h in TREES:","    for x,y,z,h in [q for q
 exec(compile(src,'cidade','exec'))
 G.loft=_lo
 from robo import *
-c.max_bounces=6;c.glossy_bounces=4;c.diffuse_bounces=2;c.transparent_max_bounces=10;c.transmission_bounces=2;c.sample_clamp_indirect=4;c.caustics_reflective=False;c.caustics_refractive=False
+c.max_bounces=6;c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.denoising_prefilter='FAST';c.glossy_bounces=4;c.diffuse_bounces=2;c.transparent_max_bounces=10;c.transmission_bounces=2;c.sample_clamp_indirect=4;c.caustics_reflective=False;c.caustics_refractive=False
 RR=random.Random(21);LINK=bpy.context.collection.objects.link
 # ---------------- materiais
 def tex(name,folder,scale,rmul=1.,radd=0.,tint=(1,1,1),wet=0,bump=.6,rot=0):
@@ -49,9 +49,9 @@ def winmat():
     p=n.p.inputs;n.set(p['Emission Color'],mx.outputs[2]);n.set(p['Emission Strength'],b);p['Base Color'].default_value=(.012,.014,.018,1);p['Roughness'].default_value=.04;p['Coat Weight'].default_value=1;p['Coat Roughness'].default_value=.02;return n.mat
 E=lambda n,cc,s:mat('e_'+n,(.8,.8,.8),.5,0,cc,s)
 MT={ 'stone':tex('m_pedra','large_grey_tiles',.42,.6,.05,(.95,.9,.84)),'conc':tex('m_conc','brushed_concrete',.4,.8,.1,(.8,.8,.82)),'marb':tex('m_marm','marble_01',.5,.35,.05),
- 'metal':mat('m_metal',(.12,.12,.125),.3,1,bump=.1,bs=60),'bronze':mat('m_bronze',(.30,.19,.10),.28,1,bump=.1,bs=60),'dark':mat('m_escuro',(.018,.018,.02),.4),'white':mat('m_branco',(.62,.61,.58),.5),'wood':mat('m_madeira',(.23,.115,.05),.42,bump=.4,bs=30),'glass':glass('m_vidro'),
- 'warm':E('quente',(1,.72,.44),9),'neutral':E('neutra',(1,.88,.74),8),'cool':E('fria',(.8,.9,1),8),'strip':E('fita',(1,.76,.5),12),'lamp':E('poste',(1,.82,.62),45),'road':tex('m_asfalto','clean_asphalt',.3,.75,0,(.62,.62,.66),1.,.7),'side':tex('m_calcada','granite_tile',.45,.6,.0,(.80,.77,.74),.12,.5),'curb':tex('m_guia','brushed_concrete',.7,.8,.05,(.7,.7,.7)),
- 'paint':mat('m_faixa',(.62,.62,.6),.4,bump=.5,bs=80),'plaster':mat('m_reboco',(.42,.38,.33),.8),'floorw':mat('m_piso',(.2,.14,.09),.25,bump=.1),'soil':mat('m_terra',(.03,.02,.014),.95,bump=.8,bs=60),'red':mat('m_verm',(.45,.03,.02),.4),'cream':mat('m_creme',(.7,.62,.48),.5),'steel':mat('m_inox',(.6,.6,.6),.18,1),'holo':E('holo',(.35,.75,1),3)}
+ 'metal':mat('m_metal',(.12,.12,.125),.3,1,bump=.1,bs=60),'bronze':mat('m_bronze',(.30,.19,.10),.28,1,bump=.1,bs=60),'dark':mat('m_escuro',(.018,.018,.02),.4),'white':mat('m_branco',(.62,.61,.58),.5),'wood':tex('m_madeira','natural_walnut_veneer',.9,.55,.16,(.72,.60,.50)),'tile':tex('m_azulejo','long_white_tiles',1.1,.6,.05,(.62,.61,.58)),'glass':glass('m_vidro'),
+ 'warm':E('quente',(1,.72,.44),9),'neutral':E('neutra',(1,.88,.74),8),'cool':E('fria',(.8,.9,1),8),'strip':E('fita',(1,.76,.5),12),'fraca':E('fraca',(1,.76,.5),2.6),'lamp':E('poste',(1,.82,.62),45),'road':tex('m_asfalto','clean_asphalt',.3,.75,0,(.62,.62,.66),1.,.7),'side':tex('m_calcada','granite_tile',.45,.6,.0,(.80,.77,.74),.12,.5),'curb':tex('m_guia','brushed_concrete',.7,.8,.05,(.7,.7,.7)),
+ 'paint':mat('m_faixa',(.62,.62,.6),.4,bump=.5,bs=80),'plaster':tex('m_reboco','painted_plaster_wall',.5,.9,.1,(.55,.53,.50)),'floorw':tex('m_piso','herringbone_parquet',.6,.6,.10,(.50,.46,.42)),'soil':mat('m_terra',(.03,.02,.014),.95,bump=.8,bs=60),'red':mat('m_verm',(.22,.03,.022),.5),'cream':mat('m_creme',(.42,.40,.36),.6),'steel':mat('m_inox',(.6,.6,.6),.18,1),'holo':E('holo',(.35,.75,1),3)}
 KEYS=list(MT);ST_=B() # geometria estatica
 GQ=[]
 def bx(x0,x1,y0,y1,z0,z1,m,b=.006):
@@ -129,14 +129,21 @@ def shopfront(side,y0,y1,name,wall,inner,lum,sign='warm',door=.7):
         y=y0+1.6+i*2.6;ST0(side*14.9,side*(inner-.6),y-.05,y+.05,4.4,4.45,lum)
     text(name,.52,(side*13.86,(y0+y1)/2,4.6),(PI/2,0,-side*PI/2),{'warm':'strip'}.get(sign,sign),.03);LET.append(name)
 # interiores
-pal=[mat('cor%d'%i,cc,.55) for i,cc in enumerate([(.20,.05,.035),(.05,.075,.12),(.34,.24,.10),(.06,.11,.075),(.52,.48,.40),(.16,.085,.045),(.06,.06,.065),(.36,.30,.24)])]
+pal=[mat('cor%d'%i,cc,.55) for i,cc in enumerate([(.12,.035,.028),(.035,.045,.065),(.22,.17,.095),(.04,.06,.045),(.40,.38,.34),(.10,.06,.038),(.04,.04,.042),(.25,.22,.185)])]+[mat('gar%d'%i,cc,.06,coat=1) for i,cc in enumerate([(.006,.014,.006),(.030,.011,.003),(.008,.007,.006),(.020,.026,.012)])]+[glass('gar_claro',.80),mat('rotulo_a',(.42,.39,.32),.8,bump=.2),mat('rotulo_b',(.05,.048,.045),.7),mat('capsula',(.10,.03,.025),.35,.6),mat('capsula2',(.25,.20,.10),.35,.9)]
 GO=B()
 def goods(x0,x1,y0,y1,z,kind):
     y=y0
     while y<y1-.05:
         if kind=='book':w=RR.uniform(.02,.05);h=RR.uniform(.19,.29);GO.box(min(x0,x1),max(x0,x1),y,y+w,z,z+h,RR.randrange(8),.002);y+=w+.002+(RR.random()<.06)*.1
-        elif kind=='box':w=RR.uniform(.1,.22);h=RR.uniform(.12,.3);GO.box(min(x0,x1)+.03,max(x0,x1)-.03,y,y+w,z,z+h,RR.randrange(8),.004);y+=w+.015
-        else:r=RR.uniform(.03,.045);h=RR.uniform(.18,.3);xx=(x0+x1)/2;GO.lathe((xx,y+r,z),(0,0,1),[(r,0),(r,h*.62),(r*.35,h*.75),(r*.35,h)],RR.randrange(8),14);y+=2*r+.025+(RR.random()<.22)*RR.uniform(.1,.3)
+        elif kind=='box':w=RR.uniform(.1,.22);h=RR.uniform(.12,.3);GO.box(min(x0,x1)+.03,max(x0,x1)-.03,y,y+w,z,z+h,RR.choice((4,4,2,7,7,5,6,0,1,3)),.004);GO.box(min(x0,x1)+.0292,max(x0,x1)-.0292,y+w*.12,y+w*.88,z+h*.3,z+h*.62,RR.choice((13,13,14)),.0005);y+=w+(.004 if RR.random()<.8 else .1)
+        else: # garrafas em grupos iguais: vidro escuro, rotulo e capsula
+            r=RR.uniform(.034,.040);h=RR.uniform(.27,.325);g_=8+RR.choice((0,0,1,1,2,3,4));lb=RR.choice((13,13,14));cp=RR.choice((15,16,6));l0,l1=RR.uniform(.14,.2),RR.uniform(.40,.5)
+            for _q in range(RR.randint(3,7)):
+                if y>y1-.09:break
+                xx=(x0+x1)/2+RR.uniform(-.012,.012);nk=r*.36
+                GO.lathe((xx,y+r,z),(0,0,1),[(r*.86,0),(r,.006),(r,h*.58),(r*.93,h*.64),(r*.62,h*.70),(nk*1.1,h*.76),(nk,h*.80),(nk,h*.985),(nk*.8,h)],g_,18)
+                GO.lathe((xx,y+r,z),(0,0,1),[(r+.0006,h*l0),(r+.0006,h*l1)],lb,18);GO.lathe((xx,y+r,z),(0,0,1),[(nk+.001,h*.84),(nk+.001,h*.99),(nk*.5,h*1.004)],cp,14);y+=2*r+RR.uniform(.008,.02)
+            y+=RR.uniform(.02,.10)
 def shelf(x,side,y0,y1,kind,lev=5): # estante encostada em x, abre para a rua
     a,b=x,x-side*.34
     for k in range(lev+1):bx(a,b,y0,y1,.17+k*.46,.2+k*.46,'wood')

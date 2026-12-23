@@ -16,11 +16,14 @@ blur=lambda im,s:np.stack([gf(im[...,c],s*S) for c in range(3)],-1)
 clip=np.minimum(a,12.);glow=blur(clip,90)*.75+np.array([.05,.045,.05],np.float32)
 o=a*T+glow*(1-T)
 o=np.minimum(o,30.);b=np.zeros_like(o)
-for s,k in ((1.2,.10),(4,.06),(14,.035),(50,.025),(150,.015)):b+=k*blur(o,s)
-o=o*.80+b*1.0
+for s,k in ((1.2,.05),(4,.03),(14,.018),(50,.012),(150,.008)):b+=k*blur(o,s)
+o=o*.89+b*1.0
+m_=np.percentile(o.reshape(-1,3),[35,60,80],axis=0).mean(0);wb=(m_.mean()/np.maximum(m_,1e-4))**.32;o*=np.clip(wb,.7,1.5)*1.  # balanco de branco parcial, como camera
+l_=o@np.array([.2126,.7152,.0722],np.float32);o=np.maximum(l_[...,None]+(o-l_[...,None])*.86,0)
 o*=float(sys.argv[3]) if len(sys.argv)>3 else 2.6
 o=(o*(2.51*o+.03))/(o*(2.43*o+.59)+.14)         # curva ACES
+o=np.clip(o,0,1);o=np.clip(o+.55*(o-np.stack([gf(o[...,k_],1.6*S) for k_ in range(3)],-1)),0,1)  # nitidez de lente
 yy,xx=np.mgrid[0:h,0:w];o*=(1-.38*(((xx/w-.5)*1.1)**2+((yy/h-.5)*.9)**2)*2)[...,None]
 o=np.clip(o,0,1)**(1/2.2)
-gr=np.random.default_rng(int(sys.argv[5]) if len(sys.argv)>5 else 1).normal(0,1,(h,w));gr=gf(gr,.7*S);gr/=gr.std();o+=(gr*.007*(1-o.mean(-1)*.6))[...,None]
+gr=np.random.default_rng(int(sys.argv[5]) if len(sys.argv)>5 else 1).normal(0,1,(h,w));gr=gf(gr,.7*S);gr/=gr.std();o+=(gr*.013*(1-o.mean(-1)*.6))[...,None]
 Image.fromarray((np.clip(o,0,1)*255+.5).astype(np.uint8)).save(sys.argv[2])
