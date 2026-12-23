@@ -1,0 +1,23 @@
+# "camera": neblina por altura, halo das luzes, curva de filme, grao. python3 grade.py entrada.exr saida.png [exposicao]
+import sys,numpy as np,OpenEXR
+from PIL import Image
+from scipy.ndimage import gaussian_filter as gf
+ch={k:v for p in OpenEXR.File(sys.argv[1],separate_channels=True).parts for k,v in p.channels.items()}
+def g(p,ks):
+    return np.stack([next(v.pixels for k,v in ch.items() if k.endswith(p+'.'+c)) for c in ks],-1).astype(np.float32)
+a=g('Combined','RGB');P=g('Position','XYZ');h,w=a.shape[:2];S=w/1920
+cam=np.array([-60,-830,92],np.float32);d=np.linalg.norm(P-cam,axis=-1);sky=np.abs(P).sum(-1)<1e-6;d[sky]=0
+Hf=230.;z0,z1=cam[2]/Hf,np.maximum(P[...,2],0)/Hf;dz=z1-z0;dz=np.where(np.abs(dz)<1e-3,1e-3,dz)
+tau=.00022*d*(np.exp(-z0)-np.exp(-z1))/dz;T=np.exp(-tau)[...,None]
+blur=lambda im,s:np.stack([gf(im[...,c],s*S) for c in range(3)],-1)
+clip=np.minimum(a,12.);glow=blur(clip,90)*.75+np.array([.05,.045,.05],np.float32)
+o=a*T+glow*(1-T)
+o=np.minimum(o,30.);b=np.zeros_like(o)
+for s,k in ((1.2,.10),(4,.06),(14,.035),(50,.025),(150,.015)):b+=k*blur(o,s)
+o=o*.80+b*1.0
+o*=float(sys.argv[3]) if len(sys.argv)>3 else 2.6
+o=(o*(2.51*o+.03))/(o*(2.43*o+.59)+.14)         # curva ACES
+yy,xx=np.mgrid[0:h,0:w];o*=(1-.38*(((xx/w-.5)*1.1)**2+((yy/h-.5)*.9)**2)*2)[...,None]
+o=np.clip(o,0,1)**(1/2.2)
+gr=np.random.default_rng(1).normal(0,1,(h,w));gr=gf(gr,.7*S);gr/=gr.std();o+=(gr*.007*(1-o.mean(-1)*.6))[...,None]
+Image.fromarray((np.clip(o,0,1)*255+.5).astype(np.uint8)).save(sys.argv[2])
