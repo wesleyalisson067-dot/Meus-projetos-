@@ -1,0 +1,8 @@
+/home/user/Meus-projetos-/neo-elysium/city.py:12: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;nt=w.node_tree;nt.nodes.clear()
+/home/user/Meus-projetos-/neo-elysium/city.py:19: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.use_nodes=True;return m,m.node_tree.nodes,m.node_tree.links
+/home/user/Meus-projetos-/neo-elysium/city.py:152: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  fm2=bpy.data.materials.new('fog');fm2.use_nodes=True;n=fm2.node_tree.nodes;n.clear();vs=n.new('ShaderNodeVolumeScatter');vs.inputs['Density'].default_value=.0009;vs.inputs['Color'].default_value=(.55,.62,.95,1);oo=n.new('ShaderNodeOutputMaterial');fm2.node_tree.links.new(vs.outputs[0],oo.inputs['Volume']);fog.data.materials.append(fm2)
+00:59.120  render           | Saved: '/tmp/claude-0/s/606887859580/scratchpad/ne_raw.png'
+TIME 58.584969997406006
