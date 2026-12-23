@@ -6,6 +6,9 @@ ch={k:v for p in OpenEXR.File(sys.argv[1],separate_channels=True).parts for k,v 
 def g(p,ks):
     return np.stack([next(v.pixels for k,v in ch.items() if k.endswith(p+'.'+c)) for c in ks],-1).astype(np.float32)
 a=g('Combined','RGB');P=g('Position','XYZ');h,w=a.shape[:2];S=w/1920
+bad=~np.isfinite(a).all(-1);P=np.nan_to_num(P,posinf=0,neginf=0)
+if bad.any(): # pixel invalido: preenche com a media dos vizinhos validos
+    print('PIXEL_RUIM',int(bad.sum()));ok=(~bad).astype(np.float32);a=np.where(bad[...,None],0,np.nan_to_num(a,posinf=0,neginf=0));q=gf(ok,3)+1e-4;a=np.where(bad[...,None],np.stack([gf(a[...,c],3)/q for c in range(3)],-1),a)
 cam=np.array([float(v) for v in sys.argv[4].split(',')] if len(sys.argv)>4 else [-60,-830,92],np.float32);d=np.linalg.norm(P-cam,axis=-1);sky=np.abs(P).sum(-1)<1e-6;d[sky]=0
 Hf=230.;z0,z1=cam[2]/Hf,np.maximum(P[...,2],0)/Hf;dz=z1-z0;dz=np.where(np.abs(dz)<1e-3,1e-3,dz)
 av=np.where(np.abs(z1-z0)<2e-3,np.exp(-z0),(np.exp(-z0)-np.exp(-z1))/dz);tau=.00022*d*av+(d/9500.)**2;T=np.exp(-tau)[...,None]
