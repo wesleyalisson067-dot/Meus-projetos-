@@ -253,9 +253,9 @@ function mount(el, F) {
     tagEls.H.textContent = `H = ${PT(F0.H)} m`;
     const apexPos = new THREE.Vector3(F0.A / 2, F0.H, 0);
     const groundPos = new THREE.Vector3(F0.A, 0, 0);
-    placeTag(tagEls.ball, ball.position.clone().add(new THREE.Vector3(0, ball.scale.x * 1.6, 0)));
-    placeTag(tagEls.A, groundPos.clone().add(new THREE.Vector3(0, R * 0.18, 0)));
-    placeTag(tagEls.H, apexPos);
+    placeTag(tagEls.ball, ball.position, '-50%, 90%');
+    placeTag(tagEls.A, groundPos, '-50%, 215%');
+    placeTag(tagEls.H, apexPos, '-50%, -190%');
 
     $('[data-r="t"]').textContent = PT(t);
     $('[data-r="x"]').textContent = PT(st.x);
@@ -267,11 +267,11 @@ function mount(el, F) {
     drawChart();
   }
 
-  function placeTag(el, world) {
+  function placeTag(el, world, off) {
     const p = world.clone().project(camera);
     const r = renderer.domElement.getBoundingClientRect();
     const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height;
-    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    el.style.transform = `translate(${x}px, ${y}px) translate(${off})`;
     el.style.opacity = p.z > 1 ? 0 : 1;
   }
 
@@ -428,6 +428,12 @@ function vectorLab(el) {
   const arrowA = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0xff6a3d, 0.8, 0.5);
   const arrowB = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0x4fd8ff, 0.8, 0.5);
   const arrowS = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0xffffff, 0.8, 0.5);
+  // haste e ponta com volume: a linha padrão do ArrowHelper tem só 1 pixel
+  for (const arr of [arrowA, arrowB, arrowS]) {
+    arr.cone.geometry = new THREE.CylinderGeometry(0, 0.5, 1, 24).translate(0, -0.5, 0);
+    arr.shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 12).translate(0, 0.5, 0), arr.cone.material);
+    arr.add(arr.shaft);
+  }
   scene.add(arrowA, arrowB, arrowS);
   const compGroup = new THREE.Group(); scene.add(compGroup);
   const tags = {A: $('[data-tag="A"]'), B: $('[data-tag="B"]'), S: $('[data-tag="S"]')};
@@ -441,11 +447,13 @@ function vectorLab(el) {
     arr.visible = on && L > 1e-6;
     if (!arr.visible) return;
     arr.setDirection(v.clone().normalize());
-    arr.setLength(L, Math.min(0.25 * L, 1), Math.min(0.15 * L, 0.6));
+    const head = Math.min(0.25 * L, 0.8);
+    arr.setLength(L, head, Math.min(0.15 * L, 0.42));
+    arr.shaft.scale.y = L - head;
   };
-  const place = (tg, w) => {
+  const place = (tg, w, off) => {
     const p = w.clone().project(camera), r = renderer.domElement.getBoundingClientRect();
-    tg.style.transform = `translate(${(p.x + 1) / 2 * r.width}px, ${(1 - p.y) / 2 * r.height}px) translate(-50%, -50%)`;
+    tg.style.transform = `translate(${(p.x + 1) / 2 * r.width}px, ${(1 - p.y) / 2 * r.height}px) translate(${off})`;
     tg.style.opacity = p.z > 1 ? 0 : 1;
   };
 
@@ -508,7 +516,7 @@ function vectorLab(el) {
   const loop = () => {
     if (!alive) return;
     controls.update();
-    place(tags.A, A); place(tags.B, B); place(tags.S, S);
+    place(tags.A, A, '14px, 20%'); place(tags.B, B, '-50%, -150%'); place(tags.S, S, '-50%, -150%');
     renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
   };

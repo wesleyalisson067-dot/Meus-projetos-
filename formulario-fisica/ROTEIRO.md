@@ -69,7 +69,7 @@ laboratório 3D guiado → matemática com derivação passo a passo → exemplo
 | Fase | Conteúdo | Situação |
 |------|----------|----------|
 | 0 | Correções, progresso, laboratório piloto | feito (esta rodada) |
-| 1 | Ferramentas matemáticas e medidas: unidades, funções, trigonometria e vetores (aulas 1.1 a 1.3, com laboratórios); derivada, integral, EDOs, complexos e álgebra linear | em andamento: 1.1 a 1.6 prontas; faltam números complexos e álgebra linear |
+| 1 | Ferramentas matemáticas e medidas: unidades, funções, trigonometria e vetores (aulas 1.1 a 1.3, com laboratórios); derivada, integral, EDOs, complexos e álgebra linear | em andamento: 1.1 a 1.7 prontas; faltam álgebra linear e o teste do módulo |
 | 2 | Mecânica completa: cinemática, dinâmica, rotação, momento angular, trabalho e energia, impulso | parcial (ensino médio) |
 | 3 | Oscilações, ondas, fluidos, termodinâmica e física estatística | parcial |
 | 4 | Eletromagnetismo: eletrostática, circuitos, magnetismo, Maxwell, ondas EM, óptica | parcial |
@@ -83,5 +83,5 @@ Testes de domínio e desafio final: a implementar em cada módulo, junto com a f
 
 ## 5. Próxima aula
 
-A próxima aula da fase 1 é **números complexos** (ainda não escrita).
-As aulas 1.1 a 1.6 já estão no site, na seção Fase 1 da página inicial.
+A próxima aula da fase 1 é a **1.8, álgebra linear básica** (ainda não escrita).
+As aulas 1.1 a 1.7 já estão no site, na seção Fase 1 da página inicial.

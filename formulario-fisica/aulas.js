@@ -12,7 +12,7 @@ const resumo=(items)=>`<ul class="res-sum">${items.map(i=>`<li>${i}</li>`).join(
 const AULAS=[
 {id:'1-1',n:'Medidas, unidades e notação científica',
  resumo:'Número sem unidade não diz nada. SI, prefixos, notação científica e ordens de grandeza.',
- mapa:'Fase 1 · Ferramentas matemáticas · aula 1 de 3. Sem unidade e sem ordem de grandeza, nenhuma fórmula de física faz sentido.',
+ mapa:'Fase 1 · Ferramentas matemáticas · aula 1 de 8. Sem unidade e sem ordem de grandeza, nenhuma fórmula de física faz sentido.',
  ponte:{id:'1-2',n:'Funções e gráficos'},
  html:
 sec('Pergunta central','<p>Como fazer duas pessoas, em países diferentes, entenderem a mesma medida? E por que um resultado de física sempre vem com unidade?</p>')+
@@ -59,7 +59,7 @@ sec('Resumo',resumo([
 
 {id:'1-2',n:'Funções e gráficos',
  resumo:'Como uma grandeza depende de outra: função afim, quadrática, zeros, vértice e discriminante.',
- mapa:'Fase 1 · Ferramentas matemáticas · aula 2 de 3. Toda lei da física é uma função: posição em função do tempo, força em função da distância.',
+ mapa:'Fase 1 · Ferramentas matemáticas · aula 2 de 8. Toda lei da física é uma função: posição em função do tempo, força em função da distância.',
  ponte:{id:'1-3',n:'Trigonometria e vetores'},
  html:
 sec('Pergunta central','<p>Quando uma grandeza muda, o que determina como ela muda? Uma regra de proporção, um ritmo constante ou uma curva?</p>')+
@@ -107,7 +107,7 @@ sec('Resumo',resumo([
 
 {id:'1-3',n:'Trigonometria e vetores',
  resumo:'Decompor uma grandeza em direções: seno, cosseno, componentes, soma e produto escalar.',
- mapa:'Fase 1 · Ferramentas matemáticas · aula 3 de 3. Força, velocidade e campo têm direção. Sem vetores, a física só funciona em uma linha reta.',
+ mapa:'Fase 1 · Ferramentas matemáticas · aula 3 de 8. Força, velocidade e campo têm direção. Sem vetores, a física só funciona em uma linha reta.',
  ponte:{id:'1-4',n:'Derivada: taxa de variação'},
  html:
 sec('Pergunta central','<p>Como descrever uma força que puxa uma caixa de lado, numa corda inclinada? Quanto dela move a caixa para a frente e quanto ela levanta?</p>')+
@@ -262,13 +262,13 @@ sec('Resumo',resumo([
 },
 
 {id:'1-6',n:'Equações diferenciais simples',
- resumo:'Uma lei que diz como a grandeza muda: dv/dt = g − bv, resolvida por separação de variáveis. Velocidade limite e queda com resistência do ar.',
- mapa:'Fase 1 · Ferramentas matemáticas · aula 6 de 7. Muitas leis da física são taxas: a equação diferencial é a forma de escrevê-las.',
- ponte:null,
+ resumo:'Uma lei que diz como a grandeza muda: dv/dt = g − kv, resolvida por separação de variáveis. Velocidade limite e queda com resistência do ar.',
+ mapa:'Fase 1 · Ferramentas matemáticas · aula 6 de 8. Muitas leis da física são taxas: a equação diferencial é a forma de escrevê-las.',
+ ponte:{id:'1-7',n:'Números complexos e fasores'},
  html:
 sec('Pergunta central','<p>Uma pedra solta do alto de um prédio acelera. Mas com a resistência do ar, a aceleração diminui conforme a velocidade cresce. A velocidade não segue uma fórmula pronta: ela é definida pela <b>regra de como muda</b>. Como achar a função que obedece a essa regra?</p>')+
-sec('Intuição primeiro','<p>Pense numa banheira com um ralo. A água entra a uma vazão constante e sai pelo ralo a uma vazão proporcional ao nível. Quanto mais cheia, mais rápido ela sai. O nível sobe depressa no começo e depois estabiliza, quando a entrada e a saída se igualam. A equação diz “a taxa de variação depende do estado atual”; resolvê-la é descobrir o caminho inteiro.</p><p>Na queda, a gravidade empurra para baixo com força constante g. A resistência do ar, proporcional a v, empurra para cima. Enquanto a resistência é pequena, a pedra acelera quase como se não houvesse ar. Quando as duas forças se igualam, a aceleração zera e a velocidade estabiliza: é a <b>velocidade limite</b>.</p>')+
-sec('Laboratório: queda com resistência do ar','<p>Escolha g e b (o coeficiente de arrasto). A curva azul é a solução exata. Os pontos amarelos são uma simulação numérica passo a passo, que você controla com o passo Δt. A linha tracejada é a velocidade limite.</p><div class="lab-slot" data-lab="edo"></div>')+
+sec('Intuição primeiro','<p>Pense numa banheira com um ralo. A água entra a uma vazão constante e sai pelo ralo a uma vazão proporcional ao nível. Quanto mais cheia, mais rápido ela sai. O nível sobe depressa no começo e depois estabiliza, quando a entrada e a saída se igualam. A equação diz “a taxa de variação depende do estado atual”; resolvê-la é descobrir o caminho inteiro.</p><p>Na queda, o peso puxa para baixo com força constante mg. A resistência do ar, proporcional a v, empurra para cima. Enquanto a resistência é pequena, a pedra acelera quase como se não houvesse ar. Quando as duas forças se igualam, a aceleração zera e a velocidade estabiliza: é a <b>velocidade limite</b>.</p>')+
+sec('Laboratório: queda com resistência do ar','<p>Escolha g e k (o arrasto dividido pela massa, k = b/m). A curva azul é a solução exata. Os pontos amarelos são uma simulação numérica passo a passo, que você controla com o passo Δt. A linha tracejada é a velocidade limite.</p><div class="lab-slot" data-lab="edo"></div>')+
 sec('A matemática por trás',
  sub('1. O que é uma equação diferencial')+
  '<p>Uma equação que relaciona uma função com sua derivada é uma equação diferencial. A solução não é um número, é uma função. Para a queda com resistência do ar, a segunda lei de Newton dá:</p>'+
@@ -277,7 +277,7 @@ sec('A matemática por trás',
  sub('2. Caso mais simples: decaimento exponencial')+
  '<p>Com g = 0, temos dv/dt = −kv. Separando as variáveis (v de um lado, t do outro):</p>'+
  eq('\\dfrac{dv}{v} = -k\\,dt \\quad\\Rightarrow\\quad \\ln|v| = -kt + C')+
- '<p>Tomando a exponencial dos dois lados, v(t) = v₀e^(−kt), com v₀ = e^C. Verificação por derivação: d/dt e^(−kt) = −k e^(−kt), então dv/dt = −kv. Ao contrário de um movimento linear, o valor cai pela mesma fração a cada intervalo. Esse é o decaimento de uma substância radioativa ou a descarga de um capacitor.</p>'+
+ '<p>Tomando a exponencial dos dois lados, v(t) = v₀e<sup>−kt</sup>, com v₀ = e<sup>C</sup>. Verificação por derivação: d/dt e<sup>−kt</sup> = −k e<sup>−kt</sup>, então dv/dt = −kv. Ao contrário de um movimento linear, o valor cai pela mesma fração a cada intervalo. Esse é o decaimento de uma substância radioativa ou a descarga de um capacitor.</p>'+
  sub('3. Queda com resistência do ar: separação de variáveis')+
  '<p>Com dv/dt = g − kv e v(0) = 0. Reescrevendo:</p>'+
  eq('\\dfrac{dv}{g - kv} = dt')+
@@ -286,7 +286,7 @@ sec('A matemática por trás',
  '<p>Isolando v e usando v(0) = 0 para achar C:</p>'+
  eq('v(t) = \\dfrac{g}{k}\\left(1 - e^{-kt}\\right)')+
  sub('4. Verificação')+
- '<p>Derivando: dv/dt = (g/k)·k·e^(−kt) = g·e^(−kt). E g − kv = g − g(1 − e^(−kt)) = g·e^(−kt). As duas expressões coincidem, então a solução está certa.</p>'+
+ '<p>Derivando: dv/dt = (g/k)·k·e<sup>−kt</sup> = g·e<sup>−kt</sup>. E g − kv = g − g(1 − e<sup>−kt</sup>) = g·e<sup>−kt</sup>. As duas expressões coincidem, então a solução está certa.</p>'+
  sub('5. Velocidade limite e tempo característico')+
  eq('v_{\\text{lim}} = \\lim_{t\\to\\infty} v(t) = \\dfrac{g}{k}, \\qquad \\tau = \\dfrac{1}{k}')+
  '<p>A velocidade limite é atingida quando a resistência iguala o peso. O tempo característico τ mede a escala: em t = τ, a velocidade já está a 63% do limite; em t = 5τ, está a mais de 99%.</p>'+
@@ -295,24 +295,92 @@ sec('A matemática por trás',
  eq('v_{n+1} = v_n + (g - k v_n)\\,\\Delta t')+
  '<p>Isso é a definição de derivada aplicada em tempo discreto. Quanto menor Δt, mais perto da solução exata. Esse é o método que simuladores de física usam, e o laboratório acima mostra essa aproximação.</p>')+
 sec('Exemplos resolvidos',
- ex(1,'Uma substância radioativa obedece a dN/dt = −kN, com k = 0,1 s⁻¹ e N₀ = 1000 átomos. Quantos restam em t = 10 s?',['N(t) = N₀e^(−kt) = 1000·e^(−1) = 1000 · 0,368.','N(10) ≈ <b>368 átomos</b>.','Interpretação: em 10 s, restou cerca de 37% do valor inicial.'])+
- ex(2,'Queda de uma gota com g = 9,8 m/s² e k = 2 s⁻¹. Qual a velocidade limite, e qual a velocidade em t = 1 s?',['v_lim = g/k = 9,8/2 = <b>4,9 m/s</b>.','v(1) = 4,9(1 − e^(−2)) = 4,9 · (1 − 0,135) = 4,9 · 0,865 ≈ <b>4,24 m/s</b>.','Interpretação: a gota ainda não chegou ao limite, mas está perto. Em t = 2 s, já estaria a 98% dele.']))+
+ ex(1,'Uma substância radioativa obedece a dN/dt = −kN, com k = 0,1 s⁻¹ e N₀ = 1000 átomos. Quantos restam em t = 10 s?',['N(t) = N₀e<sup>−kt</sup> = 1000·e<sup>−1</sup> = 1000 · 0,368.','N(10) ≈ <b>368 átomos</b>.','Interpretação: em 10 s, restou cerca de 37% do valor inicial.'])+
+ ex(2,'Queda de uma gota com g = 9,8 m/s² e k = 2 s⁻¹. Qual a velocidade limite, e qual a velocidade em t = 1 s?',['v_lim = g/k = 9,8/2 = <b>4,9 m/s</b>.','v(1) = 4,9(1 − e<sup>−2</sup>) = 4,9 · (1 − 0,135) = 4,9 · 0,865 ≈ <b>4,24 m/s</b>.','Interpretação: a gota ainda não chegou ao limite, mas está perto. Em t = 2 s, já estaria a 98% dele.']))+
 sec('Erros conceituais comuns',erros([
  ['A solução de dv/dt = g − kv é v = gt.','Isso ignora a resistência. A aceleração muda com v; por isso a solução não é linear em t.'],
  ['Uma constante de integração pode ter qualquer valor.','A constante é fixada pela condição inicial, como v(0) = 0. Sem ela, há infinitas soluções.'],
- ['A velocidade limite depende da massa.','Em k = b/m, a massa aparece. Mas v_lim = g/k = mg/b: mais massa, maior limite. A massa importa para o limite, mas não é o tempo característico, que é m/b.'],
+ ['A massa não importa, porque todos os corpos caem igual.','Isso só vale sem ar. Com resistência, k = b/m e a velocidade limite é g/k = mg/b: com a mesma forma (mesmo b), o corpo de maior massa chega a uma velocidade maior.'],
  ['O método de Euler é exato.','É uma aproximação. O erro cai com Δt, mas não some enquanto Δt for finito.']]))+
 sec('Exercícios',
- exe(1,'Resolva dv/dt = −2v com v(0) = 6 m/s.','<p>v(t) = 6e^(−2t). Verificação: dv/dt = −12e^(−2t) = −2·(6e^(−2t)).</p>')+
- exe(2,'Para dv/dt = 10 − 2v com v(0) = 0, qual a velocidade limite e o tempo característico?','<p>v_lim = 10/2 = 5 m/s; τ = 1/2 = 0,5 s. Solução: v(t) = 5(1 − e^(−2t)).</p>')+
- exe(3,'No exercício 2, em que instante a velocidade atinge 90% do limite?','<p>0,9 · 5 = 5(1 − e^(−2t)) ⟹ e^(−2t) = 0,1 ⟹ t = ln(10)/2 ≈ <b>1,15 s</b>.</p>')+
- exe(4,'Mostre que v(t) = (g/k)(1 − e^(−kt)) satisfaz v(0) = 0.','<p>v(0) = (g/k)(1 − e⁰) = (g/k)(1 − 1) = 0.</p>'))+
+ exe(1,'Resolva dv/dt = −2v com v(0) = 6 m/s.','<p>v(t) = 6e<sup>−2t</sup>. Verificação: dv/dt = −12e<sup>−2t</sup> = −2·(6e<sup>−2t</sup>).</p>')+
+ exe(2,'Para dv/dt = 10 − 2v com v(0) = 0, qual a velocidade limite e o tempo característico?','<p>v_lim = 10/2 = 5 m/s; τ = 1/2 = 0,5 s. Solução: v(t) = 5(1 − e<sup>−2t</sup>).</p>')+
+ exe(3,'No exercício 2, em que instante a velocidade atinge 90% do limite?','<p>0,9 · 5 = 5(1 − e<sup>−2t</sup>) ⟹ e<sup>−2t</sup> = 0,1 ⟹ t = ln(10)/2 ≈ <b>1,15 s</b>.</p>')+
+ exe(4,'Mostre que v(t) = (g/k)(1 − e<sup>−kt</sup>) satisfaz v(0) = 0.','<p>v(0) = (g/k)(1 − e⁰) = (g/k)(1 − 1) = 0.</p>'))+
 sec('Resumo',resumo([
  'Equação diferencial: uma regra para a derivada de uma função.',
- 'dv/dt = −kv ⟹ v = v₀e^(−kt): decaimento exponencial.',
- 'dv/dt = g − kv ⟹ v = (g/k)(1 − e^(−kt)): velocidade limite g/k e tempo característico 1/k.',
+ 'dv/dt = −kv ⟹ v = v₀e<sup>−kt</sup>: decaimento exponencial.',
+ 'dv/dt = g − kv ⟹ v = (g/k)(1 − e<sup>−kt</sup>): velocidade limite g/k e tempo característico 1/k.',
  'Sem solução fechada: Euler, avançando Δt por passo.']))+
 '<p class="ponte"><b>Ponte para a próxima aula:</b> equações resolvidas com exponenciais. Em seguida, números complexos, que descrevem oscilações e ondas com a mesma facilidade.</p>'
+},
+
+{id:'1-7',n:'Números complexos e fasores',
+ resumo:'Um número que gira: plano complexo, forma polar, fórmula de Euler e por que toda oscilação é a sombra de uma rotação.',
+ mapa:'Fase 1 · Ferramentas matemáticas · aula 7 de 8. Oscilações, ondas, corrente alternada e mecânica quântica são escritas com números complexos.',
+ ponte:null,
+ html:
+sec('Pergunta central','<p>Nenhum número real elevado ao quadrado dá −1. Mesmo assim, a física usa todos os dias um número i com i² = −1, para descrever molas, ondas, circuitos e átomos. Como um número “imaginário” pode descrever coisas que medimos?</p>')+
+sec('Intuição primeiro','<p>Pense na reta dos números. Multiplicar por −1 leva o 3 para o −3: é uma <b>meia-volta</b> (180°) em torno do zero. Agora pergunte: que operação, feita <b>duas vezes</b>, dá uma meia-volta? Um <b>quarto de volta</b> (90°). Essa operação é multiplicar por i. Fazer duas vezes é i · i = −1.</p><p>Por isso i não cabe na reta: ele aponta para fora dela, na perpendicular. Os números passam a morar num <b>plano</b>, e multiplicar vira girar.</p><p>A ligação com a física vem da sombra. Imagine uma pedra presa a uma roda que gira com velocidade constante, iluminada de cima. A pedra faz um círculo, mas a sombra dela no chão vai e volta, exatamente como uma massa presa a uma mola. Oscilar é a sombra de girar.</p>')+
+sec('Laboratório: o número que gira','<p>Escolha z = a + bi e a frequência ω. À esquerda, a seta laranja gira no plano complexo. À direita, a parte real dela (o ponto amarelo sobre o eixo Re) é desenhada ao longo do tempo. Repare: mudar a e b muda a altura da onda e onde ela começa; mudar ω muda só a rapidez.</p><div class="lab-slot" data-lab="complexos"></div>')+
+sec('A matemática por trás',
+ sub('1. Forma algébrica e plano complexo')+
+ '<p>Um número complexo tem uma parte real a e uma parte imaginária b, ambas números reais:</p>'+
+ eq('z = a + bi, \\qquad i^2 = -1')+
+ '<p>No plano, z é o ponto (a, b), ou a seta da origem até ele. Somar complexos é somar componente a componente, como os vetores da aula 1.3. Multiplicar é aplicar a distributiva e trocar i² por −1:</p>'+
+ eq('(a+bi)(c+di) = ac + adi + bci + bd\\,i^2 = (ac-bd) + (ad+bc)\\,i')+
+ sub('2. Conjugado, módulo e divisão')+
+ '<p>O conjugado troca o sinal da parte imaginária. O produto de z pelo seu conjugado é sempre real:</p>'+
+ eq('\\bar z = a - bi, \\qquad z\\bar z = a^2 - (bi)^2 = a^2 + b^2 = |z|^2')+
+ '<p>|z| é o comprimento da seta, por Pitágoras. Para dividir, multiplique em cima e embaixo pelo conjugado do denominador: o denominador fica real.</p>'+
+ sub('3. Forma polar')+
+ '<p>Se a seta tem comprimento r e faz ângulo θ com o eixo real, a trigonometria da aula 1.3 dá a = r cos θ e b = r sen θ. Logo:</p>'+
+ eq('z = r(\\cos\\theta + i\\,\\text{sen}\\,\\theta), \\qquad r = \\sqrt{a^2+b^2}, \\qquad \\text{tg}\\,\\theta = \\dfrac{b}{a}')+
+ '<p>Cuidado com o quadrante: a tangente é a mesma para θ e θ + 180°. Olhe os sinais de a e b para escolher o ângulo certo.</p>'+
+ sub('4. A fórmula de Euler, a partir da derivada')+
+ '<p>Queremos dar sentido a e<sup>iθ</sup>. Na aula 1.6 vimos que e<sup>kt</sup> é a função cuja derivada é k vezes ela mesma e que vale 1 em t = 0. Vamos exigir o mesmo com k = i:</p>'+
+ eq('\\dfrac{df}{d\\theta} = i\\,f, \\qquad f(0) = 1')+
+ '<p>Leia isso como um movimento, com θ no papel do tempo. f é a posição de um ponto no plano, e df/dθ é a sua velocidade. Multiplicar por i gira 90° sem mudar o tamanho. Então a equação diz duas coisas:</p><ol><li>A velocidade é sempre <b>perpendicular</b> à posição. A distância até a origem não muda, e o ponto anda num círculo. Como começa em 1, o raio é 1.</li><li>O módulo da velocidade é |i f| = |f| = 1. Depois de um “tempo” θ, o ponto percorreu um arco de comprimento θ. Num círculo de raio 1, isso é um ângulo de θ radianos.</li></ol><p>O ponto que está no círculo de raio 1, no ângulo θ, tem coordenadas (cos θ, sen θ). Portanto:</p>'+
+ eq('e^{i\\theta} = \\cos\\theta + i\\,\\text{sen}\\,\\theta')+
+ '<p>De brinde, saem as derivadas do seno e do cosseno. Derivar e<sup>iθ</sup> dá i(cos θ + i sen θ) = −sen θ + i cos θ. Comparando as partes reais e as imaginárias:</p>'+
+ eq('\\dfrac{d}{d\\theta}\\cos\\theta = -\\text{sen}\\,\\theta, \\qquad \\dfrac{d}{d\\theta}\\,\\text{sen}\\,\\theta = \\cos\\theta')+
+ '<p>Com θ = π, a fórmula dá e<sup>iπ</sup> = −1: meia-volta, como na intuição do começo. Os ângulos aqui são em <b>radianos</b>.</p>'+
+ sub('5. Multiplicar é girar e esticar')+
+ '<p>Com z = r e<sup>iθ</sup>, os expoentes se somam:</p>'+
+ eq('z_1 z_2 = r_1 r_2\\, e^{i(\\theta_1+\\theta_2)}')+
+ '<p>Os módulos se multiplicam e os ângulos se somam. Multiplicar por e<sup>iωt</sup> gira a seta com velocidade angular ω, sem mudar o tamanho. É o que o laboratório mostra.</p>'+
+ sub('6. Fasor: a oscilação como sombra')+
+ '<p>Tome z = A e<sup>iφ</sup>, um número fixo, e faça-o girar. A parte real é uma oscilação:</p>'+
+ eq('\\text{Re}\\left(A e^{i\\varphi}\\, e^{i\\omega t}\\right) = A\\cos(\\omega t + \\varphi)')+
+ '<p>O número z guarda, de uma vez, a <b>amplitude</b> A (o módulo) e a <b>fase</b> φ (o ângulo). Ele se chama fasor. Somar duas oscilações de mesma frequência vira somar duas setas.</p>'+
+ sub('7. Aplicação: massa e mola')+
+ '<p>A força da mola é −kx (aqui k é a constante elástica, não a da aula 1.6). A segunda lei de Newton dá:</p>'+
+ eq('m\\dfrac{d^2x}{dt^2} = -kx \\quad\\Rightarrow\\quad \\dfrac{d^2x}{dt^2} = -\\omega^2 x, \\qquad \\omega = \\sqrt{\\dfrac{k}{m}}')+
+ '<p>Teste x = e<sup>λt</sup>. Cada derivada multiplica por λ, então λ² = −ω². Não há λ real que sirva, mas há λ = ±iω. A solução gira em vez de crescer ou cair, e a sua parte real é o movimento medido:</p>'+
+ eq('x(t) = A\\cos(\\omega t + \\varphi), \\qquad T = \\dfrac{2\\pi}{\\omega}')+
+ '<p>A e φ vêm das condições iniciais. Compare com a aula 1.6: expoente real negativo dá decaimento; expoente imaginário dá oscilação.</p>')+
+sec('Exemplos resolvidos',
+ ex(1,'Escreva z = 2 + 1,5i na forma polar e diga que oscilação ele representa com ω = 1,5 rad/s. (São os valores iniciais do laboratório.)',['|z| = √(2² + 1,5²) = √6,25 = <b>2,5</b>.','tg θ = 1,5/2 = 0,75. Como a e b são positivos, θ está no 1º quadrante: θ ≈ <b>36,9°</b>.','Oscilação: x(t) = 2,5 cos(1,5t + 36,9°), com período T = 2π/1,5 ≈ <b>4,19 s</b>.','Conferência em t = 0: 2,5 cos 36,9° = 2, que é a parte real de z.'])+
+ ex(2,'Duas ondas de mesma amplitude chegam a um ponto: cos(ωt) e cos(ωt + 120°). Qual é a soma?',['Fasores: 1 e e<sup>i120°</sup> = −1/2 + i√3/2.','Soma: 1 − 1/2 + i√3/2 = 1/2 + i√3/2.','Módulo: √(1/4 + 3/4) = 1. Ângulo: 60°.','Resultado: <b>cos(ωt + 60°)</b>.','Interpretação: duas ondas de amplitude 1 somaram uma onda de amplitude 1, e não 2. Isso é interferência: a fase importa.'])+
+ ex(3,'Um bloco de 0,5 kg preso a uma mola de k = 50 N/m é solto do repouso em x = 0,10 m, sem atrito. Ache x(t).',['ω = √(k/m) = √(50/0,5) = √100 = <b>10 rad/s</b>.','Solto do repouso no ponto mais afastado: A = 0,10 m e φ = 0.','<b>x(t) = 0,10 cos(10t)</b>, em metros, com T = 2π/10 ≈ 0,63 s.','Velocidade máxima: Aω = 0,10 · 10 = 1,0 m/s, quando passa pelo centro.']))+
+sec('Erros conceituais comuns',erros([
+ ['Número imaginário não existe, então não serve para a física.','O nome é um acidente histórico. Ele descreve rotações no plano. O que medimos no fim (posição, tensão, corrente) é real: a parte real do fasor.'],
+ ['|a + bi| = a + b.','As partes são perpendiculares. Vale Pitágoras: √(a² + b²). Para 3 + 4i, o módulo é 5, e não 7.'],
+ ['A amplitude da soma de duas oscilações é a soma das amplitudes.','Só quando elas estão em fase. No caso geral, somam-se os fasores, como setas.'],
+ ['Basta calcular o arco-tangente de b/a para achar o ângulo.','Para −1 − i, b/a = 1 sugere 45°, mas o ponto está no 3º quadrante: o ângulo é 225° (ou −135°).']]))+
+sec('Exercícios',
+ exe(1,'Calcule (3 + 2i)(1 − 4i).','<p>3 − 12i + 2i − 8i² = 3 − 10i + 8 = <b>11 − 10i</b>.</p>')+
+ exe(2,'Calcule i²⁷.','<p>As potências de i se repetem de 4 em 4 (quatro quartos de volta são uma volta inteira). 27 = 4 · 6 + 3, então i²⁷ = i³ = <b>−i</b>.</p>')+
+ exe(3,'Escreva −1 + i√3 na forma polar.','<p>r = √(1 + 3) = 2. O ponto está no 2º quadrante, com cos θ = −1/2 e sen θ = √3/2: θ = 120° = 2π/3. Logo, z = <b>2e<sup>i2π/3</sup></b>.</p>')+
+ exe(4,'Some 3 cos(5t) + 4 cos(5t + 90°).','<p>Fasores: 3 e 4i. Soma: 3 + 4i, com módulo 5 e ângulo de tangente 4/3, ou 53,1°. Resultado: <b>5 cos(5t + 53,1°)</b>. Repare que não deu 7.</p>')+
+ exe(5,'Resolva d²x/dt² = −9x, com x(0) = 2 e velocidade inicial 6.','<p>ω = 3. Escreva x(t) = C cos(3t) + D sen(3t). Em t = 0, x = C = 2. A velocidade em t = 0 é 3D = 6, então D = 2. Logo, <b>x(t) = 2 cos(3t) + 2 sen(3t)</b>, que é o mesmo que 2√2 cos(3t − 45°).</p>'))+
+sec('Resumo',resumo([
+ 'i é um quarto de volta: i² = −1 é a meia-volta.',
+ 'z = a + bi = r e<sup>iθ</sup>, com r = √(a² + b²).',
+ 'Euler: e<sup>iθ</sup> = cos θ + i sen θ. Multiplicar gira e estica.',
+ 'Fasor: o módulo é a amplitude e o ângulo é a fase. Oscilar é a sombra de girar.',
+ 'Expoente real negativo decai; expoente imaginário oscila.']))+
+'<p class="ponte"><b>Fim da aula 7 da Fase 1.</b> Com o fasor, as oscilações e ondas que vêm adiante ficam mais simples. A próxima aula, ainda não escrita, é a 1.8: álgebra linear básica (matrizes como transformações do espaço).</p>'
 }
 ];
 
@@ -462,7 +530,7 @@ function labEDO(el){
    <label>passo de Euler Δt (s) <output data-o="dt"></output><input type="range" data-p="dt" min="0.01" max="0.5" step="0.01" value="0.25"></label></div>
    <canvas class="lab2-cv" aria-label="Velocidade ao longo do tempo"></canvas>
    <p class="lab2-out" data-r="info"></p>
-   <p class="lab2-note">Modelo: resistência proporcional a v. Solução exata (linha azul): v(t) = (g/k)(1 − e^(−kt)). Pontos amarelos: Euler, vₙ₊₁ = vₙ + (g − k·vₙ)Δt. Tracejado: velocidade limite g/k. Simplificações: queda vertical, massa constante, sem empuxo.</p></div>`;
+   <p class="lab2-note">Modelo: resistência proporcional a v. Solução exata (linha azul): v(t) = (g/k)(1 − e<sup>−kt</sup>). Pontos amarelos: Euler, vₙ₊₁ = vₙ + (g − k·vₙ)Δt. Tracejado: velocidade limite g/k. Simplificações: queda vertical, massa constante, sem empuxo.</p></div>`;
   const P={g:9.8,k:1,dt:0.25},cv=el.querySelector('canvas'),g2=cv.getContext('2d'),info=el.querySelector('[data-r="info"]');
   const T=5;
   const draw=()=>{
@@ -497,6 +565,81 @@ function labEDO(el){
   draw();
 }
 
+/* ---------- laboratório: plano complexo e fasor (aula 1.7) ---------- */
+function labComplexos(el){
+  el.innerHTML=`<div class="lab2"><div class="lab2-grid">
+   <label>parte real a <output data-o="a"></output><input type="range" data-p="a" min="-4" max="4" step="0.1" value="2"></label>
+   <label>parte imaginária b <output data-o="b"></output><input type="range" data-p="b" min="-4" max="4" step="0.1" value="1.5"></label>
+   <label>frequência ω (rad/s) <output data-o="w"></output><input type="range" data-p="w" min="0.2" max="4" step="0.1" value="1.5"></label></div>
+   <div class="lab2-row"><button type="button" data-a="play">❚❚ Pausar</button></div>
+   <canvas class="lab2-cv" aria-label="Plano complexo com fasor girando e sua parte real no tempo"></canvas>
+   <p class="lab2-out" data-r="info"></p>
+   <p class="lab2-note">Esquerda: o número z = a + bi (seta) e o fasor z·e<sup>iωt</sup>, que gira no plano. Direita: a parte real, Re(z·e<sup>iωt</sup>) = a cos ωt − b sen ωt, em função do tempo. Essa projeção é o que se mede como uma oscilação.</p></div>`;
+  const P={a:2,b:1.5,w:1.5},cv=el.querySelector('canvas'),g=cv.getContext('2d'),info=el.querySelector('[data-r="info"]');
+  const btn=el.querySelector('[data-a="play"]');
+  let t=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,last=performance.now(),raf=0,trace=[];
+  const TMAX=6;
+  const draw=()=>{
+    const d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=Math.max(260,Math.round(W*0.5));
+    if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.height=H+'px'}
+    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+    const half=W/2,cx=half*0.5,cy=H/2,S=Math.min(half,H)/2/(Math.max(4,Math.hypot(P.a,P.b))*1.12);
+    const Xp=x=>cx+x*S,Yp=y=>cy-y*S;
+    g.strokeStyle='#2a3445';g.lineWidth=1;
+    for(let k=-4;k<=4;k++){g.beginPath();g.moveTo(Xp(k),0);g.lineTo(Xp(k),H);g.stroke();g.beginPath();g.moveTo(0,Yp(k));g.lineTo(half,Yp(k));g.stroke();}
+    g.strokeStyle='#8a96ab';g.lineWidth=1.5;g.beginPath();g.moveTo(0,cy);g.lineTo(half,cy);g.moveTo(cx,0);g.lineTo(cx,H);g.stroke();
+    g.fillStyle='#8a96ab';g.font='12px Inter, sans-serif';g.fillText('Re',half-22,cy-6);g.fillText('Im',cx+6,12);
+    const {a,b,w}=P,phi=w*t,r=Math.hypot(a,b),th0=Math.atan2(b,a);
+    const cs=Math.cos(phi),sn=Math.sin(phi);
+    const re=a*cs-b*sn,im=a*sn+b*cs;
+    const arrow=(x,y,col)=>{
+      const ex=Xp(x),ey=Yp(y),dir=Math.atan2(ey-Yp(0),ex-Xp(0)),L=10;
+      g.strokeStyle=g.fillStyle=col;g.lineWidth=2.5;
+      g.beginPath();g.moveTo(Xp(0),Yp(0));g.lineTo(ex,ey);g.stroke();
+      if(Math.hypot(x,y)*S<L)return;
+      g.beginPath();g.moveTo(ex,ey);
+      for(const s of[-0.4,0.4])g.lineTo(ex-L*Math.cos(dir+s),ey-L*Math.sin(dir+s));
+      g.fill();
+    };
+    g.setLineDash([5,4]);g.strokeStyle='#ffffff40';g.beginPath();g.arc(Xp(0),Yp(0),r*S,0,Math.PI*2);g.stroke();g.setLineDash([]);
+    arrow(a,b,'#8a96ab');
+    arrow(re,im,'#ff6a3d');
+    g.fillStyle='#ffd34d';g.beginPath();g.arc(Xp(re),Yp(im),4,0,Math.PI*2);g.fill();
+    g.fillStyle='#ffd34d';g.beginPath();g.arc(Xp(re),Yp(0),3,0,Math.PI*2);g.fill();
+    g.strokeStyle='#ffd34d66';g.setLineDash([3,3]);g.beginPath();g.moveTo(Xp(re),Yp(im));g.lineTo(Xp(re),Yp(0));g.stroke();g.setLineDash([]);
+    const x0=half+14,x1=W-10;
+    const tr=(tt)=>x0+(x1-x0)*tt/TMAX,vy=(v)=>cy-v*(H*0.38)/Math.max(r,1);
+    g.strokeStyle='#8a96ab';g.lineWidth=1;g.beginPath();g.moveTo(x0,cy);g.lineTo(x1,cy);g.moveTo(x0,0);g.lineTo(x0,H);g.stroke();
+    g.fillText('Re(z·e^(iωt)) × t',x0+6,14);
+    g.strokeStyle='#ff6a3d55';g.lineWidth=1.5;g.beginPath();
+    for(let i=0;i<=240;i++){const tt=TMAX*i/240,v=a*Math.cos(w*tt)-b*Math.sin(w*tt);i?g.lineTo(tr(tt),vy(v)):g.moveTo(tr(tt),vy(v))}
+    g.stroke();
+    g.strokeStyle='#ff6a3d';g.lineWidth=2.5;g.beginPath();
+    const samples=trace.length;
+    for(let i=0;i<samples;i++){const {tt,v}=trace[i];i?g.lineTo(tr(tt),vy(v)):g.moveTo(tr(tt),vy(v))}
+    g.stroke();
+    g.fillStyle='#ffd34d';g.beginPath();g.arc(tr(t),vy(re),4,0,Math.PI*2);g.fill();
+    const T=2*Math.PI/w;
+    info.innerHTML=`z = ${pt(a)} ${b<0?'−':'+'} ${pt(Math.abs(b))}i · |z| = <b>${pt(r,3)}</b> · arg z = <b>${pt(th0*180/Math.PI,1)}°</b> · amplitude = |z| · período T = 2π/ω = <b>${pt(T,2)} s</b> · Re no instante t = <b>${pt(re,2)}</b>.`;
+  };
+  const tick=(now)=>{
+    if(!el.isConnected)return;
+    if(!cv.clientWidth){last=now;raf=requestAnimationFrame(tick);return}
+    const dt=Math.min(0.05,(now-last)/1000);last=now;
+    if(playing){t+=dt;if(t>TMAX){t=0;trace=[]}
+      const a=P.a,b=P.b,w=P.w,phi=w*t,re=a*Math.cos(phi)-b*Math.sin(phi);
+      trace.push({tt:t,v:re})}
+    draw();raf=requestAnimationFrame(tick);
+  };
+  el.querySelectorAll('input').forEach(inp=>{
+    const k=inp.dataset.p;inp.value=P[k];const o=el.querySelector(`[data-o="${k}"]`);o.textContent=pt(P[k],2);
+    inp.addEventListener('input',()=>{P[k]=+inp.value;o.textContent=pt(P[k],2);t=0;trace=[]});
+  });
+  btn.addEventListener('click',()=>{playing=!playing;btn.textContent=playing?'❚❚ Pausar':'▶ Continuar';last=performance.now()});
+  if(!playing)btn.textContent='▶ Continuar';
+  raf=requestAnimationFrame(tick);
+}
+
 window.AULAS=AULAS;
-window.AULA_LABS={escada:labEscada,quad:labQuad,tangente:labTangente,integral:labIntegral,edo:labEDO};
+window.AULA_LABS={escada:labEscada,quad:labQuad,tangente:labTangente,integral:labIntegral,edo:labEDO,complexos:labComplexos};
 })();
