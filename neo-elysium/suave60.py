@@ -6,7 +6,7 @@ import sys,os,subprocess,numpy as np,cv2
 P,N,O=sys.argv[1],int(sys.argv[2]),sys.argv[3];A=int(sys.argv[4]) if len(sys.argv)>4 else 0;B=int(sys.argv[5]) if len(sys.argv)>5 else N
 if os.path.exists(O):print('JA',O);sys.exit()
 cv2.setNumThreads(1);R=int(os.environ.get('RAIO','4'));C=float(os.environ.get('COR','.2'))
-dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);dis.setFinestScale(1);dis.setVariationalRefinementIterations(5)
+dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);dis.setFinestScale(0);dis.setPatchStride(3);dis.setVariationalRefinementIterations(5)
 im={};fl={};lim={};H=W=0;X=Y=None
 def rd(n):
     global H,W,X,Y
@@ -19,8 +19,13 @@ def smp(a,f):return cv2.remap(a,X+f[...,0],Y+f[...,1],cv2.INTER_CUBIC if a.ndim=
 sf=lambda g,f:cv2.remap(g,X+f[...,0],Y+f[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
 gray=lambda a:cv2.GaussianBlur((cv2.cvtColor(np.clip(a,0,1),cv2.COLOR_BGR2GRAY)*255),(0,0),.8).astype(np.uint8)
 def flow(a,b,src):
-    if (a,b,src is lim) not in fl:fl[a,b,src is lim]=dis.calc(gray(src(a) if callable(src) else src[a]),gray(src(b) if callable(src) else src[b]),None)
-    return fl[a,b,src is lim]
+    K=(a,b,src is lim)
+    if K not in fl:
+        p,q=(src[a],src[b]) if src is lim else (src(a),src(b));f=dis.calc(gray(p),gray(q),None);g=glob(f)
+        # padrao repetido (ripas, garrafas) engana o fluxo: se o movimento de fundo explica o ponto tao bem quanto, vale o de fundo
+        er=lambda F:cv2.GaussianBlur(np.abs(smp(q,F)-p).mean(-1),(0,0),2.5)
+        m=cv2.GaussianBlur((er(g)<er(f)+.012).astype(np.float32),(0,0),1.5)[...,None];fl[K]=(f*(1-m)+g*m).astype(np.float32)
+    return fl[K]
 def fw(a,b):return flow(a,b,rd)
 def ok(f,g,tol=1.):  # ida e volta tem de fechar
     e=np.linalg.norm(f+sf(g,f),axis=-1);m=np.linalg.norm(f,axis=-1);return np.exp(-(e/(tol+.06*m))**2)
@@ -39,15 +44,34 @@ def limpo(n):
             v=conf*np.exp(-(e/C)**2)*(1-.12*(k-1));out=(X+F[...,0]<0)|(X+F[...,0]>W-1)|(Y+F[...,1]<0)|(Y+F[...,1]>H-1);v[out]=0
             s+=q*v[...,None];w+=v
     lim[n]=np.clip(s/w[...,None],0,1);return lim[n]
+def glob(f): # movimento de fundo (camera) como homografia
+    g=f[8::16,8::16].reshape(-1,2);p=np.stack([X[8::16,8::16],Y[8::16,8::16]],-1).reshape(-1,2);M,_=cv2.findHomography(p,p+g,cv2.RANSAC,1.5)
+    if M is None:return np.zeros_like(f)
+    q=np.stack([X,Y,np.ones_like(X)],-1)@M.T.astype(np.float32);return (q[...,:2]/q[...,2:]-np.stack([X,Y],-1)).astype(np.float32)
+GL={}
 def meio(n,t):
     a=limpo(n)
     if n+1>=N:return a
     b=limpo(n+1);f,g=flow(n,n+1,lim),flow(n+1,n,lim)
+    if n not in GL:GL.clear();GL[n]=glob(f)
     p=-t*f;q=-(1-t)*g
     for _ in range(4):p=-t*sf(f,p);q=-(1-t)*sf(g,q)
-    ca=sf(ok(f,g),p);cb=sf(ok(g,f),q);wa=(1-t)*(ca+.02);wb=t*(cb+.02)
-    r=np.where(((ca+cb)<.04)[...,None],0,1);k=(wa/(wa+wb))[...,None]
-    return smp(a,p)*k+smp(b,q)*(1-k)
+    # varios movimentos possiveis para cada ponto; fica o que faz os dois quadros concordarem
+    cand=[sf(f,p),-sf(g,q),GL[n]]
+    fm=sf(f,-t*GL[n]);gm=-sf(g,(1-t)*GL[n])
+    for r in (10,24):
+        for dx,dy in ((r,0),(-r,0),(0,r),(0,-r)):
+            z=np.empty_like(f);z[...,0]=dx;z[...,1]=dy;cand.append(sf(fm if len(cand)%2 else gm,z))
+    best=None
+    for k,F in enumerate(cand):
+        wa,wb=smp(a,-t*F),smp(b,(1-t)*F);e=cv2.GaussianBlur(np.abs(wa-wb).mean(-1),(0,0),2.2)+(.0 if k<2 else -.004 if k==2 else .006)
+        if best is None:best=e;FF=F.copy()
+        else:m=e<best;best=np.where(m,e,best);FF[m]=F[m]
+    FF=cv2.GaussianBlur(np.stack([cv2.medianBlur(FF[...,c],5) for c in (0,1)],-1),(0,0),.8)
+    wa,wb=smp(a,-t*FF),smp(b,(1-t)*FF)
+    ca=sf(ok(f,g),-t*FF);cb=sf(ok(g,f),(1-t)*FF);d=np.clip((np.abs(cv2.GaussianBlur(wa-wb,(0,0),1.5)).max(-1)-.05)/.1,0,1) # onde discordam: usa so o lado confiavel / mais proximo
+    ka=(1-t)*(ca+.05);kb=t*(cb+.05);k=ka/(ka+kb);kd=1/(1+np.exp(-(k-.5)*14));k=k*(1-d)+kd*d
+    return wa*k[...,None]+wb*(1-k[...,None])
 def nit(a):g=cv2.cvtColor(a,cv2.COLOR_BGR2GRAY);return float(np.abs(g-cv2.GaussianBlur(g,(0,0),1.2)).mean())
 rng=np.random.default_rng(7);alvo=None;T=(B-A)*5//2;T0=A*5//2
 def quadros():
