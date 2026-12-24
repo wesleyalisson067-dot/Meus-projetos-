@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Wildsworn à venda</title>
+<meta name="claude:search" content="Página de venda do Wildsworn, jogo de sobrevivência 2D em pixel art com mundo aberto, vilas e chefes. Mostra cenas reais do jogo, biomas, chefes, controles e perguntas frequentes, com botão de compra. Visual noturno em pixel art. Também: landing page de jogo, página de vendas de game.">
+<meta name="description" content="Wildsworn: sobrevivência 2D em pixel art. Explore oito biomas, funde sua vila e enfrente chefes, no PC ou no celular.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--noite:#141a22;--musgo:#24401f;--lava:#3a1a16;--menta:#7ff0b0;--ink:#f3f6ee;--px:"Pixelify Sans",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--noite);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto;image-rendering:pixelated}
+h1,h2,h3,summary,figcaption,.btn{font-variant-ligatures:none!important}h1,h2,h3{font-family:var(--px);font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,48px)}h3{font-size:24px}p{margin:0;max-width:62ch}
+a{color:inherit}:focus-visible{outline:3px solid var(--menta);outline-offset:3px}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px,calc((100vw - 1240px)/2))}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 30px;background:var(--menta);color:#0c2016;font:700 22px var(--px);text-decoration:none;box-shadow:inset 0 -5px #3fae74,0 0 0 3px #0a1210}
+.btn:hover{background:#a5f8c9}.btn:active{box-shadow:inset 0 3px #3fae74,0 0 0 3px #0a1210}
+.btn[aria-disabled=true]{background:#8b9a92;box-shadow:inset 0 -5px #64736b,0 0 0 3px #0a1210;cursor:default}
+nav{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px max(5vw,16px,calc((100vw - 1240px)/2))}
+nav b{font:700 26px var(--px)}nav div{display:flex;gap:22px}nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700}nav a:hover{text-decoration:underline}
+#topo{position:relative;min-height:min(780px,92vh);display:grid;align-items:center;overflow:hidden;background:#10151c}
+#topo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#topo>div{position:relative;display:grid;gap:20px;justify-items:start;padding:96px 16px 56px max(5vw,16px,calc((100vw - 1240px)/2));width:min(100%,calc(max(5vw,16px,(100vw - 1240px)/2) + 540px))}
+#topo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#10151cf5 30%,#10151c00 72%)}#topo>div{z-index:2}
+h1{font-size:clamp(38px,5.4vw,52px)}
+.duas{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.txt{display:grid;gap:18px}
+#vila{background:var(--musgo)}
+.bio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:32px}
+figure{margin:0;position:relative}.bio img{width:100%;aspect-ratio:5/4;object-fit:cover}
+.bio figcaption{position:absolute;left:0;bottom:0;background:var(--noite);padding:6px 12px 2px 0;font:500 19px/1.2 var(--px)}
+#chefes{background:var(--lava)}
+.boss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px;margin-top:32px}
+.boss img{width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:14px}.boss p{margin-top:6px}
+ul{margin:0;padding:0;list-style:none}
+.faz{columns:2;column-gap:56px;margin-top:28px}.faz li{break-inside:avoid;padding-bottom:22px}.faz h3{margin-bottom:4px}
+#comprar{background:var(--menta);color:#0c2016}#comprar .btn{background:#0f2a1c;color:#fff;box-shadow:inset 0 -5px #061510}
+#comprar .btn[aria-disabled=true]{background:#3c6b51}
+#preco{font:700 clamp(40px,7vw,68px)/1 var(--px)}.caixa{display:grid;gap:16px;justify-items:start}
+details{border-top:2px solid #3a4654;padding:6px 0}details:last-child{border-bottom:2px solid #3a4654}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:500 21px/1.25 var(--px)}summary::after{content:"+";font-size:28px;color:var(--menta)}details[open] summary::after{content:"−"}details p{padding-bottom:16px}
+footer{padding-block:28px!important;background:#0d1117;font-size:15px}
+@media(max-width:860px){.duas{grid-template-columns:minmax(0,1fr)}.bio,.boss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+nav div a:not(:last-child){display:none}
+#topo{display:block;min-height:0}#topo::before{display:none}#topo>img{position:static;height:46vh;object-position:50% 50%}#topo>div{padding:24px 16px 44px}
+.faz{columns:1}.bio figcaption{font-size:16px}.boss h3{font-size:21px}.boss p{font-size:16px}.btn{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav aria-label="Principal"><b>Wildsworn</b><div><a href="#mundo">Mundo</a><a href="#chefes">Chefes</a><a href="#duvidas">Dúvidas</a><a href="#comprar">Comprar</a></div></nav>
+<header id="topo">
+<img src="img/vila-noite.jpg" alt="Cena do jogo: o herói na praça de uma vila à noite, entre tochas e casas de madeira" width="1600" height="900">
+<div><h1>Sobreviva à noite. Depois construa a sua vila.</h1>
+<p>Wildsworn é um jogo de sobrevivência 2D em pixel art. Você começa sem nada em um mundo aberto, fabrica suas armas e decide até onde tem coragem de ir.</p>
+<a class="btn" href="#comprar">Comprar o jogo</a></div>
+</header>
+<main>
+<section class="band" id="mundo"><h2>Cada mundo é diferente, e não tem fim</h2>
+<p style="margin-top:14px">O mapa é gerado enquanto você anda. São oito biomas, cada um com recursos, criaturas e perigos próprios, além de ruínas com tesouro.</p>
+<div class="bio" id="bio"></div></section>
+<section class="band" id="vila"><div class="duas">
+<img src="img/vila-dia.jpg" alt="Cena do jogo: vila de dia, com moradores, guardas, casas e plantação" width="1600" height="900" loading="lazy">
+<div class="txt"><h2>Funde uma vila que trabalha com você</h2>
+<p>Finque sua bandeira perto de casa e os moradores começam a chegar. Escolha quem vira agricultor, construtor, lenhador, minerador, ferreiro ou guarda.</p>
+<p>Eles levam os materiais e erguem casas, poço, moinho, lojas e torre. Mas precisam comer: sem comida, param de trabalhar e vão embora.</p></div></div></section>
+<section class="band"><h2>O que você faz entre um amanhecer e outro</h2><ul class="faz" id="faz"></ul></section>
+<section class="band" id="chefes"><h2>Quatro chefes esperam por você</h2><div class="boss" id="boss"></div></section>
+<section class="band"><div class="duas">
+<img src="img/celular.jpg" alt="Tela do jogo no celular deitado, com barras de vida, fome, sede e energia, minimapa e poderes" width="1688" height="780" loading="lazy">
+<div class="txt"><h2>No PC ou no celular</h2>
+<p>O jogo roda no navegador. No PC, você usa teclado e mouse. No celular, usa joystick e botões na tela.</p>
+<p>São seis espaços de jogo salvo, cada um com o nome que você quiser.</p></div></div></section>
+<section class="band" id="comprar"><div class="duas"><div class="txt"><h2>Comece a sua história em Wildsworn</h2>
+<p>Crie seu herói, escolha cabelo, pele, roupa e cachecol, e entre no mundo.</p></div>
+<div class="caixa"><div id="preco">Em breve</div><a class="btn" id="btn" aria-disabled="true">Venda ainda não aberta</a></div></div></section>
+<section class="band" id="duvidas"><h2 style="margin-bottom:28px">Dúvidas frequentes</h2>
+<details open><summary>Preciso de um computador potente?</summary><p>Não precisa de placa de vídeo dedicada. O jogo é 2D e roda em um navegador atualizado.</p></details>
+<details><summary>Está em português?</summary><p>Sim. Menus, itens, missões e conversas são em português do Brasil.</p></details>
+<details><summary>Dá para jogar com amigos?</summary><p>Não. Wildsworn é uma aventura para um jogador.</p></details>
+<details><summary>Onde fica meu progresso?</summary><p>No navegador em que você joga. Se você limpar os dados do navegador ou trocar de aparelho, o progresso não vai junto.</p></details>
+<details><summary>E se eu não souber o que fazer?</summary><p>O Livro do Sobrevivente, dentro do jogo, explica receitas, armas, construções, poderes e onde encontrar cada criatura.</p></details></section>
+</main>
+<footer class="band"><p>Wildsworn, jurado ao selvagem. Todas as imagens são cenas do jogo.</p></footer>
+<script>
+{
+// PREENCHA AQUI: com o preço e o link, o botão de compra é ativado.
+const PRECO='';  // exemplo: 'R$ 00,00'
+const LINK='';   // link https da página de pagamento
+const $=i=>document.getElementById(i);
+$('bio').innerHTML=[['forest','Floresta Verdejante'],['field','Campos Abertos'],['dark_forest','Floresta Sombria'],['swamp','Pântano'],['mountain','Montanhas'],['frozen','Terras Congeladas'],['desert','Deserto'],['volcanic','Terras Vulcânicas']].map(([f,n])=>`<figure><img src="img/b-${f}.jpg" alt="" width="840" height="680" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('');
+$('faz').innerHTML=[['Controla fome, sede e energia','Cace, plante trigo e cenoura, asse pão e ferva a água salgada antes de beber.'],['Fabrica o próprio equipamento','Da pedra ao diamante, até a Cinzarita, o minério mais forte. Há espada, lança, arco, besta e livro de fogo.'],['Aprende poderes','Investida, Escudo de Energia, Bola de Fogo e Onda de Choque são liberados conforme você sobe de nível.'],['Ergue a sua casa','Melhore a casa até o nível 3, guarde tudo no baú e cerque a base antes de escurecer.'],['Negocia nas vilas','Compre e venda na mercearia, no ferreiro e no armazém, e pegue missões com o ancião.'],['Enfrenta o que sai à noite','São mais de 30 criaturas, das ovelhas do campo aos monstros que aparecem no escuro.']].map(([a,b])=>`<li><h3>${a}</h3><p>${b}</p></li>`).join('');
+$('boss').innerHTML=[['aranha','Rainha Aranha','Espreita entre as árvores da Floresta Sombria.'],['golem','Golem de Pedra','Lento e pesado, guarda as montanhas.'],['golem-lava','Golem de Lava','Mora na cratera dos vulcões.'],['dragao','Dragão Vermelho','Voa e cospe fogo. É o mais resistente de todos.']].map(([f,n,t])=>`<div><img src="img/${f}.jpg" alt="${n} no jogo" width="520" height="390" loading="lazy"><h3>${n}</h3><p>${t}</p></div>`).join('');
+if(PRECO)$('preco').textContent=PRECO;
+if(/^https:\/\//.test(LINK)){const b=$('btn');b.href=LINK;b.removeAttribute('aria-disabled');b.textContent='Comprar agora';if(!PRECO)$('preco').hidden=true}
+}
+</script>
+</body>
+</html>
