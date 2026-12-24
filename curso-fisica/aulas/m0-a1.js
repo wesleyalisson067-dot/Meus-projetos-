@@ -19,6 +19,18 @@ const html = R`
   <ol class="trilha" aria-label="Onde esta aula se encaixa"><li class="aqui">Números e operações</li><li>Frações e potências</li><li>Álgebra e funções</li><li>Medidas</li><li>Movimento</li><li>Todo o resto da Física</li></ol>
 </section>
 
+<section class="faixa larga" style="padding-top:clamp(28px,4.5vw,64px)">
+  <h2>O professor explica</h2>
+  <p>A aula inteira em cerca de cinco minutos, com o carrinho e a lousa. Depois, o texto abaixo aprofunda cada ponto.</p>
+  <div class="lab">
+    <div class="palco" id="pp" data-descricao="Professor de jaleco ao lado de uma lousa, explicando com um carrinho sobre a régua numerada">
+      <div class="zoom"><button data-zoom="0.8" aria-label="Aproximar">+</button><button data-zoom="1.25" aria-label="Afastar">−</button></div>
+    </div>
+    <div class="painel" id="prof"></div>
+  </div>
+  <p class="sentido">Voz sintética gerada com <a href="https://elevenlabs.io">ElevenLabs</a>. No trecho 8, por enquanto, a voz é a do seu navegador.</p>
+</section>
+
 <section class="faixa sec"><h2>A pergunta central</h2><div>
   <p class="pergunta">Como uma marca no papel, um número, consegue dizer onde uma coisa vai estar daqui a pouco?</p>
   <p>O fenômeno desta aula é o mais simples do universo: <strong>algo se move num ritmo constante</strong>. Um carrinho que não acelera nem freia. No fim você saberá prever a posição dele em qualquer instante, passado ou futuro, usando apenas soma e multiplicação.</p>
@@ -337,6 +349,61 @@ class Carrinho {
 }
 const distPara = (p, larg) => larg / (2 * Math.tan((p.cam.fov * Math.PI) / 360) * p.cam.aspect);
 
+/* ---------- O professor explica ---------- */
+function professor() {
+  const T = Curso.falas['m0-a1'], p = new F.Palco(document.getElementById('pp'), { pos: [0.6, 5.6, 20], alvo: [0.4, 2.9, -1] });
+  let prof, lousa, carro, setas = [], rots = [], x = 0, gesto = 'solto';
+  if (!p.morto) {
+    regua(p.cena, 9, 1.9); trilho(p.cena, 9, 0.5);
+    prof = new F.Professor(p.cena, -4.6, -1.6);
+    lousa = new F.Lousa(p.cena, 2.3, 3.7, -2.6, 9.2, 4.4);
+    carro = new Carrinho(p.cena, F.COR.a, 0.5, '');
+    for (let k = 0; k < 4; k++) { setas.push(new F.Seta(p.cena, F.COR.b, 0.075)); rots.push(new F.Rotulo(p.cena, { fundo: '#fff', cor: F.COR.tinta, alt: 0.046 })); }
+    p.zoom(distPara(p, p.cam.aspect < 1.2 ? 14.5 : 21) / p.cam.position.distanceTo(p.ctl.target));
+  }
+  // Toda a cena é função do trecho e do instante, então dá para arrastar o tempo à vontade.
+  const tocador = F.tocador(document.getElementById('prof'), T, { aoPintar(i, t) {
+    const k = T[i], sumiu = (k.setas || []).filter((s) => t >= s).pop() ?? -1;
+    let de = k.x0, n = 0;
+    x = k.x0;
+    for (const [a, b, ate, rot, alto] of k.carro) {
+      if (t < a) break;
+      const f = Math.min(1, (t - a) / (b - a));
+      x = de + (ate - de) * f;
+      if (rot && a >= sumiu && n < 4) {
+        const y = alto ? 2.3 : 1.4;
+        setas[n].de(de, x, y, 1.15);
+        rots[n].visivel = f > 0.35;
+        rots[n].em(rot, (de + ate) / 2, y + 0.42, 1.15);
+        n++;
+      }
+      de = ate;
+    }
+    for (; n < 4; n++) { setas[n].g.visible = false; rots[n].visivel = false; }
+    carro.em(x);
+    const linhas = [];
+    for (const [a, txt, troca] of k.giz) {
+      if (t < a) break;
+      if (txt === undefined) { linhas.length = 0; continue; }
+      const ant = troca ? linhas.pop() : '';
+      let ja = 0;
+      while (ja < ant.length && ant[ja] === txt[ja]) ja++;
+      linhas.push(txt.slice(0, ja + Math.ceil((t - a) * 16))); // 16 letras por segundo
+    }
+    lousa.escrever(linhas);
+    gesto = k.gestos.filter(([a]) => t >= a).pop()[1];
+  } });
+  const olho = new THREE.Vector3(), foco = new THREE.Vector3();
+  p.cada.push((dt) => {
+    tocador.pintar();
+    if (gesto === 'carro') foco.set(x, 0.9, 0.5); else foco.copy(lousa.ponta);
+    prof.quadro(dt, gesto, tocador.voz(), foco, olho.copy(p.cam.position));
+    p.seguir(0.2 + Math.sign(x) * Math.max(0, Math.abs(x) - 5.5), 0.06); // só anda quando o carrinho chega perto da borda
+  });
+  document.fonts?.load('40px "Patrick Hand"').then(() => { if (lousa) lousa.ult = null; });
+  return { destruir() { tocador.destruir(); p.destruir(); } };
+}
+
 /* ---------- Animação principal ---------- */
 function animacao() {
   const p = new F.Palco(document.getElementById('pa'), { pos: [2, 12, 18], alvo: [0, 1.4, 0.8] });
@@ -594,5 +661,5 @@ function labBlocos() {
   return p;
 }
 
-Curso.aulas['m0-a1'] = { titulo: 'Números e a reta', onde: 'Módulo 0, Aula 1', html, iniciar: () => [animacao(), labCarrinhos(), labBlocos()] };
+Curso.aulas['m0-a1'] = { titulo: 'Números e a reta', onde: 'Módulo 0, Aula 1', html, iniciar: () => [professor(), animacao(), labCarrinhos(), labBlocos()] };
 }

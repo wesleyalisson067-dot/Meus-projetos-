@@ -65,6 +65,8 @@ button.principal:hover{background:var(--ink);opacity:.85}
 .conta b{display:block;font:700 clamp(22px,3.6vw,34px)/1.15 var(--tit)}
 .conta span{font-size:15px;line-height:1.35;display:block}
 .painel{padding:16px clamp(14px,2.4vw,26px) 24px}
+.legenda{min-height:4.6em;display:flex;align-items:center}.legenda p{font:500 clamp(19px,2.3vw,24px)/1.35 var(--tit);margin:0 0 10px;max-width:46em}
+.capitulos button[aria-pressed=true]{font-weight:700}
 .tempo,.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .escolha{display:flex;gap:8px;align-items:center;font-size:15px}
 select{min-height:44px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);padding:0 8px}
@@ -108,4 +110,4 @@ summary{padding:14px 0;cursor:pointer;font:700 19px var(--tit)}details li{margin
 .fim{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;background:var(--sol);color:#15161c}.fim a{color:#15161c}
 .resumo{background:#15161c;color:#fff}.resumo h2{color:#fff}
 @media(max-width:860px){.capa,.sec,.duo,.mapa article{grid-template-columns:minmax(0,1fr)}.aneis{justify-self:center}.rev{grid-column:1}}
-@media(max-width:560px){.aneis text{font-size:23px;transform:translateY(8px)}.aneis .m{display:none}.aneis .m:last-child{display:block;font-size:17px;transform:none}.mapa ol{columns:1}.topo{font-size:14px}th,td{padding:6px 5px;font-size:14px}.palco{height:380px}.tempo button{padding:8px 11px}}
+@media(max-width:560px){.aneis text{font-size:23px;transform:translateY(8px)}.aneis .m{display:none}.aneis .m:last-child{display:block;font-size:17px;transform:none}.mapa ol{columns:1}.topo{font-size:14px}th,td{padding:6px 5px;font-size:14px}.palco{height:380px}#pp{height:310px}.tempo button{padding:8px 11px}}

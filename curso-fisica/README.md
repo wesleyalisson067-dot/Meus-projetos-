@@ -15,3 +15,7 @@ vendor/              Three.js r147 e KaTeX 0.16.11 (licença MIT)
 
 Nova aula: criar `aulas/mX-aY.js` que registra `Curso.aulas['mX-aY'] = { titulo, onde, html, iniciar }`,
 onde `iniciar()` devolve os palcos criados, e incluir o `<script>` em `index.html` antes de `js/app.js`.
+
+Professor: `js/professor.js` (personagem, lousa e tocador), `aulas/m0-a1-fala.js` (roteiro com os tempos),
+`audio/m0-a1/N.mp3` (voz do trecho N) e `aulas/m0-a1-boca.js` (gerado por `ferramentas/boca.py`).
+Trecho sem mp3 usa a voz do navegador.
