@@ -1,11 +1,11 @@
 # tira o pisca-pisca e passa de 24 para 60 fps, um plano por vez:
 #   python3 suave60.py prefixo_quadros n_quadros saida.mp4 [ini] [fim]
-# 1) fluxo optico entre quadros seguidos  2) cada quadro vira a media dos 4 anteriores e 4 seguintes, alinhados pelo movimento
+# 1) fluxo optico entre quadros seguidos  2) cada quadro vira a media dos 7 anteriores e 7 seguintes, alinhados pelo movimento
 # 3) quadros novos nos tempos do 60 fps   4) mesma nitidez em todos e grao novo por cima
 import sys,os,subprocess,numpy as np,cv2
 P,N,O=sys.argv[1],int(sys.argv[2]),sys.argv[3];A=int(sys.argv[4]) if len(sys.argv)>4 else 0;B=int(sys.argv[5]) if len(sys.argv)>5 else N
 if os.path.exists(O):print('JA',O);sys.exit()
-cv2.setNumThreads(1);R=int(os.environ.get('RAIO','4'));C=float(os.environ.get('COR','.2'))
+cv2.setNumThreads(1);TOL=float(os.environ.get('TOL','4'));R=int(os.environ.get('RAIO','7'));C=float(os.environ.get('COR','.2'))
 dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);dis.setFinestScale(0);dis.setPatchStride(3);dis.setVariationalRefinementIterations(5)
 im={};fl={};lim={};H=W=0;X=Y=None
 def rd(n):
@@ -31,18 +31,24 @@ def ok(f,g,tol=1.):  # ida e volta tem de fechar
     e=np.linalg.norm(f+sf(g,f),axis=-1);m=np.linalg.norm(f,axis=-1);return np.exp(-(e/(tol+.06*m))**2)
 def limpo(n):
     if n in lim:return lim[n]
-    c=rd(n);s=c.copy();w=np.ones((H,W),np.float32)
+    c=rd(n);L=[]
     for d in (1,-1):
         F=None;conf=1.
         for k in range(1,R+1):
             m=n+d*k
             if not 0<=m<N:break
-            f1,b1=fw(m-d,m),fw(m,m-d);cf=ok(f1,b1)
+            f1,b1=fw(m-d,m),fw(m,m-d);cf=ok(f1,b1,TOL)
             if F is None:F=f1;conf=cf
             else:conf=conf*sf(cf,F);F=F+sf(f1,F)
-            q=smp(rd(m),F);e=np.abs(cv2.GaussianBlur(q-c,(0,0),1.5)).max(-1)
-            v=conf*np.exp(-(e/C)**2)*(1-.12*(k-1));out=(X+F[...,0]<0)|(X+F[...,0]>W-1)|(Y+F[...,1]<0)|(Y+F[...,1]>H-1);v[out]=0
-            s+=q*v[...,None];w+=v
+            out=(X+F[...,0]<0)|(X+F[...,0]>W-1)|(Y+F[...,1]<0)|(Y+F[...,1]>H-1);v=np.where(out,0,conf).astype(np.float32)
+            L.append((smp(rd(m),F),v,1-.12*(k-1)))
+    # referencia = mediana dos quadros alinhados: clarao que so existe em um quadro (reflexo mal amostrado) perde a votacao
+    # ponto sem correspondencia confiavel conta como o proprio quadro, entao o que se move de verdade fica como esta
+    M=np.median(np.stack([c]+[np.where(v[...,None]>.35,q,c) for q,v,_ in L]),0).astype(np.float32)
+    dif=lambda q:np.exp(-(np.abs(cv2.GaussianBlur(q-M,(0,0),1.5)).max(-1)/C)**2)
+    v=np.maximum(dif(c)**3,.02);s=c*v[...,None];w=v
+    for q,cf,p in L:
+        v=cf*dif(q)*p;s=s+q*v[...,None];w=w+v
     lim[n]=np.clip(s/w[...,None],0,1);return lim[n]
 def glob(f): # movimento de fundo (camera) como homografia
     g=f[8::16,8::16].reshape(-1,2);p=np.stack([X[8::16,8::16],Y[8::16,8::16]],-1).reshape(-1,2);M,_=cv2.findHomography(p,p+g,cv2.RANSAC,1.5)
