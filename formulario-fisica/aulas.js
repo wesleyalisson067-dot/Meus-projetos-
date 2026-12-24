@@ -88,7 +88,7 @@ sec('Exemplos resolvidos',
  ex(1,'Uma pedra é solta do alto de um prédio de 45 m (g = 10 m/s²). Sua altura é h(t) = 45 − 5t². Quando ela chega ao chão?',['h = 0 significa 45 − 5t² = 0, ou t² = 9.','As raízes são t = ±3 s. Só a positiva tem sentido físico: <b>t = 3 s</b>.','Interpretação: a raiz negativa é um instante antes de a pedra ser solta, por isso a descartamos.'])+
  ex(2,'Calcule as raízes e o vértice de y = x² − 4x + 3.',['Δ = (−4)² − 4·1·3 = 16 − 12 = 4 > 0: duas raízes.','x = (4 ± 2)/2, logo x₁ = 3 e x₂ = 1.','Vértice: x_v = −b/(2a) = 4/2 = 2; y_v = −Δ/(4a) = −4/4 = −1.','Interpretação: a parábola tem mínimo em (2, −1) e cruza o eixo x em 1 e 3.']))+
 sec('Erros conceituais comuns',erros([
- ['O coeficiente a é sempre a inclinação da parábola.','Na quadrática, a controla a abertura e a concavidade. A inclinação varia ponto a ponto; é a derivada, que veremos na Fase 1 mais adiante.'],
+ ['O coeficiente a é sempre a inclinação da parábola.','Na quadrática, a controla a abertura e a concavidade. A inclinação varia ponto a ponto; é a derivada, que veremos na aula 1.4.'],
  ['O vértice fica sempre em x = 0.','Só se b = 0. Em geral x_v = −b/(2a).'],
  ['Toda raiz negativa do tempo é válida.','Em física, o tempo depende do contexto: tempo negativo pode ser antes do início do movimento, e não descreve o que queremos.'],
  ['Δ negativo significa que a conta está errada.','Δ < 0 significa que não existe raiz real. É uma resposta válida: a curva não toca o eixo.']]))+
@@ -108,7 +108,7 @@ sec('Resumo',resumo([
 {id:'1-3',n:'Trigonometria e vetores',
  resumo:'Decompor uma grandeza em direções: seno, cosseno, componentes, soma e produto escalar.',
  mapa:'Fase 1 · Ferramentas matemáticas · aula 3 de 3. Força, velocidade e campo têm direção. Sem vetores, a física só funciona em uma linha reta.',
- ponte:null,
+ ponte:{id:'1-4',n:'Derivada: taxa de variação'},
  html:
 sec('Pergunta central','<p>Como descrever uma força que puxa uma caixa de lado, numa corda inclinada? Quanto dela move a caixa para a frente e quanto ela levanta?</p>')+
 sec('Intuição primeiro','<p>Imagine puxar uma caixa com uma corda inclinada de 30° em relação ao chão. Não é toda a força que move a caixa para a frente: parte puxa para cima e parte puxa para a frente. A trigonometria diz exatamente quanto vai para cada lado. Um vetor é uma grandeza com módulo (intensidade), direção e sentido; ele pode ser dividido em partes que se somam.</p>')+
@@ -153,7 +153,112 @@ sec('Resumo',resumo([
  'Módulo: |V|² = Vₓ² + V_y² (+ V_z² em 3D).',
  'Soma: componente a componente; |A + B| não é, em geral, |A| + |B|.',
  'Produto escalar: A·B = |A||B| cos θ = AₓBₓ + AᵧBᵧ + A_zB_z.']))+
-'<p class="ponte"><b>Fim da aula 3 da Fase 1.</b> Próximas aulas da fase: derivada (taxa de variação) e integral (área sob a curva). Elas serão a base da cinemática completa.</p>'
+'<p class="ponte"><b>Fim da aula 3 da Fase 1.</b> A próxima aula é a derivada: como medir a taxa de variação num instante.</p>'
+},
+
+{id:'1-4',n:'Derivada: taxa de variação',
+ resumo:'Velocidade num instante, limite, derivada de potências e a ligação v = ds/dt e a = dv/dt.',
+ mapa:'Fase 1 · Ferramentas matemáticas · aula 4 de 5. A derivada é a ferramenta da velocidade e da aceleração instantâneas.',
+ ponte:{id:'1-5',n:'Integral: área e deslocamento'},
+ html:
+sec('Pergunta central','<p>A velocidade é “espaço dividido por tempo”. Mas e a velocidade <b>num único instante</b>, quando o intervalo de tempo é zero? Dividir por zero não faz sentido. Como resolver isso?</p>')+
+sec('Intuição primeiro','<p>O velocímetro do carro mostra a velocidade agora, não a média da viagem. Para chegar lá, olhamos intervalos de tempo cada vez menores. Entre dois pontos de uma curva, a reta que os liga é uma <b>secante</b>. Quanto mais próximos os pontos, mais a secante se parece com a reta que toca a curva num único ponto: a <b>tangente</b>. A inclinação da tangente é a derivada.</p>')+
+sec('Laboratório: secante que vira tangente','<p>Escolha o ponto x₀ e o intervalo h. A reta azul é a secante entre x₀ e x₀ + h; a laranja é a tangente exata. Diminua h e veja a secante colar na tangente.</p><div class="lab-slot" data-lab="tangente"></div>')+
+sec('A matemática por trás',
+ sub('1. Taxa média')+
+ eq('m_{\\text{média}} = \\dfrac{f(x_0+h)-f(x_0)}{h}')+
+ '<p>Essa é a inclinação da secante. Ela depende de h: é uma média sobre o intervalo.</p>'+
+ sub('2. Limite: a derivada')+
+ eq('f\'(x_0) = \\lim_{h\\to 0}\\dfrac{f(x_0+h)-f(x_0)}{h}')+
+ '<p>O limite diz o que a fração tende a ser quando h se aproxima de zero, sem nunca ser zero. Assim obtemos a inclinação exata da tangente, sem dividir por zero.</p>'+
+ sub('3. Derivada de x²')+
+ '<p>Expandindo (x + h)² e subtraindo x²:</p>'+
+ eq('(x+h)^2 - x^2 = 2xh + h^2')+
+ '<p>Dividindo por h, sobra 2x + h. Quando h → 0, o termo h desaparece:</p>'+
+ eq('\\dfrac{d}{dx}x^2 = 2x')+
+ sub('4. Derivada de x³ e a regra geral')+
+ eq('(x+h)^3 - x^3 = 3x^2h + 3xh^2 + h^3 \\quad\\Rightarrow\\quad \\dfrac{(x+h)^3-x^3}{h} = 3x^2 + 3xh + h^2 \\xrightarrow[h\\to 0]{} 3x^2')+
+ '<p>O padrão se repete: <b>d/dx (xⁿ) = n·xⁿ⁻¹</b>. O termo n vem do binômio de Newton: o número de maneiras de escolher um h entre n fatores, que é n.</p>'+
+ sub('5. Linearidade')+
+ eq('\\dfrac{d}{dx}\\big[k\\,f(x) + g(x)\\big] = k\\,f\'(x) + g\'(x)')+
+ '<p>Constantes saem da derivada, e a derivada de uma soma é a soma das derivadas. A derivada de uma constante é zero, porque a função não muda.</p>'+
+ sub('6. Significado físico: v = ds/dt e a = dv/dt')+
+ '<p>Para o MRUV, s = s₀ + v₀t + ½at². Calculando a derivada da parte quadrática com a mesma técnica:</p>'+
+ eq('\\dfrac{\\tfrac12[(t+h)^2 - t^2]}{h} = \\dfrac{\\tfrac12(2th + h^2)}{h} = t + \\dfrac h2 \\xrightarrow[h\\to 0]{} t')+
+ '<p>Logo ds/dt = v₀ + at, que é a velocidade do MRUV. Derivando de novo, dv/dt = a. A velocidade é a derivada da posição, e a aceleração é a derivada da velocidade.</p>'+
+ sub('7. Máximos e mínimos')+
+ '<p>Num ponto de máximo ou mínimo a tangente é horizontal, então f′(x) = 0. Esse é um <b>candidato</b>: a segunda derivada (f″) diz se é máximo (f″ < 0) ou mínimo (f″ > 0). Isso permite achar a altura máxima de um projétil sem a fórmula pronta.</p>')+
+sec('Exemplos resolvidos',
+ ex(1,'Um objeto tem posição s(t) = 5t² + 3t (m). Qual a velocidade e a aceleração em t = 2 s?',['v(t) = ds/dt = 10t + 3.','v(2) = 20 + 3 = <b>23 m/s</b>.','a = dv/dt = 10, constante: <b>10 m/s²</b> em todo instante.','Interpretação: o objeto acelera uniformemente; por isso o valor é o mesmo em qualquer t.'])+
+ ex(2,'No exemplo da aula 1.2, h(t) = 1 + 10t − 5t² (m). Quando a altura é máxima?',['h′(t) = 10 − 10t.','Fazendo h′ = 0: t = 1 s.','h″ = −10 < 0, então é máximo.','h(1) = 1 + 10 − 5 = <b>6 m</b>. Confere com o vértice da aula 1.2.'])+
+ ex(3,'(Desafio) f(x) = 0,25x³ − x. Qual a inclinação e a equação da tangente em x = 2?',['f′(x) = 0,75x² − 1. Em x = 2: f′(2) = 3 − 1 = <b>2</b>.','f(2) = 2 − 2 = 0, então o ponto é (2, 0).','Tangente: y − 0 = 2(x − 2), ou seja <b>y = 2x − 4</b>.','Interpretação: a tangente é a melhor reta linear que aproxima a curva perto de x = 2.']))+
+sec('Erros conceituais comuns',erros([
+ ['A derivada é a taxa média de variação.','A taxa média é Δf/Δx, sobre um intervalo. A derivada é o limite dessa razão, para um instante.'],
+ ['A derivada de x² é x.','É 2x. Confundir a potência com a derivada é o erro mais comum; lembre que n diminui 1 no expoente.'],
+ ['Se f′(x) = 0, então há máximo ou mínimo.','Pode ser ponto de inflexão (como x³ em x = 0). Use f″ para decidir.'],
+ ['h → 0 significa que h é zero.','h se aproxima de zero, mas o quociente nunca divide por zero. Essa é a ideia do limite.']]))+
+sec('Exercícios',
+ exe(1,'Derive f(x) = 3x⁴ − 2x.','<p>f′(x) = 12x³ − 2.</p>')+
+ exe(2,'Um objeto tem s(t) = t³ (m). Calcule v e a em t = 1 s.','<p>v = 3t² → v(1) = 3 m/s. a = 6t → a(1) = 6 m/s².</p>')+
+ exe(3,'Encontre o máximo de y = 8x − x².','<p>y′ = 8 − 2x = 0 ⟹ x = 4. y″ = −2 < 0, então é máximo. y(4) = 32 − 16 = <b>16</b>.</p>')+
+ exe(4,'Qual a equação da reta tangente a y = x² no ponto x = 3?','<p>Inclinação y′ = 2x = 6 em x = 3; y(3) = 9. Tangente: y − 9 = 6(x − 3), ou <b>y = 6x − 9</b>.</p>'))+
+sec('Resumo',resumo([
+ 'Taxa média: Δf/Δx. Derivada: limite de Δf/Δx quando Δx → 0.',
+ 'd/dx (xⁿ) = n·xⁿ⁻¹; a derivada de uma soma é a soma das derivadas.',
+ 'v = ds/dt e a = dv/dt: é isso que a cinemática usa.',
+ 'Máximo ou mínimo: f′ = 0, e f″ diz qual dos dois.']))+
+'<p class="ponte"><b>Ponte para a próxima aula:</b> a derivada vai de posição para velocidade. A integral faz o caminho inverso: da velocidade para o deslocamento.</p>'
+},
+
+{id:'1-5',n:'Integral: área e deslocamento',
+ resumo:'Somar pequenas contribuições: integral como área sob a curva, deslocamento e o teorema fundamental.',
+ mapa:'Fase 1 · Ferramentas matemáticas · aula 5 de 5. A integral é a soma contínua, e a ferramenta do deslocamento quando a velocidade muda.',
+ ponte:null,
+ html:
+sec('Pergunta central','<p>Se a velocidade muda o tempo todo, como saber quanto o objeto andou? Multiplicar “velocidade × tempo” só funciona se a velocidade for constante.</p>')+
+sec('Intuição primeiro','<p>Divida o tempo em pedaços pequenos. Em cada pedaço, a velocidade quase não muda, então a distância nele é aproximadamente v × Δt. Some todos os pedaços. Quanto menores os pedaços, melhor a soma. No limite, a soma vira uma <b>integral</b>. Geometricamente, é a área entre o gráfico v × t e o eixo do tempo.</p>')+
+sec('Laboratório: soma de retângulos','<p>A curva é v(t) = 4t − t² (m/s), de 0 a 4 s. Aumente o número de retângulos n. A soma se aproxima da área exata, que é o deslocamento. Compare os métodos esquerda e ponto médio.</p><div class="lab-slot" data-lab="integral"></div>')+
+sec('A matemática por trás',
+ sub('1. Soma de Riemann')+
+ '<p>Divida [a, b] em n intervalos de largura Δt = (b − a)/n, com pontos tᵢ = a + iΔt. A soma</p>'+
+ eq('S_n = \\sum_{i=1}^{n} f(t_i)\\,\\Delta t')+
+ '<p>aproxima a área sob f. A integral é o limite dessa soma quando n → ∞:</p>'+
+ eq('\\int_a^b f(t)\\,dt = \\lim_{n\\to\\infty} \\sum_{i=1}^{n} f(t_i)\\,\\Delta t')+
+ sub('2. Caso constante')+
+ '<p>Se v é constante, cada retângulo tem altura v₀ e a soma é v₀·n·(T/n) = v₀T. Ou seja, a área é o retângulo, e o deslocamento é v × t.</p>'+
+ sub('3. Derivação para o MRUV (velocidade que cresce)')+
+ '<p>Tome o intervalo de 0 a T, com v(t) = v₀ + a·t (aqui a é a aceleração). Usando o ponto final de cada subintervalo, tᵢ = iT/n:</p>'+
+ eq('S_n = \\sum_{i=1}^{n}\\Big(v_0 + a\\,\\tfrac{iT}{n}\\Big)\\tfrac{T}{n} = v_0 T + \\dfrac{aT^2}{n^2}\\sum_{i=1}^{n} i')+
+ '<p>Usando a soma dos n primeiros inteiros, Σi = n(n+1)/2:</p>'+
+ eq('S_n = v_0 T + \\dfrac{aT^2}{n^2}\\cdot\\dfrac{n(n+1)}{2} = v_0 T + \\dfrac{aT^2}{2}\\cdot\\dfrac{n+1}{n}')+
+ '<p>Quando n → ∞, (n + 1)/n → 1. O resultado é <b>Δs = v₀T + ½aT²</b>, a mesma função horária do MRUV.</p>'+
+ sub('4. Teorema fundamental do cálculo')+
+ '<p>Seja F(t) a área acumulada de 0 até t. Aumentar t em Δt acrescenta uma faixa de área ≈ f(t)Δt, então F′(t) = f(t). Logo, se G é qualquer função com G′ = f, a área entre a e b é:</p>'+
+ eq('\\int_a^b f(t)\\,dt = G(b) - G(a)')+
+ '<p>Confira: se v = at, então G = at²/2 e G(T) − G(0) = aT²/2, o mesmo resultado do item 3.</p>'+
+ sub('5. Significado físico')+
+ eq('\\Delta s = \\int_{t_0}^{t_1} v(t)\\,dt \\qquad\\text{e}\\qquad \\bar v = \\dfrac{1}{t_1 - t_0}\\int_{t_0}^{t_1} v(t)\\,dt')+
+ '<p>A integral de v dá o <b>deslocamento</b>, com sinal: área acima do eixo conta positivo; abaixo, negativo. A distância percorrida usa |v|.</p>')+
+sec('Exemplos resolvidos',
+ ex(1,'Calcule o deslocamento de v(t) = 4t − t² (m/s) entre 0 e 4 s.',['∫₀⁴ (4t − t²) dt = [2t² − t³/3]₀⁴.','= (2·16 − 64/3) − 0 = 32 − 21,33 = <b>10,67 m</b>.','Interpretação: 10,67 m é a área sob a curva. O simulador da aula confere essa área com retângulos.'])+
+ ex(2,'Um carro tem v₀ = 5 m/s e a = 2 m/s². Qual o deslocamento em T = 3 s?',['Δs = v₀T + ½aT² = 5·3 + ½·2·9 = 15 + 9 = <b>24 m</b>.','Confere pela área: trapézio de bases v(0) = 5 e v(3) = 11, altura 3: (5 + 11)/2 · 3 = 24 m.'])+
+ ex(3,'(Desafio) v(t) = 3 − t (m/s) entre 0 e 6 s. Qual o deslocamento e qual a distância percorrida?',['Deslocamento: ∫₀⁶ (3 − t) dt = [3t − t²/2]₀⁶ = 18 − 18 = <b>0 m</b>.','Distância: a velocidade muda de sinal em t = 3 s. ∫₀³ (3 − t) dt = 4,5 m; ∫₃⁶ |3 − t| dt = 4,5 m.','Distância total: <b>9 m</b>. O objeto foi e voltou, por isso o deslocamento é zero.']))+
+sec('Erros conceituais comuns',erros([
+ ['Deslocamento é sempre a área sob a curva.','Área abaixo do eixo conta negativo no deslocamento. Para a distância, some as áreas em módulo.'],
+ ['A integral é só geometria.','É uma soma de contribuições. A área é a interpretação geométrica dessa soma.'],
+ ['Integral de t² é 2t.','Isso é a derivada. A integral de tⁿ é tⁿ⁺¹/(n + 1), mais uma constante na integral indefinida.'],
+ ['Esquecer as unidades.','∫ v dt tem unidade (m/s)·s = m. Se a unidade final não é de deslocamento, há erro.']]))+
+sec('Exercícios',
+ exe(1,'Calcule ∫₀² 3 dt.','<p>É a área de um retângulo de base 2 e altura 3: <b>6</b>.</p>')+
+ exe(2,'Calcule ∫₀³ 2t dt.','<p>[t²]₀³ = 9 − 0 = <b>9</b>.</p>')+
+ exe(3,'Para v(t) = 6 − 2t (m/s) entre 0 e 5 s, calcule o deslocamento e a distância percorrida.','<p>Deslocamento: [6t − t²]₀⁵ = 30 − 25 = <b>5 m</b>. A velocidade zera em t = 3 s. Distância: no trecho de 0 a 3 s a velocidade é positiva, e ∫₀³ (6 − 2t) dt = 9 m. No trecho de 3 a 5 s ela é negativa: ∫₃⁵ (6 − 2t) dt = −4, então a distância nesse trecho é |−4| = 4 m. Total: <b>13 m</b>.</p>')+
+ exe(4,'Com os resultados do exercício 3, qual a velocidade média entre 0 e 5 s?','<p>v̄ = Δs/T = 5/5 = <b>1 m/s</b>. Note que a velocidade média não é a média da distância.</p>'))+
+sec('Resumo',resumo([
+ 'Integral: limite da soma de f(tᵢ)Δt. Interpretação: área sob o gráfico.',
+ 'Δs = ∫v dt, com sinal. Distância = ∫|v| dt.',
+ 'Teorema fundamental: ∫ₐᵇ f = G(b) − G(a), com G′ = f.',
+ 'Com v = v₀ + at, a integral dá Δs = v₀T + ½aT².']))+
+'<p class="ponte"><b>Fim da aula 5 da Fase 1.</b> Derivada e integral são as duas ferramentas centrais do cálculo. Ainda faltam, na fase, equações diferenciais simples, números complexos e álgebra linear: essas aulas ainda não foram escritas.</p>'
 }
 ];
 
@@ -215,6 +320,86 @@ function labQuad(el){
   el.querySelectorAll('[data-o]').forEach(o=>o.textContent=pt(P[o.dataset.o],1));
 }
 
+/* ---------- laboratório: secante → tangente (aula 1.4) ---------- */
+function labTangente(el){
+  el.innerHTML=`<div class="lab2"><div class="lab2-grid">
+   <label>x₀ <output data-o="x0"></output><input type="range" data-p="x0" min="-3" max="3" step="0.05" value="1"></label>
+   <label>h (intervalo) <output data-o="h"></output><input type="range" data-p="h" min="0.02" max="2" step="0.01" value="1"></label></div>
+   <canvas class="lab2-cv" aria-label="Secante e tangente à curva"></canvas>
+   <p class="lab2-out" data-r="info"></p>
+   <p class="lab2-note">Curva: f(x) = 0,25x³ − x. Derivada exata: f′(x) = 0,75x² − 1. A secante usa o intervalo [x₀, x₀ + h]; a tangente usa f′(x₀).</p></div>`;
+  const P={x0:1,h:1},cv=el.querySelector('canvas'),g=cv.getContext('2d'),info=el.querySelector('[data-r="info"]');
+  const f=x=>0.25*x*x*x-x, fp=x=>0.75*x*x-1;
+  const draw=()=>{
+    const d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=Math.max(260,Math.round(W*0.6));
+    if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.height=H+'px'}
+    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+    const X=x=>(x+4)/8*W,Y=y=>H-(y+8)/16*H;
+    g.strokeStyle='#2a3445';g.lineWidth=1;
+    for(let k=-4;k<=4;k++){g.beginPath();g.moveTo(X(k),0);g.lineTo(X(k),H);g.stroke();}
+    for(let k=-8;k<=8;k+=2){g.beginPath();g.moveTo(0,Y(k));g.lineTo(W,Y(k));g.stroke();}
+    g.strokeStyle='#8a96ab';g.lineWidth=1.5;g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.moveTo(X(0),0);g.lineTo(X(0),H);g.stroke();
+    g.strokeStyle='#e8eaee';g.lineWidth=2.5;g.beginPath();
+    for(let i=0;i<=240;i++){const x=-4+8*i/240,y=f(x);if(y>8||y<-8){continue}i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y))}
+    g.stroke();
+    const {x0,h}=P,x1=x0+h,y0=f(x0),y1=f(x1),sec=(y1-y0)/h,tan=fp(x0);
+    const line=(m,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(0,Y(y0+m*(-4-x0)));g.lineTo(W,Y(y0+m*(4-x0)));g.stroke()};
+    line(sec,'#4fa3ff',2);
+    line(tan,'#ff6a3d',2.5);
+    g.fillStyle='#4fa3ff';g.beginPath();g.arc(X(x1),Y(y1),5,0,Math.PI*2);g.fill();
+    g.fillStyle='#ff6a3d';g.beginPath();g.arc(X(x0),Y(y0),5,0,Math.PI*2);g.fill();
+    info.innerHTML=`Secante (média em [x₀, x₀+h]): <b>${pt(sec,3)}</b> · Tangente (derivada exata): <b>${pt(tan,3)}</b> · diferença: <b>${pt(Math.abs(sec-tan),3)}</b>. ${Math.abs(sec-tan)<0.01?'As duas praticamente coincidem.':'Diminua h e veja a secante se aproximar.'}`;
+  };
+  el.querySelectorAll('input').forEach(inp=>{
+    const k=inp.dataset.p;inp.value=P[k];el.querySelector(`[data-o="${k}"]`).textContent=pt(P[k],2);
+    inp.addEventListener('input',()=>{P[k]=+inp.value;el.querySelector(`[data-o="${k}"]`).textContent=pt(P[k],2);draw()});
+  });
+  draw();
+}
+
+/* ---------- laboratório: soma de Riemann (aula 1.5) ---------- */
+function labIntegral(el){
+  el.innerHTML=`<div class="lab2"><div class="lab2-grid">
+   <label>número de retângulos n <output data-o="n"></output><input type="range" data-p="n" min="1" max="100" step="1" value="4"></label>
+   <label>método <select data-p="m"><option value="esq">esquerda</option><option value="mid">ponto médio</option></select></label></div>
+   <canvas class="lab2-cv" aria-label="Soma de retângulos sob a curva v(t)"></canvas>
+   <p class="lab2-out" data-r="info"></p>
+   <p class="lab2-note">Curva: v(t) = 4t − t² (m/s), de 0 a 4 s. A área é o deslocamento. Exata: ∫₀⁴ (4t − t²) dt = 32 − 64/3 = 10,67 m.</p></div>`;
+  const cv=el.querySelector('canvas'),g=cv.getContext('2d'),info=el.querySelector('[data-r="info"]');
+  const v=t=>4*t-t*t, EXACT=32-64/3;
+  const P={n:4,m:'esq'};
+  const draw=()=>{
+    const d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=Math.max(260,Math.round(W*0.55));
+    if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.height=H+'px'}
+    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+    const pad={l:36,r:10,t:10,b:24},ym=5.2;
+    const X=t=>pad.l+(W-pad.l-pad.r)*t/4,Y=y=>H-pad.b-(H-pad.t-pad.b)*y/ym;
+    const n=P.n,dt=4/n;let S=0;
+    g.lineWidth=1;
+    for(let i=0;i<n;i++){
+      const a=i*dt,xm=P.m==='mid'?a+dt/2:a,hgt=v(xm);
+      S+=hgt*dt;
+      g.fillStyle='rgba(79,163,255,0.28)';g.strokeStyle='#4fa3ff';
+      g.fillRect(X(a),Y(hgt),X(a+dt)-X(a),Y(0)-Y(hgt));
+      g.strokeRect(X(a),Y(hgt),X(a+dt)-X(a),Y(0)-Y(hgt));
+    }
+    g.strokeStyle='#8a96ab';g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(4),Y(0));g.stroke();
+    g.fillStyle='#8a96ab';g.font='12px Inter, sans-serif';
+    for(let t=0;t<=4;t++)g.fillText(t+' s',X(t)-8,H-6);
+    for(let y=0;y<=5;y++)g.fillText(y,4,Y(y)+4);
+    g.strokeStyle='#ff6a3d';g.lineWidth=2.5;g.beginPath();
+    for(let i=0;i<=200;i++){const t=4*i/200;i?g.lineTo(X(t),Y(v(t))):g.moveTo(X(t),Y(v(t)))}
+    g.stroke();
+    const err=Math.abs(S-EXACT)/EXACT*100;
+    info.innerHTML=`Soma com ${n} retângulos: <b>${pt(S,3)} m</b> · exata: <b>${pt(EXACT,3)} m</b> · erro: <b>${pt(err,2)}%</b>.`;
+  };
+  const sel=el.querySelector('select');
+  el.querySelector('input').addEventListener('input',e=>{P.n=+e.target.value;el.querySelector('[data-o="n"]').textContent=P.n;draw()});
+  el.querySelector('[data-o="n"]').textContent=P.n;
+  sel.addEventListener('change',()=>{P.m=sel.value;draw()});
+  draw();
+}
+
 window.AULAS=AULAS;
-window.AULA_LABS={escada:labEscada,quad:labQuad};
+window.AULA_LABS={escada:labEscada,quad:labQuad,tangente:labTangente,integral:labIntegral};
 })();
