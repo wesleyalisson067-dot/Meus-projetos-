@@ -367,9 +367,171 @@ function unmount() {
   if (inst) { inst.dispose(); inst = null; }
 }
 
+/* ---------- laboratório de vetores (aula 1.3) ---------- */
+function vectorLab(el) {
+  el.innerHTML = `<div class="lab3">
+    <div class="lab3-view"><div class="lab3-canvas"></div><span class="lab3-tag" data-tag="A"></span><span class="lab3-tag" data-tag="B"></span><span class="lab3-tag" data-tag="S"></span></div>
+    <div class="lab3-bar">
+      <label><input type="checkbox" data-a="comp" checked> componentes (projeções)</label>
+      <label><input type="checkbox" data-a="sum" checked> soma A + B</label>
+      <button type="button" data-a="fit">Enquadrar</button>
+    </div>
+    <div class="lab3-ctl">
+      <label>|A| <output data-o="ma"></output><input type="range" data-p="ma" min="0" max="10" step="0.1" value="6"></label>
+      <label>θ de A (no chão) <output data-o="ta"></output><input type="range" data-p="ta" min="-180" max="180" step="1" value="30"></label>
+      <label>φ de A (para cima) <output data-o="pa"></output><input type="range" data-p="pa" min="-90" max="90" step="1" value="20"></label>
+      <label>|B| <output data-o="mb"></output><input type="range" data-p="mb" min="0" max="10" step="0.1" value="5"></label>
+      <label>θ de B (no chão) <output data-o="tb"></output><input type="range" data-p="tb" min="-180" max="180" step="1" value="100"></label>
+      <label>φ de B (para cima) <output data-o="pb"></output><input type="range" data-p="pb" min="-90" max="90" step="1" value="-15"></label>
+    </div>
+    <div class="lab3-grid">
+      <div class="lab3-live"><h4>Componentes (x, y, z)</h4><table>
+        <tr><td>A</td><td><b data-r="A"></b></td></tr>
+        <tr><td>B</td><td><b data-r="B"></b></td></tr>
+        <tr><td>A + B</td><td><b data-r="S"></b></td></tr></table></div>
+      <div class="lab3-live"><h4>Módulos e produto escalar</h4><table>
+        <tr><td>|A|</td><td><b data-r="mA"></b></td></tr>
+        <tr><td>|B|</td><td><b data-r="mB"></b></td></tr>
+        <tr><td>|A + B|</td><td><b data-r="mS"></b></td></tr>
+        <tr><td>A · B</td><td><b data-r="dot"></b></td></tr>
+        <tr><td>ângulo entre A e B</td><td><b data-r="ang"></b></td></tr></table>
+        <p class="lab3-check" data-r="check"></p></div>
+    </div>
+    <p class="lab3-note"><b>Como ler:</b> x e y estão no chão, z aponta para cima. Com θ e φ, Aₓ = |A| cos φ cos θ, Aᵧ = |A| cos φ sen θ e A_z = |A| sen φ: a trigonometria da aula 1.3 em três dimensões. Arraste para girar e use a roda para aproximar.</p>
+  </div>`;
+  const root = el.querySelector('.lab3');
+  const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+  const host = $('.lab3-canvas');
+  const P = {ma: 6, ta: 30, pa: 20, mb: 5, tb: 100, pb: -15};
+  let showComp = true, showSum = true;
+  const pt = (x) => Number.isFinite(x) ? x.toLocaleString('pt-BR', {maximumFractionDigits: 2, minimumFractionDigits: 2}) : '—';
+  const fmtV = (v) => `(${pt(v.x)}, ${pt(v.y)}, ${pt(v.z)})`;
+
+  const renderer = new THREE.WebGLRenderer({antialias: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07090d);
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 10000);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x1a1208, 1.1));
+  camera.up.set(0, 0, 1);                       // z para cima, como na descrição da aula
+  controls.object.up.set(0, 0, 1);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(30, 40, 60); scene.add(sun);
+
+  const grid = new THREE.GridHelper(24, 24, 0x2b3648, 0x161d29);
+  grid.rotation.x = Math.PI / 2; scene.add(grid);
+  const axisLine = (p, col) => new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), p]), new THREE.LineBasicMaterial({color: col}));
+  scene.add(axisLine(new THREE.Vector3(12, 0, 0), 0xff5c5c), axisLine(new THREE.Vector3(0, 12, 0), 0x5cff8a), axisLine(new THREE.Vector3(0, 0, 12), 0x5ca8ff));
+
+  const arrowA = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0xff6a3d, 0.8, 0.5);
+  const arrowB = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0x4fd8ff, 0.8, 0.5);
+  const arrowS = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0xffffff, 0.8, 0.5);
+  scene.add(arrowA, arrowB, arrowS);
+  const compGroup = new THREE.Group(); scene.add(compGroup);
+  const tags = {A: $('[data-tag="A"]'), B: $('[data-tag="B"]'), S: $('[data-tag="S"]')};
+
+  const vecOf = (m, t, p) => {
+    const T = t * Math.PI / 180, F = p * Math.PI / 180;
+    return new THREE.Vector3(m * Math.cos(F) * Math.cos(T), m * Math.cos(F) * Math.sin(T), m * Math.sin(F));
+  };
+  const setArrow = (arr, v, on) => {
+    const L = v.length();
+    arr.visible = on && L > 1e-6;
+    if (!arr.visible) return;
+    arr.setDirection(v.clone().normalize());
+    arr.setLength(L, Math.min(0.25 * L, 1), Math.min(0.15 * L, 0.6));
+  };
+  const place = (tg, w) => {
+    const p = w.clone().project(camera), r = renderer.domElement.getBoundingClientRect();
+    tg.style.transform = `translate(${(p.x + 1) / 2 * r.width}px, ${(1 - p.y) / 2 * r.height}px) translate(-50%, -50%)`;
+    tg.style.opacity = p.z > 1 ? 0 : 1;
+  };
+
+  let A, B, S;
+  function update() {
+    A = vecOf(P.ma, P.ta, P.pa); B = vecOf(P.mb, P.tb, P.pb); S = A.clone().add(B);
+    setArrow(arrowA, A, true); setArrow(arrowB, B, true); setArrow(arrowS, S, showSum);
+    // componentes: origem → eixo x → plano xy → ponta do vetor
+    compGroup.clear();
+    const addPath = (v) => {
+      const ax = new THREE.Vector3(v.x, 0, 0), axy = new THREE.Vector3(v.x, v.y, 0);
+      [[new THREE.Vector3(), ax, 0xff5c5c], [ax, axy, 0x5cff8a], [axy, v, 0x5ca8ff]].forEach(([a, b, col]) => {
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineDashedMaterial({color: col, dashSize: 0.3, gapSize: 0.2}));
+        l.computeLineDistances(); compGroup.add(l);
+      });
+    };
+    if (showComp) { addPath(A); addPath(B); }
+    $$('[data-o]').forEach((o) => {
+      const k = o.dataset.o;
+      o.textContent = pt(P[k]) + (k[0] === 'm' ? '' : '°');
+    });
+    $('[data-r="A"]').textContent = fmtV(A); $('[data-r="B"]').textContent = fmtV(B); $('[data-r="S"]').textContent = fmtV(S);
+    const mA = A.length(), mB = B.length(), mS = S.length(), dot = A.dot(B);
+    $('[data-r="mA"]').textContent = pt(mA); $('[data-r="mB"]').textContent = pt(mB); $('[data-r="mS"]').textContent = pt(mS);
+    $('[data-r="dot"]').textContent = pt(dot);
+    $('[data-r="ang"]').textContent = mA > 0 && mB > 0 ? pt(Math.acos(Math.max(-1, Math.min(1, dot / (mA * mB)))) * 180 / Math.PI) + '°' : '—';
+    const lei = Math.abs(mS * mS - (mA * mA + mB * mB + 2 * dot));
+    $('[data-r="check"]').textContent = lei < 1e-9
+      ? 'Conferência: |A + B|² = |A|² + |B|² + 2·A·B. Vale exatamente.'
+      : 'Conferência falhou.';
+    tags.A.textContent = '|A| = ' + pt(mA); tags.B.textContent = '|B| = ' + pt(mB); tags.S.textContent = '|A + B| = ' + pt(mS);
+  }
+
+  function fit() {
+    const R = Math.max(A.length(), B.length(), S.length(), 4);
+    const c = S.clone().multiplyScalar(0.5);
+    controls.target.copy(c);
+    const dist = Math.max(R * 1.2, 6);
+    camera.position.set(c.x + dist * 0.55, c.y - dist * 0.8, c.z + dist * 0.55);
+    camera.updateProjectionMatrix(); controls.update();
+  }
+
+  root.addEventListener('input', (e) => {
+    const k = e.target.dataset.p; if (!k) return;
+    P[k] = +e.target.value; update();
+  });
+  root.addEventListener('change', (e) => {
+    if (e.target.dataset.a === 'comp') showComp = e.target.checked;
+    if (e.target.dataset.a === 'sum') showSum = e.target.checked;
+    update();
+  });
+  root.addEventListener('click', (e) => { if (e.target.dataset.a === 'fit') fit(); });
+
+  const resize = () => {
+    const w = host.clientWidth, h = Math.max(260, Math.min(420, Math.round(w * 0.55)));
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(resize); ro.observe(host);
+  let alive = true, raf = 0;
+  const loop = () => {
+    if (!alive) return;
+    controls.update();
+    place(tags.A, A); place(tags.B, B); place(tags.S, S);
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(loop);
+  };
+  resize(); update(); fit(); raf = requestAnimationFrame(loop);
+
+  return {
+    dispose() {
+      alive = false; cancelAnimationFrame(raf); ro.disconnect();
+      scene.traverse((o) => { o.geometry?.dispose?.(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m?.dispose?.()); });
+      controls.dispose(); renderer.dispose(); renderer.domElement.remove();
+    },
+  };
+}
+
+function mountVectors(el) {
+  unmount();
+  inst = vectorLab(el);
+}
+
 window.LAB3D = {
   has: (name) => !!LABS[name],
   mount,
   unmount,
+  mountKey: (el, key) => { if (key === 'vetores') mountVectors(el); },
 };
 document.dispatchEvent(new Event('lab3d-ready'));

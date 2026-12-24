@@ -69,7 +69,7 @@ laboratório 3D guiado → matemática com derivação passo a passo → exemplo
 | Fase | Conteúdo | Situação |
 |------|----------|----------|
 | 0 | Correções, progresso, laboratório piloto | feito (esta rodada) |
-| 1 | Ferramentas matemáticas e medidas: álgebra, trigonometria, vetores, funções, cálculo, unidades | a fazer |
+| 1 | Ferramentas matemáticas e medidas: unidades, funções, trigonometria e vetores (aulas 1.1 a 1.3, com laboratórios); derivada, integral, EDOs, complexos e álgebra linear | em andamento: 1.1 a 1.3 prontas |
 | 2 | Mecânica completa: cinemática, dinâmica, rotação, momento angular, trabalho e energia, impulso | parcial (ensino médio) |
 | 3 | Oscilações, ondas, fluidos, termodinâmica e física estatística | parcial |
 | 4 | Eletromagnetismo: eletrostática, circuitos, magnetismo, Maxwell, ondas EM, óptica | parcial |
@@ -83,6 +83,6 @@ Testes de domínio e desafio final: a implementar em cada módulo, junto com a f
 
 ## 5. Próxima aula
 
-No site atual, a primeira aula ainda não concluída é **Cinemática → Velocidade média**.
-Ela ainda não tem o pré-requisito da fase 1 (vetores e funções); por isso a fase 1 deve vir antes
-de um estudo completo do curso.
+A próxima aula da fase 1 é **1.1 Medidas, unidades e notação científica** (já pronta no site, na grade do início).
+Depois vêm 1.2 Funções e gráficos e 1.3 Trigonometria e vetores. Elas são o pré-requisito de Cinemática,
+que só deve ser estudada depois da fase 1.

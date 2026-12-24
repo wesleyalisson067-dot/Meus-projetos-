@@ -229,6 +229,41 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
 .lab3-graph canvas{width:100%;height:100%;display:block}
 .lab3-note{margin:12px 0 0;font-size:13px;color:#8a96ab}
 .lab3-note b{color:#c9cdd6}
+/* aulas (fase 1) */
+.lhead{padding:22px;border-radius:20px;background:color-mix(in srgb,var(--c) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 26%,var(--line));margin-bottom:18px}
+.lhead h1{font:700 clamp(26px,4vw,38px)/1.15 'Space Grotesk',sans-serif;margin:0 0 8px}
+.lhead p{margin:0;color:var(--muted);max-width:70ch}
+.lesson{font-size:16px;line-height:1.65}
+.lesson h2{font:700 22px 'Space Grotesk',sans-serif;margin:34px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+.lesson h3{font:600 17px 'Space Grotesk',sans-serif;margin:22px 0 6px}
+.lesson h4{font:700 15px 'Space Grotesk',sans-serif;margin:0 0 6px}
+.lesson p{margin:0 0 12px}
+.mx{margin:12px 0;overflow-x:auto;padding:4px 0}
+.exe,.exq{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--panel)}
+.exe .steps{margin:8px 0 0;padding-left:22px}
+.exe .steps li{margin:4px 0}
+.exq details{margin-top:8px}
+.exq summary{cursor:pointer;font-weight:600;color:var(--acc)}
+.exq details p{margin:8px 0 0}
+.err{padding-left:20px;margin:0}
+.err li{margin:0 0 12px}
+.res-sum{padding-left:20px;margin:0 0 16px}
+.res-sum li{margin:4px 0}
+.ponte{margin-top:28px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 26%,var(--line))}
+.lab-slot{margin:12px 0}
+.lab2{background:#07090d;color:#e8eaee;border-radius:14px;padding:14px;font:14px Inter,system-ui,sans-serif}
+.lab2-ctl label,.lab2-grid label{display:grid;gap:4px;color:#c9cdd6}
+.lab2-ctl output,.lab2-grid output{color:#fff;font-weight:700;margin-left:6px}
+.lab2-ctl input[type=range],.lab2-grid input[type=range]{width:100%;accent-color:#ff6a3d}
+.lab2-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:12px}
+.lab2-cv{display:block;width:100%;height:auto;border-radius:12px;background:#0d1219}
+.lab2-big{font-size:17px;margin:12px 0 10px;color:#fff}
+.lab2-scale{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#4fa3ff,#4fd18b,#ffb547,#ff6a3d);margin:8px 0 4px}
+.lab2-mark{position:absolute;top:-5px;width:4px;height:20px;background:#fff;border-radius:2px;transform:translateX(-2px)}
+.lab2-mini{display:flex;justify-content:space-between;font-size:12px;color:#8a96ab}
+.lab2-out{margin:12px 0 4px;color:#c9cdd6}
+.lab2-note{margin:10px 0 0;font-size:13px;color:#8a96ab}
+.lab2-note b{color:#c9cdd6}
 </style>
 
 <header class="hero gut" id="hero">
@@ -251,11 +286,13 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
 <main class="gut"><div class="wrap">
   <section id="vHome">
     <div class="course" id="course"></div>
+    <div id="aulas"></div>
     <div class="wins" id="wins"></div>
     <div class="res-list" id="results" hidden></div>
     <p class="empty" id="empty" hidden>Nenhum tópico encontrado. Tente “velocidade”, “calor” ou “lente”.</p>
   </section>
   <section id="vArea" hidden></section>
+  <section id="vAula" hidden></section>
   <section id="vTopic" hidden>
     <div class="thead"><div><div class="ar" id="tA"></div><h1 id="tT"></h1></div><div class="tex" id="tF"></div></div>
     <div class="donerow"><button id="doneBtn" type="button" class="donebtn" aria-pressed="false"></button></div>
@@ -297,6 +334,7 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
 <script src="dados.js"></script>
 <script src="cenas.js"></script>
 <script src="explica.js"></script>
+<script src="aulas.js"></script>
 <script src="dia.js"></script>
 <script src="intro.js"></script>
 <script>
@@ -448,11 +486,43 @@ function frame(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
+/* ---------- aulas (fase 1) ---------- */
+const findAula=id=>(window.AULAS||[]).find(a=>a.id===id);
+const aulaKey=id=>'aula:'+id;
+function renderAulas(){
+  const L=window.AULAS||[];if(!L.length){$('#aulas').innerHTML='';return}
+  $('#aulas').innerHTML=`<h2 class="sec">Fase 1 · Ferramentas matemáticas</h2><div class="topics">`+L.map(a=>{const d=DONE.has(aulaKey(a.id));return `<a class="tp${d?' done':''}" href="#aula-${a.id}"><h3>Aula ${a.id.replace('-','.')} · ${a.n}</h3><p class="calc">${a.resumo}</p><b>${d?'✓ concluída · ':''}Abrir aula →</b></a>`}).join('')+'</div>';
+}
+function mountAulaLabs(root){
+  root.querySelectorAll('.lab-slot').forEach(s=>{
+    const k=s.dataset.lab;
+    if(window.AULA_LABS&&AULA_LABS[k]){AULA_LABS[k](s);return}
+    if(k==='vetores'){if(window.LAB3D&&LAB3D.mountKey)LAB3D.mountKey(s,'vetores');else s.innerHTML='<p class="note">Carregando laboratório 3D…</p>'}
+  });
+}
+let curAula=null;
+function syncAulaDone(){const b=$('#aulaDone');if(!b||!curAula)return;const on=DONE.has(aulaKey(curAula.id));b.textContent=on?'✓ Aula concluída (clique para desmarcar)':'Marcar aula como concluída';b.setAttribute('aria-pressed',on)}
+function showAula(a){
+  curAula=a;
+  document.documentElement.style.setProperty('--c',COLORS.moderna);
+  $('#crumb').innerHTML=`› <a href="#">Início</a> › <span>${a.n}</span>`;
+  const next=a.ponte?`<div class="pn"><a class="nx" href="#aula-${a.ponte.id}"><small>próxima aula →</small>${a.ponte.n}</a></div>`:`<div class="pn"><a href="#"><small>← voltar</small>Início</a></div>`;
+  $('#vAula').innerHTML=`<div class="lhead"><h1>${a.n}</h1><p>${a.mapa}</p></div>
+  <div class="donerow"><button id="aulaDone" type="button" class="donebtn" aria-pressed="false"></button></div>
+  <div class="lesson">${a.html}</div>${next}`;
+  $('#aulaDone').addEventListener('click',()=>{const k=aulaKey(a.id);DONE.has(k)?DONE.delete(k):DONE.add(k);saveDone();syncAulaDone();renderCourse()});
+  syncAulaDone();
+  mountAulaLabs($('#vAula'));
+  typeset($('#vAula'));
+}
+document.addEventListener('lab3d-ready',()=>{if(curAula&&!$('#vAula').hidden)document.querySelectorAll('#vAula .lab-slot[data-lab="vetores"]').forEach(s=>{if(window.LAB3D&&LAB3D.mountKey)LAB3D.mountKey(s,'vetores')})});
+
 /* ---------- rotas ---------- */
 function route(){
   if(window.LAB3D)LAB3D.unmount();
   const h=location.hash.slice(1);let m;
-  $('#hero').hidden=!!h;$('#bar').hidden=!h;$('#vHome').hidden=!!h;$('#vArea').hidden=true;$('#vTopic').hidden=true;
+  $('#hero').hidden=!!h;$('#bar').hidden=!h;$('#vHome').hidden=!!h;$('#vArea').hidden=true;$('#vTopic').hidden=true;$('#vAula').hidden=true;
+  if((m=h.match(/^aula-(\d+-\d+)$/))){const a=findAula(m[1]);if(a){$('#vAula').hidden=false;showAula(a);scrollTo(0,0);return}}
   if((m=h.match(/^t-([a-z]+)-(\d+)$/))){const F=findF(m[1],+m[2]);if(F){$('#vTopic').hidden=false;showTopic(F);scrollTo(0,0);return}}
   if((m=h.match(/^a-([a-z]+)$/))){const A=AREAS.find(a=>a.id===m[1]);if(A){$('#vArea').hidden=false;showArea(A);scrollTo(0,0);return}}
   $('#hero').hidden=false;$('#bar').hidden=true;$('#vHome').hidden=false;document.documentElement.style.removeProperty('--c');cur=null;
@@ -577,6 +647,7 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&sampler){e.preventDef
 msgs.addEventListener('click',e=>{if(e.target.closest('a.tl')&&matchMedia('(max-width:700px)').matches)chat.hidden=true});
 if(window.claude&&claude.use)claude.use('sample').then(s=>{if(!s)return;sampler=s;$('#askBtn').hidden=false;$('#barAsk').hidden=false;$('#qhint').hidden=false}).catch(()=>{});
 
+renderAulas();
 addEventListener('hashchange',()=>{route();if(!chat.hidden&&!busy)sugs()});
 const refresh=()=>{CEN.readColors();drawGraph()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',refresh);
