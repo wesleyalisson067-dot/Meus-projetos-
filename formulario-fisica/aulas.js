@@ -318,7 +318,7 @@ sec('Resumo',resumo([
 {id:'1-7',n:'Números complexos e fasores',
  resumo:'Um número que gira: plano complexo, forma polar, fórmula de Euler e por que toda oscilação é a sombra de uma rotação.',
  mapa:'Fase 1 · Ferramentas matemáticas · aula 7 de 8. Oscilações, ondas, corrente alternada e mecânica quântica são escritas com números complexos.',
- ponte:null,
+ ponte:{id:'1-8',n:'Álgebra linear básica'},
  html:
 sec('Pergunta central','<p>Nenhum número real elevado ao quadrado dá −1. Mesmo assim, a física usa todos os dias um número i com i² = −1, para descrever molas, ondas, circuitos e átomos. Como um número “imaginário” pode descrever coisas que medimos?</p>')+
 sec('Intuição primeiro','<p>Pense na reta dos números. Multiplicar por −1 leva o 3 para o −3: é uma <b>meia-volta</b> (180°) em torno do zero. Agora pergunte: que operação, feita <b>duas vezes</b>, dá uma meia-volta? Um <b>quarto de volta</b> (90°). Essa operação é multiplicar por i. Fazer duas vezes é i · i = −1.</p><p>Por isso i não cabe na reta: ele aponta para fora dela, na perpendicular. Os números passam a morar num <b>plano</b>, e multiplicar vira girar.</p><p>A ligação com a física vem da sombra. Imagine uma pedra presa a uma roda que gira com velocidade constante, iluminada de cima. A pedra faz um círculo, mas a sombra dela no chão vai e volta, exatamente como uma massa presa a uma mola. Oscilar é a sombra de girar.</p>')+
@@ -380,7 +380,75 @@ sec('Resumo',resumo([
  'Euler: e<sup>iθ</sup> = cos θ + i sen θ. Multiplicar gira e estica.',
  'Fasor: o módulo é a amplitude e o ângulo é a fase. Oscilar é a sombra de girar.',
  'Expoente real negativo decai; expoente imaginário oscila.']))+
-'<p class="ponte"><b>Fim da aula 7 da Fase 1.</b> Com o fasor, as oscilações e ondas que vêm adiante ficam mais simples. A próxima aula, ainda não escrita, é a 1.8: álgebra linear básica (matrizes como transformações do espaço).</p>'
+'<p class="ponte"><b>Fim da aula 7 da Fase 1.</b> Com o fasor, as oscilações e ondas que vêm adiante ficam mais simples. A próxima aula é a 1.8, álgebra linear básica: matrizes como transformações do espaço.</p>'
+},
+
+{id:'1-8',n:'Álgebra linear básica',
+ resumo:'Matrizes como transformações do espaço: girar, esticar, compor, desfazer. Determinante, sistemas lineares e autovetores.',
+ mapa:'Fase 1 · Ferramentas matemáticas · aula 8 de 8. Rotações, circuitos, molas acopladas, relatividade e mecânica quântica usam matrizes.',
+ ponte:null,
+ html:
+sec('Pergunta central','<p>Duas massas estão ligadas por molas. Empurre uma, e a outra também se mexe: o movimento parece uma bagunça. Existe um jeito de olhar para o sistema em que ele vira dois movimentos simples e independentes? E o que isso tem a ver com uma tabela de números?</p>')+
+sec('Intuição primeiro','<p>Imagine um plano feito de borracha quadriculada. Você pode girá-lo, esticá-lo, incliná-lo ou espelhá-lo. Se as linhas da malha continuam <b>retas, paralelas e igualmente espaçadas</b>, e a origem não sai do lugar, a transformação é <b>linear</b>.</p><p>Agora a parte surpreendente: para saber onde vai parar <b>qualquer</b> ponto, basta saber para onde foram duas setas, a que vale 1 passo em x e a que vale 1 passo em y. O ponto (3, 2) é “3 passos da primeira mais 2 da segunda” antes da transformação, e continua sendo depois. Uma <b>matriz</b> é só o registro do destino dessas duas setas.</p>')+
+sec('Laboratório: deformando o plano','<p>A malha apagada é o plano original; a azul é o plano transformado. A seta vermelha é o destino do passo em x (1ª coluna) e a verde, o do passo em y (2ª coluna). A área amarela é o quadrado unitário depois da transformação. A seta cinza é um vetor v, e a branca é Mv.</p><p>Experimente: aperte “Achatar” e veja a área sumir. Depois aperte “Molas acopladas” e leve v para cima de uma das linhas tracejadas: Mv fica na mesma direção de v.</p><div class="lab-slot" data-lab="matriz"></div>')+
+sec('A matemática por trás',
+ sub('1. Matriz vezes vetor')+
+ '<p>Sejam (1, 0) e (0, 1) as setas de um passo em x e em y. Suponha que a transformação leve a primeira para (a, c) e a segunda para (b, d). Todo vetor é x passos da primeira mais y passos da segunda. Como a transformação é linear, ela preserva essa receita:</p>'+
+ eq('\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\\begin{pmatrix} x \\\\ y \\end{pmatrix} = x\\begin{pmatrix} a \\\\ c \\end{pmatrix} + y\\begin{pmatrix} b \\\\ d \\end{pmatrix} = \\begin{pmatrix} ax+by \\\\ cx+dy \\end{pmatrix}')+
+ '<p>A regra “linha vezes coluna” não é arbitrária: ela sai daí. <b>As colunas da matriz são os destinos das setas da base.</b></p>'+
+ sub('2. A matriz de rotação')+
+ '<p>Gire o plano de θ no sentido anti-horário. Pela trigonometria da aula 1.3, (1, 0) vai para (cos θ, sen θ). A seta (0, 1) está 90° à frente e vai para (−sen θ, cos θ). Basta pôr os destinos nas colunas:</p>'+
+ eq('R(\\theta) = \\begin{pmatrix} \\cos\\theta & -\\text{sen}\\,\\theta \\\\ \\text{sen}\\,\\theta & \\cos\\theta \\end{pmatrix}')+
+ '<p>Compare com a aula 1.7: multiplicar x + yi por e<sup>iθ</sup> dá (x cos θ − y sen θ) + (x sen θ + y cos θ)i. São as mesmas contas. O número complexo e a matriz descrevem o mesmo giro.</p>'+
+ sub('3. Multiplicar matrizes é encadear transformações')+
+ '<p>AB significa: primeiro aplique B, depois A. As colunas de B são os destinos das setas depois do primeiro passo, então as colunas de AB são A aplicada a cada coluna de B:</p>'+
+ eq('\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\\begin{pmatrix} e & f \\\\ g & h \\end{pmatrix} = \\begin{pmatrix} ae+bg & af+bh \\\\ ce+dg & cf+dh \\end{pmatrix}')+
+ '<p>A ordem importa: em geral, <b>AB ≠ BA</b>. Girar e depois espelhar não é o mesmo que espelhar e depois girar.</p>'+
+ sub('4. Determinante: quanto a área muda')+
+ '<p>O quadrado unitário vira um paralelogramo de lados (a, c) e (b, d). Para achar a área dele (com todos os números positivos e ad &gt; bc), coloque-o num retângulo de lados a + b e c + d e retire as sobras: dois triângulos de área ac/2, dois de área bd/2 e dois retângulos de área bc.</p>'+
+ eq('(a+b)(c+d) - ac - bd - 2bc = ad - bc = \\det M')+
+ '<p>A fórmula vale também para os outros sinais, com um cuidado: det negativo quer dizer que o plano foi virado do avesso, como num espelho. A área é multiplicada por |det M|. Se det M = 0, o plano foi achatado numa reta (ou num ponto).</p>'+
+ sub('5. Desfazer: a inversa e os sistemas lineares')+
+ '<p>O sistema ax + by = p e cx + dy = q pergunta: “qual vetor (x, y) foi levado para (p, q)?”. Multiplique a primeira equação por d, a segunda por b, e subtraia. O y desaparece:</p>'+
+ eq('(ad-bc)\\,x = dp - bq, \\qquad (ad-bc)\\,y = aq - cp')+
+ '<p>Se det M ≠ 0, há uma única solução, e ela se escreve com a matriz inversa:</p>'+
+ eq('M^{-1} = \\dfrac{1}{ad-bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}')+
+ '<p>Se det M = 0, não dá para desfazer. Vários pontos foram achatados sobre o mesmo lugar, e a informação se perdeu. O sistema então não tem solução ou tem infinitas.</p>'+
+ sub('6. Autovetores: as direções que não giram')+
+ '<p>Quase todo vetor muda de direção quando M age. Alguns só esticam ou encolhem. Eles são os autovetores, e o fator λ é o autovalor:</p>'+
+ eq('M\\vec v = \\lambda\\vec v, \\quad \\vec v \\ne \\vec 0 \\qquad\\Rightarrow\\qquad (M - \\lambda I)\\,\\vec v = \\vec 0')+
+ '<p>Aqui, I é a matriz identidade, que não muda nada. A matriz M − λI leva um vetor não nulo para zero, então ela achata o plano, e seu determinante é zero:</p>'+
+ eq('(a-\\lambda)(d-\\lambda) - bc = 0 \\quad\\Rightarrow\\quad \\lambda^2 - (a+d)\\lambda + (ad-bc) = 0')+
+ '<p>É uma equação do 2º grau, como na aula 1.2. Se o discriminante é negativo, não há autovalor real: numa rotação de 30°, por exemplo, toda direção gira.</p>'+
+ sub('7. Aplicação: massas acopladas')+
+ '<p>Duas massas iguais m e três molas iguais k, em linha: parede, mola, massa, mola, massa, mola, parede. Sejam x₁ e x₂ os deslocamentos. A mola do meio estica x₂ − x₁. A segunda lei de Newton dá:</p>'+
+ eq('m\\ddot x_1 = -kx_1 + k(x_2-x_1), \\qquad m\\ddot x_2 = -kx_2 - k(x_2-x_1)')+
+ '<p>Os dois pontos indicam a segunda derivada no tempo. Com ω₀² = k/m, o sistema fica:</p>'+
+ eq('\\begin{pmatrix} \\ddot x_1 \\\\ \\ddot x_2 \\end{pmatrix} = -\\omega_0^2 \\begin{pmatrix} 2 & -1 \\\\ -1 & 2 \\end{pmatrix}\\begin{pmatrix} x_1 \\\\ x_2 \\end{pmatrix}')+
+ '<p>Ao longo de um autovetor, a matriz vira só o número λ, e sobra a equação da aula 1.7: uma oscilação simples com ω² = λω₀². Os autovalores são 1 e 3 (conta no exemplo 3). Os dois movimentos simples são:</p><ul><li><b>Juntas</b>, na direção (1, 1): a mola do meio não estica, e ω = ω₀.</li><li><b>Opostas</b>, na direção (1, −1): a mola do meio trabalha muito, e ω = √3 ω₀.</li></ul><p>Eles se chamam <b>modos normais</b>. Qualquer movimento do sistema, por mais confuso que pareça, é uma soma desses dois. Essa é a resposta da pergunta central.</p>')+
+sec('Exemplos resolvidos',
+ ex(1,'A matriz M tem 1ª linha (2, 1) e 2ª linha (0, 1). Para onde vai v = (1, 2)? Quanto a área muda?',['Mv = (2·1 + 1·2, 0·1 + 1·2) = <b>(4, 2)</b>.','Conferindo pelas colunas: 1·(2, 0) + 2·(1, 1) = (2, 0) + (2, 2) = (4, 2).','det M = 2·1 − 1·0 = <b>2</b>: toda área dobra.'])+
+ ex(2,'Um semáforo de peso 100 N pende de dois cabos em equilíbrio. O cabo 1 faz 30° com a horizontal e o cabo 2, do outro lado, faz 60°. Ache as trações.',['Horizontal: T₁ cos 30° − T₂ cos 60° = 0, ou 0,866T₁ − 0,5T₂ = 0.','Vertical: T₁ sen 30° + T₂ sen 60° = 100, ou 0,5T₁ + 0,866T₂ = 100.','det = 0,866 · 0,866 − (−0,5) · 0,5 = 0,75 + 0,25 = 1.','T₁ = (0,866·0 + 0,5·100)/1 = <b>50 N</b>. T₂ = (0,866·100 − 0,5·0)/1 = <b>86,6 N</b>.','Interpretação: o cabo mais próximo da vertical sustenta mais.'])+
+ ex(3,'Ache os autovalores e autovetores da matriz das massas acopladas: 1ª linha (2, −1), 2ª linha (−1, 2).',['a + d = 4 e det = 4 − 1 = 3. Equação: λ² − 4λ + 3 = 0.','Δ = 16 − 12 = 4, logo <b>λ = 1</b> ou <b>λ = 3</b>.','λ = 1: 2x − y = x, então y = x. Direção <b>(1, 1)</b>.','λ = 3: 2x − y = 3x, então y = −x. Direção <b>(1, −1)</b>.','Os autovetores são perpendiculares. Isso sempre acontece com autovalores diferentes de uma matriz simétrica (b = c).']))+
+sec('Erros conceituais comuns',erros([
+ ['AB = BA, como nos números.','Matrizes são ações em sequência, e a ordem das ações importa. Calçar a meia e depois o sapato não é o mesmo que o contrário.'],
+ ['Em AB, a transformação A acontece primeiro.','Em ABv, quem toca o vetor primeiro é B. Lê-se da direita para a esquerda.'],
+ ['Determinante negativo significa área negativa.','O sinal informa a orientação: o plano foi espelhado. A área muda pelo fator |det M|.'],
+ ['Todo sistema de duas equações com duas incógnitas tem uma solução.','Só se det M ≠ 0. Com det = 0, as retas são paralelas (nenhuma solução) ou coincidem (infinitas).'],
+ ['Autovetor é um vetor que não muda.','A reta em que ele está não muda. O tamanho muda pelo fator λ, e se λ é negativo o sentido se inverte.']]))+
+sec('Exercícios',
+ exe(1,'Escreva a matriz da rotação de 90° e aplique-a a (3, 1).','<p>cos 90° = 0 e sen 90° = 1: 1ª linha (0, −1), 2ª linha (1, 0). Resultado: (0·3 − 1·1, 1·3 + 0·1) = <b>(−1, 3)</b>. Pelo caminho da aula 1.7: i(3 + i) = 3i − 1. Confere.</p>')+
+ exe(2,'Uma matriz tem linhas (3, 1) e (2, 4). Uma figura de área 5 cm² é transformada por ela. Qual é a nova área?','<p>det = 3·4 − 1·2 = 10. Nova área: 10 · 5 = <b>50 cm²</b>.</p>')+
+ exe(3,'Seja R a rotação de 90° e S o espelho no eixo x, de linhas (1, 0) e (0, −1). Calcule RS e SR.','<p>RS tem linhas (0, 1) e (1, 0): é o espelho na reta y = x. SR tem linhas (0, −1) e (−1, 0): é o espelho na reta y = −x. São <b>diferentes</b>, então a ordem importa.</p>')+
+ exe(4,'Ache os autovalores e autovetores da matriz de linhas (4, 1) e (2, 3).','<p>λ² − 7λ + 10 = 0, logo λ = 5 ou λ = 2. Para λ = 5: 4x + y = 5x, então y = x, direção <b>(1, 1)</b>. Para λ = 2: 4x + y = 2x, então y = −2x, direção <b>(1, −2)</b>.</p>')+
+ exe(5,'Quantas soluções tem o sistema x + 2y = 3 e 2x + 4y = 6? E se o 6 virar 7?','<p>det = 1·4 − 2·2 = 0. No primeiro caso, a segunda equação é o dobro da primeira: <b>infinitas</b> soluções (toda a reta x + 2y = 3). Com 7, as equações se contradizem: <b>nenhuma</b>.</p>'))+
+sec('Resumo',resumo([
+ 'As colunas da matriz são os destinos das setas da base.',
+ 'AB é “primeiro B, depois A”. A ordem importa.',
+ '|det M| é o fator de área. Se det M = 0, o plano é achatado e não há inversa.',
+ 'Autovetor: Mv = λv, uma direção que não gira.',
+ 'Modos normais: os autovetores separam um sistema acoplado em oscilações simples.']))+
+'<p class="ponte"><b>Fim da aula 8 da Fase 1.</b> Você já tem as ferramentas principais. Para fechar o módulo ainda faltam, e serão escritos a seguir, um complemento da aula 1.4 com as regras do produto e da cadeia e o teste de domínio da fase.</p>'
 }
 ];
 
@@ -640,6 +708,58 @@ function labComplexos(el){
   raf=requestAnimationFrame(tick);
 }
 
+/* ---------- laboratório: matriz como transformação do plano (aula 1.8) ---------- */
+const PRESETS={'Identidade':[1,0,0,1],'Girar 30°':[Math.cos(Math.PI/6),-0.5,0.5,Math.cos(Math.PI/6)],'Esticar em x':[2,0,0,1],'Inclinar':[1,1,0,1],'Espelhar':[1,0,0,-1],'Achatar':[1,0.5,1,0.5],'Molas acopladas':[2,-1,-1,2]};
+// autovalores e direções reais de [[a,b],[c,d]]; todas=true quando M é múltiplo da identidade
+function autos(a,b,c,d){
+  const E=1e-9;
+  if(Math.abs(b)<E&&Math.abs(c)<E&&Math.abs(a-d)<E)return {todas:true,l:[a],v:[]};
+  let D=(a-d)*(a-d)+4*b*c;if(Math.abs(D)<E)D=0;
+  if(D<0)return {l:[],v:[]};
+  const l=D?[(a+d+Math.sqrt(D))/2,(a+d-Math.sqrt(D))/2]:[(a+d)/2];
+  return {l,v:l.map(k=>Math.abs(b)>E?[b,k-a]:Math.abs(c)>E?[k-d,c]:Math.abs(k-a)<E?[1,0]:[0,1])};
+}
+function labMatriz(el){
+  const S=(k,t,m)=>`<label>${t} <output data-o="${k}"></output><input type="range" data-p="${k}" min="${-m}" max="${m}" step="0.05"></label>`;
+  el.innerHTML=`<div class="lab2"><div class="lab2-row">${Object.keys(PRESETS).map(k=>`<button type="button" data-m="${k}">${k}</button>`).join('')}</div>
+   <div class="lab2-grid">${S('a','a (1ª linha, 1ª coluna)',2)}${S('b','b (1ª linha, 2ª coluna)',2)}${S('c','c (2ª linha, 1ª coluna)',2)}${S('d','d (2ª linha, 2ª coluna)',2)}${S('x','v: componente x',1.5)}${S('y','v: componente y',1.5)}</div>
+   <canvas class="lab2-cv" role="img" aria-label="Malha do plano antes e depois da transformação"></canvas>
+   <p class="lab2-out" data-r="info"></p>
+   <p class="lab2-note">Vermelho: destino de (1, 0). Verde: destino de (0, 1). Amarelo: quadrado unitário transformado. Cinza: v. Branco: Mv. Tracejado lilás: direções dos autovetores.</p></div>`;
+  const P={a:2,b:-1,c:-1,d:2,x:1,y:0.5},cv=el.querySelector('canvas'),g=cv.getContext('2d'),info=el.querySelector('[data-r="info"]');
+  const n=x=>pt(Math.round(x*100)/100+0).replace('-','−');
+  const draw=()=>{
+    const W=cv.clientWidth;if(!W)return;
+    const r=Math.min(devicePixelRatio||1,2),H=Math.max(300,Math.min(520,Math.round(W*0.6)));
+    cv.width=Math.round(W*r);cv.height=Math.round(H*r);cv.style.height=H+'px';
+    g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+    const {a,b,c,d,x,y}=P,u=Math.min(W,H)/9,X=q=>W/2+q*u,Y=q=>H/2-q*u,N=Math.ceil(W/u/2)+1;
+    const T=(p,q)=>[a*p+b*q,c*p+d*q];
+    const seg=(p,q,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(X(p[0]),Y(p[1]));g.lineTo(X(q[0]),Y(q[1]));g.stroke()};
+    for(let k=-N;k<=N;k++){seg([k,-N],[k,N],k?'#1f2836':'#465268',1);seg([-N,k],[N,k],k?'#1f2836':'#465268',1)}
+    for(let k=-N;k<=N;k++){seg(T(k,-N),T(k,N),k?'#4fa3ff55':'#4fa3ffcc',k?1:1.5);seg(T(-N,k),T(N,k),k?'#4fa3ff55':'#4fa3ffcc',k?1:1.5)}
+    g.fillStyle='#ffd34d40';g.strokeStyle='#ffd34d';g.lineWidth=1.5;g.beginPath();
+    [[0,0],[1,0],[1,1],[0,1]].forEach(([p,q],i)=>{const t=T(p,q);i?g.lineTo(X(t[0]),Y(t[1])):g.moveTo(X(t[0]),Y(t[1]))});g.closePath();g.fill();g.stroke();
+    const A=autos(a,b,c,d);
+    g.setLineDash([7,6]);A.v.forEach(([p,q])=>{const h=Math.hypot(p,q),s=2*N/h;seg([-p*s,-q*s],[p*s,q*s],'#c79bff',1.8)});g.setLineDash([]);
+    const arrow=([p,q],col,w)=>{
+      const ex=X(p),ey=Y(q),len=Math.hypot(p,q)*u;if(len<3)return;
+      const t=Math.atan2(ey-Y(0),ex-X(0)),L=Math.min(12,len*0.5);
+      seg([0,0],[p-(L*0.7/u)*Math.cos(t),q+(L*0.7/u)*Math.sin(t)],col,w);
+      g.fillStyle=col;g.beginPath();g.moveTo(ex,ey);for(const s of[-0.42,0.42])g.lineTo(ex-L*Math.cos(t+s),ey-L*Math.sin(t+s));g.fill();
+    };
+    const mv=T(x,y);
+    arrow(T(1,0),'#ff5c5c',3);arrow(T(0,1),'#4fd18b',3);arrow([x,y],'#9aa5b8',3);arrow(mv,'#ffffff',3);
+    const det=a*d-b*c,z=Math.abs(det)<1e-9;
+    info.innerHTML=`Mv = (<b>${n(mv[0])}</b>; <b>${n(mv[1])}</b>) · det M = <b>${n(det)}</b>: ${z?'o plano foi achatado, não há inversa':`áreas × ${n(Math.abs(det))}${det<0?', com espelhamento':''}`} · autovalores: <b>${A.todas?`${n(A.l[0])} (toda direção é autovetor)`:A.l.length?A.l.map(n).join(' e '):'nenhum real (toda direção gira)'}</b>.`;
+  };
+  const sync=()=>{for(const k in P){el.querySelector(`[data-p="${k}"]`).value=P[k];el.querySelector(`[data-o="${k}"]`).textContent=n(P[k])}draw()};
+  el.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{P[i.dataset.p]=+i.value;el.querySelector(`[data-o="${i.dataset.p}"]`).textContent=n(+i.value);draw()}));
+  el.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{[P.a,P.b,P.c,P.d]=PRESETS[b.dataset.m];sync()}));
+  sync();
+  let lw=cv.clientWidth;new ResizeObserver(()=>{if(cv.clientWidth!==lw){lw=cv.clientWidth;draw()}}).observe(cv);
+}
+
 window.AULAS=AULAS;
-window.AULA_LABS={escada:labEscada,quad:labQuad,tangente:labTangente,integral:labIntegral,edo:labEDO,complexos:labComplexos};
+window.AULA_LABS={escada:labEscada,quad:labQuad,tangente:labTangente,integral:labIntegral,edo:labEDO,complexos:labComplexos,matriz:labMatriz};
 })();
