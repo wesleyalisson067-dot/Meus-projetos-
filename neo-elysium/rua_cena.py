@@ -187,6 +187,21 @@ def walker(name,col,x,y,yaw,v,z=.15,off=0,step=.60,head=1,mod=None,acc=None,curl
         if mod:mod(p,t)
         return p
     ACT.append((r,f));return r
+import gente as GT
+def pedestre(quem,x,y,yaw,v,z=.15,off=0,fino=.35,mod=None): # pessoa andando
+    r=GT.Gente(quem,int(abs(x*7+y)),fino);passo=.745*r.quad.z
+    def f(t):
+        s=v*t+off;p=GT.anda(gait(s,passo));dx,dy=-math.sin(yaw),math.cos(yaw);zz=z(x+dx*v*t,y+dy*v*t) if callable(z) else z;body_at(p,x+dx*v*t,y+dy*v*t,yaw,zz);p['look']=(.16*math.sin(t*.55+off*5)+.05*math.sin(t*1.3),-.04+.03*math.sin(t*.9+off));p['twist']*=1.3
+        if mod:mod(p,t)
+        return p
+    ACT.append((r,f));return r
+def parado(quem,x,y,yaw,z=.15,fino=1.,off=0,**k): # pessoa de pe; k: funcoes de t que completam a pose
+    r=GT.Gente(quem,int(abs(x*5+y)),fino)
+    def f(t):
+        p=stand(.09,.16,t+off);p['sway']=.022*math.sin(t*.55+off);p['tilt']=.03*math.sin(t*.55+off);p.update({a:b(t) for a,b in k.items()});return body_at(p,x,y,yaw,z)
+    ACT.append((r,f));return r
+def cadeira(quem,x,y,yaw,z=.15,fino=1.,off=0,**k):
+    r=GT.Gente(quem,int(abs(x*5+y)),fino);ACT.append((r,lambda t:body_at({**GT.sentado(t,fase=off),**{a:b(t) for a,b in k.items()}},x,y,yaw,z)));return r
 WHITE=(.64,.64,.63);NAVY=(.022,.026,.034);ORG=(.50,.125,.018);YEL=(.46,.40,.03);GRN=(.028,.062,.034);SAND=(.30,.29,.275);GREY=(.13,.133,.138);RED=(.055,.056,.06)
 def shaft(p,top,bot,r=0): # cabo entre dois pontos: devolve matriz da ferramenta com -Z descendo o cabo
     d=(V(bot)-V(top)).normalized();return T(top,basis(d,(0,1,0)))
@@ -209,16 +224,23 @@ if SHOT=='R1':
         for n,x in (('D',1),('E',-1)):p['hands'][n]=((x*.212+p['sway']*.6,.26,z-.03),PALMA_DENTRO[n],(x*.5,-1,-.5))
     e=walker('entregador',WHITE,11.85,95.5,PI,1.15,off=.2,mod=carry,acc=(.03,.045,.075),head=0,curl=(.12,.12));e.attach(bo,'cx');label(e,'ENTREGA',.05)
     # patrulha com robo-cao
-    g=walker('guarda',NAVY,10.3,73.6,0,1.2,off=.5,head=1);label(g,'SEGURANÇA',.042,m=MT['cool'])
-    cao=Cao('cao');ACT.append((cao,lambda t:(10.95,74.6+1.2*t,0.0,1.2*t)))
-    walker('ped1',SAND,11.2,108,PI,1.05,off=.7);walker('ped2',GREY,-11,70,0,1.2,off=.3);walker('ped3',RED,-11.6,97,PI,1.1);walker('ped4',WHITE,-10.8,104,PI,1.15,off=.9)
+    from cachorro import Cachorro
+    MG=lambda t:(.27+.008*math.sin(t*4.1),.20+.02*math.sin(t*3.7),.93+.012*math.sin(t*7.4))
+    def leva(p,t):h=p['hands']['D'];p['hands']['D']=(MG(t),)+tuple(h[1:]) # mao direita segura a guia
+    g=walker('guarda',NAVY,10.3,73.6,0,1.2,off=.5,head=1,mod=leva);label(g,'SEGURANÇA',.042,m=MT['cool'])
+    cao=Cachorro();ACT.append((cao,lambda t:(10.95+.03*math.sin(t*.6),74.75+1.2*t,0.0,1.2*t,.15,(10.3+MG(t)[0],73.6+1.2*t+MG(t)[1]+.03,.15+MG(t)[2]-.07))))
+    pedestre('bruno',11.2,108,PI,1.15,off=.7,fino=.6);pedestre('marina',10.6,113,PI,1.1,off=.2);pedestre('rafael',-11,70,0,1.25,off=.3,fino=.25);pedestre('carla',-11.6,97,PI,1.15,fino=.25);pedestre('nina',-10.8,104,PI,1.2,off=.9,fino=.25)
+    cadeira('akemi',12.95,83.16,PI,off=1,alvo=lambda t:{'D':((.10,.36,.745),(.6,-.4,-1),(-1,0,-.2)),'E':((-.16,.34,.74),(-.6,-.4,-1),(.2,0,-1))},look=lambda t:(.22+.20*math.sin(t*.4),-.12+.05*math.sin(t*.7)))
+    cadeira('davi',12.95,82.02,0,off=4,alvo=lambda t:{'D':((.17,.34,.76+.02*max(0,math.sin(t*1.1))),(.6,-.4,-1),(-.6,0,-1)),'E':((-.13,.36,.60),(-.6,-.4,-.6),(0,0,-1))},look=lambda t:(-.12+.12*math.sin(t*.5),-.05+.03*math.sin(t*1.6)))
+    cadeira('joao',12.95,86.76,PI,off=2,fino=.6,alvo=lambda t:{'D':((.13,.36,.60),(.6,-.4,-.6),(0,0,-1)),'E':((-.12,.36,.60),(-.6,-.4,-.6),(0,0,-1))},look=lambda t:(-.35+.25*math.sin(t*.35),-.06))
 if SHOT in('R1','R2'):
     # barista
     r=Robo('barista',(.54,.53,.51),acc=(.05,.03,.02),head=0,curl=(.75,.2));cp=ob(CUP,(0,0,0));r.attach(cp,'haE',T((.045,.0,-.10),R3((1,0,0),(0,0,1))@RX(PI/2*0)));cl=prop((lambda b:(b.box(-.09,.09,-.07,.07,-.008,.008,0,.006),b)[1])(B()),[mat('pano',(.55,.5,.42),.95,bump=.6)]);r.attach(cl,'pano');label(r,'CAFÉ',.06,back=False,m=MT['strip'])
     def f(t):
         p=stand(.12,.1,t);a=t*2.4;x,y=.20+.13*math.cos(a),.44+.05*math.sin(a);p.update(lean=.10,twist=.04*math.cos(a),look=(.18*math.sin(t*.7),-.25+.2*math.sin(t*.45)),props={'pano':T((x,y+.05,1.085-.17),RZ(.2*math.cos(a)))});p['hands']={'D':((x,y-.03,1.13-.17),PALMA_BAIXO['D'],(.8,-.6,.1)),'E':((-.20,.33,1.16+.04*math.sin(t*.9)-.05),grip('E',(0,0,1),(.6,.8,0)),(-.6,-1,-.4))};return body_at(p,18.15,87.6,PI/2,.17)
     ACT.append((r,f))
-    r=Robo('cliente',(.062,.066,.072),head=0);ACT.append((r,lambda t:body_at({**stand(.1,.12,t+3),'look':(.1*math.sin(t*.6),-.02+.05*math.sin(t*1.3))},16.4,85.9,-PI/2+.45,.17)))
+    parado('davi' if SHOT=='R2' else 'sergio',16.60,85.9,-PI/2+.30,.17,1. if SHOT=='R2' else .3,3,look=lambda t:(.28+.16*math.sin(t*.6),-.04+.05*math.sin(t*1.3)),alvo=lambda t:{'E':((-.20,.37,.945),(-.7,-.6,-.6),(0,0,-1))},dedos=lambda t:{'E':.45})
+    if SHOT=='R2':parado('luana',16.60,90.0,-PI/2-.35,.17,1.,1,look=lambda t:(-.35+.12*math.sin(t*.5),-.06+.04*math.sin(t*1.1)),alvo=lambda t:{'D':((.17,.36,.945),(.7,-.6,-.6),(-.3,0,-1))},dedos=lambda t:{'D':.45})
     # garcom
     r=Robo('garcom',(.72,.72,.70),acc=(.03,.03,.035),head=1,curl=(.35,.10));tr=B();tr.cyl((0,0,0),(0,0,1),.19,.012,0,.004,48);tr.lathe((0,0,.012),(0,0,1),[(.185,-.006),(.198,.012),(.194,.013),(.182,-.004)],0,48);BD=[mat('bandeja',(.035,.022,.014),.42,bump=.35,bs=120),mat('cafe_liq',(.018,.007,.003),.12)] if SHOT=='R2' else [MT['steel']]*2;r.attach(prop(tr,BD),'band')
     XC=CUP
@@ -235,7 +257,7 @@ if SHOT in('R1','R2'):
         z=1.13+(p['pz']-.889)-.05*sm(q/1.2);p['props']={'band':T((.27,.36,z),RZ(.0))};p['hands']['D']=((.27,.27,z-.028),PALMA_CIMA['D'],(.7,-1,-.5));p['turn']=0;p['lean']=.03+.12*sm(q/1.2);p['look']=(-.5*sm(q/1),-.1-.25*sm(q/1))
         return body_at(p,14.98 if SHOT=='R2' else 11.95,(92.3 if SHOT=='R2' else 91)-s,PI,.17 if SHOT=='R2' else .15)
     ACT.append((r,f))
-if SHOT=='R2':walker('ped1',SAND,10.9,79,0,1.15,off=.7);walker('ped2',GREY,-11,70,0,1.2,off=.3)
+if SHOT=='R2':pedestre('bruno',10.9,79,0,1.15,off=.7,fino=.25);pedestre('carla',-11,70,0,1.2,off=.3,fino=.2)
 if SHOT=='R3':
     r=Robo('transito',(.72,.72,.70),acc=YEL,head=1,led=(1,.55,.15),curl=(1.1,1.1));label(r,'TRÂNSITO',.05);label(r,'TRÂNSITO',.036,back=False)
     bt=B();bt.rod((0,0,-.02),(0,0,.12),.016,.016,1);bt.rod((0,0,.115),(0,0,.47),.019,.017,0);BT=[E('bastao',(1,.16,.04),7),MT['dark']]
@@ -246,10 +268,9 @@ if SHOT=='R3':
         p['hands']={'D':(q,grip('D',(.15,.35*(1-w),1),(-.4,.6,0)),(.8,-.5,-.7)),'E':(e,grip('E',(-.05,.1,1),(.5,.6,0)),(-.8,-.5,-.6))}
         p.update(look=(.7*math.sin(t*.8),.0),twist=.05*math.sin(t*3.1),turn=.1*math.sin(t*.8),lean=.02);return body_at(p,0,144,PI+.62+.12*math.sin(t*.5),.12)
     ACT.append((r,f));zz=lambda x,y:.15*sm((abs(x)-7.75)/.5)
-    walker('ped1',WHITE,9.4,136.9,PI/2,1.15,zz,.1);walker('ped2',(.10,.105,.115),7.0,135.9,PI/2,1.1,zz,.6,head=0);walker('ped3',RED,-9.6,136.3,-PI/2,1.2,zz,.35);walker('ped4',GRN,-7.2,137.5,-PI/2,1.12,zz,.8,head=0)
-    def bag(p,t):p['hands']['D']=((.27,.02,.86),None,(.3,-1,0));p['props']={'bol':T((.285,.03,.62))}
-    g=walker('ped5',SAND,-12.0,135.4,-PI/2,1.15,zz,.2,mod=bag);b=B();b.box(-.05,.05,-.17,.17,-.18,.14,0,.02);b.rod((0,-.08,.13),(0,-.03,.21),.008,.008,1);b.rod((0,.08,.13),(0,.03,.21),.008,.008,1);b.rod((0,-.03,.21),(0,.03,.21),.008,.008,1);g.attach(prop(b,[mat('sacola',(.35,.16,.07),.6),MT['dark']]),'bol')
-    walker('ped6',NAVY,-11.5,152,PI,1.1,.15,.4)
+    pedestre('rafael',9.4,136.9,PI/2,1.2,zz,.1,1.);pedestre('marina',7.0,135.9,PI/2,1.1,zz,.6,1.);pedestre('nina',-9.6,136.3,-PI/2,1.2,zz,.35,.5);pedestre('sergio',-7.2,137.5,-PI/2,1.12,zz,.8,.5);pedestre('akemi',11.9,138.1,PI/2,1.12,zz,.4,.8)
+    g=pedestre('luana',-12.0,135.4,-PI/2,1.15,zz,.2,.5);b=B();b.box(-.05,.05,-.17,.17,-.18,.14,0,.02);b.rod((0,-.08,.13),(0,-.03,.21),.008,.008,1);b.rod((0,.08,.13),(0,.03,.21),.008,.008,1);b.rod((0,-.03,.21),(0,.03,.21),.008,.008,1);g.attach(prop(b,[mat('sacola',(.35,.16,.07),.6),MT['dark']]),'*finger3-1.R',T((0,0,-.215)))
+    pedestre('bruno',-11.5,152,PI,1.1,.15,.4,.3)
 if SHOT=='R4':
     # feirante
     r=Robo('feirante',(.70,.68,.62),acc=GRN,head=0,curl=(.45,.6));me_,_=asset('food_apple_01')[0][0],0;ap=bpy.data.objects.new('maca',me_[0]);LINK(ap);r.attach(ap,'haE',T((.05,0,-.09)));label(r,'FRUTAS',.045,back=False,m=MT['dark'])
@@ -267,9 +288,10 @@ if SHOT=='R4':
     def f(t):
         a=.5-.5*math.cos(t*1.5);xs=.32*math.sin(t*.42);tip=V((xs*1.5,.80,2.35+1.05*a));base=V((.05+xs*.4,.30,1.0+.42*a));d=(tip-base).normalized();m=T(tip-d*2.1,basis(-d,(0,1,0)));p=stand(.16,.1,t);k=(base-(tip-d*2.1)).dot(d);p['props']={'rodo':m};hold(p,m,-(k+.34),-(k-.02));p.update(lean=-.03+.05*a,look=(.1*math.sin(t),.32+.2*a),pz=.89);return body_at(p,13.05,172.2,-PI/2,.15)
     ACT.append((r,f))
-    walker('ped1',WHITE,11.95,180,PI,1.1,off=.3,head=0);walker('ped2',RED,10.4,172,0,.95,off=.8);walker('ped3',SAND,-11,160,0,1.15,off=.5)
-    r=Robo('freg',(.34,.335,.32),head=0);ACT.append((r,lambda t:body_at({**stand(.1,.12,t+1),'look':(.12*math.sin(t*.7),-.08)},11.32,161.2,-PI/2+.35,.15)))
-if SHOT=='R5':walker('ped1',WHITE,-10.2,92,0,1.1,off=.3);walker('ped2',GREY,-11.4,104,PI,1.1,off=.6,head=0);walker('ped3',NAVY,10.5,90,0,1.1);walker('ped4',GRN,10.9,110,PI,1.2)
+    pedestre('davi',11.75,180,PI,1.15,off=.3,fino=.7);pedestre('carla',10.4,172,0,1.0,off=.8,fino=.6);pedestre('rafael',-11,160,0,1.2,off=.5,fino=.25)
+    parado('joao',11.30,161.2,-PI/2+.35,.15,1.,1,look=lambda t:(.10+.14*math.sin(t*.7),-.20+.10*math.sin(t*.45)),lean=lambda t:.07+.02*math.sin(t*.5),alvo=lambda t:{'D':((.15+.05*math.sin(t*.8),.40+.03*math.sin(t*1.1),1.03+.04*max(0,math.sin(t*.8+1))),(.8,-.5,-.5),(-.2,0,-1))})
+    parado('akemi',11.28,162.9,-PI/2-.25,.15,.8,5,look=lambda t:(.25+.2*math.sin(t*.5),-.14),alvo=lambda t:{'E':((-.10,.24,1.05),(-.8,-.5,-.6),(1,.3,0))})
+if SHOT=='R5':pedestre('marina',-10.2,92,0,1.1,off=.3,fino=.8);pedestre('bruno',-11.4,104,PI,1.15,off=.6,fino=.8);pedestre('luana',10.5,90,0,1.1,fino=.3);pedestre('sergio',10.9,110,PI,1.2,fino=.3)
 s,a,b=IN['ROBÓTICA']
 if SHOT in('R1','R5','R2'):
     for i,y in enumerate(np.arange(a+2.2,b-1,3.3)):r=Robo('vit%d'%i,SHOWCOL[i%5],head=i%2);p=stand(.1,.15,i);body_at(p,15.8,y,PI/2+.3*(i%2)-.15,.42);r.key(p,None)
@@ -311,7 +333,7 @@ for f in range(F0-1,F1+2):
     t=f/FPS
     for r,fn in ACT:
         q=fn(t)
-        if isinstance(r,Cao):r.key(q[0],q[1],q[2],q[3],f)
+        if type(r).__name__=='Cachorro':r.key(*q[:4],f,*q[4:])
         else:r.key(q,f)
 for f_ in bpy.data.actions:
     pass
