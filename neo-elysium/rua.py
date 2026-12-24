@@ -15,7 +15,7 @@ class NT:""",1).replace("    for x,y,z,h in TREES:","    for x,y,z,h in [q for q
 exec(compile(src,'cidade','exec'))
 G.loft=_lo
 from robo import *
-c.max_bounces=6;c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.denoising_prefilter='FAST';c.glossy_bounces=4;c.diffuse_bounces=2;c.transparent_max_bounces=10;c.transmission_bounces=2;c.sample_clamp_indirect=4;c.caustics_reflective=False;c.caustics_refractive=False
+c.max_bounces=6;c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.denoising_prefilter=os.environ.get('PREF','FAST');c.glossy_bounces=4;c.diffuse_bounces=2;c.transparent_max_bounces=10;c.transmission_bounces=2;c.sample_clamp_indirect=4;c.caustics_reflective=False;c.caustics_refractive=False
 RR=random.Random(21);LINK=bpy.context.collection.objects.link
 # ---------------- materiais
 def tex(name,folder,scale,rmul=1.,radd=0.,tint=(1,1,1),wet=0,bump=.6,rot=0):

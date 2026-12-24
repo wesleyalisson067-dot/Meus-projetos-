@@ -102,16 +102,61 @@ for i,tt in enumerate(('Estação Central  300 m','Parque Suspenso  450 m','Muse
 for y in (79.2,82.6,86.2,94.0):
     put('outdoor_table_chair_set_01',(12.95,y,.15),RR.choice((0,PI)));ob(CUP,(12.95,y+.12,.90),1,.9);bx(12.9,12.96,y-.1,y-.04,.9,1.0,'warm',.02)
 # banca de frutas
-bx(11.9,13.0,157.6,162.6,.15,.7,'wood',.01);CR=[('food_apple_01',.098,1.0),('lemon',.085,1.2),('food_pomegranate_01',.112,1.0)]
-for i in range(6):
-    y=157.7+i*.81;nm,dd,sc_=CR[i%3]
-    for r_ in range(2):
-        x0=11.92+r_*.54;z=.72+r_*.17
-        for q in ((x0,x0+.02,y,y+.76),(x0+.5,x0+.52,y,y+.76),(x0,x0+.52,y,y+.02),(x0,x0+.52,y+.74,y+.76)):bx(*q,z,z+.15,'wood',.003)
-        bx(x0,x0+.52,y,y+.76,z-.1,z+.02,'wood',.003);nn,d2,s2=CR[(i+r_)%3]
-        for lay in range(2):
-            for a_ in range(int(.47/d2)-lay):
-                for b_ in range(int(.71/d2)-lay):put(nn,(x0+.045+d2/2+(a_+lay*.5)*d2+RR.uniform(-.006,.006),y+.03+d2/2+(b_+lay*.5)*d2,z+.02+lay*d2*.72),RR.random()*6,s2,rx=RR.uniform(-.5,.5))
+BANCA=SHOT!="R4"
+if BANCA:
+    bx(11.9,13.0,157.6,162.6,.15,.7,'wood',.01);CR=[('food_apple_01',.098,1.0),('lemon',.085,1.2),('food_pomegranate_01',.112,1.0)]
+    for i in range(6):
+        y=157.7+i*.81;nm,dd,sc_=CR[i%3]
+        for r_ in range(2):
+            x0=11.92+r_*.54;z=.72+r_*.17
+            for q in ((x0,x0+.02,y,y+.76),(x0+.5,x0+.52,y,y+.76),(x0,x0+.52,y,y+.02),(x0,x0+.52,y+.74,y+.76)):bx(*q,z,z+.15,'wood',.003)
+            bx(x0,x0+.52,y,y+.76,z-.1,z+.02,'wood',.003);nn,d2,s2=CR[(i+r_)%3]
+            for lay in range(2):
+                for a_ in range(int(.47/d2)-lay):
+                    for b_ in range(int(.71/d2)-lay):put(nn,(x0+.045+d2/2+(a_+lay*.5)*d2+RR.uniform(-.006,.006),y+.03+d2/2+(b_+lay*.5)*d2,z+.02+lay*d2*.72),RR.random()*6,s2,rx=RR.uniform(-.5,.5))
+else:
+    for i in range(6):
+        for r_ in range(2):
+            d2=(.098,.085,.112)[(i+r_)%3]
+            for lay in range(2):
+                for _ in range(max(0,int(.47/d2)-lay)*max(0,int(.71/d2)-lay)):RR.uniform(0,1);RR.random();RR.uniform(0,1)
+    # banca de frutas: caixas de ripa e frutas empilhadas uma apoiada na outra
+    import numpy as _np
+    from mathutils import Euler
+    bx(11.9,13.0,157.6,162.6,.15,.7,'wood',.01);CR=[('food_apple_01',1.0),('lemon',1.2),('food_pomegranate_01',.92)];RF=random.Random(77)
+    PINHO=[tex('pinho%d'%k,'natural_walnut_veneer',(1.6,1.9,1.4)[k],.6,.42,tint=c_,bump=.5,rot=(0,PI/2,0)[k]) for k,c_ in enumerate(((1.75,1.5,1.2),(1.5,1.28,1.0),(1.95,1.68,1.35)))];PAPEL=mat('papel_seda',(.16,.24,.15),.85,bump=.5,bs=60)
+    def ripa(b,x0,x1,y0,y1,z0,z1):b.box(x0+RF.uniform(-.0015,.0015),x1+RF.uniform(-.0015,.0015),y0,y1,z0+RF.uniform(-.002,.002),z1,RF.randrange(3),.0025)
+    def caixote(x,y,z,w,l,h): # w em x, l em y
+        b=B();e=.009
+        for q in range(6):ripa(b,x+.01+q*(w-.02)/6,x+.01+(q+1)*(w-.02)/6-.008,y,y+l,z,z+e)
+        for xx in (x,x+w-e):
+            for q in range(2):ripa(b,xx,xx+e,y,y+l,z+.012+q*(h*.5),z+.012+q*(h*.5)+h*.42)
+        for yy in (y-e,y+l):
+            for q in range(2):ripa(b,x-.002,x+w+.002,yy,yy+e,z+.012+q*(h*.5),z+.012+q*(h*.5)+h*.42)
+        for xx in (x+e,x+w-e-.022):
+            for yy in (y+.001,y+l-.023):ripa(b,xx,xx+.022,yy,yy+.022,z+e,z+h+.012)
+        b.box(x+.011,x+w-.011,y+.002,y+l-.002,z+.0095,z+.012,3,.0005)
+        LINK(bpy.data.objects.new('caixote',b.data('caixote',PINHO+[PAPEL])))
+    def fruta(nn,c_,s_):
+        me,dim=asset(nn);R_=Euler((RF.gauss(0,.7),RF.gauss(0,.7),RF.random()*6.3)).to_matrix().to_4x4();X=M.Translation(V(c_))@R_@M.Scale(s_,4)@M.Translation(V((0,0,-dim.z/2)))
+        for m_,mw in me:o=bpy.data.objects.new('fruta',m_);o.matrix_world=X@mw;LINK(o)
+    for i in range(6):
+        y=157.7+i*.81
+        for r_ in range(2):
+            x0=11.92+r_*.54;z=.70+r_*.17;nn,s2=CR[(i+r_)%3];dim=asset(nn)[1];rr=max(dim.x,dim.y)*s2*.485
+            if r_:bx(x0,x0+.52,y-.02,y+.78,.70,z,'wood',.004)
+            caixote(x0,y+.012,z,.51,.735,.135);pl=[];x_0,x_1,y_0,y_1=x0+.012+rr,x0+.498-rr,y+.018+rr,y+.741-rr;topo=z+.135+rr*.75
+            for k in range(140):
+                bst=None
+                for _ in range(160): # solta a fruta e fica com o ponto mais baixo que achar
+                    px,py=RF.uniform(x_0,x_1),RF.uniform(y_0,y_1);pz=z+.012+rr
+                    for q in pl:
+                        d_=(px-q[0])**2+(py-q[1])**2
+                        if d_<4*rr*rr:pz=max(pz,q[2]+math.sqrt(4*rr*rr-d_))
+                    if bst is None or pz<bst[2]:bst=(px,py,pz)
+                if bst[2]>topo:break
+                pl.append(bst)
+            for q in pl:fruta(nn,q,s2*RF.uniform(.93,1.04))
 for x in (11.8,13.6):
     for y in (157.4,162.8):bx(x-.025,x+.025,y-.025,y+.025,.15,2.55 if x<12 else 2.95,'metal',.008)
 for i in range(18):
@@ -175,8 +220,14 @@ if SHOT in('R1','R2'):
     ACT.append((r,f))
     r=Robo('cliente',(.062,.066,.072),head=0);ACT.append((r,lambda t:body_at({**stand(.1,.12,t+3),'look':(.1*math.sin(t*.6),-.02+.05*math.sin(t*1.3))},16.4,85.9,-PI/2+.45,.17)))
     # garcom
-    r=Robo('garcom',(.72,.72,.70),acc=(.03,.03,.035),head=1,curl=(.35,.10));tr=B();tr.cyl((0,0,0),(0,0,1),.19,.012,0,.004,48);tr.lathe((0,0,.012),(0,0,1),[(.185,-.006),(.198,.012),(.194,.013),(.182,-.004)],0,48);r.attach(prop(tr,[MT['steel']]),'band')
-    for x,y in ((-.08,.03),(.07,.07),(.02,-.09)):r.attach(ob(CUP,(0,0,0)),'band',T((x,y,.008),RZ(1)))
+    r=Robo('garcom',(.72,.72,.70),acc=(.03,.03,.035),head=1,curl=(.35,.10));tr=B();tr.cyl((0,0,0),(0,0,1),.19,.012,0,.004,48);tr.lathe((0,0,.012),(0,0,1),[(.185,-.006),(.198,.012),(.194,.013),(.182,-.004)],0,48);BD=[mat('bandeja',(.035,.022,.014),.42,bump=.35,bs=120),mat('cafe_liq',(.018,.007,.003),.12)] if SHOT=='R2' else [MT['steel']]*2;r.attach(prop(tr,BD),'band')
+    XC=CUP
+    if SHOT=='R2': # xicara com asa, pires e cafe dentro
+        b_=B();b_.lathe((0,0,0),(0,0,1),[(.0,.002),(.03,.002),(.062,.010),(.064,.012),(.030,.006),(.0,.006)],0,40);b_.lathe((0,0,.006),(0,0,1),[(.020,0),(.024,.003),(.036,.028),(.041,.058),(.0395,.059),(.034,.030),(.02,.008)],0,40);b_.lathe((0,0,.054),(0,0,1),[(.0375,-.0005),(.02,0),(.0005,0)],1,40)
+        pa=[(.036+.024*math.sin(a_),0,.036-.018*math.cos(a_)) for a_ in np.linspace(0,PI,9)]
+        for p_,q_ in zip(pa,pa[1:]):b_.rod(p_,q_,.0042,.0042,0,10)
+        XC=b_.data('xicara2',[mat('louca2',(.72,.70,.66),.24,coat=.6),BD[1]])
+    for x,y in ((-.09,.03),(.07,.075),(.03,-.10)):r.attach(ob(XC,(0,0,0)),'band',T((x,y,.008),RZ(1+x*9)))
     def f(t):
         t0=99.;v=.92;tt=min(t,t0) if SHOT=='R2' else 0;q=max(0,t-t0);k=1.2*v if 0 else 0;s=v*tt
         if SHOT=='R2' and t<t0-0:p=gait(s+.1,.52,.5)
@@ -285,7 +336,7 @@ for f in range(F0-1,F1+2):
     p,q=view(f/FPS)
     if pv and q.dot(pv)<0:q.negate()
     pv=q;cam.location=p;cam.rotation_quaternion=q;cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_quaternion',frame=f);CAMS[f]=tuple(p)
-sc.render.fps=FPS;sc.render.use_motion_blur=True;sc.render.motion_blur_shutter=.4;sc.render.use_persistent_data=True;c.seed=3;c.use_light_tree=True
+sc.render.fps=FPS;sc.render.use_motion_blur=os.environ.get('BLUR','1')=='1';sc.render.motion_blur_shutter=.4;sc.render.use_persistent_data=True;c.seed=3;c.use_light_tree=True
 im=sc.render.image_settings
 if hasattr(im,'media_type'):im.media_type='MULTI_LAYER_IMAGE'
 im.file_format='OPEN_EXR_MULTILAYER';sc.render.use_file_extension=False;os.makedirs(DIR,exist_ok=True)
