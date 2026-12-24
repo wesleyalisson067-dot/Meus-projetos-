@@ -13,7 +13,7 @@ for ((a=0; a<TOTAL; a+=STEP)); do
   out=out/$NAME/chunks/c_$(printf %04d $a).mp4
   [ -f "$out" ] && continue
   for try in 1 2 3; do
-    npx remotion render out/bundle_$NAME $COMP "$out.tmp.mp4" --frames=$a-$b --props='{"audio":false}' --gl=swangle --concurrency=${CONC:-3} --timeout=400000 \
+    npx remotion render out/bundle_$NAME $COMP "$out.tmp.mp4" --frames=$a-$b --scale=${SCALE:-1} --props='{"audio":false}' --gl=swangle --concurrency=${CONC:-3} --timeout=400000 \
       --browser-executable=$CH --codec h264 --crf 16 --muted --log=error && mv "$out.tmp.mp4" "$out" && break
     rm -rf "$TMPDIR"/remotion-* 2>/dev/null
   done
