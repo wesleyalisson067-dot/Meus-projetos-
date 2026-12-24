@@ -76,8 +76,6 @@ export const build = (R: THREE.Group, b: Batch, bn: Batch, w: BaseWorld) => {
   b.add(boxGeo(V(D[0] - 1.35, 0.82, D[2] + 0.2), V(D[0] + 1.35, 0.9, D[2] + 1.0)), lam("deskTop", () => ({ color: "#7c4a2a" })));
   b.add(boxGeo(V(D[0] - 1.25, 0, D[2] + 0.75), V(D[0] + 1.25, 0.82, D[2] + 0.85)), lam("deskFront", () => ({ color: "#633a20" })));
   for (let i = 0; i < 6; i++) b.add(boxGeo(V(D[0] - 1.0 + 0.012 * i, 0.9 + i * 0.022, D[2] + 0.4), V(D[0] - 0.55 + 0.012 * i, 0.915 + i * 0.022, D[2] + 0.75)), lam("paper", () => ({ color: "#f6f1e2" })));
-  const rp = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.6), new THREE.MeshBasicMaterial({ map: textTex("relatorio", [{ s: "RELATÓRIO DE GUERRA", c: "#2a1c14" }, { s: "Major Meredith, 1932", c: "#7a5a40", k: 0.7 }], "#f2e6c8", 1024, 360, "#7a5a40") }));
-  rp.position.set(D[0], 2.28, D[2] - 1.2); R.add(rp);
 
   // ---------------- the harbour (PX) ----------------
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), lam("sea", () => ({ color: "#3f7fa8" }))); sea.rotation.x = -Math.PI / 2; sea.position.set(PX, 0, -100); R.add(sea);
