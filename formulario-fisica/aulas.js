@@ -213,7 +213,7 @@ sec('Resumo',resumo([
 {id:'1-5',n:'Integral: área e deslocamento',
  resumo:'Somar pequenas contribuições: integral como área sob a curva, deslocamento e o teorema fundamental.',
  mapa:'Fase 1 · Ferramentas matemáticas · aula 5 de 5. A integral é a soma contínua, e a ferramenta do deslocamento quando a velocidade muda.',
- ponte:null,
+ ponte:{id:'1-6',n:'Equações diferenciais simples'},
  html:
 sec('Pergunta central','<p>Se a velocidade muda o tempo todo, como saber quanto o objeto andou? Multiplicar “velocidade × tempo” só funciona se a velocidade for constante.</p>')+
 sec('Intuição primeiro','<p>Divida o tempo em pedaços pequenos. Em cada pedaço, a velocidade quase não muda, então a distância nele é aproximadamente v × Δt. Some todos os pedaços. Quanto menores os pedaços, melhor a soma. No limite, a soma vira uma <b>integral</b>. Geometricamente, é a área entre o gráfico v × t e o eixo do tempo.</p>')+
@@ -258,7 +258,61 @@ sec('Resumo',resumo([
  'Δs = ∫v dt, com sinal. Distância = ∫|v| dt.',
  'Teorema fundamental: ∫ₐᵇ f = G(b) − G(a), com G′ = f.',
  'Com v = v₀ + at, a integral dá Δs = v₀T + ½aT².']))+
-'<p class="ponte"><b>Fim da aula 5 da Fase 1.</b> Derivada e integral são as duas ferramentas centrais do cálculo. Ainda faltam, na fase, equações diferenciais simples, números complexos e álgebra linear: essas aulas ainda não foram escritas.</p>'
+'<p class="ponte"><b>Fim da aula 5 da Fase 1.</b> Derivada e integral são as duas ferramentas centrais do cálculo. A próxima aula é a 1.6, sobre equações diferenciais simples.</p>'
+},
+
+{id:'1-6',n:'Equações diferenciais simples',
+ resumo:'Uma lei que diz como a grandeza muda: dv/dt = g − bv, resolvida por separação de variáveis. Velocidade limite e queda com resistência do ar.',
+ mapa:'Fase 1 · Ferramentas matemáticas · aula 6 de 7. Muitas leis da física são taxas: a equação diferencial é a forma de escrevê-las.',
+ ponte:null,
+ html:
+sec('Pergunta central','<p>Uma pedra solta do alto de um prédio acelera. Mas com a resistência do ar, a aceleração diminui conforme a velocidade cresce. A velocidade não segue uma fórmula pronta: ela é definida pela <b>regra de como muda</b>. Como achar a função que obedece a essa regra?</p>')+
+sec('Intuição primeiro','<p>Pense numa banheira com um ralo. A água entra a uma vazão constante e sai pelo ralo a uma vazão proporcional ao nível. Quanto mais cheia, mais rápido ela sai. O nível sobe depressa no começo e depois estabiliza, quando a entrada e a saída se igualam. A equação diz “a taxa de variação depende do estado atual”; resolvê-la é descobrir o caminho inteiro.</p><p>Na queda, a gravidade empurra para baixo com força constante g. A resistência do ar, proporcional a v, empurra para cima. Enquanto a resistência é pequena, a pedra acelera quase como se não houvesse ar. Quando as duas forças se igualam, a aceleração zera e a velocidade estabiliza: é a <b>velocidade limite</b>.</p>')+
+sec('Laboratório: queda com resistência do ar','<p>Escolha g e b (o coeficiente de arrasto). A curva azul é a solução exata. Os pontos amarelos são uma simulação numérica passo a passo, que você controla com o passo Δt. A linha tracejada é a velocidade limite.</p><div class="lab-slot" data-lab="edo"></div>')+
+sec('A matemática por trás',
+ sub('1. O que é uma equação diferencial')+
+ '<p>Uma equação que relaciona uma função com sua derivada é uma equação diferencial. A solução não é um número, é uma função. Para a queda com resistência do ar, a segunda lei de Newton dá:</p>'+
+ eq('m\\dfrac{dv}{dt} = mg - bv \\quad\\Rightarrow\\quad \\dfrac{dv}{dt} = g - kv, \\qquad k = \\dfrac{b}{m}')+
+ '<p>Considere k e g como constantes. A equação diz: a aceleração é g menos uma parcela proporcional à velocidade.</p>'+
+ sub('2. Caso mais simples: decaimento exponencial')+
+ '<p>Com g = 0, temos dv/dt = −kv. Separando as variáveis (v de um lado, t do outro):</p>'+
+ eq('\\dfrac{dv}{v} = -k\\,dt \\quad\\Rightarrow\\quad \\ln|v| = -kt + C')+
+ '<p>Tomando a exponencial dos dois lados, v(t) = v₀e^(−kt), com v₀ = e^C. Verificação por derivação: d/dt e^(−kt) = −k e^(−kt), então dv/dt = −kv. Ao contrário de um movimento linear, o valor cai pela mesma fração a cada intervalo. Esse é o decaimento de uma substância radioativa ou a descarga de um capacitor.</p>'+
+ sub('3. Queda com resistência do ar: separação de variáveis')+
+ '<p>Com dv/dt = g − kv e v(0) = 0. Reescrevendo:</p>'+
+ eq('\\dfrac{dv}{g - kv} = dt')+
+ '<p>Integrando os dois lados (a integral de 1/(g − kv) em v é −(1/k) ln|g − kv|):</p>'+
+ eq('-\\dfrac{1}{k}\\ln(g - kv) = t + C')+
+ '<p>Isolando v e usando v(0) = 0 para achar C:</p>'+
+ eq('v(t) = \\dfrac{g}{k}\\left(1 - e^{-kt}\\right)')+
+ sub('4. Verificação')+
+ '<p>Derivando: dv/dt = (g/k)·k·e^(−kt) = g·e^(−kt). E g − kv = g − g(1 − e^(−kt)) = g·e^(−kt). As duas expressões coincidem, então a solução está certa.</p>'+
+ sub('5. Velocidade limite e tempo característico')+
+ eq('v_{\\text{lim}} = \\lim_{t\\to\\infty} v(t) = \\dfrac{g}{k}, \\qquad \\tau = \\dfrac{1}{k}')+
+ '<p>A velocidade limite é atingida quando a resistência iguala o peso. O tempo característico τ mede a escala: em t = τ, a velocidade já está a 63% do limite; em t = 5τ, está a mais de 99%.</p>'+
+ sub('6. Resolver numericamente: método de Euler')+
+ '<p>Quando não há solução fechada, avançamos em passos pequenos Δt usando a própria equação para estimar a variação:</p>'+
+ eq('v_{n+1} = v_n + (g - k v_n)\\,\\Delta t')+
+ '<p>Isso é a definição de derivada aplicada em tempo discreto. Quanto menor Δt, mais perto da solução exata. Esse é o método que simuladores de física usam, e o laboratório acima mostra essa aproximação.</p>')+
+sec('Exemplos resolvidos',
+ ex(1,'Uma substância radioativa obedece a dN/dt = −kN, com k = 0,1 s⁻¹ e N₀ = 1000 átomos. Quantos restam em t = 10 s?',['N(t) = N₀e^(−kt) = 1000·e^(−1) = 1000 · 0,368.','N(10) ≈ <b>368 átomos</b>.','Interpretação: em 10 s, restou cerca de 37% do valor inicial.'])+
+ ex(2,'Queda de uma gota com g = 9,8 m/s² e k = 2 s⁻¹. Qual a velocidade limite, e qual a velocidade em t = 1 s?',['v_lim = g/k = 9,8/2 = <b>4,9 m/s</b>.','v(1) = 4,9(1 − e^(−2)) = 4,9 · (1 − 0,135) = 4,9 · 0,865 ≈ <b>4,24 m/s</b>.','Interpretação: a gota ainda não chegou ao limite, mas está perto. Em t = 2 s, já estaria a 98% dele.']))+
+sec('Erros conceituais comuns',erros([
+ ['A solução de dv/dt = g − kv é v = gt.','Isso ignora a resistência. A aceleração muda com v; por isso a solução não é linear em t.'],
+ ['Uma constante de integração pode ter qualquer valor.','A constante é fixada pela condição inicial, como v(0) = 0. Sem ela, há infinitas soluções.'],
+ ['A velocidade limite depende da massa.','Em k = b/m, a massa aparece. Mas v_lim = g/k = mg/b: mais massa, maior limite. A massa importa para o limite, mas não é o tempo característico, que é m/b.'],
+ ['O método de Euler é exato.','É uma aproximação. O erro cai com Δt, mas não some enquanto Δt for finito.']]))+
+sec('Exercícios',
+ exe(1,'Resolva dv/dt = −2v com v(0) = 6 m/s.','<p>v(t) = 6e^(−2t). Verificação: dv/dt = −12e^(−2t) = −2·(6e^(−2t)).</p>')+
+ exe(2,'Para dv/dt = 10 − 2v com v(0) = 0, qual a velocidade limite e o tempo característico?','<p>v_lim = 10/2 = 5 m/s; τ = 1/2 = 0,5 s. Solução: v(t) = 5(1 − e^(−2t)).</p>')+
+ exe(3,'No exercício 2, em que instante a velocidade atinge 90% do limite?','<p>0,9 · 5 = 5(1 − e^(−2t)) ⟹ e^(−2t) = 0,1 ⟹ t = ln(10)/2 ≈ <b>1,15 s</b>.</p>')+
+ exe(4,'Mostre que v(t) = (g/k)(1 − e^(−kt)) satisfaz v(0) = 0.','<p>v(0) = (g/k)(1 − e⁰) = (g/k)(1 − 1) = 0.</p>'))+
+sec('Resumo',resumo([
+ 'Equação diferencial: uma regra para a derivada de uma função.',
+ 'dv/dt = −kv ⟹ v = v₀e^(−kt): decaimento exponencial.',
+ 'dv/dt = g − kv ⟹ v = (g/k)(1 − e^(−kt)): velocidade limite g/k e tempo característico 1/k.',
+ 'Sem solução fechada: Euler, avançando Δt por passo.']))+
+'<p class="ponte"><b>Ponte para a próxima aula:</b> equações resolvidas com exponenciais. Em seguida, números complexos, que descrevem oscilações e ondas com a mesma facilidade.</p>'
 }
 ];
 
@@ -400,6 +454,49 @@ function labIntegral(el){
   draw();
 }
 
+/* ---------- laboratório: dv/dt = g − kv (aula 1.6) ---------- */
+function labEDO(el){
+  el.innerHTML=`<div class="lab2"><div class="lab2-grid">
+   <label>g (m/s²) <output data-o="g"></output><input type="range" data-p="g" min="1" max="20" step="0.1" value="9.8"></label>
+   <label>k (1/s) <output data-o="k"></output><input type="range" data-p="k" min="0.05" max="3" step="0.05" value="1"></label>
+   <label>passo de Euler Δt (s) <output data-o="dt"></output><input type="range" data-p="dt" min="0.01" max="0.5" step="0.01" value="0.25"></label></div>
+   <canvas class="lab2-cv" aria-label="Velocidade ao longo do tempo"></canvas>
+   <p class="lab2-out" data-r="info"></p>
+   <p class="lab2-note">Modelo: resistência proporcional a v. Solução exata (linha azul): v(t) = (g/k)(1 − e^(−kt)). Pontos amarelos: Euler, vₙ₊₁ = vₙ + (g − k·vₙ)Δt. Tracejado: velocidade limite g/k. Simplificações: queda vertical, massa constante, sem empuxo.</p></div>`;
+  const P={g:9.8,k:1,dt:0.25},cv=el.querySelector('canvas'),g2=cv.getContext('2d'),info=el.querySelector('[data-r="info"]');
+  const T=5;
+  const draw=()=>{
+    const d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=Math.max(260,Math.round(W*0.55));
+    if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.height=H+'px'}
+    g2.setTransform(d,0,0,d,0,0);g2.clearRect(0,0,W,H);
+    const vl=P.g/P.k,ym=Math.max(vl*1.2,1),pad={l:44,r:12,t:12,b:26};
+    const X=t=>pad.l+(W-pad.l-pad.r)*t/T,Y=v=>H-pad.b-(H-pad.t-pad.b)*v/ym;
+    g2.strokeStyle='#2a3445';g2.lineWidth=1;g2.fillStyle='#8a96ab';g2.font='12px Inter, sans-serif';
+    for(let i=0;i<=4;i++){const v=ym*i/4;g2.beginPath();g2.moveTo(pad.l,Y(v));g2.lineTo(W-pad.r,Y(v));g2.stroke();g2.fillText(pt(v,1),4,Y(v)+4);}
+    for(let t=0;t<=T;t++)g2.fillText(t+' s',X(t)-8,H-6);
+    g2.strokeStyle='#ffffff55';g2.setLineDash([6,5]);g2.beginPath();g2.moveTo(pad.l,Y(vl));g2.lineTo(W-pad.r,Y(vl));g2.stroke();g2.setLineDash([]);
+    g2.strokeStyle='#4fa3ff';g2.lineWidth=2.5;g2.beginPath();
+    for(let i=0;i<=300;i++){const t=T*i/300,v=P.g/P.k*(1-Math.exp(-P.k*t));i?g2.lineTo(X(t),Y(v)):g2.moveTo(X(t),Y(v))}
+    g2.stroke();
+    let v=0,t=0,err=0;const steps=Math.max(1,Math.round(T/P.dt));
+    g2.fillStyle='#ffd34d';
+    const N=Math.ceil(T/P.dt);
+    for(let i=0;i<=N;i++){
+      t=i*P.dt;if(t>T)break;
+      const ex=vl*(1-Math.exp(-P.k*t));err=Math.max(err,Math.abs(v-ex));
+      g2.beginPath();g2.arc(X(t),Y(v),3.5,0,Math.PI*2);g2.fill();
+      v=v+(P.g-P.k*v)*P.dt;
+    }
+    const vEx=vl*(1-Math.exp(-P.k*T));
+    info.innerHTML=`Velocidade limite g/k = <b>${pt(vl)} m/s</b> · v(5 s) exata = <b>${pt(vEx)} m/s</b> · tempo característico τ = 1/k = <b>${pt(1/P.k)} s</b>. Maior erro do Euler no gráfico: <b>${pt(err)} m/s</b>.`;
+  };
+  el.querySelectorAll('input').forEach(inp=>{
+    const k=inp.dataset.p;inp.value=P[k];const o=el.querySelector(`[data-o="${k}"]`);o.textContent=pt(P[k],2);
+    inp.addEventListener('input',()=>{P[k]=+inp.value;o.textContent=pt(P[k],2);draw()});
+  });
+  draw();
+}
+
 window.AULAS=AULAS;
-window.AULA_LABS={escada:labEscada,quad:labQuad,tangente:labTangente,integral:labIntegral};
+window.AULA_LABS={escada:labEscada,quad:labQuad,tangente:labTangente,integral:labIntegral,edo:labEDO};
 })();
