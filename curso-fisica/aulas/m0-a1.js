@@ -28,7 +28,7 @@ const html = R`
     </div>
     <div class="painel" id="prof"></div>
   </div>
-  <p class="sentido">Voz sintética gerada com <a href="https://elevenlabs.io">ElevenLabs</a>. No trecho 8, por enquanto, a voz é a do seu navegador.</p>
+  <p class="sentido">Voz sintética gerada com <a href="https://elevenlabs.io">ElevenLabs</a>.</p>
 </section>
 
 <section class="faixa sec"><h2>A pergunta central</h2><div>

@@ -38,26 +38,13 @@ const T = [
     giz: [[3.47, '8 ÷ 2'], [11.76, '8 ÷ 2 = 4', 1], [13.1, '8 ÷ 0'], [17.3, '8 ÷ 0 = ?', 1], [25.9, '8 ÷ 0  não existe', 1]],
     carro: [[6.97, 7.4, 2, '1ª'], [7.6, 8.1, 4, '2ª'], [8.34, 8.9, 6, '3ª'], [9.16, 9.7, 8, '4ª'], [12.9, 14, 0]], setas: [12.8],
     gestos: [[0, 'dedo'], [3.4, 'lousa'], [6.9, 'carro'], [11.8, 'lousa'], [14.3, 'pensa'], [18.4, 'carro'], [21.6, 'voce'], [25.9, 'lousa'], [27.4, 'dedo']] },
+  { nome: 'A primeira lei', dur: 56.2, x0: -4,
+    falas: [[0, 'Agora vamos juntar tudo.'], [1.47, 'O carrinho parte do menos quatro e anda três metros a cada segundo.'], [5.9, 'Depois de um segundo: menos um.'], [8.81, 'Dois segundos: dois.'], [11.59, 'Três segundos: cinco.'], [13.97, 'Percebeu o padrão?'], [15.66, 'É a partida, mais a velocidade repetida uma vez por segundo.'], [20.83, 'Em símbolos: x é igual a x zero, mais v vezes t.'], [28.48, 'x é onde ele está. x zero, de onde partiu.'], [33.24, 'v é a velocidade, e t é o tempo.'], [37.19, 'Onde ele vai estar em quatro segundos? Faça a conta antes de mim.'], [44.05, 'Três vezes quatro, doze. Menos quatro mais doze: oito.'], [49.94, 'E lá está ele!'], [52.9, 'Você acabou de prever o futuro com uma conta.']],
+    giz: [[2.5, 'partida −4,  velocidade +3'], [7.6, '1 s:  −1'], [10.3, '1 s:  −1     2 s:  2', 1], [13, '1 s:  −1     2 s:  2     3 s:  5', 1], [22.15, 'x = x₀ + v × t'], [38.1, '4 s:  ?'], [44.1, '4 s:  −4 + 3 × 4', 1], [48.9, '4 s:  −4 + 3 × 4 = 8', 1]],
+    // Um segundo de verdade para cada passo de 3 m.
+    carro: [[6.7, 7.7, -1, '+3'], [9.3, 10.3, 2, '+3'], [12, 13, 5, '+3'], [49.95, 50.95, 8, '+3']],
+    gestos: [[0, 'voce'], [1.5, 'carro'], [2.6, 'lousa'], [5.9, 'carro'], [14, 'voce'], [15.7, 'dedo'], [20.9, 'lousa'], [37.2, 'dedo'], [39.3, 'pensa'], [44.1, 'lousa'], [49.9, 'carro'], [52.9, 'voce']] },
 ];
-
-// Trecho 8: ainda sem gravação. A voz é a do navegador, e os tempos são estimados pelo tamanho das frases.
-{
-  const frases = [
-    ['Agora vamos juntar tudo. O carrinho parte do menos quatro e anda três metros a cada segundo.'],
-    ['Depois de um segundo: menos um.'], ['Dois segundos: dois.'], ['Três segundos: cinco.'],
-    ['Percebeu o padrão? É a partida, mais a velocidade repetida uma vez por segundo.'],
-    ['Em símbolos: x é igual a x zero, mais v vezes t.', 'Em símbolos: xis é igual a xis zero, mais vê vezes tê.'],
-    ['x é onde ele está. x zero, de onde partiu. v é a velocidade, e t é o tempo.', 'Xis é onde ele está. Xis zero, de onde partiu. Vê é a velocidade, e tê é o tempo.'],
-    ['Onde ele vai estar em quatro segundos? Faça a conta antes de mim.'],
-    ['Três vezes quatro, doze. Menos quatro mais doze: oito.'],
-    ['E lá está ele! Você acabou de prever o futuro com uma conta.'] ];
-  let t = 0;
-  const s = [], falas = frases.map(([l, p], i) => { s[i] = t; t += 0.7 + l.length * 0.068 + (i === 7 ? 3 : 0); return [s[i], l, p]; });
-  T.push({ nome: 'A primeira lei', dur: t, x0: -4, falas,
-    giz: [[1.8, 'partida −4,  velocidade +3'], [s[1] + 1, '1 s:  −1'], [s[2] + 0.7, '1 s:  −1     2 s:  2', 1], [s[3] + 0.7, '1 s:  −1     2 s:  2     3 s:  5', 1], [s[5] + 0.8, 'x = x₀ + v × t'], [s[7] + 1, '4 s:  ?'], [s[8] + 0.5, '4 s:  −4 + 3 × 4', 1], [s[8] + 3, '4 s:  −4 + 3 × 4 = 8', 1]],
-    carro: [[s[1] + 0.8, s[1] + 1.8, -1, '+3'], [s[2] + 0.3, s[2] + 1.3, 2, '+3'], [s[3] + 0.3, s[3] + 1.3, 5, '+3'], [s[9], s[9] + 1, 8, '+3']],
-    gestos: [[0, 'voce'], [1.8, 'lousa'], [s[1], 'carro'], [s[4], 'dedo'], [s[5], 'lousa'], [s[7], 'pensa'], [s[8], 'lousa'], [s[9], 'carro'], [s[9] + 1.8, 'voce']] });
-}
 T.push({ nome: 'Sua vez', dur: 30.1, x0: 0,
   falas: [[0, 'Agora é a sua vez.'], [1.67, 'Vá para o laboratório, mude a partida, mude a velocidade, e tente adivinhar antes de rodar.'], [8.6, 'Depois faça os exercícios no papel.'], [11.62, 'Errar aqui faz parte: é errando que a gente descobre o que ainda não entendeu.'], [17.18, 'E leve uma pergunta com você: se o carrinho demora dois segundos para andar um metro, qual é a velocidade dele?'], [24.18, 'Nenhum número de hoje responde. A resposta está na próxima aula. Até lá!']],
   giz: [[2.1, 'laboratório: preveja, depois rode'], [9.1, 'exercícios: no papel'], [19.8, '1 metro em 2 segundos'], [22.3, 'velocidade = ?']],
