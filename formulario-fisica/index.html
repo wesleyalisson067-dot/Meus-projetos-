@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Física</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -180,6 +181,54 @@ ol.steps .tex{justify-content:flex-start;min-height:0}
 footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 @media(max-width:860px){.intro{grid-template-columns:minmax(0,1fr)}.hero .wrap{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"t t" "f f" "n n" "l r";gap:14px}.show{min-height:200px;padding:8px}.show canvas{min-height:150px}.show .cap{font-size:13px}.ilu,.exp{grid-template-columns:minmax(0,1fr)}.ctl{border-left:0;border-top:1px solid var(--line)}.exp>div+div{border-left:0;border-top:1px solid var(--line)}.fig.sc{min-height:340px}.thead{grid-template-columns:minmax(0,1fr)}.thead .tex{min-width:0}}
 @media(max-width:520px){.win .ico{height:120px}.ahead{grid-template-columns:84px minmax(0,1fr);padding:16px}.ahead .ico{width:84px;height:84px}.ahead .ico svg{width:42px;height:42px}.pn{grid-template-columns:minmax(0,1fr)}}
+/* progresso */
+.pbar{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,var(--line));overflow:hidden;margin:8px 0 4px}
+.pbar>span{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .4s}
+.pcount{display:block;font-size:13px;color:var(--muted)}
+.win .pbar{margin:10px 0 4px}
+.tp.done{border-color:var(--green)}
+.tp.done b{color:var(--green)}
+.course{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:0 0 22px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.course .cbar{flex:1 1 260px}
+.course .cbar b{display:block;margin-bottom:6px}
+.course a{font-weight:600;color:var(--acc);text-decoration:none}
+.course a:hover{text-decoration:underline}
+.course button{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:9px;padding:6px 10px;cursor:pointer}
+.donerow{margin:0 0 16px}
+.donebtn{font:600 14px Inter,sans-serif;border:1px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:8px 16px;cursor:pointer}
+.donebtn[aria-pressed="true"]{background:var(--green);color:#fff}
+/* laboratório 3D (sempre escuro, como um painel de laboratório) */
+#dLab[hidden],#jumpLab[hidden]{display:none!important}
+.lab3{background:#07090d;color:#e8eaee;border-radius:14px;padding:14px;font:14px Inter,system-ui,sans-serif}
+.lab3-view{position:relative}
+.lab3-canvas{width:100%;border-radius:12px;overflow:hidden}
+.lab3-canvas canvas{display:block;width:100%;height:auto}
+.lab3-tag{position:absolute;left:0;top:0;pointer-events:none;background:rgba(7,9,13,.78);border:1px solid #2a3547;border-radius:8px;padding:3px 8px;font-weight:600;font-size:13px;white-space:nowrap}
+.lab3-tag[data-tag="ball"]{color:#ff9a72}
+.lab3-tag[data-tag="A"]{color:#ffd34d}
+.lab3-tag[data-tag="H"]{color:#6aa9ff}
+.lab3-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.lab3-bar button,.lab3-pre button{font:600 13px Inter,sans-serif;border:1px solid #2a3547;background:#11161f;color:#e8eaee;border-radius:9px;padding:7px 11px;cursor:pointer;min-height:36px}
+.lab3-bar button[aria-pressed="true"]{border-color:#ffb547;color:#ffb547}
+.lab3-bar label{display:inline-flex;gap:6px;align-items:center;color:#9aa2b0}
+.lab3-ctl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:12px}
+.lab3-ctl label{display:grid;gap:4px;color:#c9cdd6}
+.lab3-ctl output{color:#fff;font-weight:700;margin-left:6px}
+.lab3-ctl input[type=range]{width:100%;accent-color:#ff6a3d}
+.lab3-pre{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#9aa2b0}
+.lab3-pre button{padding:5px 10px;min-height:32px}
+.lab3-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.lab3-live{background:#0d1219;border:1px solid #1d2635;border-radius:12px;padding:10px 12px}
+.lab3-live h4{margin:0 0 6px;font:700 14px 'Space Grotesk',sans-serif;color:#fff}
+.lab3-live table{width:100%;border-collapse:collapse}
+.lab3-live td,.lab3-live th{padding:4px 4px;color:#c9cdd6;font-size:13px;border-bottom:1px solid #161d29;text-align:left}
+.lab3-live th{color:#8a96ab;font-weight:600}
+.lab3-live b{color:#fff;font-variant-numeric:tabular-nums}
+.lab3-check{margin:8px 0 0;font-size:13px;color:#8fd4ab}
+.lab3-graph{margin-top:12px;height:200px;background:#0d1219;border:1px solid #1d2635;border-radius:12px}
+.lab3-graph canvas{width:100%;height:100%;display:block}
+.lab3-note{margin:12px 0 0;font-size:13px;color:#8a96ab}
+.lab3-note b{color:#c9cdd6}
 </style>
 
 <header class="hero gut" id="hero">
@@ -201,6 +250,7 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
 
 <main class="gut"><div class="wrap">
   <section id="vHome">
+    <div class="course" id="course"></div>
     <div class="wins" id="wins"></div>
     <div class="res-list" id="results" hidden></div>
     <p class="empty" id="empty" hidden>Nenhum tópico encontrado. Tente “velocidade”, “calor” ou “lente”.</p>
@@ -208,7 +258,8 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
   <section id="vArea" hidden></section>
   <section id="vTopic" hidden>
     <div class="thead"><div><div class="ar" id="tA"></div><h1 id="tT"></h1></div><div class="tex" id="tF"></div></div>
-    <nav class="jump" aria-label="Divisões do tópico"><a href="#" data-j="dIlu">1 · Ilustração do dia a dia</a><a href="#" data-j="dGr">2 · Gráfico</a><a href="#" data-j="dEx">3 · Explicação da fórmula</a></nav>
+    <div class="donerow"><button id="doneBtn" type="button" class="donebtn" aria-pressed="false"></button></div>
+    <nav class="jump" aria-label="Divisões do tópico"><a href="#" data-j="dIlu">1 · Ilustração do dia a dia</a><a href="#" data-j="dGr">2 · Gráfico</a><a href="#" data-j="dEx">3 · Explicação da fórmula</a><a href="#" data-j="dLab" id="jumpLab" hidden>4 · Laboratório 3D</a></nav>
     <article class="div" id="dIlu">
       <div class="dhd"><span class="num">1</span><h2>Ilustração do dia a dia</h2><span class="sp">mexa nos valores ao lado</span></div>
       <div class="ilu">
@@ -229,6 +280,10 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
         <div><h3>Demonstração matemática</h3><ol class="steps" id="tD"></ol><h3>De onde veio</h3><p class="orig" id="tO"></p></div>
       </div>
     </article>
+    <article class="div" id="dLab" hidden>
+      <div class="dhd"><span class="num">4</span><h2>Laboratório 3D</h2><span class="sp">arraste para girar · roda do mouse para zoom</span></div>
+      <div id="labBox" style="padding:12px"></div>
+    </article>
     <div class="pn" id="pn"></div>
   </section>
 </div></main>
@@ -237,6 +292,8 @@ footer{padding-block:28px 44px;color:var(--muted);font-size:14px;border-top:1px 
 
 <script>window.MathJax={svg:{fontCache:'global'},options:{enableMenu:false},startup:{typeset:false}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="lab3d.js"></script>
 <script src="dados.js"></script>
 <script src="cenas.js"></script>
 <script src="explica.js"></script>
@@ -272,8 +329,26 @@ const findF=(aid,j)=>FORMS.find(F=>F.A.id===aid&&F.j===j);
 const tx=s=>s.replace(/<[^>]+>/g,'');
 const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);return MathJax.typesetPromise([el]).catch(()=>{})}};
 
+/* ---------- progresso (salvo neste navegador) ---------- */
+const PK='fisica-progresso-v1';
+let DONE=new Set();try{DONE=new Set(JSON.parse(localStorage.getItem(PK)||'[]'))}catch(e){}
+const saveDone=()=>{try{localStorage.setItem(PK,JSON.stringify([...DONE]))}catch(e){}};
+const pid=(aid,j)=>aid+':'+j;
+const isDone=F=>DONE.has(pid(F.A.id,F.j));
+const areaDone=A=>A.f.filter((f,j)=>DONE.has(pid(A.id,j))).length;
+const pctOf=(n,t)=>t?Math.round(100*n/t):0;
+const progBar=(n,t)=>`<span class="pbar"><span style="width:${pctOf(n,t)}%"></span></span><span class="pcount">${n} de ${t} concluídas</span>`;
+function setDone(F,on){on?DONE.add(pid(F.A.id,F.j)):DONE.delete(pid(F.A.id,F.j));saveDone();renderCourse()}
+
 /* ---------- início: janelas ---------- */
-$('#wins').innerHTML=AREAS.map(A=>`<a class="win" data-a="${A.id}" href="#a-${A.id}" style="--c:${COLORS[A.id]}"><div class="tb"><i></i><i></i><i></i><span>${A.n}</span></div><div class="wb">${icon(A.id)}<h2>${A.n}</h2><span class="n">${A.f.length} tópicos</span><ul>${A.f.slice(0,3).map(f=>`<li>${f[0].replace(/:.*$/,'')}</li>`).join('')}${A.f.length>3?`<li>+${A.f.length-3}</li>`:''}</ul></div></a>`).join('');
+function renderCourse(){
+  const tot=FORMS.length,dn=FORMS.filter(isDone).length,nx=FORMS.find(F=>!isDone(F));
+  $('#course').innerHTML=`<div class="cbar"><b>Seu progresso: ${dn} de ${tot} aulas (${pctOf(dn,tot)}%)</b>${progBar(dn,tot).replace(/<span class="pcount">.*<\/span>$/,'')}</div>`+(nx?`<a href="#t-${nx.A.id}-${nx.j}">Continuar de onde parei: ${nx.n} →</a>`:`<span>Todas as aulas concluídas.</span>`)+(dn?`<button id="resetP" type="button">Zerar progresso</button>`:'');
+  const r=$('#resetP');if(r)r.onclick=()=>{if(confirm('Zerar o progresso salvo neste navegador?')){DONE.clear();saveDone();renderCourse();renderWins()}};
+}
+function renderWins(){$('#wins').innerHTML=AREAS.map(A=>`<a class="win" data-a="${A.id}" href="#a-${A.id}" style="--c:${COLORS[A.id]}"><div class="tb"><i></i><i></i><i></i><span>${A.n}</span></div><div class="wb">${icon(A.id)}<h2>${A.n}</h2><span class="n">${A.f.length} tópicos</span>${progBar(areaDone(A),A.f.length)}<ul>${A.f.slice(0,3).map(f=>`<li>${f[0].replace(/:.*$/,'')}</li>`).join('')}${A.f.length>3?`<li>+${A.f.length-3}</li>`:''}</ul></div></a>`).join('');}
+renderWins();renderCourse();
+$('#doneBtn').addEventListener('click',()=>{if(!cur)return;setDone(cur.F,!isDone(cur.F));syncDone()});
 $('#q').addEventListener('input',e=>{
   const q=plain(e.target.value.trim());const R=$('#results');
   if(!q){R.hidden=true;$('#wins').hidden=false;$('#empty').hidden=true;return}
@@ -287,11 +362,11 @@ function showArea(A){
   document.documentElement.style.setProperty('--c',COLORS[A.id]);
   const I=(window.INTRO||{})[A.id]||{def:A.b,p:[],k:[]};
   const calcTxt=f=>{const v=f[2],xk=f[4],o=Object.keys(v).filter(k=>k!==xk&&!CONSTK.test(v[k][1]));return `Calcula <b>${v[xk][1]}</b> a partir de ${o.map(k=>v[k][1]).join(', ').replace(/, ([^,]*)$/,' e $1')}.`};
-  $('#vArea').innerHTML=`<div class="ahead">${icon(A.id)}<div><h1>${A.n}</h1><p>${A.f.length} tópicos neste assunto</p></div></div>
+  $('#vArea').innerHTML=`<div class="ahead">${icon(A.id)}<div><h1>${A.n}</h1><p>${A.f.length} tópicos neste assunto</p>${progBar(areaDone(A),A.f.length)}</div></div>
   <section class="intro"><div class="txt"><h2>Introdução</h2><p class="def">${I.def}</p>${I.p.map(t=>`<p>${t}</p>`).join('')}</div>
   <aside class="kc"><h2>Conceitos principais</h2><dl>${I.k.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></aside></section>
   <h2 class="sec">Tópicos de ${A.n}</h2>
-  <div class="topics">${A.f.map((f,j)=>`<a class="tp" href="#t-${A.id}-${j}"><h3>${f[0]}</h3><div class="tex">\\[${f[1]}\\]</div><p class="calc">${calcTxt(f)}</p><b>Abrir tópico →</b></a>`).join('')}</div>`;
+  <div class="topics">${A.f.map((f,j)=>`<a class="tp${isDone(findF(A.id,j))?' done':''}" href="#t-${A.id}-${j}"><h3>${f[0]}</h3><div class="tex">\\[${f[1]}\\]</div><p class="calc">${calcTxt(f)}</p><b>${isDone(findF(A.id,j))?'✓ concluída · ':''}Abrir tópico →</b></a>`).join('')}</div>`;
   $('#crumb').innerHTML=`› <a href="#a-${A.id}">${A.n}</a>`;
   typeset($('#vArea'));
 }
@@ -320,8 +395,16 @@ function showTopic(F){
   $('#tD').innerHTML=texSteps(steps)||'<li>Demonstração indisponível.</li>';$('#tO').textContent=ex.o||'';
   const prev=findF(A.id,F.j-1)||null,next=findF(A.id,F.j+1)||null;
   $('#pn').innerHTML=(prev?`<a href="#t-${A.id}-${F.j-1}"><small>← tópico anterior</small>${prev.n}</a>`:`<a href="#a-${A.id}"><small>← voltar</small>Todos os tópicos de ${A.n}</a>`)+(next?`<a class="nx" href="#t-${A.id}-${F.j+1}"><small>próximo tópico →</small>${next.n}</a>`:`<a class="nx" href="#"><small>fim do assunto →</small>Todos os assuntos</a>`);
-  fillX();recompute();typeset($('#vTopic'));
+  fillX();recompute();syncDone();mountLab(F);typeset($('#vTopic'));
 }
+function syncDone(){if(!cur)return;const b=$('#doneBtn'),on=isDone(cur.F);b.textContent=on?'✓ Aula concluída (clique para desmarcar)':'Marcar aula como concluída';b.setAttribute('aria-pressed',on)}
+/* laboratório 3D: só para tópicos que têm um (módulo lab3d.js carregado de forma assíncrona) */
+function mountLab(F){
+  const box=$('#labBox'),art=$('#dLab'),jl=$('#jumpLab');
+  if(!window.LAB3D||!window.LAB3D.has(F.n)){window.LAB3D&&window.LAB3D.unmount();box.innerHTML='';art.hidden=true;jl.hidden=true;return}
+  art.hidden=false;jl.hidden=false;window.LAB3D.mount(box,F);
+}
+document.addEventListener('lab3d-ready',()=>{if(cur&&!$('#vTopic').hidden)mountLab(cur.F)});
 function fillX(){const F=cur.F,ks=Object.keys(F.v).filter(k=>k!==cur.key),pref=ks.find(k=>/^(t|dt|T)$/.test(k))||ks.find(k=>!CONSTK.test(F.v[k][1])&&!/0$/.test(k))||ks.find(k=>!CONSTK.test(F.v[k][1]))||ks[0];$('#gX').innerHTML=ks.map(k=>`<option value="${k}"${k===pref?' selected':''}>${tx(F.v[k][0])}: ${F.v[k][1]}</option>`).join('');$('#gY').innerHTML=F.v[cur.key][0]+' ('+F.v[cur.key][1]+')'}
 const params=()=>{try{return cur.ex.p?cur.ex.p(cur.vals):cur.vals}catch(e){return{}}};
 function recompute(skip){
@@ -367,6 +450,7 @@ requestAnimationFrame(frame);
 
 /* ---------- rotas ---------- */
 function route(){
+  if(window.LAB3D)LAB3D.unmount();
   const h=location.hash.slice(1);let m;
   $('#hero').hidden=!!h;$('#bar').hidden=!h;$('#vHome').hidden=!!h;$('#vArea').hidden=true;$('#vTopic').hidden=true;
   if((m=h.match(/^t-([a-z]+)-(\d+)$/))){const F=findF(m[1],+m[2]);if(F){$('#vTopic').hidden=false;showTopic(F);scrollTo(0,0);return}}

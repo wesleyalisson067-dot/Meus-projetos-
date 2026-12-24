@@ -171,5 +171,5 @@ function fmt(v){
   return (+v.toPrecision(4)).toLocaleString('pt-BR',{maximumFractionDigits:6});
 }
 const fmtIn=v=>{const a=Math.abs(v);return(a!==0&&(a>=1e6||a<1e-3))?v.toExponential(3).replace(/\.?0+e/,'e'):String(+v.toPrecision(6))};
-const plain=s=>s.replace(/<[^>]+>/g,'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const plain=s=>s.replace(/<[^>]+>/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
