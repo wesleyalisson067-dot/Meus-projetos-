@@ -182,7 +182,7 @@ def pessoa(nome,rig='default',sub=1,fino=1.): # fino<1: menos fios (mais grossos
         if not any(k in c for k in('shoes','flats','boots')):tecido(o)
         if c in s.get('fora',{}):q=o.modifiers.new('fora','DISPLACE');q.strength=s['fora'][c];q.mid_level=0
     bpy.context.view_layer.update();esconde(b,rs)
-    if 'sob' in s:
+    if 'sob' in s and s['sob'][0] in s['cl'] and s['sob'][1] in s['cl']:
         c_,b_,q=s['sob'];por_baixo(rs[s['cl'].index(c_)],rs[s['cl'].index(b_)],q)
     fio(b,'basic_lashes_upper');fio(b,'basic_lashes_lower')
     for h in s['hair']:
