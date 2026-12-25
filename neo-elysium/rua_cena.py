@@ -100,7 +100,8 @@ bx(9.05,9.17,126.4,127.6,.15,2.7,'dark',.02);bx(9.17,9.18,126.5,127.5,.9,2.5,'ho
 for i,tt in enumerate(('Estação Central  300 m','Parque Suspenso  450 m','Museu da Cidade  600 m')):text(tt,.072,(9.03,127,1.95-i*.2),(PI/2,0,-PI/2),'strip',.002,font='r')
 # varanda do cafe
 for y in (79.2,82.6,86.2,94.0):
-    put('outdoor_table_chair_set_01',(12.95,y,.15),RR.choice((0,PI)));ob(CUP,(12.95,y+.12,.90),1,.9);bx(12.9,12.96,y-.1,y-.04,.9,1.0,'warm',.02)
+    put('outdoor_table_chair_set_01',(12.95,y,.15),RR.choice((0,PI)));ob(CUP,(12.95,y+.12,.90),1,.9)
+    if SHOT!='R2' or y!=86.2:bx(12.9,12.96,y-.1,y-.04,.9,1.0,'warm',.02) # no R2 essa vela aparecia refletida no vidro, por cima do cliente
 # banca de frutas
 BANCA=SHOT!="R4"
 if BANCA:
@@ -239,8 +240,8 @@ if SHOT in('R1','R2'):
     def f(t):
         p=stand(.12,.1,t);a=t*2.4;x,y=.20+.13*math.cos(a),.44+.05*math.sin(a);p.update(lean=.10,twist=.04*math.cos(a),look=(.18*math.sin(t*.7),-.25+.2*math.sin(t*.45)),props={'pano':T((x,y+.05,1.085-.17),RZ(.2*math.cos(a)))});p['hands']={'D':((x,y-.03,1.13-.17),PALMA_BAIXO['D'],(.8,-.6,.1)),'E':((-.20,.33,1.16+.04*math.sin(t*.9)-.05),grip('E',(0,0,1),(.6,.8,0)),(-.6,-1,-.4))};return body_at(p,18.15,87.6,PI/2,.17)
     ACT.append((r,f))
-    parado('davi' if SHOT=='R2' else 'sergio',16.60,85.9,-PI/2+.30,.17,1. if SHOT=='R2' else .3,3,look=lambda t:(.28+.16*math.sin(t*.6),-.04+.05*math.sin(t*1.3)),alvo=lambda t:{'E':((-.20,.37,.945),(-.7,-.6,-.6),(0,0,-1))},dedos=lambda t:{'E':.45})
-    if SHOT=='R2':parado('luana',16.60,90.0,-PI/2-.35,.17,1.,1,look=lambda t:(-.35+.12*math.sin(t*.5),-.06+.04*math.sin(t*1.1)),alvo=lambda t:{'D':((.17,.36,.945),(.7,-.6,-.6),(-.3,0,-1))},dedos=lambda t:{'D':.45})
+    parado('davi' if SHOT=='R2' else 'sergio',16.76 if SHOT=='R2' else 16.60,85.9,-PI/2+.30,.17,1. if SHOT=='R2' else .3,3,look=lambda t:(.28+.16*math.sin(t*.6),-.04+.05*math.sin(t*1.3)),alvo=lambda t:{'E':((-.20,.37,.945),(-.7,-.6,-.6),(0,0,-1))},dedos=lambda t:{'E':.2 if SHOT=='R2' else .45})
+    if SHOT=='R2':parado('luana',16.76,90.0,-PI/2-.35,.17,1.,1,look=lambda t:(-.35+.12*math.sin(t*.5),-.06+.04*math.sin(t*1.1)),alvo=lambda t:{'D':((.17,.36,.945),(.7,-.6,-.6),(-.3,0,-1))},dedos=lambda t:{'D':.2})
     # garcom
     r=Robo('garcom',(.72,.72,.70),acc=(.03,.03,.035),head=1,curl=(.35,.10));tr=B();tr.cyl((0,0,0),(0,0,1),.19,.012,0,.004,48);tr.lathe((0,0,.012),(0,0,1),[(.185,-.006),(.198,.012),(.194,.013),(.182,-.004)],0,48);BD=[mat('bandeja',(.035,.022,.014),.42,bump=.35,bs=120),mat('cafe_liq',(.018,.007,.003),.12)] if SHOT=='R2' else [MT['steel']]*2;r.attach(prop(tr,BD),'band')
     XC=CUP
