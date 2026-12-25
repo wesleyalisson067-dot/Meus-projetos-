@@ -17,7 +17,7 @@ G=dict(
  marina=dict(g=0,age=.50,mus=.45,w=.45,h=.54,r=(.05,.7,.25),skin='young_caucasian_female2',tom=(.96,.90,.86),hair=[('straight_hair_to_shoulder',(.050,.024,.013),dict(n=75000,onda=.0035,volume=.010,abre=.058))],cl=['toigo_female_suit','toigo_ballet_flats'],iris='mel',seed=8),
  davi=dict(g=1,age=.53,mus=.60,w=.48,h=.55,r=(0,.05,.95),skin='young_african_male',tom=(1.25,1.15,1.1),hair=[('short_hedgehog',(.007,.006,.005),dict(n=70000,comp=.42)),('wild_thick_beard',(.007,.006,.005),dict(n=12000,comp=.16))],cl=['toigo_male_suit_3','shoes04'],iris='preto',seed=12),
  akemi=dict(g=0,age=.51,mus=.42,w=.42,h=.55,r=(1,0,0),eb='eyebrow001',skin='young_asian_female',tom=(1,.95,.90),hair=[('straight_hair_to_shoulder',(.009,.007,.006),dict(n=70000,volume=.006,abre=.058))],cl=['toigo_fisherman_sweater','toigo_wool_pants','toigo_ballet_flats'],cor={'toigo_fisherman_sweater':((.60,.54,.45),False,.5)},fora={'toigo_fisherman_sweater':.009},iris='preto',seed=21),
- joao=dict(g=1,age=.80,mus=.45,w=.62,h=.52,r=(0,.85,.15),skin='middleage_caucasian_male',tom=(1,.90,.84),hair=[('short_cap',(.32,.31,.30),dict(n=42000,comp=.9)),('short_hedgehog',(.30,.29,.28),dict(n=30000,comp=.6)),('wild_thick_beard',(.36,.35,.34),dict(n=12000,comp=.18))],cl=['namuhekam_male_polo_shirt','toigo_wool_pants','shoes03'],cor={'namuhekam_male_polo_shirt':((.13,.20,.30),)},fora={'namuhekam_male_polo_shirt':.005},iris='verde',seed=33),
+ joao=dict(g=1,age=.80,mus=.45,w=.62,h=.52,r=(0,.85,.15),skin='middleage_caucasian_male',tom=(1,.90,.84),hair=[('short_cap',(.32,.31,.30),dict(n=42000,comp=.9)),('short_hedgehog',(.30,.29,.28),dict(n=30000,comp=.6)),('wild_thick_beard',(.36,.35,.34),dict(n=12000,comp=.18))],cl=['namuhekam_male_polo_shirt','toigo_wool_pants','shoes03'],cor={'namuhekam_male_polo_shirt':((.13,.20,.30),)},fora={'namuhekam_male_polo_shirt':.005},sob=('toigo_wool_pants','namuhekam_male_polo_shirt',.022),iris='verde',seed=33),
  luana=dict(g=0,age=.52,mus=.48,w=.50,h=.58,r=(0,.25,.75),skin='callharvey3d_midtoned_female',tom=(.98,.92,.88),hair=[('straight_hair_to_shoulder',(.012,.008,.006),dict(n=60000,comp=.95,cacho=.0075,voltas=7,volume=.026,abre=.050,raio=.00007,solto=.06))],cl=['female_casualsuit01','shoes05'],cor={'female_casualsuit01':((.80,.79,.76),True)},iris='castanho',seed=45),
 )
 def _v(b,**k):g=dict(G[b]);g.update(k);return g
@@ -154,6 +154,15 @@ def esconde(b,roupas,dist=.045,dentro=.030): # pele coberta por roupa some (sena
         if any(k in b.vertex_groups[g].name for k in('arm','leg','shoulder','spine','breast','clavicle','pelvis')) and c[vs].mean()>.82:cheio[vs]=True
     for _ in range(2):c=np.array([c[i] and all(c[j] for j in viz[i]) for i in range(13380)])
     c|=cheio;g=b.vertex_groups.new(name='coberta');g.add([int(i) for i in np.where(c)[0]],1,'REPLACE');m=b.modifiers.new('coberta','MASK');m.vertex_group='coberta';m.invert_vertex_group=True;b.modifiers.move(len(b.modifiers)-1,0)
+def por_baixo(calca,blusa,quanto): # a parte da calca debaixo da blusa encolhe (senao fura a barra quando o quadril mexe)
+    dg=bpy.context.evaluated_depsgraph_get()
+    def g(o):e=o.evaluated_get(dg);return np.array([(e.matrix_world@v.co)[:] for v in e.data.vertices])
+    def cru(o):return np.array([(o.matrix_world@v.co)[:] for v in o.data.vertices])
+    B=g(blusa);C=cru(calca);k=B[B[:,2]<B[:,2].min()+.25];c0=k[:,:2].mean(0);an=lambda P:((np.arctan2(P[:,1]-c0[1],P[:,0]-c0[0])+math.pi)/(2*math.pi)*36).astype(int)%36
+    ab=an(k);barra=np.array([k[ab==i,2].min() if (ab==i).any() else k[:,2].min() for i in range(36)]);barra=np.maximum(barra,np.maximum(np.roll(barra,1),np.roll(barra,-1)))
+    w=np.clip((C[:,2]-barra[an(C)]-.004)/.025,0,1);v=calca.vertex_groups.new(name='sob')
+    for i in np.where(w>0)[0]:v.add([int(i)],float(w[i]),'REPLACE')
+    m=calca.modifiers.new('sob','DISPLACE');m.strength=-quanto;m.mid_level=0;m.vertex_group='sob';print('SOB',calca.name,int((w>0).sum()),len(w),barra.min(),barra.max())
 PISCA=.55
 def pessoa(nome,rig='default',sub=1,fino=1.): # fino<1: menos fios (mais grossos) para quem aparece longe
     s=G[nome];mi=T.get_default_macro_info_dict();mi.update(gender=s['g'],age=s['age'],muscle=s['mus'],weight=s['w'],height=s['h'],proportions=.62);mi['race']=dict(zip(('asian','caucasian','african'),s['r']))
@@ -173,6 +182,8 @@ def pessoa(nome,rig='default',sub=1,fino=1.): # fino<1: menos fios (mais grossos
         if not any(k in c for k in('shoes','flats','boots')):tecido(o)
         if c in s.get('fora',{}):q=o.modifiers.new('fora','DISPLACE');q.strength=s['fora'][c];q.mid_level=0
     bpy.context.view_layer.update();esconde(b,rs)
+    if 'sob' in s:
+        c_,b_,q=s['sob'];por_baixo(rs[s['cl'].index(c_)],rs[s['cl'].index(b_)],q)
     fio(b,'basic_lashes_upper');fio(b,'basic_lashes_lower')
     for h in s['hair']:
         k=dict(h[2] if len(h)>2 else {});k['n']=int(k.get('n',40000)*fino);k['raio']=k.get('raio',.00006)/math.sqrt(fino);fio(b,h[0],h[1],**k)
