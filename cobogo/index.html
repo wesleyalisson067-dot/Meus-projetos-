@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>COBOGÓ: duelo de tiro e construção</title>
+<meta name="claude:search" content="Jogo 3D de tiro e construção 1v1 em terceira pessoa para navegador, em português, no estilo build fight. O jogador duela contra um bot, treina contra três bots, pratica mira e construção no modo livre ou joga online por sala. Arena modernista ensolarada à beira-mar, com azulejos azuis e corais.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="Duelo 3D de tiro e construção que roda direto no navegador.">
+<meta name="theme-color" content="#1b55b5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f8f2e4' d='M0 0h32v32H0z'/%3E%3Cpath fill='%231b55b5' d='M0 0h26A26 26 0 0 1 0 26z'/%3E%3Cpath fill='%23f8f2e4' d='M0 0h16A16 16 0 0 1 0 16z'/%3E%3Cpath fill='%23f5b52e' d='M0 0h9A9 9 0 0 1 0 9z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="Arena do jogo"></canvas>
+
+<!-- HUD -->
+<div id="hud" hidden>
+  <div id="score">
+    <div class="side me"><b id="s-me">0</b><span id="n-me"></span></div>
+    <div id="clock"><b>0:00</b><span id="round"></span></div>
+    <div class="side foe"><span id="n-foe"></span><b id="s-foe">0</b></div>
+  </div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u></div>
+  <div id="blocked">×</div>
+  <div id="mark"></div>
+  <div id="ring"></div>
+  <div id="numbers"></div>
+  <div id="notice"></div>
+  <div id="tip"></div>
+  <div id="vitals">
+    <div class="bar shield"><i id="b-sh"></i><b id="t-sh">50</b></div>
+    <div class="bar life"><i id="b-hp"></i><b id="t-hp">100</b></div>
+  </div>
+  <div id="ammo"><b id="a-mag">30</b><span id="a-res">150</span><em id="a-name"></em></div>
+  <div id="slots"></div>
+  <div id="stats"></div>
+  <div id="net"></div>
+  <div id="vignette"></div>
+  <div id="scope" hidden></div>
+  <div id="board" hidden></div>
+</div>
+
+<!-- Controles de toque -->
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button data-b="pause" aria-label="Pausar">II</button>
+  <button data-b="fire" aria-label="Atirar ou construir">Fogo</button>
+  <button data-b="jump">Pular</button>
+  <button data-b="crouch">Abaixar</button>
+  <button data-b="ads">Mira</button>
+  <button data-b="build">Construir</button>
+  <button data-b="edit">Editar</button>
+  <button data-b="reload">Recarregar</button>
+</div>
+<div id="turn">Vire o celular de lado para jogar</div>
+
+<!-- Telas -->
+<main id="menu">
+  <section class="panel" data-screen="home">
+    <h1>COBOGÓ</h1>
+    <p class="lead">Atire, erga paredes e tome a altura. Vence quem fizer cinco pontos.</p>
+    <nav class="modes">
+      <button class="mode main" data-go="duel"><b>Duelo 1v1</b><span>Contra um bot, com placar e rodadas</span></button>
+      <button class="mode" data-go="online"><b>Jogar online</b><span>Crie uma sala e chame alguém</span></button>
+      <button class="mode" data-go="training"><b>Treino contra bots</b><span>Três bots, ressurgimento, 15 abates</span></button>
+      <button class="mode" data-play="free"><b>Modo livre</b><span>Pratique mira e construção sem pressa</span></button>
+    </nav>
+    <div class="row">
+      <button class="link" data-go="controls">Controles</button>
+      <button class="link" data-go="settings">Ajustes</button>
+      <label class="name">Seu nome <input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Jogador"></label>
+    </div>
+  </section>
+
+  <section class="panel" data-screen="diff" hidden>
+    <button class="back" data-go="home">Voltar</button>
+    <h2 id="diff-title">Duelo 1v1</h2>
+    <p class="lead" id="diff-text"></p>
+    <nav class="modes" id="diffs">
+      <button class="mode" data-diff="easy"><b>Fácil</b><span>Reage devagar e quase não constrói</span></button>
+      <button class="mode main" data-diff="normal"><b>Normal</b><span>Mira razoável, ergue paredes ao apanhar</span></button>
+      <button class="mode" data-diff="hard"><b>Difícil</b><span>Rápido, constrói o tempo todo e edita as próprias paredes</span></button>
+    </nav>
+  </section>
+
+  <section class="panel" data-screen="online" hidden>
+    <button class="back" data-go="home">Voltar</button>
+    <h2>Jogar online</h2>
+    <p class="lead" id="net-kind">Verificando conexão…</p>
+    <div id="net-ready">
+      <button class="mode main" id="quick" hidden><b>Partida rápida</b><span>Encontra um adversário na fila</span></button>
+      <button class="mode main" id="create"><b>Criar sala</b><span>Você recebe um código para compartilhar</span></button>
+      <form id="join"><label for="code">Já tem um código?</label><div><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><button class="solid">Entrar</button></div></form>
+    </div>
+    <p class="error" id="net-error" role="alert"></p>
+    <details><summary>Usar um servidor dedicado</summary>
+      <label for="server">Endereço</label><div class="inline"><input id="server" placeholder="jogo.exemplo.com" autocomplete="off" spellcheck="false"><button class="solid" id="server-save" type="button">Usar</button></div>
+      <p>Deixe vazio para usar a conexão automática.</p>
+    </details>
+  </section>
+
+  <section class="panel" data-screen="lobby" hidden>
+    <h2>Sala aberta</h2>
+    <p class="lead" id="lobby-text">Passe este código para o seu adversário.</p>
+    <button id="lobby-code" title="Copiar código"></button>
+    <p id="lobby-hint">Toque no código para copiar o convite. A partida começa sozinha quando a pessoa entrar.</p>
+    <button class="mode" id="lobby-cancel"><b>Cancelar</b></button>
+  </section>
+
+  <section class="panel wide" data-screen="controls" hidden>
+    <button class="back" data-back>Voltar</button>
+    <h2>Controles</h2>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <section class="panel" data-screen="settings" hidden>
+    <button class="back" data-back>Voltar</button>
+    <h2>Ajustes</h2>
+    <div class="fields">
+      <label>Sensibilidade <output></output><input type="range" id="sens" min="0.2" max="3" step="0.05"></label>
+      <label>Sensibilidade ao mirar <output></output><input type="range" id="adsSens" min="0.2" max="1.5" step="0.05"></label>
+      <label>Campo de visão <output></output><input type="range" id="fov" min="60" max="100" step="1"></label>
+      <label>Volume <output></output><input type="range" id="volume" min="0" max="1" step="0.05"></label>
+      <label>Qualidade <select id="quality"><option value="auto">Automática</option><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select></label>
+      <label class="check"><input type="checkbox" id="autoSprint"> Correr sempre</label>
+      <label class="check"><input type="checkbox" id="invertY"> Inverter eixo vertical</label>
+    </div>
+  </section>
+
+  <section class="panel" data-screen="pause" hidden>
+    <h2 id="pause-title">Pausa</h2>
+    <p class="lead" id="pause-text"></p>
+    <nav class="modes">
+      <button class="mode main" id="resume"><b>Continuar</b></button>
+      <button class="mode" data-go="controls"><b>Controles</b></button>
+      <button class="mode" data-go="settings"><b>Ajustes</b></button>
+      <button class="mode" id="fullscreen"><b>Tela cheia</b></button>
+      <button class="mode" id="quit"><b>Sair da partida</b></button>
+    </nav>
+  </section>
+
+  <section class="panel end" data-screen="end" hidden>
+    <h2 id="end-title"></h2>
+    <p class="lead" id="end-text"></p>
+    <div id="end-score"></div>
+    <table id="end-table"></table>
+    <nav class="modes">
+      <button class="mode main" id="again"><b>Jogar de novo</b></button>
+      <button class="mode" id="to-menu"><b>Menu inicial</b></button>
+    </nav>
+  </section>
+</main>
+<div id="load">Carregando a arena…</div>
+<noscript>Este jogo precisa de JavaScript.</noscript>
+<script type="module" src="src/client/main.js"></script>
+</body>
+</html>
