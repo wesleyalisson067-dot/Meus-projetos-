@@ -5,13 +5,21 @@
 import sys,os,subprocess,numpy as np,cv2
 P,N,O=sys.argv[1],int(sys.argv[2]),sys.argv[3];A=int(sys.argv[4]) if len(sys.argv)>4 else 0;B=int(sys.argv[5]) if len(sys.argv)>5 else N
 if os.path.exists(O):print('JA',O);sys.exit()
-cv2.setNumThreads(1);TOL=float(os.environ.get('TOL','4'));R=int(os.environ.get('RAIO','7'));C=float(os.environ.get('COR','.2'))
+cv2.setNumThreads(1);TOL=float(os.environ.get('TOL','4'));R=int(os.environ.get('RAIO','7'));C=float(os.environ.get('COR','.2'));MACIO=float(os.environ.get('MACIO','14'))
 dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);dis.setFinestScale(0);dis.setPatchStride(3);dis.setVariationalRefinementIterations(5)
 im={};fl={};lim={};H=W=0;X=Y=None
+def faisca(n): # apaga ponto claro pequeno que so existe neste quadro (nem perto dali no anterior nem no seguinte)
+    a=cv2.imread(f'{P}{n:04d}.png')
+    if not 0<n<N-1:return a
+    v=[cv2.imread(f'{P}{m:04d}.png').max(-1) for m in (n-1,n+1)];q=np.maximum(*v)
+    q=np.maximum(cv2.dilate(q,np.ones((21,21),np.uint8)),cv2.dilate(q,np.ones((7,71),np.uint8))).astype(int)
+    k,l,s,_=cv2.connectedComponentsWithStats(((a.max(-1).astype(int)-q)>28).astype(np.uint8))
+    bom=np.zeros(k,np.uint8);bom[1:]=(s[1:,2]<18)&(s[1:,3]<18)&(s[1:,4]>1)
+    m=cv2.dilate(bom[l],np.ones((7,7),np.uint8));return cv2.inpaint(a,m,4,cv2.INPAINT_TELEA) if m.any() else a
 def rd(n):
     global H,W,X,Y
     if n not in im:
-        a=cv2.imread(f'{P}{n:04d}.png').astype(np.float32)/255
+        a=faisca(n).astype(np.float32)/255
         im[n]=a
         if X is None:H,W=a.shape[:2];Y,X=np.mgrid[0:H,0:W].astype(np.float32)
     return im[n]
@@ -74,10 +82,20 @@ def meio(n,t):
         if best is None:best=e;FF=F.copy()
         else:m=e<best;best=np.where(m,e,best);FF[m]=F[m]
     FF=cv2.GaussianBlur(np.stack([cv2.medianBlur(FF[...,c],5) for c in (0,1)],-1),(0,0),.8)
-    wa,wb=smp(a,-t*FF),smp(b,(1-t)*FF)
-    ca=sf(ok(f,g),-t*FF);cb=sf(ok(g,f),(1-t)*FF);d=np.clip((np.abs(cv2.GaussianBlur(wa-wb,(0,0),1.5)).max(-1)-.05)/.1,0,1) # onde discordam: usa so o lado confiavel / mais proximo
-    ka=(1-t)*(ca+.05);kb=t*(cb+.05);k=ka/(ka+kb);kd=1/(1+np.exp(-(k-.5)*14));k=k*(1-d)+kd*d
-    return wa*k[...,None]+wb*(1-k[...,None])
+    def junta(F,macio):
+        wa,wb=smp(a,-t*F),smp(b,(1-t)*F)
+        ca=sf(ok(f,g),-t*F);cb=sf(ok(g,f),(1-t)*F);d=np.clip((np.abs(cv2.GaussianBlur(wa-wb,(0,0),1.5)).max(-1)-.05)/.1,0,1) # onde discordam: usa so o lado confiavel / mais proximo
+        ka=(1-t)*(ca+.05);kb=t*(cb+.05);k=ka/(ka+kb)
+        if macio:k=cv2.GaussianBlur(k,(0,0),macio);d=d*0
+        kd=1/(1+np.exp(-(k-.5)*14));k=k*(1-d)+kd*d
+        return wa*k[...,None]+wb*(1-k[...,None]),d
+    o,d=junta(FF,0)
+    # borda de coisa rapida (carro passando atras de alguem): o movimento muda de repente e o recorte sai rasgado
+    # ali o movimento e alisado e os dois quadros se misturam aos poucos, como borrao de movimento
+    G=cv2.GaussianBlur(FF,(0,0),MACIO);salto=np.linalg.norm(FF-G,axis=-1)
+    m=np.clip((salto-1.5)/3,0,1)*cv2.dilate(d.astype(np.float32),np.ones((9,9),np.uint8));m=np.clip(cv2.GaussianBlur(cv2.dilate(m,np.ones((9,9),np.uint8)),(0,0),4),0,1)[...,None]
+    if m.max()<.02:return o
+    return o*(1-m)+junta(G,3)[0]*m
 def nit(a):g=cv2.cvtColor(a,cv2.COLOR_BGR2GRAY);return float(np.abs(g-cv2.GaussianBlur(g,(0,0),1.2)).mean())
 rng=np.random.default_rng(7);alvo=None;T=(B-A)*5//2;T0=A*5//2
 def quadros():
