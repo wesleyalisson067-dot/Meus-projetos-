@@ -335,6 +335,8 @@ const ITEMS={
   staff:{name:'Livro de Fogo',cat:'weapon',stack:1,weapon:{dmg:14,cd:.65,ranged:'fire',energy:14,speed:160,range:160},ic:'i_book'},
   leather_helmet:{name:'Capuz de Couro',...A('head',1,'i_helm_leather')},leather_armor:{name:'Armadura de Couro',...A('body',2,'i_body_leather')},
   iron_helmet:{name:'Capacete de Ferro',...A('head',3,'i_helm_iron')},iron_armor:{name:'Armadura de Ferro',...A('body',4,'i_body_iron')},
+  straw_hat:{name:'Chapéu de Palha',...A('head',0)},fiber_tunic:{name:'Túnica de Fibra',...A('body',1)},explorer_vest:{name:'Colete de Explorador',...A('body',2)},
+  wool_cape:{name:'Capa de Lã',...A('cape',0)},leather_boots:{name:'Botas de Couro',...A('feet',1)},
   wool:{name:'Lã',cat:'resource',stack:50},wheat:{name:'Trigo',cat:'resource',stack:50},
   wheat_seed:{name:'Semente de Trigo',cat:'resource',stack:99,seed:'wheat'},carrot_seed:{name:'Semente de Cenoura',cat:'resource',stack:99,seed:'carrot'},
   carrot:{name:'Cenoura',cat:'food',stack:30,food:{hu:9,th:2}},bread:{name:'Pão',cat:'food',stack:20,food:{hu:28,en:5}},
@@ -375,6 +377,8 @@ const RECIPES=[
   {out:'wall',n:2,st:'workbench',ing:{wood:4}},{out:'stonewall',n:2,st:'workbench',ing:{stone:5}},{out:'door',n:1,st:'workbench',ing:{wood:6}},
   {out:'fence',n:3,st:'workbench',ing:{wood:3}},{out:'spikes',n:2,st:'workbench',ing:{wood:3,stone:2}},
   {out:'leather_helmet',n:1,st:'workbench',ing:{leather:3,fiber:2}},{out:'leather_armor',n:1,st:'workbench',ing:{leather:6,fiber:4}},
+  {out:'straw_hat',n:1,st:'hand',ing:{fiber:6}},{out:'fiber_tunic',n:1,st:'workbench',ing:{fiber:8,wool:2}},{out:'explorer_vest',n:1,st:'workbench',ing:{leather:4,wool:3}},
+  {out:'wool_cape',n:1,st:'workbench',ing:{wool:6,rope:1}},{out:'leather_boots',n:1,st:'workbench',ing:{leather:4,fiber:2}},
   {out:'cabin',n:1,st:'workbench',ing:{wood:40,stone:10}},{out:'hut',n:1,st:'workbench',ing:{stone:30,wood:10}},{out:'watchtower',n:1,st:'workbench',ing:{wood:30,rope:2}},
   {out:'farm',n:1,st:'workbench',ing:{wood:10,fiber:10,berry:3}},{out:'windmill',n:1,st:'workbench',ing:{wood:25,stone:15,rope:4}},
   {out:'anvil',n:1,st:'workbench',ing:{iron:5,stone:10}},{out:'staff',n:1,st:'workbench',ing:{coal:3,leather:2,gold:1}},
@@ -412,6 +416,7 @@ const RES={
   cactus:{shape:'cactus',hp:10,tool:'',c:'#4caf50',c2:'#81c784',o:'#1b4d1e',drops:[['fiber',1,2,1],['water',0,1,.3]]},
   ruin:{shape:'pillar',hp:80,tool:'pickaxe',tier:1,c:'#a39e95',c2:'#d0cbc1',o:'#3e3a34',drops:[['stone',3,5,1]]},
   ruin_chest:{shape:'treasure',hp:1,tool:'',noHit:true,drops:[]},
+  camp_chest:{shape:'treasure',hp:1,tool:'',noHit:true,drops:[]},
   // templo do deserto: paredes invisíveis (bloqueiam), a fachada desenhada e o baú lá dentro
   temple_wall:{shape:'hidden',hp:9999,tool:'',noHit:true,drops:[]},
   temple_art:{shape:'landmark',hp:9999,tool:'',noHit:true,drops:[]},
@@ -419,6 +424,8 @@ const RES={
   // entrada da caverna do deserto: a boca na rocha (bloqueia; o E abre o interior)
   cave_mouth:{shape:'cavemouth',hp:9999,tool:'',noHit:true,drops:[]}
 };
+const CAMP_LOOT=[['bread',1,3,.7],['wool',2,5,.6],['rope',1,2,.45],['leather',1,3,.5],['wheat_seed',2,4,.4],['carrot_seed',2,4,.4],['fiber',4,10,.6],['potion',1,1,.35],['gold',1,2,.25],['straw_hat',1,1,.12],['wool_cape',1,1,.06],['leather_boots',1,1,.08],['explorer_vest',1,1,.05]];
+const CAMP_NOTES=['Diário rasgado: "a tenda ficou para trás quando o inverno chegou".','Um bilhete: "Voltamos para buscar o baú. Não voltamos."','Marcas de fogueira e uma capa de lã largada: alguém fugiu com pressa.'];
 const LOOT=[['coin',10,25,1],['iron',1,3,.7],['gold',1,2,.4],['potion',1,2,.6],['arrow',4,10,.6],['coal',2,4,.5],['potion_strength',1,1,.2],['potion_speed',1,1,.2],['leather_helmet',1,1,.15],['bow',1,1,.15],['spear',1,1,.08],['iron_sword',1,1,.05]];
 const CREA={
   fox:{name:'Raposa',spr:'c_fox',beh:'passive',hp:9,dmg:0,def:0,spd:34,xp:3,det:55,chase:80,rng:10,cd:1.5,sz:5,drops:[['raw_meat',1,1,1],['leather',0,1,.6]]},
@@ -686,6 +693,13 @@ function makeGen(seed){
     for(let oy=-3;oy<=3;oy++)for(let ox=-3;ox<=3;ox++)if(info(x+ox,y+oy).terrain!=='land')return null;
     return{x,y};
   }
+  // acampamento abandonado: uma tenda com baú de viajante em alguns pedaços de floresta e campo (longe do spawn)
+  function campAt(cx,cy){
+    if(hash(cx,cy,211)>.2||Math.abs(cx)+Math.abs(cy)<2||ruinAt(cx,cy))return null;
+    const x=cx*CHUNK+3+Math.floor(hash(cx,cy,212)*(CHUNK-6)),y=cy*CHUNK+3+Math.floor(hash(cx,cy,213)*(CHUNK-6));
+    const i=info(x,y);if(i.terrain!=='land'||!['forest','field'].includes(i.biome)||villageOf(x,y))return null;
+    return{x,y};
+  }
   // caverna do deserto: uma boca na rocha por pedaço escolhido (nunca junto de um templo ou ruína)
   function caveAt(cx,cy){
     if(Math.abs(cx)+Math.abs(cy)<4||hash(cx,cy,150)>.07||templeAt(cx,cy)||ruinAt(cx,cy))return null;
@@ -742,6 +756,7 @@ function makeGen(seed){
     if(villageOf(x,y))return '';
     const r=inRuin(x,y);
     if(r){const d=Math.max(Math.abs(x-r.x),Math.abs(y-r.y));if(d===0)return 'ruin_chest';if(d===3&&hash(x,y,55)<.5)return 'ruin';return ''}
+    {const cp=campAt(fdiv(x,CHUNK),fdiv(y,CHUNK));if(cp&&cp.x===x&&cp.y===y)return 'camp_chest'}
     if(i.lava)return '';
     const ov=oreAt(x,y);if(ov)return ov;
     const roll=hash(x,y,7);let acc=0;
@@ -758,7 +773,7 @@ function makeGen(seed){
     for(let r=0;r<400;r+=2)for(let y=-r;y<=r;y+=2)for(let x=-r;x<=r;x+=2){if(Math.abs(x)!==r&&Math.abs(y)!==r)continue;if(safe(x,y))return{x,y}}
     return{x:0,y:0};
   }
-  return{info,volcanoAt,volcanoCenter,resourceAt,findSpawn,hash,ruinAt,inRuin,templeAt,caveAt,seed,villagesNear,villageOf,setSpawn,isPath,isPlaza};
+  return{info,volcanoAt,volcanoCenter,resourceAt,findSpawn,hash,ruinAt,campAt,inRuin,templeAt,caveAt,seed,villagesNear,villageOf,setSpawn,isPath,isPlaza};
 }
 
 // ================================================================ inventário
@@ -818,27 +833,38 @@ const GENSPR={
 };
 function whiteOf(c){if(!c)return null;if(c._w)return c._w;const w=document.createElement('canvas');w.width=c.width;w.height=c.height;const g=w.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);return c._w=w}
 const RAMP={diamond:['#1a4a5a','#2fa6c4','#7fe8ff','#e6fdff'],ember:['#3a0e06','#a8290f','#ff6a2a','#ffd0a0'],s_light:['#9a6a4a','#e0aa80','#ffd9b0','#fff0dc'],s_tan:['#4a2a16','#8a5232','#b87a4a','#dca070'],s_dark:['#1e1008','#3e2414','#64401f','#8a5a36'],iron:['#3b4650','#6b7a86','#a7b6c1','#e3edf3'],gold:['#5a3a06','#a8700f','#e6b422','#fff1a8'],leather:['#3a2414','#6d4428','#9a6a42','#c69a6a'],magic:['#2a1650','#5b2fa0','#9a6ae0','#d9c2ff'],shadow:['#120c1c','#2c1f40','#4d3a6e','#8c78b0'],
-  stone:['#3a3632','#6b655c','#9a9286','#c4bcae'],polar:['#5e6a72','#a9b8c2','#dfe9ef','#ffffff'],rein:['#3e3328','#7a6a58','#b0a08a','#e0d6c4'],
+  stone:['#3a3632','#6b655c','#9a9286','#c4bcae'],polar:['#5e6a72','#a9b8c2','#dfe9ef','#ffffff'],rein:['#3e3328','#7a6a58','#b0a08a','#e0d6c4'],straw:['#4a3510','#9a7422','#dcb24e','#fbe9a0'],
   c_blue:['#16223a','#2c4a7a','#4f78b0','#8fb2db'],c_green:['#17301a','#2f5a2c','#4f8a45','#8fc27a'],c_tan:['#3a2c18','#7a6038','#b08e5a','#e0c690'],c_white:['#4a4a48','#8f8c84','#cfcac0','#f4f1ea'],c_red:['#3a0f0f','#7a1e1e','#b03a2e','#e07a62'],c_purple:['#24123a','#4a2a72','#7a4fb0','#b896e0'],
   h_blond:['#5a3a10','#a8782a','#e0b24a','#f8e08a'],h_black:['#0e0c0c','#24201e','#3e3834','#5e5650'],h_gray:['#4a4846','#7e7a76','#b4b0aa','#e4e0da'],h_red:['#3a120a','#7a2a14','#b04a24','#e07a44'],h_brown:['#2a160c','#4e2c18','#7a4a2a','#a8724a'],roof_blue:['#141f3a','#26407a','#3f68b0','#86aee6'],roof_tile:['#3e140a','#842e16','#c25426','#ec9058'],h_white:['#6a6a72','#a9a9b2','#dcdce4','#ffffff'],h_blue:['#0f1a3a','#22386e','#3a5aa8','#7895e0'],h_pink:['#4a1430','#8a2c5c','#c95a8c','#f0a0c4'],c_black:['#0c0c10','#1e1e26','#34343e','#54545e'],c_orange:['#3a1a06','#8a3e10','#d0681e','#f4a050']};
-const ARMOR_RAMP={leather_helmet:'leather',leather_armor:'leather',iron_helmet:'iron',iron_armor:'iron'};
+const ARMOR_RAMP={leather_helmet:'leather',leather_armor:'leather',iron_helmet:'iron',iron_armor:'iron',fiber_tunic:'rein',explorer_vest:'c_tan'};
+// roupas (chapéu, túnica, colete, capa, botas): bônus leves; a capa pinta uma faixa atrás do herói
+const CLOTH_BONUS={straw_hat:'Bônus: sede 25% mais lenta',fiber_tunic:'Bônus: −10% de dano à noite',explorer_vest:'Bônus: +10% de XP',wool_cape:'Bônus: −40% de dano de fogo e lava',leather_boots:'Bônus: +8% de velocidade'};
+const CAPE_RAMP={wool_cape:'c_red'};
 function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]}
 const rampAt=(n,v)=>hex2(RAMP[n][Math.min(3,Math.max(0,Math.floor(v*4.6-.3)))]);
 const recCache={};
 // pinta cabelo (capacete), roupa (armadura) e cachecol direto nos pixels do herói
 function recolor(name,o){
-  const k=name+'|'+o.hair+'|'+o.cloth+'|'+o.scarf+'|'+(o.skin||'')+'|'+(o.helm||'');if(recCache[k])return recCache[k];
+  const k=name+'|'+o.hair+'|'+o.cloth+'|'+o.scarf+'|'+(o.skin||'')+'|'+(o.helm||'')+'|'+(o.feet||'')+'|'+(o.hat||'')+'|'+(o.cape||'');if(recCache[k])return recCache[k];
   const src=sprCanvas(name);if(!src)return null;const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0);
   const img=g.getImageData(0,0,w,h),d=img.data,lying=name==='hero_dead'||name==='hero_sleep';
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<128)continue;const [H,S,V]=rgb2hsv(d[i],d[i+1],d[i+2]);
     if(V<.15)continue;const fy=y/h,skin=H>=12&&H<=48&&S>.22&&V>.6,red=(H<18||H>338)&&S>.45&&V>.3;let to=null;
-    if(skin&&o.skin)to=rampAt(o.skin,V);
+    if(o.hat&&!lying&&!skin&&fy<.5&&(!red||fy<.42)&&!(S<.25&&V>.7))to=rampAt('straw',Math.min(1,V*1.25));
+    else if(skin&&o.skin)to=rampAt(o.skin,V);
     else if(red&&o.scarf)to=rampAt(o.scarf,V);
     else if(!lying&&!skin&&!red&&fy<.46&&o.hair&&!(S<.25&&V>.7))to=rampAt(o.hair,Math.min(1,V*1.25));
+    else if(o.feet&&!lying&&!skin&&!red&&fy>=.8)to=rampAt(o.feet,Math.min(1,V*1.2));
     else if(!lying&&!skin&&!red&&fy>=.44&&fy<.9&&S<.34&&o.cloth&&!(S<.25&&V>.7))to=rampAt(o.cloth,Math.min(1,V*1.35));
     if(to){d[i]=to[0];d[i+1]=to[1];d[i+2]=to[2]}}
   let ok=true;if(o.helm&&!lying)ok=drawHelmet(d,w,h,o.helm,src);
-  g.putImageData(img,0,0);if(!ok)return c;return recCache[k]=c;
+  g.putImageData(img,0,0);const out=o.cape&&!lying?capeLayer(c,o.cape):c;if(!ok)return out;return recCache[k]=out;
+}
+// a capa fica atrás do herói: um pano que sai dos ombros até os joelhos, com a cor mais escura embaixo
+function capeLayer(src,ramp){
+  const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  for(let y=Math.round(h*.3);y<h*.88;y++){const f=(y-h*.3)/(h*.58),hw=w*(.17+.1*f),[r,gg,b]=rampAt(ramp,.66-.24*f);g.fillStyle=`rgb(${r},${gg},${b})`;g.fillRect(w/2-hw,y,hw*2,1)}
+  g.drawImage(src,0,0);return c;
 }
 // capacetes feitos a partir da arte de referência do Wesley (recortados, sem fundo e com a abertura do rosto vazada)
 const HELM_ART={
@@ -1125,6 +1151,11 @@ function procIcon(id){
     case 'branch':for(let i=0;i<10;i++)R(3+i,12-i,2,2,'#7a5534');R(9,4,3,1,'#7a5534');R(5,9,1,3,'#7a5534');break;
     case 'rope':for(let i=0;i<5;i++){R(3+i*2,3+i*2,3,3,'#d7ccc8');R(4+i*2,4+i*2,1,1,'#8d6e63')}break;
     case 'leather':R(3,4,10,9,'#a1887f');R(2,6,1,5,'#a1887f');R(13,6,1,5,'#a1887f');R(5,6,6,1,'#8d6e63');R(4,5,3,2,'#bcaaa4');break;
+    case 'straw_hat':R(1,8,14,2,'#d9b45a');R(4,4,8,4,'#e8c96a');R(4,6,8,1,'#8a6a2a');break;
+    case 'fiber_tunic':R(4,3,8,11,'#d7c59a');R(3,4,1,6,'#d7c59a');R(12,4,1,6,'#d7c59a');R(7,3,2,2,'#b09a68');R(4,12,8,1,'#a88f5e');break;
+    case 'explorer_vest':R(4,3,8,10,'#b08e5a');R(4,3,2,10,'#7a6038');R(10,3,2,10,'#7a6038');R(7,3,2,4,'#e0c690');R(5,6,1,1,'#3a2c18');break;
+    case 'wool_cape':R(3,3,10,10,'#b03a2e');R(4,4,8,8,'#7a1e1e');R(2,12,12,2,'#7a1e1e');R(6,3,4,2,'#e07a62');break;
+    case 'leather_boots':R(3,6,5,7,'#6d4428');R(8,6,5,7,'#6d4428');R(2,11,6,3,'#3a2414');R(8,11,6,3,'#3a2414');R(4,7,2,1,'#9a6a42');R(10,7,2,1,'#9a6a42');break;
     case 'bone':R(4,7,8,2,'#efebe9');R(2,5,3,3,'#efebe9');R(2,8,3,3,'#efebe9');R(11,5,3,3,'#efebe9');R(11,8,3,3,'#efebe9');break;
     case 'coal':R(3,5,10,8,'#1f1f1f');R(4,4,6,2,'#333');R(6,7,2,2,'#4a4a4a');R(9,9,2,1,'#555');break;
     case 'iron':R(2,7,12,5,'#9eaab3');R(3,6,10,2,'#cfd8dc');R(2,11,12,1,'#607d8b');break;
@@ -1190,7 +1221,7 @@ let S=null,gen=null,R=null,mode='menu',panel=null,ip=2,VW=320,VH=180,camI=0,camJ
 const input={keys:new Set(),mouse:{x:0,y:0,active:false,t:0},stick:{x:0,y:0,sprint:false},touch:false};
 function freshState(seed){
   gen=makeGen(seed);const sp=gen.findSpawn();gen.setSpawn(sp);const x=sp.x*TILE+8,y=sp.y*TILE+8;
-  return{v:1,seed,t:60,day:1,clock:60,p:{x,y,rx:x,ry:y,hp:100,hu:100,th:100,en:100,lvl:1,xp:0,pts:0,sp:0,adr:0,attr:{vit:1,str:1,agi:1,res:1,ene:1},eq:{head:null,body:null},buffs:{spd:0,str:0}},
+  return{v:1,seed,t:60,day:1,clock:60,p:{x,y,rx:x,ry:y,hp:100,hu:100,th:100,en:100,lvl:1,xp:0,pts:0,sp:0,adr:0,attr:{vit:1,str:1,agi:1,res:1,ene:1},eq:{head:null,body:null,feet:null,cape:null},buffs:{spd:0,str:0}},
     inv:Array(20).fill(null),sel:0,removed:{},structs:{},bags:[],spawn:sp,seen:{},quest:null,found:{},vfarm:{},look:null,sk:{learned:{},slots:[null,null,null,null]}};
 }
 function freshRuntime(){
@@ -1200,7 +1231,8 @@ function freshRuntime(){
     last:performance.now(),hudT:0,saveT:0,nightT:0,miniT:0,lastChunk:'',shake:0};
 }
 const maxHp=()=>Math.round((100+(S.p.attr.vit-1)*10)*(1+abilVal('vigor')/100)), maxEn=()=>100+(S.p.attr.ene-1)*10;
-const defense=()=>['head','body'].reduce((a,k)=>a+(S.p.eq[k]?ITEMS[S.p.eq[k]].armor.def:0),0);
+const wearing=id=>Object.values(S.p.eq||{}).includes(id);
+const defense=()=>['head','body','feet','cape'].reduce((a,k)=>a+(S.p.eq[k]?ITEMS[S.p.eq[k]].armor.def:0),0);
 const dmgMul=()=>(1+(S.p.attr.str-1)*.08)*(S.p.buffs.str>0?1.5:1);
 // bônus de cada capacete (como na arte de referência)
 const HELM_BONUS={leather_helmet:'Bônus: +8% de velocidade',iron_helmet:'Bônus: −10% de dano de ataques corpo a corpo'};
@@ -2336,7 +2368,7 @@ function grant(id,n,x,y){
 // XP necessário para subir do nível L para o L+1 (curva mais difícil: 100, 320, 660, 1120...)
 const xpNeed=l=>60*l*l+40*l;
 function addXp(n){
-  const P=S.p;P.xp+=n;
+  const P=S.p;P.xp+=wearing('explorer_vest')?Math.ceil(n*1.1):n;
   while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;P.pts+=2;toast(`Nível ${P.lvl}! +2 pontos de atributo (C)`);beep(660,.2,'triangle',.06);burst(P.x,P.y-20,'#ffd54f',24)}
 }
 function hurtPlayer(dmg,fx,fy,kind){
@@ -2344,6 +2376,8 @@ function hurtPlayer(dmg,fx,fy,kind){
   const df=defense();let real=Math.max(1,dmg*(1-df/(df+60)))*(1-Math.min(.5,(S.p.attr.res-1)*.02));
   if(pl.ward>0)real*=.5;
   if(headIs('iron_helmet'))real*=.9;
+  if(kind==='fire'&&wearing('wool_cape'))real*=.6;
+  if(wearing('fiber_tunic')&&S.t>=DAY)real*=.9;
   if(pl.shield>0){const a=Math.min(pl.shield,real);pl.shield-=a;real-=a;pl.shieldHit=.3;burst(S.p.x,S.p.y-14,'#4fa3ff',6);if(real<=0){pl.ifr=.3;floatText(S.p.x,S.p.y-30,'bloqueado','#90caf9');beep(600,.05,'sine');return}}
   S.p.hp=Math.max(0,S.p.hp-real);pl.ifr=.45;pl.hurt=.3;pl.sleep=0;beep(90,.1,'sawtooth');burst(S.p.x,S.p.y-14,'#e5484d',6);floatText(S.p.x,S.p.y-30,'-'+Math.round(real),'#ff8a80');R.shake=Math.max(R.shake,.12);
   // o empurrão não vale dentro de casa ou caverna (senão a pancada levaria o jogador para fora pela porta)
@@ -2466,6 +2500,8 @@ function updateProj(dt){
   }
 }
 function blocksShot(x,y){const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE),r=R.res.get(key(tx,ty));if(r&&['tree','pine','rock','pillar','cactus','crystal','dead'].includes(RES[r.kind].shape))return true;const st=structAt(tx,ty);return!!st&&!BUILD[st.type].pass&&!BUILD[st.type].door}
+function diaryHtml(){const E=S.explore||(S.explore={biomes:{},camps:0,ruins:0}),nb=Object.keys(E.biomes).length,tot=Object.keys(BIOMES).length;
+  return`<div style="margin-top:8px;padding:8px;border:1px solid #3b2c21;border-radius:6px"><b style="font:600 14px var(--px)">Diário de exploração</b><div style="color:var(--mute);font-size:13px">Biomas descobertos: ${nb}/${tot} · Acampamentos saqueados: ${E.camps} · Tesouros de ruínas: ${E.ruins}</div></div>`}
 function wearTool(){const h=held();if(h&&h.dur==null&&ITEMS[h.id]?.weapon&&!ITEMS[h.id].weapon.ranged)h.dur=ITEMS[h.id].weapon.dur;if(!h||h.dur==null)return;h.dur--;if(h.dur<=0){S.inv[S.sel]=null;toast(`${ITEMS[h.id].name} quebrou!`);beep(100,.15,'sawtooth')}}
 function useHeld(i=S.sel){
   const s=S.inv[i];if(!s)return;const f=ITEMS[s.id].food;
@@ -2484,7 +2520,7 @@ function nearestInteractable(){
   let best=null,bd=CFG.interact;
   for(const k of Object.keys(S.structs)){const d=structDist(k,S.p.x,S.p.y);if(d<bd){bd=d;best={kind:'struct',k,st:S.structs[k]}}}
   S.bags.forEach((b,i)=>{const d=Math.hypot(b.x-S.p.x,b.y-S.p.y);if(d<bd){bd=d;best={kind:'bag',i,b}}});
-  for(const r of R.res.values())if(r.kind==='ruin_chest'||r.kind==='temple_chest'){const d=Math.hypot(r.x-S.p.x,r.y-S.p.y);if(d<bd){bd=d;best={kind:'treasure',r}}}
+  for(const r of R.res.values())if(r.kind==='ruin_chest'||r.kind==='temple_chest'||r.kind==='camp_chest'){const d=Math.hypot(r.x-S.p.x,r.y-S.p.y);if(d<bd){bd=d;best={kind:'treasure',r}}}
   for(const r of R.res.values())if(r.kind==='cave_mouth'){const d=Math.hypot(r.x-S.p.x,r.y+4-S.p.y);if(d<bd){bd=d;best={kind:'cave',r}}}
   for(const tp of R.temples||[]){const d=Math.hypot(tp.x*TILE-S.p.x,(tp.y-2)*TILE+8-S.p.y);if(d<bd){bd=d;best={kind:'templedoor',tp}}}
   for(const n of R.npcs){if(n.hidden)continue;const d=Math.hypot(n.x-S.p.x,n.y-S.p.y);if(d<bd){bd=d;best={kind:'npc',n}}}
@@ -2659,10 +2695,11 @@ function interact(){
   if(it.kind==='cave'){enterCave(it.r);return}
   if(it.kind==='templedoor'){enterTemple(it.tp);return}
   if(it.kind==='treasure'){
-    const r=it.r;let any=false;
-    for(const [id,a,b,ch] of LOOT)if(Math.random()<=ch){const n=a+Math.floor(Math.random()*(b-a+1));grant(id,n,r.x,r.y);any=true}
-    if(!any)grant('iron',1,r.x,r.y);
-    S.removed[key(r.tx,r.ty)]=1;R.res.delete(key(r.tx,r.ty));addXp(15);burst(r.x,r.y-10,'#ffd54f',24);toast('Tesouro das ruínas!');beep(700,.25,'triangle',.06);save(true);return;
+    const r=it.r,camp=r.kind==='camp_chest',E=S.explore||(S.explore={biomes:{},camps:0,ruins:0});let any=false;
+    for(const [id,a,b,ch] of (camp?CAMP_LOOT:LOOT))if(Math.random()<=ch){const n=a+Math.floor(Math.random()*(b-a+1));grant(id,n,r.x,r.y);any=true}
+    if(!any)grant(camp?'bread':'iron',1,r.x,r.y);
+    if(camp)E.camps++;else E.ruins++;
+    S.removed[key(r.tx,r.ty)]=1;R.res.delete(key(r.tx,r.ty));addXp(15);burst(r.x,r.y-10,'#ffd54f',24);toast(camp?'Acampamento abandonado! '+CAMP_NOTES[Math.floor(Math.random()*CAMP_NOTES.length)]:'Tesouro das ruínas!');beep(700,.25,'triangle',.06);save(true);return;
   }
   const t=it.st.type,b=BUILD[t];
   if(t==='soil'){harvestSoil(it.st);return}
@@ -2713,12 +2750,14 @@ function update(dt){
   const P=S.p,pl=R.pl;
   S.t+=dt;S.clock+=dt;if(S.t>=DAY+NIGHT){S.t-=DAY+NIGHT;S.day++;toast(`Dia ${S.day}: os monstros da noite viram cinzas`)}
   {const ti=gen.info(Math.floor(P.x/TILE),Math.floor(P.y/TILE));if(ti.lava&&!pl.dead){R.lavaT=(R.lavaT||0)-dt;if(R.lavaT<=0){R.lavaT=.4;hurtPlayer(8,P.x,P.y+8,'fire');burst(P.x,P.y-4,'#ff8a2a',6);if(!R.lavaMsg||S.clock-R.lavaMsg>6){R.lavaMsg=S.clock;toast('A lava queima! Saia da cratera!')}}}}
+  {const di=gen.info(Math.floor(P.x/TILE),Math.floor(P.y/TILE)),E=S.explore||(S.explore={biomes:{},camps:0,ruins:0});
+    if(di.terrain!=='water'&&di.biome&&!E.biomes[di.biome]&&!pl.dead){E.biomes[di.biome]=1;toast(`Novo bioma descoberto: ${BIOMES[di.biome].name} (${Object.keys(E.biomes).length}/${Object.keys(BIOMES).length})`);beep(520,.12,'sine',.04)}}
   const night=S.t>=DAY;if(R.wasNight===false&&night){toast('A noite caiu. Monstros surgem no escuro: fique perto do fogo ou de casa');save(true)}R.wasNight=night;
   pl.atk=Math.max(0,pl.atk-dt);pl.atkAnim=Math.max(0,pl.atkAnim-dt);pl.ifr=Math.max(0,pl.ifr-dt);pl.hurt=Math.max(0,pl.hurt-dt);pl.sleep=Math.max(0,pl.sleep-dt);R.shake=Math.max(0,R.shake-dt);pl.stunT=Math.max(0,(pl.stunT||0)-dt);pl.slowT=Math.max(0,(pl.slowT||0)-dt);pl.poisonT=Math.max(0,(pl.poisonT||0)-dt);if(pl.poisonT>0&&!pl.dead){pl.poisonTick=(pl.poisonTick||0)-dt;if(pl.poisonTick<=0){pl.poisonTick=.6;S.p.hp=Math.max(0,S.p.hp-1.5);floatText(S.p.x,S.p.y-30,'-1.5','#9ccc65');if(S.p.hp<=0)die()}}
   for(const k of ['spd','str'])P.buffs[k]=Math.max(0,P.buffs[k]-dt);
   if(pl.dead){pl.deadT-=dt;if(pl.deadT<=0)respawn()}
   else{
-    P.hu=Math.max(0,P.hu-CFG.hunger*dt);P.th=Math.max(0,P.th-CFG.thirst*dt);
+    P.hu=Math.max(0,P.hu-CFG.hunger*dt);P.th=Math.max(0,P.th-CFG.thirst*dt*(wearing('straw_hat')?.75:1));
     pl.edelay=Math.max(0,pl.edelay-dt);
     if(pl.edelay<=0)P.en=Math.min(maxEn(),P.en+CFG.regen*(P.hu<20?.5:1)*dt);
     if(P.hu<=0||P.th<=0){P.hp-=CFG.starve*dt;if(P.hp<=0){P.hp=0;die()}}
@@ -2732,7 +2771,7 @@ function update(dt){
     else if(pl.moving){
       const nx=mx/Math.max(1,l),ny=my/Math.max(1,l);pl.fx=mx/l;pl.fy=my/l;if(Math.abs(mx)>.2)pl.face=Math.sign(mx);
       const sprint=(k.has('ShiftLeft')||k.has('ShiftRight')||input.stick.sprint)&&P.en>0;pl.sprint=sprint;
-      const sp=CFG.speed*(1+(P.attr.agi-1)*.03)*(sprint?CFG.sprint:1)*(P.buffs.spd>0?1.35:1)*(headIs('leather_helmet')?1.08:1)*(pl.slowT>0?.5:1);
+      const sp=CFG.speed*(1+(P.attr.agi-1)*.03)*(sprint?CFG.sprint:1)*(P.buffs.spd>0?1.35:1)*(headIs('leather_helmet')?1.08:1)*(wearing('leather_boots')?1.08:1)*(pl.slowT>0?.5:1);
       if(sprint){P.en=Math.max(0,P.en-CFG.sprintCost*dt);pl.edelay=CFG.regenDelay;if(Math.random()<.3)R.parts.push({x:P.x-pl.fx*4,y:P.y+3,vx:0,vy:-6,t:.3,col:'#d7ccc8'})}
       tvx=nx*sp;tvy=ny*sp;
     }
@@ -3164,7 +3203,7 @@ function drawWeapon(id,x,y,flip,swing,kind,lunge,hdx=0,hdy=0,arcOnly=false,hand=
 function heroAnchor(c){return rigVar(c,'hax',()=>torsoX(c,Math.round(c.height*.62),Math.round(c.height*.96))/c.width)}
 function drawPlayer(t){
   const P=S.p,pl=R.pl;if(pl.ifr>0&&!pl.dead&&pl.dodge<=0&&pl.hurt<=0&&Math.floor(t*16)%2)return;
-  const fr=heroKind(),LK=S.look||{},look={hair:LK.hair||null,helm:P.eq.head||null,cloth:P.eq.body?ARMOR_RAMP[P.eq.body]:(LK.cloth||null),scarf:LK.scarf||null,skin:LK.skin||null};
+  const fr=heroKind(),LK=S.look||{},look={hair:LK.hair||null,helm:(P.eq.head&&HELM_ART[P.eq.head])?P.eq.head:null,hat:P.eq.head==='straw_hat',feet:P.eq.feet?'leather':null,cape:P.eq.cape?CAPE_RAMP[P.eq.cape]:null,cloth:P.eq.body?ARMOR_RAMP[P.eq.body]:(LK.cloth||null),scarf:LK.scarf||null,skin:LK.skin||null};
   if(pl.atkAnim>(pl._la||0)+.001)pl._ad=pl.atkAnim;pl._la=pl.atkAnim;
   const st=HST;st.kind=fr;st.u=pl.walk;st.run=!!pl.sprintA;st.mv=pl.mv;st.p=pl.atkAnim>0?1-pl.atkAnim/(pl._ad||.25):0;st.ph=0;st.jp=pl.dodge>0?1-pl.dodge/CFG.dodgeTime:0;
   // com uma espada na mão, o herói usa SEMPRE as imagens com a espada desenhada (nada de arma separada)
@@ -3301,6 +3340,7 @@ function drawMap(g,size,range){
   for(let cy=fdiv(oy,CHUNK);cy<=fdiv(oy+range*2,CHUNK);cy++)for(let cx=fdiv(ox,CHUNK);cx<=fdiv(ox+range*2,CHUNK);cx++){
     const ck=key(cx,cy);if(!S.seen[ck])continue;g.drawImage(miniChunk(ck),(cx*CHUNK-ox)*sc,(cy*CHUNK-oy)*sc,CHUNK*sc,CHUNK*sc);
     const ru=gen.ruinAt(cx,cy);if(ru&&!S.removed[key(ru.x,ru.y)]){g.fillStyle='#ce93d8';g.fillRect((ru.x-ox)*sc-2,(ru.y-oy)*sc-2,4,4)}
+    const cp=gen.campAt(cx,cy);if(cp&&!S.removed[key(cp.x,cp.y)]){g.fillStyle='#ffb74d';g.fillRect((cp.x-ox)*sc-2,(cp.y-oy)*sc-2,4,4)}
   }
   for(const k of Object.keys(S.structs)){const [tx,ty]=unkey(k);g.fillStyle='#fff';g.fillRect((tx-ox)*sc-1,(ty-oy)*sc-1,BUILD[S.structs[k].type].sz[0]>1?4:2,2)}
   for(const f of Object.values(S.found)){const x=(f.x-ox)*sc,y=(f.y-oy)*sc;g.fillStyle='#2a1a12';g.fillRect(x-4,y-3,9,7);g.fillStyle='#ff9f43';g.fillRect(x-3,y-1,7,4);g.fillRect(x-2,y-3,5,2);if(size>200){g.font='bold 11px sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText(f.name,x+1,y-6);g.fillStyle='#ffe0b2';g.fillText(f.name,x,y-7)}}
@@ -3348,7 +3388,7 @@ const head=t=>`<div class="row" style="justify-content:space-between"><h2>${t}</
 function itemDesc(d){
   if(d.tool)return`dano ${d.tool.dmg} · ${['','nível 1 (pedra)','nível 2 (ferro): quebra ouro'][d.tool.tier]}`;
   if(d.weapon)return d.weapon.ranged?`dano ${d.weapon.dmg} à distância · ${d.weapon.ammo?'usa flechas':'gasta '+d.weapon.energy+' de energia'}`:`dano ${d.weapon.dmg} · alcance ${d.weapon.reach}${d.weapon.cd<.3?' · muito rápida':d.weapon.cd>.7?' · lenta e pesada':''}`;
-  if(d.armor){const id=Object.keys(ITEMS).find(k=>ITEMS[k]===d);return`defesa +${d.armor.def} (${d.armor.slot==='head'?'cabeça':'corpo'})${HELM_BONUS[id]?' · '+HELM_BONUS[id]:''}`}
+  if(d.armor){const id=Object.keys(ITEMS).find(k=>ITEMS[k]===d);return`defesa +${d.armor.def} (${({head:'cabeça',body:'corpo',feet:'pés',cape:'capa'})[d.armor.slot]})${(HELM_BONUS[id]||CLOTH_BONUS[id])?' · '+(HELM_BONUS[id]||CLOTH_BONUS[id]):''}`}
   if(d.food)return d.food.buff?(d.food.buff==='spd'?'+35% de velocidade por 45 s':'+50% de dano por 45 s'):Object.entries(d.food).map(([k,v])=>`+${v} ${({hu:'fome',th:'sede',hp:'vida',en:'energia'})[k]}`).join(' · ');
   if(d.place){const b=BUILD[d.place];return b.rest?'abrigo: descansar, dormir à noite e afastar monstros':b.watch?'suba para revelar o mapa ao redor':b.farm?'produz frutas e ervas com o tempo':b.trap?'fere monstros que pisarem':b.door?'você passa, os monstros não':b.st?'estação de fabricação':b.solid?'bloqueia passagem':'construção'}
   return'';
@@ -3432,8 +3472,9 @@ function renderPanel(){
     h+='<div class="cols"><div>';
     for(const [k,[n,desc]] of Object.entries(ATTRS))h+=`<div class="attr"><div><b>${n}</b> <span style="color:var(--mute);font-size:13px">${desc}</span></div><b>${P.attr[k]}</b><button class="btn sm" data-a="pt" data-k="${k}" ${P.pts?'':'disabled'}>+</button></div>`;
     h+='</div><div>';
-    for(const [slot,label] of [['head','Cabeça'],['body','Corpo']]){const id=P.eq[slot];
-      h+=`<div class="eq">${id?`<img alt="" src="${icon(id)}">`:'<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'}<div><b style="font:600 14px var(--px)">${label}</b><div style="color:var(--mute);font-size:13px">${id?`${ITEMS[id].name} · defesa +${ITEMS[id].armor.def}${HELM_BONUS[id]?'<br>'+HELM_BONUS[id]:''}`:'vazio'}</div></div>${id?`<button class="btn sm" data-a="unwear" data-k="${slot}">Tirar</button>`:''}</div>`}
+    for(const [slot,label] of [['head','Cabeça'],['body','Corpo'],['feet','Pés'],['cape','Capa']]){const id=P.eq[slot];
+      h+=`<div class="eq">${id?`<img alt="" src="${icon(id)}">`:'<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'}<div><b style="font:600 14px var(--px)">${label}</b><div style="color:var(--mute);font-size:13px">${id?`${ITEMS[id].name} · defesa +${ITEMS[id].armor.def}${(HELM_BONUS[id]||CLOTH_BONUS[id])?'<br>'+(HELM_BONUS[id]||CLOTH_BONUS[id]):''}`:'vazio'}</div></div>${id?`<button class="btn sm" data-a="unwear" data-k="${slot}">Tirar</button>`:''}</div>`}
+    h+=diaryHtml();
     h+=`<p style="margin-top:8px">Vida ${Math.ceil(P.hp)}/${maxHp()} · Energia ${Math.floor(P.en)}/${maxEn()} · Defesa ${defense()} · Dano ×${dmgMul().toFixed(2)} · Velocidade ×${(1+(P.attr.agi-1)*.03).toFixed(2)}</p></div></div>`;
   }
   else if(panel.name==='talk'){
@@ -3568,7 +3609,7 @@ function save(quiet){
   catch(e){if(!quiet)toast('Não foi possível salvar neste navegador')}
 }
 function migrate(d){
-  if(!d||d.v!==1)return null;d.p.eq=d.p.eq||{head:null,body:null};d.p.buffs=d.p.buffs||{spd:0,str:0};d.seen=d.seen||{};d.clock=d.clock||d.t||0;d.quest=d.quest||null;d.found=d.found||{};d.vfarm=d.vfarm||{};d.look=d.look||null;
+  if(!d||d.v!==1)return null;d.p.eq=d.p.eq||{};for(const sl of ['head','body','feet','cape'])d.p.eq[sl]=d.p.eq[sl]??null;d.p.buffs=d.p.buffs||{spd:0,str:0};d.seen=d.seen||{};d.clock=d.clock||d.t||0;d.quest=d.quest||null;d.found=d.found||{};d.vfarm=d.vfarm||{};d.look=d.look||null;
   for(const k of Object.keys(d.structs))if(!BUILD[d.structs[k].type])delete d.structs[k];
   // equipamento reformulado: diamante, cinzarita, ouro e as armaduras de ferro/ouro saíram do jogo.
   // Quem tinha isso recebe ferro, ouro ou moedas na mesma proporção, e as ferramentas viram as de ferro.
@@ -3579,7 +3620,7 @@ function migrate(d){
   const fix=a=>a.map(s=>{if(!s)return null;if(s.id==='crystal')return null;s=conv(s);return s&&ITEMS[s.id]?s:null});
   d.inv=fix(d.inv);for(const st of Object.values(d.structs))if(st.items)st.items=fix(st.items);for(const b of d.bags||[])if(b.items)b.items=fix(b.items).filter(Boolean);
   // armadura vestida que saiu do jogo: volta para a mochila como material
-  for(const sl of ['head','body']){const id=d.p.eq[sl];if(id&&!ITEMS[id]){const r=conv({id,n:1});d.p.eq[sl]=null;if(r){const j=d.inv.indexOf(null);if(j>=0)d.inv[j]=r}}}
+  for(const sl of ['head','body','feet','cape']){const id=d.p.eq[sl];if(id&&!ITEMS[id]){const r=conv({id,n:1});d.p.eq[sl]=null;if(r){const j=d.inv.indexOf(null);if(j>=0)d.inv[j]=r}}}
   // sistema de habilidades: quem já tinha poderes os mantém e ganha pontos para as habilidades de combate
   if(!d.sk){const lv=d.p.lvl||1,learned={};for(const p of POWERS)if(lv>=p.lvl)learned[p.id]=1;
     const first=POWERS.filter(p=>p.el&&p.tier===1&&lv>=p.lvl).map(p=>p.id);
