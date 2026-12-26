@@ -3343,6 +3343,8 @@ function pickUpStruct(k){
   if(st.type==='banner'&&S.myVillage&&key(S.myVillage.x,S.myVillage.y)===k){toast('A bandeira da sua vila não pode ser recolhida');return}
   const c=structCenter(k),items=[];if(ITEMS[st.type])items.push({id:st.type,n:1});
   if(st.items)for(const s2 of st.items)if(s2)items.push(s2);
+  // móveis colocados dentro da casa voltam ao inventário (antes sumiam sem aviso)
+  if(st.furn)for(const f of st.furn)if(f&&f.type)items.push({id:f.type,n:1});
   if(st.type==='soil'&&st.crop)items.push({id:st.crop+'_seed',n:1});
   delete S.structs[k];rebuildOcc();
   const left=[];for(const it of items){const l=invAdd(S.inv,it.id,it.n);if(l>0)left.push({id:it.id,n:l})}
