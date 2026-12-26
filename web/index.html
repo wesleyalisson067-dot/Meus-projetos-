@@ -924,7 +924,10 @@ function newStack(id,n){const s={id,n};if(ITEMS[id]?.tool)s.dur=ITEMS[id].tool.d
 function invAdd(inv,id,n){
   let left=n;const max=stackOf(id);
   for(const s of inv){if(left<=0)break;if(s&&s.id===id&&s.n<max){const m=Math.min(left,max-s.n);s.n+=m;left-=m}}
-  for(let i=0;i<inv.length&&left>0;i++)if(!inv[i]){const m=Math.min(left,max);inv[i]=newStack(id,m);left-=m}
+  // ferramentas e armas novas vão primeiro para os 5 espaços da barra de atalhos, se houver espaço livre
+  const tool=!!(ITEMS[id]&&(ITEMS[id].tool||ITEMS[id].weapon));
+  const order=inv.map((_,i)=>i);if(tool)order.sort((a,b)=>(a<5?0:1)-(b<5?0:1)||a-b);
+  for(const i of order){if(left<=0)break;if(!inv[i]){const m=Math.min(left,max);inv[i]=newStack(id,m);left-=m}}
   return left;
 }
 const invCount=(inv,id)=>inv.reduce((a,s)=>a+(s&&s.id===id?s.n:0),0);
