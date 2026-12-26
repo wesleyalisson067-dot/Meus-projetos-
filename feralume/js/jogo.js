@@ -185,6 +185,8 @@ async function carregarMundo(J, cfg, ui) {
   J.jogando = true; ui._jogando = true; ui.mudouPilha();
   ui.legenda?.('', 'Você acorda numa cela do rei. Abra a porta e fuja.', 7);
 
+  // luz de preenchimento na masmorra: sem ela as pessoas ficam quase pretas contra a parede
+  const fresta = new THREE.PointLight(0xffd9b4, 0, 9, 1.6); cena.add(fresta);
   let ant = performance.now(), atravessando = false, tPos = 0;
   const quadro = () => {
     const agora = performance.now(), dtReal = Math.min(.05, (agora - ant) / 1000); ant = agora;
@@ -205,6 +207,7 @@ async function carregarMundo(J, cfg, ui) {
       if ((tPos += dt) > .33) { tPos = 0; regras.missoes.posicao(p.x, p.y, p.z); }
       obras.atualizar(dt, p, ceu);
       const dentro = p.x > FUNDO_MASMORRA;
+      fresta.intensity = dentro ? 7 : 0; fresta.position.set((camera.position.x + p.x) / 2, p.y + 2.1, (camera.position.z + p.z) / 2);
       ceu.luzAmbiente(dentro || obras.dentro);
       terreno.malha.visible = terreno.cenaAgua.visible = !dentro;
       if (!dentro) terreno.atualizar(dt, camera, p);
