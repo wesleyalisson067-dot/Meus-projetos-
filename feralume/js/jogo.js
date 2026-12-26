@@ -13,6 +13,7 @@ import { Terreno } from './mundo/terreno.js';
 import { Ceu, configurarRenderer } from './mundo/ceu.js';
 import { Construcoes } from './mundo/construcoes.js';
 import { Regras } from './rpg/regras.js';
+import { ligarHistoria } from './historia_mundo.js';
 
 const FUNDO_MASMORRA = 2500; // a masmorra fica fora do mapa (x=3000): ali o chão é só o das construções
 const respiro = () => new Promise(r => requestAnimationFrame(r));
@@ -142,11 +143,8 @@ async function carregarMundo(J, cfg, ui) {
     J.inimigos.push(s);
   }
 
-  // regras e história
-  regras.em('acao', a => {
-    if (a.tipo === 'abrirPorta' || a.acao === 'abrirPorta') obras.porta(a.porta, a.aberta !== false);
-    else if ((a.tipo || a.acao) === 'falar') ui.legenda(a.quem, a.texto, 5);
-  });
+  // regras e história (o ouvinte precisa existir antes de começar)
+  const historia = J.historia = ligarHistoria(J);
   regras.novo({ nome: cfg.nome || 'Forasteiro', povo, cfg });
   regras.missoes.comecar();
   const attr = regras.atributos();
@@ -163,6 +161,7 @@ async function carregarMundo(J, cfg, ui) {
   }
 
   jogador.aoInteragir = () => {
+    if (historia.interagir()) return true;
     let perto = null, md = 2.4;
     for (const p of obras.pontos) {
       if (!['porta', 'alavanca'].includes(p.tipo) || Math.abs(p.y - jogador.pos.y) > 2.5) continue;
@@ -202,6 +201,7 @@ async function carregarMundo(J, cfg, ui) {
       visao.atualizar(dtReal, c);
       const p = jogador.pos;
       regras.tick(dt);
+      historia.atualizar(dt);
       if ((tPos += dt) > .33) { tPos = 0; regras.missoes.posicao(p.x, p.y, p.z); }
       obras.atualizar(dt, p, ceu);
       const dentro = p.x > FUNDO_MASMORRA;
@@ -212,7 +212,7 @@ async function carregarMundo(J, cfg, ui) {
       const saida = !atravessando && obras.pontos.find(o => o.tipo === 'saida' && Math.abs(o.y - p.y) < 3 && Math.hypot(o.x - p.x, o.z - p.z) < (o.dados?.r || 1.6));
       if (saida) { atravessando = true; ui.transicao(() => atravessar(saida)).finally?.(() => setTimeout(() => { atravessando = false; }, 1500)); }
     }
-    ui.hud({ vida: jogador.vida, vidaMax: jogador.vidaMax, folego: jogador.folego, folegoMax: jogador.folegoMax, energia: jogador.energia, energiaMax: jogador.energiaMax });
+    ui.hud({ vida: jogador.vida, vidaMax: jogador.vidaMax, folego: jogador.folego, folegoMax: jogador.folegoMax, energia: jogador.energia, energiaMax: jogador.energiaMax, objetivo: regras.missoes.objetivoAtual() });
     ui.atualizar(dtReal);
     if (ui.precisaCena) renderer.render(cena, camera);
     requestAnimationFrame(quadro);
