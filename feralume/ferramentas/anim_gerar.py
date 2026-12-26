@@ -60,6 +60,7 @@ def anatomia(m,nome):  # cotovelo no máximo 140 graus (com folga suave); joelho
 def P(nome,m,hz=60,**e):
     if m.get('loop'):
         if nome in POST:postura(m,**POST[nome])
+        if nome in POST or nome in DOBRA:dobrar(m)
         mpost(nome,m)
     anatomia(m,nome);B.por(nome,m,hz,**e);print('%-22s %.2fs v=%.2f desl=%s'%(nome,B.c[nome]['d'],m.get('vel',0) or 0,np.round(deslize(m),1) if 'cont' in m else '-'))
 def tenta(nome,f,hz=60,**e):
@@ -105,6 +106,15 @@ def corrida(m,alvo=None):  # apoio de corrida: pela bola do pé; acerta a veloci
     for s in 'lr':
         y=o['b'+s][:,1];V=velo(o['b'+s],dt,True);z=-(V*dr).sum(1);lo=y<y.min()+.045;top=np.percentile(z[lo],70);k=lo&(z>top*.72);c['b'+s]=_abre(k,max(1,round(.04/dt)),True);c['c'+s]=np.zeros(n,bool);vs.append(z[c['b'+s]])
     v=alvo or np.median(np.concatenate(vs));print('   corrida: v %.2f -> %.2f apoio %.2f/%.2f s'%(m['vel'],v,c['bl'].sum()*dt,c['br'].sum()*dt));m['vraiz']=dr*v;m['vel']=v;travar(m,c=c,circ=True,raiz=np.arange(n)[:,None]*dt*m['vraiz']);m['cc']=c;return m
+def dobrar(m,mini=36,solta=8):  # cotovelo sempre um pouco dobrado: mínimo suave em graus; a mão vai para a frente e o braço recua um pouco
+    G,X=fk(m['q'],m['p']);f=qr(G[:,IX['spine_03']],np.array([0,0,1.]))
+    for s in 'lr':
+        u,l,h=[IX[k+'_'+s] for k in('upperarm','lowerarm','hand')];a=X[:,l]-X[:,u];b=X[:,h]-X[:,l];a/=np.linalg.norm(a,axis=1,keepdims=True);b/=np.linalg.norm(b,axis=1,keepdims=True)
+        th=np.degrees(np.arccos(np.clip((a*b).sum(1),-1,1)));alvo=solta*np.logaddexp(th/solta,mini/solta);d=np.radians(alvo-th)
+        k=np.cross(a,b);n=np.linalg.norm(k,axis=1,keepdims=True);k/=np.maximum(n,1e-6);e=np.cross(a,f);e/=np.maximum(np.linalg.norm(e,axis=1,keepdims=True),1e-6);w=np.clip((th-8)/20,0,1)[:,None]*((k*e).sum(1)>0)[:,None];w=suave(w,2);k=k*w+e*(1-w);k/=np.maximum(np.linalg.norm(k,axis=1,keepdims=True),1e-6)
+        R0=qexp(-k*d[:,None]*.4);R1=qexp(k*d[:,None]*.6);G[:,u]=qm(R0,G[:,u]);G[:,l]=qm(R1,G[:,l]);G[:,h]=qm(R1,G[:,h])
+    m['q']=conti(locais(G));return m
+DOBRA='vigiar encostado cavalgar_parado cavalgar_passo cavalgar_trote cavalgar_galope porte_espada porte_adagas porte_arco porte_lanca porte_cajado porte_duas'.split()
 def _t(ns,**k):return {n:k for n in ns.split()}
 POST={**_t('parado',tronco=1.5,bracos=.35,abre=3,ombro=7,reta=1),**_t('andar_lento andar',tronco=2.5,bracos=.5,abre=3),**_t('andar_rapido',tronco=4,abre=3),
  **_t('trotar',tronco=8,bracos=.5,abre=4,osc=.5),**_t('correr',tronco=11,bracos=.5,abre=4,osc=.5),**_t('disparar',tronco=15,bracos=.5,abre=2,osc=.5,cabeca=-1),
@@ -126,7 +136,7 @@ def mpost(n,m):print('   %-20s tronco %5.1f pescoco %5.1f cabeca %5.1f'%((n,)+tu
 # ---------------- locomoção
 PARADO=parado(st('Neutral','ID'),9);P('parado',PARADO,30)
 P('andar_lento',ciclo(st('Neutral','FW'),.75,.98));P('andar',ciclo(cmu('35_01'),1.1,1.5));P('andar_rapido',ciclo(cmu('91_17'),1.6,2.));P('trotar',corrida(ciclo(cmu('02_03'),2.3,3.2)));P('correr',corrida(ciclo(cmu('127_06'),3.5,5)));P('disparar',corrida(lugar(ual('Sprint_Loop')),6.6))
-ANDAR=postura(ciclo(cmu('35_01'),1.1,1.5),**POST['andar']);P('andar_tras',bracos_de(ciclo(st('Neutral','BW'),.5,.95,np.pi),ANDAR));P('trotar_tras',bracos_de(corrida(ciclo(st('Neutral','BR'),.9,1.9,np.pi)),ANDAR));P('andar_esq',lado('Neutral','SW',.4,.9,np.pi/2));P('andar_dir',lado('Neutral','SW',.4,.9,-np.pi/2));P('trotar_esq',lado('Neutral','SR',.9,2.2,np.pi/2));P('trotar_dir',lado('Neutral','SR',.9,2.2,-np.pi/2))
+ANDAR=postura(ciclo(cmu('35_01'),1.1,1.5),**POST['andar']);dobrar(ANDAR);P('andar_tras',bracos_de(ciclo(st('Neutral','BW'),.5,.95,np.pi),ANDAR));P('trotar_tras',bracos_de(corrida(ciclo(st('Neutral','BR'),.9,1.9,np.pi)),ANDAR));P('andar_esq',lado('Neutral','SW',.4,.9,np.pi/2));P('andar_dir',lado('Neutral','SW',.4,.9,-np.pi/2));P('trotar_esq',lado('Neutral','SR',.9,2.2,np.pi/2));P('trotar_dir',lado('Neutral','SR',.9,2.2,-np.pi/2))
 G_='ShieldedLeft'
 P('guarda_andar',baixar(ciclo(st(G_,'FW'),.7,1.2),.05));P('guarda_trotar',baixar(corrida(ciclo(st(G_,'FR'),1.1,2)),.05));P('guarda_tras',baixar(ciclo(st(G_,'BW'),.45,.9,np.pi),.05));P('guarda_trotar_tras',baixar(corrida(ciclo(st(G_,'BR'),.9,1.8,np.pi)),.05))
 for d,a in(('esq',np.pi/2),('dir',-np.pi/2)):P('guarda_'+d,baixar(lado(G_,'SW',.4,.9,a),.05));P('guarda_trotar_'+d,baixar(lado(G_,'SR',.85,2,a),.05))

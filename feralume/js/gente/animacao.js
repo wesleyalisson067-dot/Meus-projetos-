@@ -69,7 +69,7 @@ export class Animador {
       w0 = 1 - suav(lim(S / Math.max(.3, v1 * .8), 0, 1)); for (const [l, w, an] of lista) { if (w <= .001) continue; const p = this._faixa(l, S, pB); R.somar(pB, w); pas += p * w; ww += w; if (!C.plano) this.warp += w * angDif(th - an); } R.normalizar(); pas = pas / ww * esc * (1 - w0 * .75);
       const cad = C.livre ? 1 : this.porteK.cad; this.passadaK = 1 / cad; let vel = s / Math.max(pas, .08); let top = 0; for (const x of lista) if (x[1] > .3) top = Math.max(top, x[0].at(-1).velo); top *= esc; if (s > top && top) { const x = s / top; this.passadaK *= Math.sqrt(x); vel /= Math.sqrt(x); } this.fase = (this.fase + dt * lim(vel * cad, 0, 3.2)) % 1; this.cadencia = vel * cad;
     }
-    if (w0 > .001 && par) { this.passadaK = mist(this.passadaK || 1, 1, w0); par.amostrar(this.tp, pB); if (C === CONJ.normal && this.ocio.c) { const u = this.ocio.u, k = suav(u / .5) * suav((this.ocio.c.dur - u) / .5); this.ocio.c.amostrar(u, pD); pC.copiar(pB); pB.sobre(pD, M_CORPO, k, 1); } const w = 1 - w0; if (w > 0) { R.w = 1; pC.zerar(); pC.somar(R, w).somar(pB, w0); pC.normalizar(); R.copiar(pC); } else R.copiar(pB); }
+    if (w0 > .001 && par) { this.passadaK = mist(this.passadaK || 1, 1, w0); par.amostrar(this.tp, pB); if (C === CONJ.normal && this.ocio.c) { const u = this.ocio.u, k = suav(u / .5) * suav((this.ocio.c.dur - u) / .5); this.ocio.c.amostrar(u, pD); pC.copiar(pB); pB.sobre(pD, M_SUP, k, 0); } const w = 1 - w0; if (w > 0) { R.w = 1; pC.zerar(); pC.somar(R, w).somar(pB, w0); pC.normalizar(); R.copiar(pC); } else R.copiar(pB); }
     this.w0 = w0; return R;
   }
   _acao(a, dt, P) {
