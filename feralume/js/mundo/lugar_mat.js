@@ -106,7 +106,7 @@ export function vestir(m, amb, op = {}) {
   };
   m.customProgramCacheKey = () => 'lugB8' + Object.keys(m.defines).join(); return m;
 }
-const AJ = { bloco: { ns: 1.1 }, reboco: { ns: .9 }, viga: { ns: 1.3 }, telha: { ns: 1.4 }, ardosia: { ns: 1.4 }, palha: { ns: 1.6, lado: 2 }, calcada: { ns: 1.5 }, rocha: { ns: 1.6 }, rocha_escura: { ns: 1.4 }, casca: { ns: 1.7 }, linho: { r: .95, lado: 2 }, couro: { r: .8, lado: 2 }, pelo: { r: 1, lado: 2 }, ferro: { metal: .85, r: .75 }, liso: { r: .7 }, osso: { r: .62, ns: .6, cor: '#e6d8ba' }, ouro: { r: .42, metal: 1, cor: '#ffce7a' } };
+const AJ = { bloco: { ns: 1.1 }, reboco: { ns: .9 }, viga: { ns: 1.3 }, telha: { ns: 1.4 }, ardosia: { ns: 1.4 }, palha: { ns: 1.6, lado: 2 }, calcada: { ns: 1.5 }, rocha: { ns: 1.6 }, rocha_escura: { ns: 1.4 }, casca: { ns: 1.7 }, linho: { r: .95, lado: 2 }, couro: { r: .8, lado: 2 }, pelo: { r: 1, lado: 2 }, ferro: { metal: .55, r: .75 }, liso: { r: .7 }, osso: { r: .62, ns: .6, cor: '#e6d8ba' }, ouro: { r: .42, metal: .5, cor: '#ffce7a' } };
 // cria (ou devolve) o material 'nome' para o ambiente do lugar
 export async function material(nome, amb) {
   const a = AJ[nome] || {}, op = {}; let m; const arq = TEX[nome] || nome;
@@ -120,7 +120,7 @@ export async function material(nome, amb) {
 }
 export async function materialPiso(nome, amb) { const m = await material(nome, amb); m.defines.BORDA = 1; return m; }
 // ambiente (uniformes) de um lugar
-export function ambiente(L, tema) { return { uVol: { value: volVazio() }, uVo: { value: new THREE.Vector3() }, uVt: { value: new THREE.Vector3(1e-6, 1e-6, 1e-6) }, uVs: { value: 1 }, uY0: { value: L.y }, uCob: { value: new THREE.Color(tema.cob || '#3f4a1e') }, uFc: { value: new THREE.Color(tema.luz || '#ffbe82') }, uCfg: { value: new THREE.Vector4(tema.nCob ?? .4, tema.var ?? 1, tema.suj ?? .8, tema.rCob ?? .95) } }; }
+export function ambiente(L, tema) { return { uVol: { value: volVazio() }, uVo: { value: new THREE.Vector3() }, uVt: { value: new THREE.Vector3(1e-6, 1e-6, 1e-6) }, uVs: { value: 1 }, uY0: { value: L.y }, uCob: { value: new THREE.Color(tema.cob || '#3f4a1e') }, uFc: { value: new THREE.Color(tema.luz || '#ffbe82').lerp(new THREE.Color('#fff'), .22) }, uCfg: { value: new THREE.Vector4(tema.nCob ?? .4, tema.var ?? 1, tema.suj ?? .8, tema.rCob ?? .95) } }; }
 let VZ; const volVazio = () => { if (!VZ) { VZ = new THREE.Data3DTexture(new Uint8Array([255, 0, 0, 255]), 1, 1, 1); VZ.needsUpdate = true; } return VZ; };
 export function volumeTex(v) { const t = new THREE.Data3DTexture(v.d, v.n[0], v.n[2], v.n[1]); /* x,z,y */ t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
 // ---------- fogo, brilho e fumaça em uma chamada cada

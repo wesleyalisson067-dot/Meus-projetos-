@@ -61,7 +61,7 @@ def folhosa(seed, H, r0, casca, folha_, fustes=0, copa0=.3, larg=.5, ncart=850, 
             return o
         M0 += cart(ncart, tam, 2); M1 += cart(ncart // 6, tam * 2.05, 1)
     return oclui(Malha.junta(M0), H, 0), oclui(Malha.junta(M1), H, 0)
-def abeto(seed, H, r0, larg, folha_='folha_abeto', nw=30, base=.07, por=6, falha=0):
+def abeto(seed, H, r0, larg, folha_='folha_abeto', nw=38, base=.07, por=7, falha=0):
     r = rs(seed); tr = fio((0, -.3, 0), (0, 1, 0), H + .3, 11, r, .012, .05); tr[:, [0, 2]] *= .7; M0 = [tubo2(tr, np.linspace(r0, .015, 12), 9, 'casca_pinho', .9, 0, 0, raiz=(5, .7, 1.2))]; M1 = [tubo2(tr[::3], np.linspace(r0, .02, 4), 5, 'casca_pinho', .9, 0, 0)]
     def boughs(nw, por, k, sg, extra):
         o = []; az = r.uniform(0, 6)
@@ -70,10 +70,10 @@ def abeto(seed, H, r0, larg, folha_='folha_abeto', nw=30, base=.07, por=6, falha
             for j in range(n):
                 if r.rand() < falha * (1 - t): continue
                 az += 6.2832 / n + r.normal(0, .16); a = 1.72 - .95 * t ** 1.5 + r.normal(0, .08); v = np.array([np.cos(az) * np.sin(a), np.cos(a), np.sin(az) * np.sin(a)]); cc = c * r.uniform(.78, 1.12); ce = np.array([0, p[1] - cc * .55, 0]); fl = (.05, .35 + .3 * (1 - t))
-                o.append(cartao(p, v, cc, r.randint(4), folha_, ce, r, sg, .8, -.12, f, fl, .7, esf=.55, cima=np.array([0, 1, 0]) + r.normal(0, .12, 3)))
-                for s in extra: w = np.cross(v, [0, 1, 0]); o.append(cartao(p + v * cc * .18, v + w * .28 * s + [0, -.10, 0], cc * .78, r.randint(4), folha_, ce, r, 1, .72, 0, f, fl, .7, esf=.55, cima=np.array([0, 1, 0]) + w * .9 * s))
+                o.append(cartao(p, v, cc, r.randint(4), folha_, ce, r, sg, .62, -.14, f, fl, .7, esf=.55, cima=np.array([0, 1, 0]) + r.normal(0, .12, 3)))
+                for s in extra: w = np.cross(v, [0, 1, 0]); o.append(cartao(p + v * cc * .18, v + w * .28 * s + [0, -.10, 0], cc * .74, r.randint(4), folha_, ce, r, 1, .6, 0, f, fl, .7, esf=.55, cima=np.array([0, 1, 0]) + w * .9 * s))
         o.append(cartao(tr[-1] - [0, .75, 0], np.array([0, 1., 0]), 1.0, 1, folha_, tr[-1] - [0, 2, 0], r, 1, .5, 0, 0, (0, .1), .7)); return o
-    M0 += boughs(nw, por, 1, 2, (-1, 1)); M1 += boughs(nw // 2, 5, 1.18, 1, (1,)); return oclui(Malha.junta(M0), H, 0, .4), oclui(Malha.junta(M1), H, 0, .4)
+    M0 += boughs(nw, por, 1, 2, (-1, 1)); M1 += boughs(nw // 2, 5, 1.12, 1, (1, -1)); return oclui(Malha.junta(M0), H, 0, .4), oclui(Malha.junta(M1), H, 0, .4)
 def palmeira(seed, H):
     r = rs(seed); tr = fio((0, -.3, 0), (.22, 1, .05), H, 12, r, .02, .035); R = np.linspace(.21, .13, 13); R[:2] = (.33, .27); M0 = [tubo2(tr, R, 10, 'casca_palmeira', .9, np.linspace(0, .25, 13) ** 1.5, 0)]; M1 = [tubo2(tr[::4], R[::4], 5, 'casca_palmeira', .9, np.linspace(0, .25, 4) ** 1.5, 0)]; tp = tr[-1]
     for i in range(34):
@@ -108,6 +108,7 @@ def reduz(m, alvo, pend=0):
     v = lv[lt]; key = np.concatenate([v[:, None], np.round(u.reshape(-1, 2)[lt] * 4096).astype(int)], 1); q, i0, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)
     return Malha(co.reshape(-1, 3)[v[i0]], vn.reshape(-1, 3)[v[i0]], u.reshape(-1, 2)[lt[i0]], inv.reshape(-1, 3))
 def veste(m, cam, ret=(0, 0, 1, 1), ao=None, trans=0, flex=0, fase=0):
+    if cam.startswith('rocha') and ((m.pos - m.pos.mean(0)) * m.nor).sum(1).mean() < 0: m.nor = -m.nor; print('invertida', cam)
     u = m.uv - np.floor(m.uv) * ((m.uv < 0) | (m.uv > 1)); m = mk(m.pos, m.nor, u * [ret[2], ret[3]] + [ret[0], ret[1]], m.idx, cam, flex, fase, 1, trans); h = m.pos[:, 1] - m.pos[:, 1].min(); H = h.max() + 1e-6; m.ex['ao'] = np.clip((ao or .5) + h / H * 1.6, 0, 1).astype(np.float32); return m
 def so(m, k): f = m.mat == k; u, i = np.unique(m.idx[f], return_inverse=True); return Malha(m.pos[u], m.nor[u], m.uv[u], i.reshape(-1, 3))
 def assenta(m, e=1, afunda=.06): lo, hi = m.pos.min(0), m.pos.max(0); m.pos = ((m.pos - [(lo[0] + hi[0]) / 2, lo[1] + (hi[1] - lo[1]) * afunda, (lo[2] + hi[2]) / 2]) * e).astype(np.float32); return m
@@ -144,7 +145,7 @@ def modelos():
     T('betula', folhosa(11, 14, .17, 'casca_betula', 'folha_betula', copa0=.26, larg=.21, ncart=620, tam=1.15, n1=15, n2=3, torce=.07, raiz=(4, .5, .7), abre1=(.45, .85), cai=.05, vk=.75))
     T('antiga1', folhosa(21, 36, 1.45, 'casca_antiga', 'folha_antiga', copa0=.36, larg=.36, ncart=900, tam=3.1, n1=11, n2=6, torce=.09, raiz=(6, 1.5, 5.5), lado=22, vk=2.4))
     T('antiga2', folhosa(29, 29, 1.1, 'casca_antiga', 'folha_antiga', copa0=.3, larg=.4, ncart=850, tam=2.8, n1=10, n2=6, torce=.12, raiz=(5, 1.7, 4.5), lado=20, vk=2.2, incl=.05))
-    T('abeto1', abeto(3, 18, .27, 3.3)); T('abeto2', abeto(8, 12.5, .2, 2.5, nw=25, falha=.35, base=.13))
+    T('abeto1', abeto(3, 18, .27, 3.3)); T('abeto2', abeto(8, 12.5, .2, 2.5, nw=30, falha=.3, base=.13))
     T('pinho', folhosa(41, 12, .27, 'casca_pinho', 'folha_pinho', copa0=.52, larg=.42, ncart=620, tam=1.5, n1=11, n2=5, torce=.12, sobe=.09, abre1=(.75, 1.35), incl=.22, raiz=(4, .5, .9)))
     T('queimada1', folhosa(51, 10, .32, 'casca_queimada', '', copa0=.3, larg=.3, n1=9, n2=3, torce=.13, folhas_=False, n3=1, raiz=(5, .9, 1.3))); T('queimada2', folhosa(55, 6.2, .36, 'casca_queimada', '', copa0=.5, larg=.32, n1=5, n2=3, torce=.18, folhas_=False, n3=1, raiz=(5, 1.0, 1.2), topo=.8))
     T('seca', folhosa(61, 9, .26, 'casca_carvalho', '', copa0=.35, larg=.34, n1=8, n2=4, torce=.17, folhas_=False, n3=1, raiz=(5, .9, 1.1)))
@@ -152,7 +153,7 @@ def modelos():
     ms, _ = gltf('quiver_tree_01'); m = ms[0][1]; m.pos *= 2.2; J = lambda a, b: Malha.junta([veste(reduz(so(m, 0), a), 'quiver', (0, 0, .5, .5), .7), veste(reduz(so(m, 1), b), 'quiver', (0, .5, .5, .5), .8, .25, .1)]); T('quiver1', (J(900, 3000), J(120, 700)))
     ms, _ = gltf('quiver_tree_02'); m = ms[0][1]; m.pos = (m.pos * 2.3).astype(np.float32); T('quiver2', tuple(veste(reduz(m, n), 'quiver', (.5, 0, .5, 1), .7) for n in (3200, 700)))
     na = len(O); r = rs(77)
-    for a, cam, qs, e in (('rock_moss_set_01', 'rocha_musgo1', (0, 3, 4), 1), ('rock_moss_set_02', 'rocha_musgo2', (3, 5, 4), 1), ('namaqualand_boulder_03', 'rocha_deserto', (0,), 1), ('coast_rocks_05', 'rocha_costa', (0,), 1), ('boulder_01', 'rocha_fragua', (0,), 1.8)):
+    for a, cam, qs, e in (('rock_moss_set_01', 'rocha_musgo1', (0, 3, 4), 1), ('rock_moss_set_02', 'rocha_musgo2', (3, 5, 4), 1), ('namaqualand_boulder_03', 'rocha_deserto', (0,), 1), ('namaqualand_boulder_05', 'rocha_costa', (0,), 2.6), ('boulder_01', 'rocha_fragua', (0,), 1.8)):
         ms, _ = gltf(a)
         for i, k in enumerate(qs): m = assenta(ms[k][1], e, .08); a0 = reduz(m, 1500); T(f'{cam}_{i}', (veste(a0, cam, ao=.55), veste(reduz(m, 300), cam, ao=.55)))
     for a, n, ret, e, q in (('dead_tree_trunk_02', 'tronco', (0, 0, .5, 1), 1.3, 1500), ('tree_stump_01', 'toco', (.5, 0, .5, .5), 1.2, 900), ('root_cluster_01', 'raiz', (.5, .5, .5, .5), 1.25, 1500)): m = assenta(gltf(a)[0][0][1], e, .12); T(n, (veste(reduz(m, q), 'caidos', ret, .6), veste(reduz(m, 260), 'caidos', ret, .6)))
@@ -171,7 +172,7 @@ def modelos():
         if k < na:
             m = v[0]; lo, hi = m.pos.min(0), m.pos.max(0); R = np.percentile(np.hypot(m.pos[:, 0], m.pos[:, 2]), 99.8) * 1.02; h = hi[1] * 1.01; lad = max(2 * R, h); C = np.zeros((T_ * 2, T_ * 4, 3)); Nn = np.zeros((T_ * 2, T_ * 4, 3))
             for q in range(8): c, a, no, z, _ = rasteriza(m, tx, (-lad / 2, lad / 2, 0, lad), T_, T_, 4, R=eul(.10) @ eul(0, -q * np.pi / 4)); a[:2] = 0; a[:, :2] = 0; a[:, -2:] = 0; s = np.s_[q // 4 * T_:(q // 4 + 1) * T_, q % 4 * T_:(q % 4 + 1) * T_]; C[s] = dilata(c, a); nn = dilata(no, a); Nn[s] = np.dstack([nn[..., 0] * .5 + .5, nn[..., 1] * .5 + .5, a])
-            IC.append(C); IN.append(Nn); J['mods'].append({'n': n, 'imp': lad})
+            IC.append(C); IN.append(Nn); J['mods'].append({'n': n, 'imp': float(lad)})
         else: J['mods'].append({'n': n})
     np.save(SCR + '/imp.npy', np.concatenate(IC).astype(np.float16))
     ic, inn = np.concatenate(IC), np.concatenate(IN)
@@ -193,5 +194,8 @@ def camadas():
     for i, n in enumerate(CAM):
         c = Image.open(f'{B}/{n}_c.png'); a = Image.open(f'{B}/{n}_n.png'); fino = n in ('casca_queimada', 'casca_palmeira', 'casca_betula', 'quiver', 'caidos')
         c.save(f'{SAIDA}/c{i:02d}.webp', quality=78 if OPACA[i] else 84, method=6); (a.resize((512, 512), Image.LANCZOS) if n in ('casca_queimada', 'casca_palmeira', 'casca_betula') else a).save(f'{SAIDA}/n{i:02d}.webp', quality=78 if OPACA[i] else 82, method=6)
+def soltas(*ns):
+    for n in ns: i = CAM.index(n); Image.open(f'{B}/{n}_c.png').save(f'{SAIDA}/c{i:02d}.webp', quality=78 if OPACA[i] else 84, method=6); Image.open(f'{B}/{n}_n.png').save(f'{SAIDA}/n{i:02d}.webp', quality=82, method=6)
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['soltas']: soltas(*sys.argv[2:]); sys.exit()
     for f in sys.argv[1:] or ['modelos', 'camadas']: globals()[f]()

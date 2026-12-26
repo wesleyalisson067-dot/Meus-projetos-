@@ -117,11 +117,11 @@ def ramos():
     for y0, y1 in ((0, 300), (300, 640), (640, 1024)): m = a[y0:y1] > 100; ys, xs = np.where(m.any(1))[0], np.where(m.any(0))[0]; cel.append((xs[0] / L, (xs[-1] + 1) / L, (y0 + ys[0]) / L, (y0 + ys[-1] + 1) / L))
     P = {}
     for q in range(4):
-        r = rs(70 + q); M = [tubo([(r.normal(0, .004), y, -.01) for y in np.linspace(0, .93, 8)], .010, .003, 4)]; ng = 11 + q % 2
+        r = rs(70 + q); M = [tubo([(r.normal(0, .004), y, -.01) for y in np.linspace(0, .93, 8)], .010, .003, 4)]; ng = 9 + q % 2
         for i in range(ng):
             t = (i + .6) / ng; 
             for s in (-1, 1):
-                comp = (.5 * (1 - t) ** .85 * min(1, .55 + t * 3) + .10) * r.uniform(.72, 1.12); ang = s * r.uniform(.72, .98) * (1 - .25 * t); d = np.array([np.sin(ang), np.cos(ang), r.normal(0, .18)]); ce = cel[r.randint(3)]; Pm, N, U, F = folha((ce[1], ce[0], ce[2], ce[3]), True, comp, r.uniform(-.05, .15), 1.0); Bm = base_de(d, (r.normal(0, .3), 0, 1)); M.append(Malha(Pm @ Bm.T + [0, .06 + t * .8 + r.uniform(-.02, .02), r.normal(0, .025)], N @ Bm.T, U, F, r.randint(4)))
+                comp = (.46 * (1 - t) ** .9 * min(1, .55 + t * 3) + .08) * r.uniform(.72, 1.12); ang = s * r.uniform(.72, .98) * (1 - .25 * t); d = np.array([np.sin(ang), np.cos(ang), r.normal(0, .18)]); ce = cel[r.randint(3)]; Pm, N, U, F = folha((ce[1], ce[0], ce[2], ce[3]), True, comp, r.uniform(-.05, .15), 1.0); Bm = base_de(d, (r.normal(0, .3), 0, 1)); M.append(Malha(Pm @ Bm.T + [0, .06 + t * .8 + r.uniform(-.02, .02), r.normal(0, .025)], N @ Bm.T, U, F, r.randint(4)))
         ce = cel[1]; Pm, N, U, F = folha((ce[1], ce[0], ce[2], ce[3]), True, .24, 0); M.append(Malha(Pm + [0, .74, .02], N, U, F, 2)); P[T4[q]] = assa(Malha.junta(M), tx, 512, 512, CX, (6, 6))
     salva('folha_abeto', *quadro(P))
     # pinheiro: mudas escaneadas viram ramos

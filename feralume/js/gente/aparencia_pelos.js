@@ -11,23 +11,25 @@ const FAIXA = ['natural', 'arqueada', 'ondulada', 'reta', 'baixa', 'forte', 'fin
 let fios = null, cil = null;
 export async function carregarPelos() { [fios, cil] = await Promise.all([tex('pecas/cabelo/fios.webp'), carregarPeca('rosto/cilios')]); if (fios) { fios.anisotropy = 4; fios.generateMipmaps = true; } }
 function carregar(id) { if (!PC.has(id)) PC.set(id, gz(BASE + id + '.pelo.gz').then(b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, r = { ...h }; for (const k in h.blocos) { const [a, c, t] = h.blocos[k]; r[k] = new TA[t](b, o + a, c); } return r; }).catch(e => (console.warn('pelo', id, e.message), null))); return PC.get(id); }
-const PARS = `attribute vec4 aFio; attribute vec4 aTan; varying vec4 vFio; varying vec3 vTan; uniform vec3 uInercia,uVentoP; uniform float uTempo; varying float vYr;`;
-export function materialPelo(U, { alta = true, rosto = false, comp = .1 } = {}) {
-  const m = new THREE.MeshStandardMaterial({ map: fios, roughness: .5, side: THREE.DoubleSide, alphaTest: .36 }); m.alphaToCoverage = true; m.customProgramCacheKey = () => 'pelo2' + alta + rosto; if (rosto) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; }
+const PARS = `attribute vec4 aFio; attribute vec4 aTan; varying vec4 vFio; varying vec3 vTan; uniform vec3 uInercia,uVentoP; uniform float uTempo,uComp,uElmo; uniform vec4 uCab; varying float vYr;`;
+export function materialPelo(U, { alta = true, rosto = false, borda = false, macio = false, comp = .1, rala = 0 } = {}) {
+  const m = new THREE.MeshStandardMaterial({ map: fios, roughness: .5, side: THREE.DoubleSide, alphaTest: borda ? .03 : macio ? .5 : .30, transparent: borda, depthWrite: !borda }); m.customProgramCacheKey = () => 'pelo3' + alta + rosto; const fina = m.userData.fina = { value: macio ? 0 : borda ? 1 : 2 }; if (rosto) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; }
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { uComp: { value: comp } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + PARS)
+    Object.assign(s.uniforms, U, { uFina: fina, uComp: { value: comp }, uRala: { value: rala } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + PARS)
       .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n vFio=aFio; vYr=position.y; vTan=normalize(normalMatrix*(mat3(skinMatrix)*aTan.xyz));')
-      .replace('#include <project_vertex>', `float fx=aFio.x*aFio.x*aTan.w; vec3 des=uInercia*fx; float fa=uTempo*2.3+position.x*9.+position.z*7.; des+=uVentoP*fx*(.6+.5*sin(fa)+.3*sin(fa*2.7+aFio.y*6.3)); transformed+=des; transformed.y+=dot(des,des)*1.1;
-#include <project_vertex>`);
+      .replace('#include <project_vertex>', `float fx=aFio.x*aFio.x*aTan.w; vec3 des=uInercia*fx; float fa=uTempo*2.3+position.x*9.+position.z*7.; des+=uVentoP*fx*(.6+.5*sin(fa)+.3*sin(fa*2.7+aFio.y*6.3)); transformed+=des; if(uElmo<90.&&aFio.w<.5){float ke=smoothstep(uElmo-.13,uElmo-.005,position.y); transformed.xz=mix(transformed.xz,uCab.xz+(transformed.xz-uCab.xz)*vec2(.80,.86),ke);} transformed.y+=dot(des,des)*1.1;
+#include <project_vertex>
+ { float bz=.009*(1.-smoothstep(.02,.09,aFio.x*uComp)); vec4 pz=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+bz,1.); gl_Position.z=pz.z/pz.w*gl_Position.w; } // a raiz não some dentro da testa`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vFio; varying vec3 vTan; uniform vec3 uPelo1,uPelo2,uMecha,uSobr,uBarbaCor; uniform vec4 uFx; varying float vYr; uniform float uElmo; uniform float uComp,uMechaK,uGrisalho,uMolhado; float gVar; float gOcl;`)
+varying vec4 vFio; varying vec3 vTan; uniform vec3 uPelo1,uPelo2,uMecha,uSobr,uBarbaCor; uniform vec4 uFx; varying float vYr; uniform float uElmo; uniform float uFina,uRala,uComp,uMechaK,uGrisalho,uMolhado; float gVar; float gOcl;`)
       .replace('#include <map_fragment>', `
- vec2 du=dFdx(vMapUv)*1024.,dv=dFdy(vMapUv)*1024.; float mip=max(0.,.5*log2(max(dot(du,du),dot(dv,dv)))); vec4 tx=texture2D(map,vMapUv,-.6); diffuseColor.a=tx.a*(1.+min(mip,4.)*.34); if(tx.b<.5&&vFio.w<.5) diffuseColor.a*=smoothstep(0.,.0015,vFio.x*uComp-.0045*fract(tx.g*3.1+vFio.y)+.0012);
+ vec2 du=dFdx(vMapUv)*1024.,dv=dFdy(vMapUv)*1024.; float mip=max(0.,.5*log2(max(dot(du,du),dot(dv,dv)))); vec4 tx=texture2D(map,vMapUv,-.6); diffuseColor.a=tx.a*(1.+min(mip,4.)*.34); if(tx.b<.5&&vFio.w<.5) diffuseColor.a*=smoothstep(0.,.005,vFio.x*uComp-.010*fract(tx.g*3.1+vFio.y)+.0012);
  if(uFx.z>.001){ivec2 q=ivec2(gl_FragCoord.xy)&3;float b=float((q.x^q.y)*4+q.y*2+(q.x&1))/16.;if(fract(b*.77+.03)<uFx.z*.94)discard;} if(uFx.y>.001&&vFio.y*.6+vFio.x*.4<uFx.y*1.05)discard;
  if(tx.b<.5&&vFio.w<.5&&vYr>uElmo)discard;
+ if(tx.b>.5) diffuseColor.a=min(1.,diffuseColor.a*(vFio.z>.5?.95:.72))*min(uFina,1.); else diffuseColor.a=smoothstep(.06,.72,diffuseColor.a)*(vFio.w>.5?mix(.95,uFina==1.?.40:0.,uRala):1.); tx.r=mix(.5,tx.r,smoothstep(.15,.85,tx.a));
  vec3 cor; gVar=tx.r; 
- if(tx.b>.5){ cor=vFio.z>.5?uSobr:vec3(.012,.009,.008); cor*=.45+1.1*tx.r; gOcl=.85; }
- else { vec3 c1=vFio.w>.5?uBarbaCor*.62:uPelo1,c2=vFio.w>.5?uBarbaCor*1.25:uPelo2; float k=clamp(tx.r*.75+(vFio.y-.5)*.55+(tx.g-.5)*.5+(vFio.x-.35)*.40,0.,1.); cor=mix(c1,c2,k); cor=mix(cor,uMecha,uMechaK*step(.72,fract(vFio.y*7.3))*smoothstep(.02,.3,vFio.x)*(vFio.w>.5?0.:1.)); float g=smoothstep(1.-uGrisalho,1.12-uGrisalho*.82,.55*tx.g+.45*vFio.y+.12)*step(.01,uGrisalho); cor=mix(cor,vec3(.46,.45,.43)*(.7+.5*tx.r),g*.9); cor*=mix(1.,.45,uMolhado); gOcl=mix(.30,1.,smoothstep(0.,1.,vFio.z*.75+smoothstep(0.,.5,vFio.x)*.35)); gOcl*=.55+.6*tx.r; }
+ if(tx.b>.5){ cor=vFio.z>.5?uSobr:vec3(.012,.009,.008); cor*=.72+.55*tx.r; gOcl=.85; }
+ else { vec3 c1=vFio.w>.5?uBarbaCor*.62:uPelo1,c2=vFio.w>.5?uBarbaCor*1.25:uPelo2; float bb=step(.5,vFio.w); float k=clamp(tx.r*.75+(vFio.y-.5)*mix(.55,.12,bb)+(tx.g-.5)*mix(.5,.8,bb)+(vFio.x-.35)*mix(.40,.12,bb),0.,1.); cor=mix(c1,c2,k); cor=mix(cor,uMecha,uMechaK*step(.72,fract(vFio.y*7.3))*smoothstep(.02,.3,vFio.x)*(vFio.w>.5?0.:1.)); float g=smoothstep(1.-uGrisalho,1.12-uGrisalho*.82,.55*tx.g+.45*vFio.y+.12)*step(.01,uGrisalho); cor=mix(cor,vec3(.46,.45,.43)*(.7+.5*tx.r),g*.9); cor*=mix(1.,.45,uMolhado); gOcl=mix(.30,1.,smoothstep(0.,1.,vFio.z*.75+smoothstep(0.,.5,vFio.x)*.35)); gOcl*=.55+.6*tx.r; gOcl=mix(gOcl,.55+.35*tx.r,bb*uRala); }
  diffuseColor.rgb=cor;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.42,.25,uMolhado);')
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize(vNormal);')
@@ -59,7 +61,7 @@ function fazer(p, X, partes, exprs) {
         if (q.tipo) { const c = pc.car[i], v = pc.raiz[c * 3], kk = ss(yp + .02 * e, yo - .02 * e, y) * .6; let l = 0; for (let k = 0; k < 4; k++) if (D.si[v * 4 + k] === D.io.jaw) l = D.sw[v * 4 + k] / 255; si[a * 4] = D.io.jaw; si[a * 4 + 1] = H; si[a * 4 + 2] = S3; const w2 = Math.round(kk * 255), wj = Math.round((255 - w2) * l); sw[a * 4] = wj; sw[a * 4 + 2] = w2; sw[a * 4 + 1] = 255 - w2 - wj; }
         else { const a1 = ss(yq, yp, y), a2 = ss(yp + .02 * e, yo, y), a3 = ss(yo, yo - .25 * e, y); const w3 = Math.round(a2 * a3 * 255 * .6), w2 = Math.round(a2 * 255) - w3, w1 = Math.round((255 - w2 - w3) * a1 * .7); si.set([H, K, S3, S2], a * 4); sw.set([255 - w1 - w2 - w3, w1, w2, w3], a * 4); }
       }
-      for (let l = 0; l < 3; l++) { const T = pc['tri' + l], z = tri[l]; for (let i = 0; i < T.length; i++) z.push(T[i] + o); } o += m;
+      for (let l = 0; l < 3; l++) { const T = pc['tri' + l], z = tri[l], O = []; for (let i = 0; i < T.length; i += 3) O.push(i); O.sort((a, b) => pc.dado[T[a] * 4 + 2] - pc.dado[T[b] * 4 + 2] || a - b); /* de dentro para fora: a borda macia mistura com o fio de baixo */ for (const i of O) z.push(T[i] + o, T[i + 1] + o, T[i + 2] + o); } o += m;
     } else { // malhas simples: sobrancelha e cílios
       const g = q.G, A = g.attributes, m = A.position.count, x = A.position.array; pos.set(x, o * 3); exprs.forEach((k, i) => { const y = q.mp[i]; for (let z = 0; z < m * 3; z++) M[i][o * 3 + z] = y[z] - x[z]; });
       for (let i = 0; i < m; i++) { const a = o + i; for (let k = 0; k < 3; k++) nor[a * 4 + k] = A.normal.array[i * 3 + k] * 127; const lado = x[i * 3] > 0 ? 1 : -1; tan[a * 4] = lado * (q.sob ? 115 : 40); tan[a * 4 + 1] = q.sob ? 40 : 60; tan[a * 4 + 2] = q.sob ? 0 : 100; const [u, v] = q.uv(A.uv.getX(i), A.uv.getY(i)); uv[a * 2] = u * 65535; uv[a * 2 + 1] = v * 65535; fio[a * 4 + 1] = 128; fio[a * 4 + 2] = q.sob ? 255 : 0; for (let k = 0; k < 4; k++) { si[a * 4 + k] = A.skinIndex.array[i * 4 + k]; sw[a * 4 + k] = A.skinWeight.array[i * 4 + k]; } }
@@ -78,15 +80,16 @@ export async function montarPelos(p, X) {
     if (bar) L.push({ pc: bar, tipo: 1, mp: mps }); const f = FAIXA.indexOf(cfg.sobrancelha); if (sob) L.push({ G: ve(sob, { folga: .0006 * e }), mp: morf(sob), sob: 1, uv: (u, v) => [.75 + .25 * u, 1 - (f * 100 + 100 * cl((.73 - v) / .63)) / 1024] });
     if (cfg.cilios !== 'nenhum') L.push({ G: ve(cil), mp: morf(cil), uv: (u, v) => [.75 + .25 * u, (224 / 1024) * v] });
   }
-  const add = (nome, partes, exprs, rosto) => { const g = fazer(p, X, partes, exprs); if (!g) return; const m = M[nome] = vestirMalha(g.userData.lods[0], materialPelo(p.U, { alta, rosto, comp: cab?.comp || .1 }), p.esq); m.name = nome; m.userData.lods = g.userData.lods; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: fios, alphaTest: .45, side: THREE.DoubleSide }); if (exprs.length) m.updateMorphTargets(); if (rosto) m.castShadow = !!bar; p.g.add(m); };
+  const add = (nome, partes, exprs, rosto) => { const g = fazer(p, X, partes, exprs); if (!g) return; const op = { alta, rosto, macio: alta, comp: cab?.comp || .1, rala: bar ? Math.max(0, Math.min(1, 1.5 - bar.comp * 20)) : 0 }, m = M[nome] = vestirMalha(g.userData.lods[0], materialPelo(p.U, op), p.esq); m.name = nome; m.renderOrder = nome === 'cabelo' ? 3 : 2; m.userData.lods = g.userData.lods; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: fios, alphaTest: .45, side: THREE.DoubleSide }); if (exprs.length) m.updateMorphTargets(); if (rosto) m.castShadow = !!bar; p.g.add(m);
+    if (alta) { const b = m.userData.borda = vestirMalha(m.geometry, materialPelo(p.U, { ...op, macio: false, borda: true }), p.esq); b.name = nome + '_borda'; b.userData.fx = 1; b.castShadow = false; b.renderOrder = m.renderOrder; if (exprs.length) b.morphTargetInfluences = m.morphTargetInfluences; m.add(b); } }; // borda macia: 2ª passada só de perto
   if (cab && !p.semCabelo) add('cabelo', [{ pc: cab, tipo: 0 }], [], false); if (L.length) add('pelos', L, ex, true); lodPelos(p, p.nivel); visivel(p);
 }
 // elmo aberto corta o topo; capuz, coifa e elmo fechado escondem tudo
 function visivel(p) { const c = p.malhas.cabelo, h = p.coberta; if (c) c.visible = !p.cabeloOculto && h !== 'fechada'; p.U.uElmo.value = h ? p.corpo.junta('eye_l').y + .022 * p.corpo.p.escala : 99; }
 export const atualizarElmo = visivel;
 export function ocultarCabelo(p, v) { p.cabeloOculto = v; visivel(p); }
-export function lodPelos(p, n) { if (p.q.nivel === 'baixa') n = Math.min(2, n + 1);  for (const k of ['cabelo', 'pelos']) { const m = p.malhas[k]; if (!m) continue; const g = m.userData.lods[n]; if (m.geometry !== g && g) m.geometry = g; if (k === 'pelos') m.visible = n < 2 && g.index.count > 0 || (n === 2 && g.index.count > 0); } visivel(p); }
-export function soltarPelos(p) { for (const k of ['cabelo', 'pelos']) { const m = p.malhas[k]; if (m) { m.removeFromParent(); m.userData.lods.forEach(g => g.dispose()); m.material.dispose(); m.customDepthMaterial?.dispose(); delete p.malhas[k]; } } }
+export function lodPelos(p, n) { if (p.q.nivel === 'baixa') n = Math.min(2, n + 1);  for (const k of ['cabelo', 'pelos']) { const m = p.malhas[k]; if (!m) continue; const g = m.userData.lods[n]; if (m.geometry !== g && g) m.geometry = g; const b = m.userData.borda; if (b) { b.geometry = m.geometry; b.visible = n === 0; m.material.alphaTest = n === 0 ? .5 : .30; if (m.material.userData.fina) m.material.userData.fina.value = n === 0 ? 0 : 2; } if (k === 'pelos') m.visible = n < 2 && g.index.count > 0 || (n === 2 && g.index.count > 0); } visivel(p); }
+export function soltarPelos(p) { for (const k of ['cabelo', 'pelos']) { const m = p.malhas[k]; if (m) { m.removeFromParent(); m.userData.borda?.material.dispose(); m.userData.lods.forEach(g => g.dispose()); m.material.dispose(); m.customDepthMaterial?.dispose(); delete p.malhas[k]; } } }
 // inércia: mola na cabeça (posição + giro) em espaço do modelo
 const A = new THREE.Vector3(), B = new THREE.Vector3(), Q = new THREE.Quaternion();
 export function fisicaPelos(p, dt, vento) {

@@ -5,7 +5,7 @@ from feras_b_nucleo import *
 def pt_chifre(base, ponta, estria=9, alt=.004, asp=.45, brilho=0., tam=.1):
     b, q = cor(base), cor(ponta)
     def f(s, t, p, rnd):
-        n = fbm(p, 6 / tam, 3, 5); w = (s * estria + n * .22 + rnd); d = w - np.floor(w); an = ss(0, .25, d) * (1 - ss(.75, 1, d)); fio = fbm(np.stack([np.cos(t * 6.283) * 6, np.sin(t * 6.283) * 6, s * 3], 1), 1.5, 3, 8); k = np.clip(s * 1.15 + n * .15, 0, 1) ** 1.3
+        s = np.clip(s, 0, .9999); n = fbm(p, 6 / tam, 3, 5); w = (s * estria + n * .22 + rnd); d = w - np.floor(w); an = ss(0, .25, d) * (1 - ss(.75, 1, d)); fio = fbm(np.stack([np.cos(t * 6.283) * 6, np.sin(t * 6.283) * 6, s * 3], 1), 1.5, 3, 8); k = np.clip(s * 1.15 + n * .15, 0, 1) ** 1.3
         c = mix(b, q, k) * (.72 + .28 * an + .16 * fio * (1 - s * .5))[:, None]; h = (an * .7 * (1 - s) ** .6 + fio * .35 * (1 - s * .7)) * alt; return c, asp + .2 * (1 - an) - .1 * s, brilho * (1 - s) ** 3, h, np.ones(len(s))
     return f
 def pt_dente(claro='#e9dcc0', raiz='#8a6a3f', alt=.001):
@@ -64,7 +64,43 @@ def saliva(E, a, oa, b, ob, r=.0025):
     a = np.array(a, F); b = np.array(b, F); m_ = (a + b) / 2; E.chifre(oa, [a, a * .67 + b * .33, a * .33 + b * .67, b], [r * 2.2, r * .8, r * .5, r * .8, r * 2], lados=4, an=6, tipo='saliva', proto='saliva', pesos_ossos=[oa, ob], ponta=1, cima=(1, 0, 0))
 def pisca_ossos(E, cabeca, c): E.osso('palpebra_e', cabeca, c, 1)
 
-def capa_escama(E, p, n, ms, esc_h, borda, mapa): pass
 def cavidade(h, t): return np.clip(h / np.maximum(t, 1e-6), 0, 1)
 def densos(E, n=260000, seed=0):  # nuvem uniforme por área na malha alta
     g = np.random.default_rng(seed); V, F_ = E.HV, E.HF; A = np.linalg.norm(np.cross(V[F_[:, 1]] - V[F_[:, 0]], V[F_[:, 2]] - V[F_[:, 0]]), axis=1); f = F_[g.choice(len(F_), n, p=A / A.sum())]; r = g.random((n, 2)); r = np.where(r.sum(1, keepdims=True) > 1, 1 - r, r); b = np.stack([1 - r.sum(1), r[:, 0], r[:, 1]], 1)[..., None]; return (V[f] * b).sum(1), nz((E.HN[f] * b).sum(1))
+
+class PeleEscama:
+    """Pele de escamas pronta. U = tamanho do bicho em relação a 1 m de tronco. Funções opcionais recebem (p,n,ms)."""
+    def __init__(s, S, U, dorso, meio, ventre, borda, boca='#6e2320', alt=.17, sobre=.55, quilha=.25, fventre=None, placa=None, brasa=None, racha=None, asp=.6, mancha=None, rocha=None, sujo=None, extra=None, boca_y=None, relevo_extra=None, lisa=None):
+        s.__dict__.update(S=S, U=U, d=cor(dorso), m=cor(meio), v=cor(ventre), b=cor(borda), bo=cor(boca), alt=alt, sobre=sobre, quilha=quilha, fventre=fventre, placa=placa, fbrasa=brasa, fracha=racha, asp=asp, mancha=mancha, rocha=rocha, sujo=sujo, extra=extra, rx=relevo_extra, lisa=lisa)
+    def _r(s, p): b = celula(p + .02 * s.U * fbm(p, 7 / s.U, 3, 3)[:, None], 9.5 / s.U, 4, .95)[1]; return b
+    def _pl(s, p, n, ms):  # placas ventrais: (peso, fração 0..1)
+        if not s.fventre: return 0 * p[:, 0], 0 * p[:, 0]
+        ve = s.fventre(p, n, ms); w = s.placa(p); return ve, w - np.floor(w)
+    def relevo(s, p, n, ms):
+        U = s.U; h, b, i, a = s.S.relevo(p, s.sobre, s.quilha); bo = ms.get('boca', 0); ve, fr = s._pl(p, n, ms); hh = h * s.alt * (1 - ve) + ss(0, .16, fr) * (1 - .4 * fr) * .008 * U * ve; li = s.lisa(p, n, ms) if s.lisa else 0; hh = hh * (1 - li)
+        r = (fbm(p, 28 / U, 4, 2) * .0022 + fbm(p, 130 / U, 3, 7) * .0007 + fbm(p, 9 / U, 3, 12, True) * .0035) * U
+        if s.fracha: r = r - np.exp(-(s._r(p) / .05) ** 2) * s.fracha(p, n, ms) * .009 * U
+        if s.rx: r = r + s.rx(p, n, ms)
+        return (hh + r) * (1 - bo) + bo * (fbm(p, 55 / U, 3, 3) * .0012 + np.sin(p[:, 2] * 330 / U) * .0006) * U
+    def __call__(s, p, n, ms):
+        U = s.U; h, b, i, a = s.S.relevo(p, s.sobre, s.quilha); r = s.S.r[i]; bo = ms.get('boca', 0 * r); ve, fr = s._pl(p, n, ms); g1 = fbm(p, 3.2 / U, 4, 21); g2 = fbm(p, 14 / U, 4, 22); g3 = fbm(p, 60 / U, 3, 23); T = triplanar(material(s.rocha or 'Rock035')[0], p, n, .5 * U).mean(1); T = T / T.mean(); dor = ss(-.75, .6, n[:, 1]); li = s.lisa(p, n, ms) if s.lisa else 0 * r
+        k = mix(s.m, s.d, np.clip(dor * 1.1 - .1 + g1 * .5 + (r - .5) * .35, 0, 1)); k = mix(k, s.v, ve)
+        if s.mancha: c, w = s.mancha(p, n, ms, g1, g2); k = mix(k, c, np.clip(w, 0, 1))
+        k = k * np.clip(.6 + .45 * T, .4, 1.6)[:, None] * (1 + .18 * g3 + (r - .5) * .3)[:, None]; esc = ss(0, .2, b) * (1 - li) + li; k = mix(k, s.b, np.clip(a, 0, 1) ** 2 * .3 * ss(.05, .3, b) * (1 - ve) * (1 - li)); k = k * (.35 + .65 * esc)[:, None] * (1 - ve * .55 * (1 - ss(0, .14, fr)))[:, None]; br = 0 * r
+        if s.fracha: lt = s.fracha(p, n, ms); rb = s._r(p); k = mix(k, cor('#0e0807'), np.clip(np.exp(-(rb / .09) ** 2) * lt, 0, 1) * .8); br = np.exp(-(rb / .035) ** 2) * lt * np.clip(.7 + g2, 0, 1)
+        if s.fbrasa: q = s.fbrasa(p, n, ms); br = np.maximum(br, np.maximum((1 - ss(0, .22, b)) * (1 - ve), (1 - ss(0, .13, fr)) * ve) * q)
+        if s.sujo: c, w = s.sujo(p, n, ms, g1, g2, 1 - esc); k = mix(k, c, np.clip(w, 0, 1))
+        asp = s.asp + .2 * g2 - .16 * esc * r + .12 * (1 - esc)
+        if s.extra: k, asp, br = s.extra(p, n, ms, k, asp, br, g1, g2)
+        k = mix(k, s.bo * (.75 + .5 * g3)[:, None], bo); pa = ms.get('palpebra', 0 * r); k = mix(k, k * .5, pa); return dict(cor=k, asp=np.clip(asp * (1 - bo) + .24 * bo, .06, 1), brilho=br * (1 - bo), cav=.55 + .45 * esc)
+def boca_repty(E, ossoC, ossoM, sup, inf, pal, ass, e=2.6, ks=.04, kj=.028, kb=.008):
+    """crânio + queixo + palato + assoalho; cada estação: (y,z,larg,cima,baixo)"""
+    f = lambda o, L: [(o, (0, y, z), w, a, b) for y, z, w, a, b in L]
+    E.loft('cranio', f(ossoC, sup), k=ks, e=e, tampa=.7, mat='cabeca'); E.loft('queixo', f(ossoM, inf), k=kj, e=e, tampa=.7, mat='cabeca'); E.loft('palato', f(ossoC, pal), k=kb, op=-1, e=e, tampa=.4, mat='boca'); E.loft('assoalho', f(ossoM, ass), k=kb, op=-1, e=e, tampa=.4, mat='boca'); E._sup = sup; E._inf = inf; E._ym = lambda z: (np.interp(z, [q[1] for q in sup], [q[0] for q in sup]) + np.interp(z, [q[1] for q in inf], [q[0] for q in inf])) / 2
+def dentes_boca(E, ossoC, ossoM, z0, z1, n, comp, raio, dentro=.80, fz=lambda t: 1., lados=5, an=3, n2=None, tipo='dente'):
+    D = []
+    for lado in (1, -1):
+        for cimaq, est, o, m_ in ((1, E._sup, ossoC, n), (0, E._inf, ossoM, n2 or n - 1)):
+            for i in range(m_):
+                t = (i + (.0 if cimaq else .5)) / m_; z = z0 + (z1 - z0) * t; x = np.interp(z, [q[1] for q in est], [q[2] for q in est]) * dentro * lado; p = E.raio((x, E._ym(z), z), (0, 1 if cimaq else -1, 0), comp * 6); L = comp * fz(t) * [1, .7, 1.2, .62, .9][(i * 2 + cimaq) % 5]; D.append((o, p, (lado * .12, -1 if cimaq else 1, .03), L, raio * (.65 + .35 * L / comp), (0, 0, -1)))
+    dentes(E, D, tipo, lados, an)

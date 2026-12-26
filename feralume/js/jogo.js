@@ -12,6 +12,7 @@ import { Pessoa } from './gente/pessoa.js';
 import { Terreno } from './mundo/terreno.js';
 import { Ceu, configurarRenderer } from './mundo/ceu.js';
 import { Construcoes } from './mundo/construcoes.js';
+import { Flora } from './mundo/flora.js';
 import { Pos } from './mundo/pos.js';
 import { Regras } from './rpg/regras.js';
 import { ligarHistoria } from './historia_mundo.js';
@@ -123,6 +124,8 @@ async function carregarMundo(J, cfg, ui) {
   J.fenos = obras.pontos.filter(p => p.tipo === 'feno');
   J.esconderijos = obras.pontos.filter(p => p.tipo === 'esconderijo').map(p => ({ x: p.x, z: p.z, r: p.dados?.r || 1.1 }));
 
+  const flora = J.flora = new Flora({ cena, terreno: chao, q, fisica, renderer });
+  await flora.carregar(p => ui.carregar(.85 + p * .03, 'Plantando as florestas'));
   ui.carregar(.88, 'Dando vida ao personagem');
   new Combate(J);
   const povo = cfg.povo || 'humano';
@@ -217,6 +220,7 @@ async function carregarMundo(J, cfg, ui) {
       terreno.malha.visible = terreno.cenaAgua.visible = !dentro;
       if (!dentro) terreno.atualizar(dt, camera, p);
       ceu.atualizar(dt, p, dentro ? 'masmorra' : terreno.bioma(p.x, p.z));
+      flora.atualizar(dt, camera, p, ceu.vento);
       const saida = !atravessando && obras.pontos.find(o => o.tipo === 'saida' && Math.abs(o.y - p.y) < 3 && Math.hypot(o.x - p.x, o.z - p.z) < (o.dados?.r || 1.6));
       if (saida) { atravessando = true; ui.transicao(() => atravessar(saida)).finally?.(() => setTimeout(() => { atravessando = false; }, 1500)); }
     }

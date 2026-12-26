@@ -180,6 +180,38 @@ def _raster(uv, F_, n):
                     u = max(u, 0.0); w = max(w, 0.0); q = max(q, 0.0); z = u + w + q; T[y, x] = f; W[y, x, 0] = u / z; W[y, x, 1] = w / z; W[y, x, 2] = q / z
     return T, W
 
+@njit(cache=True, fastmath=True)
+def _tri(V, x, y, z):
+    nx, ny, nz_ = V.shape; x = min(max(x, 0.0), nx - 1.001); y = min(max(y, 0.0), ny - 1.001); z = min(max(z, 0.0), nz_ - 1.001); i = int(x); j = int(y); k = int(z); a = x - i; b = y - j; c = z - k
+    return ((V[i, j, k] * (1 - c) + V[i, j, k + 1] * c) * (1 - b) + (V[i, j + 1, k] * (1 - c) + V[i, j + 1, k + 1] * c) * b) * (1 - a) + ((V[i + 1, j, k] * (1 - c) + V[i + 1, j, k + 1] * c) * (1 - b) + (V[i + 1, j + 1, k] * (1 - c) + V[i + 1, j + 1, k + 1] * c) * b) * a
+@njit(parallel=True, cache=True, fastmath=True)
+def _projvol(Q, V, o, h, it, lim):  # projeta na superfície e devolve a normal, usando o volume já calculado
+    P = Q.copy(); N = np.empty_like(Q)
+    for q in prange(len(Q)):
+        x = (Q[q, 0] - o[0]) / h; y = (Q[q, 1] - o[1]) / h; z = (Q[q, 2] - o[2]) / h; e = 1.0
+        for t in range(it + 1):
+            gx = (_tri(V, x + e, y, z) - _tri(V, x - e, y, z)) / (2 * h); gy = (_tri(V, x, y + e, z) - _tri(V, x, y - e, z)) / (2 * h); gz = (_tri(V, x, y, z + e) - _tri(V, x, y, z - e)) / (2 * h); l = gx * gx + gy * gy + gz * gz + 1e-9
+            if t == it: break
+            d = _tri(V, x, y, z); k = d / max(l, .05); m = abs(k) * math.sqrt(l); k *= min(1.0, lim / max(m, 1e-9)); x -= k * gx / h; y -= k * gy / h; z -= k * gz / h
+        l = 1 / math.sqrt(l); P[q, 0] = o[0] + x * h; P[q, 1] = o[1] + y * h; P[q, 2] = o[2] + z * h; N[q, 0] = gx * l; N[q, 1] = gy * l; N[q, 2] = gz * l
+    return P, N
+@njit(parallel=True, cache=True, fastmath=True)
+def _aovol(Q, N, V, o, h, raio, dirs):
+    r = np.empty(len(Q), np.float32); m = len(dirs)
+    for i in prange(len(Q)):
+        ac = 0.0; w = 0.0
+        for j in range(m):
+            dx, dy, dz = dirs[j]; c = dx * N[i, 0] + dy * N[i, 1] + dz * N[i, 2]
+            if c < 0: dx = -dx; dy = -dy; dz = -dz; c = -c
+            occ = 0.0
+            for s in (.08, .25, .55, 1.0):
+                t = raio * s; x = (Q[i, 0] + dx * t + N[i, 0] * raio * .02 - o[0]) / h; y = (Q[i, 1] + dy * t + N[i, 1] * raio * .02 - o[1]) / h; z = (Q[i, 2] + dz * t + N[i, 2] * raio * .02 - o[2]) / h
+                if x < 0 or y < 0 or z < 0 or x > V.shape[0] - 1 or y > V.shape[1] - 1 or z > V.shape[2] - 1: break
+                d = _tri(V, x, y, z); occ = max(occ, min(1.0, max(0.0, (t * c * .6 - d) / (t * c * .6 + 1e-6))) * (1 - s * .55))
+            ac += occ * c; w += c
+        r[i] = 1 - ac / w
+    return r
+
 _img = {}
 def material(nome):  # material escaneado CC0 (ambientCG): cor linear, relevo, aspereza
     if nome not in _img:
@@ -263,6 +295,9 @@ class Escultura:
             c = [i for i in range(len(s.P)) if s.mats[i] == n and not op[i]]
             if c: r[n] = 1 - ss(0, suave, np.abs(D[:, c]).min(1) if False else np.maximum(D[:, c].min(1), 0))
         return r
+    def mascaras_rapidas(s, Q):
+        if s.HM is None: s.HM = s.mascaras(s.HV); s.HT = cKDTree(s.HV)
+        d, i = s.HT.query(Q, k=4, workers=-1); w = 1 / (d + s.h * .15); w /= w.sum(1, keepdims=True); return {n: (a[i] * w).sum(1) for n, a in s.HM.items()}
     def pesos(s, Q):
         D, T = _porprim(np.asarray(Q, F), s.PA, s.BA); op = s.PA[:, 1] > 0; W = np.zeros((len(Q), len(s.ossos))); D = np.where(op[None], D, 1e3); dm = D.min(1, keepdims=True); E = np.exp(-(D - dm) / np.array(s.sig)[None])
         for j in range(len(s.P)):
@@ -277,8 +312,8 @@ class Escultura:
         from skimage.measure import marching_cubes
         t0 = time.time(); op = s.PA[:, 1] > 0; lo = s.PA[op, 3:6].min(0) - 4 * s.h; hi = s.PA[op, 6:9].max(0) + 4 * s.h; n = np.ceil((hi - lo) / s.h).astype(int) + 1; V = _vol(lo, s.h, *n, s.PA, s.BA); L, q = ndi.label(V < 0)
         if q > 1: c = np.bincount(L.ravel()); c[0] = 0; V[(L > 0) & (L != c.argmax())] = s.h
-        vt, fc, _, _ = marching_cubes(V, 0, spacing=(s.h,) * 3); vt = vt + lo; fc = fc[:, ::-1] if _vol_sinal(vt, fc) < 0 else fc; s.HV = s.projetar(vt, 2, s.h); s.HF = fc; s.HN = s.g(s.HV)
-        print(s.id, 'grade', n, 'alta', len(fc), f'{time.time() - t0:.1f}s', flush=True); v_, f_ = decimar(s.HV, fc, alvo, s.foco); s.LV = s.projetar(v_, 3, s.h); s.LF = f_; print(' baixa', len(f_), f'{time.time() - t0:.1f}s', flush=True)
+        vt, fc, _, _ = marching_cubes(V, 0, spacing=(s.h,) * 3); vt = vt + lo; s.vol = V; s.vo = np.array(lo, F); fc = fc[:, ::-1] if _vol_sinal(vt, fc) < 0 else fc; s.HV, s.HN = _projvol(vt.astype(F), V, s.vo, s.h, 1, s.h); s.HF = fc; s.HM = None
+        print(s.id, 'grade', n, 'alta', len(fc), f'{time.time() - t0:.1f}s', flush=True); v_, f_ = decimar(s.HV, fc, alvo, s.foco); s.LV, s.LN = _projvol(v_.astype(F), V, s.vo, s.h, 3, s.h); s.LF = f_; print(' baixa', len(f_), f'{time.time() - t0:.1f}s', flush=True)
 
     # ----- peças rígidas -----
     def parte(s, tipo, V, F_, S, osso, cor=(1, 1, 1), transl=0., proto=None, N=None, pesos=None, rnd=None):
@@ -351,7 +386,7 @@ class Escultura:
     # ----- montar, assar e gravar -----
     def montar(s, tex=1024, pad=3, normal_tex=None, chart=None):
         import xatlas
-        t0 = time.time(); W = s.pesos(s.LV); W = suavizar(W, s.LV, s.LF, 4); N = s.g(s.LV); dens = s.densidade(s.LV) if s.densidade else np.ones(len(s.LV)); L = [dict(tipo='', V=s.LV, F=s.LF, S=np.zeros((len(s.LV), 2)), W=W, N=N, cor=np.tile([1, 1, 1, 0.], (len(s.LV), 1)), proto=None, rnd=0)] + s.partes
+        t0 = time.time(); W = s.pesos(s.LV); W = suavizar(W, s.LV, s.LF, 4); N = s.LN; dens = s.densidade(s.LV) if s.densidade else np.ones(len(s.LV)); L = [dict(tipo='', V=s.LV, F=s.LF, S=np.zeros((len(s.LV), 2)), W=W, N=N, cor=np.tile([1, 1, 1, 0.], (len(s.LV), 1)), proto=None, rnd=0)] + s.partes
         # corpo: separa regiões por densidade de textura
         at = xatlas.Atlas(); ent = []; fd = dens[s.LF].mean(1); q = np.round(np.log2(fd) * 2) / 2
         for u in np.unique(q): f = s.LF[q == u]; vi, inv = np.unique(f, return_inverse=True); ent.append((0, vi, inv.reshape(-1, 3), 2. ** u))
@@ -373,7 +408,7 @@ class Escultura:
         for e, (i, vi, f, k) in enumerate(ent): vm, idx, uv = at.get_mesh(e) if not hasattr(at, '__getitem__') else at[e]; mapa[e] = (vm, idx, uv * [w / esc, h / esc] if uv.max() <= 1.001 else uv / esc)
         def junta(i, e):
             nonlocal b0
-            ent_i, vi, f, k = ent[e]; vm, idx, uv = mapa[e]; o = vi[vm]; ID.append(np.stack([np.full(len(o), i), o], 1)); FS.append(idx.astype(np.int64) + b0); UV.append(uv); b0 += len(o)
+            ent_i, vi, f, k = ent[e]; vm, idx, uv = mapa[e]; o = vi[vm]; q = L[i]; a0, b0_, c0 = (q['V'][o[idx[:, z]]] for z in range(3)); idx = idx[:, ::-1] if (np.cross(b0_ - a0, c0 - a0) * q['N'][o[idx[:, 0]]]).sum() < 0 else idx; ID.append(np.stack([np.full(len(o), i), o], 1)); FS.append(idx.astype(np.int64) + b0); UV.append(uv); b0 += len(o)
         for e in range(len(ent)):
             if ent[e][0] == 0: junta(0, e)
         for i, p in enumerate(L[1:], 1): junta(i, pr[p['proto']] if p['proto'] else pr[i])
@@ -396,11 +431,11 @@ class Escultura:
         m = np.maximum((TT ** 2).sum(1), (BB ** 2).sum(1)) ** .5 + 1e-20; TT /= m[:, None]; BB /= m[:, None]
         col = np.zeros((len(P), 3)); asp = np.full(len(P), .8); bri = np.zeros(len(P)); alf = np.ones(len(P)); alvo = N.copy(); cav = np.ones(len(P)); org = part == 0
         if org.any():
-            q = P[org]; nl = N[org]; pq = s.projetar(q, 3, s.h * 3); ns = s.g(pq); ms = s.mascaras(pq); e = s.h * .12 if not hasattr(s, 'eps') else s.eps; ref = np.where(np.abs(ns[:, 1:2]) < .9, [[0, 1, 0]], [[1, 0, 0]]); t = nz(np.cross(ref, ns)); bt = np.cross(ns, t); rel = pele.relevo
+            q = P[org]; nl = N[org]; pq, ns = _projvol(q, s.vol, s.vo, s.h, 3, s.h * 3); ms = s.mascaras_rapidas(pq); e = s.h * .12 if not hasattr(s, 'eps') else s.eps; ref = np.where(np.abs(ns[:, 1:2]) < .9, [[0, 1, 0]], [[1, 0, 0]]); t = nz(np.cross(ref, ns)); bt = np.cross(ns, t); rel = pele.relevo
             h0 = rel(pq, ns, ms); h1 = rel(pq + t * e, ns, ms); h2 = rel(pq + bt * e, ns, ms); dn = ns - np.clip((h1 - h0) / e, -2.5, 2.5)[:, None] * t - np.clip((h2 - h0) / e, -2.5, 2.5)[:, None] * bt; alvo[org] = nz(dn); r = pele(pq, ns, ms); col[org] = r['cor']; asp[org] = r['asp']; bri[org] = r['brilho']; cav[org] = r.get('cav', 1.)
             print(f'  pele {time.time() - t0:.1f}s', flush=True)
         # AO pelo campo
-        g = np.random.default_rng(3); z = g.normal(size=(dirs, 3)); z = nz(z); ao = np.ones(len(P)); passo = 1; ao[:] = _ao(P + N * s.h * .3, N, s.PA, s.BA, raio_ao, z)
+        g = np.random.default_rng(3); z = g.normal(size=(dirs, 3)); z = nz(z); ao = np.ones(len(P)); passo = 1; ao[:] = _aovol(P + N * s.h * .3, N, s.vol, s.vo, s.h, raio_ao, z)
         AOi = np.ones((n, n), np.float32); AOi[ys, xs] = ao; mk = np.zeros((n, n), np.float32); mk[ys, xs] = 1; AOi = ndi.gaussian_filter(AOi * mk, 1.2) / np.maximum(ndi.gaussian_filter(mk, 1.2), 1e-4); ao = AOi[ys, xs]; print(f'  oclusão {time.time() - t0:.1f}s', flush=True)
         for i in np.unique(part[~org]):
             k = part == i; p = s.L[i]; fn = pecas[p['tipo']]; S_ = S[k]; ds = 1e-3; r = fn(S_[:, 0], S_[:, 1], P[k], p['rnd']); hs = fn(S_[:, 0] + ds, S_[:, 1], P[k], p['rnd'])[3]; ht = fn(S_[:, 0], S_[:, 1] + ds, P[k], p['rnd'])[3]

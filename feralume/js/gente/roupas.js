@@ -1,6 +1,7 @@
 // Roupas: peças .peca moldadas no corpo, unidas numa só malha por pessoa e num só material (matriz de texturas).
 // vestir(pessoa,slot,id) | vestirTudo(pessoa,{slot:id}) | vestirMontado | ROUPAS | ARMAS | CONJUNTOS | malhaArma(id)
 import * as THREE from 'three';
+import { recuo, ehPerna, noPe, pesosSaia, esticar, apertar } from './aparencia_cobrir.js';
 import { carregarPeca, dados, geoCorpo, vestirMalha } from './corpo.js';
 import { Tecido } from './tecido.js';
 import { ROUPAS, CONJUNTOS, SLOTS, serveEm, SEM_BARRA } from './roupas_dados.js';
@@ -27,6 +28,7 @@ const GL_M = `
 { int Lc=int(vCor.a*255.+.5); float e=escM[Lc]; bool enf=Lc==13; vec2 ruv=enf?vec2(vUvR.x*e,vUvR.y):vUvR*e; bool duro=(Lc>=9&&Lc<=12)||Lc==15; bool pano=Lc<=4||Lc==7||Lc==14;
 vec2 muv=enf?vUvR*vec2(1.4,.3):vUvR*(duro?1.67:1.33); float Lm=duro||Lc==5||Lc==6?17.:16.;
 vec3 a=texture(matA,vec3(ruv,float(Lc))).rgb, b=texture(matB,vec3(ruv,float(Lc))).rgb, m=texture(matB,vec3(muv,Lm)).rgb; vec2 ma=texture(matA,vec3(muv,Lm)).rg;
+vec3 dob=vec3(.5); vec2 dq=vec2(0.); float mole=pano||enf?1.:Lc==5||Lc==6?.55:0.; if(mole>0.&&!enf){ dob=texture(matB,vec3(vUvR.yx*vec2(.42,1.05)+.37,16.)).rgb; vec3 d2=texture(matB,vec3(vUvR*vec2(2.9,1.9)+.11,16.)).rgb; dq=((dob.gr*2.-1.)*.46+(d2.rg*2.-1.)*.30)*mole*(.45+.9*vDet.y); dob.b=mix(dob.b,d2.b,.35); } // dobras largas + amassado
 float ao=vCor2.a, g=vDet.x, l=a.r*2.; l=pow(l,1.5);
 float gz=smoothstep(.45,.95,g*.75+(a.r-.5)*.9+(m.b-.5)*1.6);
 bool pol=vDet.w>.6&&vDet.w<.72; if(pol) l=mix(1.,l,.22); vec3 c1=vCor.rgb, c2=vCor2.rgb; vec3 c=mix(c1,c2,a.g)*l; float rg=b.b, mt=a.b;
@@ -35,10 +37,10 @@ else if(Lc==5||Lc==6||(enf&&!pano&&vDet.w>.5)){ c=mix(c,c2*.9,gz*.5); rg=mix(rg,
 else { c=mix(c,c*1.18+.018,gz*.6); c*=.80+.4*ma.r; }
 float sj=clamp(vDet.z*1.5*(.35+ma.g*.9)-.18,0.,1.)*sujeira; c=mix(c,vec3(.085,.062,.042)*(.6+.8*ma.r),sj*(mt>.5?.45:.72)); rg=mix(rg,.92,sj*.8); mt*=1.-sj*.7;
 if(mt<.5) c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.84)*.82;
-c*=mix(vec3(.62,.56,.52),vec3(1.),smoothstep(.0,.75,ao));
-vec2 q=(b.rg*2.-1.)*(Lc==7?1.3:1.15)+(m.rg*2.-1.)*vDet.y*(duro?.22:Lc==5||Lc==6?.45:.4);
+c*=mix(vec3(.62,.56,.52),vec3(1.),smoothstep(.0,.75,ao)); if(mole>0.){ float cv=clamp(1.-length(dq)*.55,0.,1.); c*=mix(1.,.74+.30*cv,mole); float fio=texture(matA,vec3(ruv*vec2(.13,.9),float(Lc))).r*2.; if(pano) c*=mix(1.,fio*fio,.35); rg=clamp(rg+.06*(1.-cv),0.,1.); }
+vec2 q=(b.rg*2.-1.)*(Lc==7?1.3:1.15)+dq+(m.rg*2.-1.)*vDet.y*(duro?.22:Lc==5||Lc==6?.45:.4);
 vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition); vec2 s0=dFdx(vUvR),s1=dFdy(vUvR); vec3 N=normal,q1p=cross(q1,N),q0p=cross(N,q0),T=q1p*s0.x+q0p*s1.x,B=q1p*s0.y+q0p*s1.y; float dt=max(dot(T,T),dot(B,B)); float sc=dt==0.?0.:inversesqrt(dt);
-vec3 nn=normalize(T*q.x*sc-B*q.y*sc+N*sqrt(max(1.-dot(q,q),.12))); normal=nn;
+vec3 nn=normalize(T*q.x*sc-B*q.y*sc+N*sqrt(max(1.-dot(q,q),.20))); normal=nn;
 float nv=clamp(dot(nn,normalize(vViewPosition)),0.,1.); if(pano) c+=(c*.8+.012)*pow(1.-nv,3.)*(Lc==2||Lc==7?1.4:.45);
 float vr=length(fwidth(nn)); rg=sqrt(min(rg*rg+vr*vr*.35,1.));
 diffuseColor.rgb=c; roughnessFactor=clamp(rg,.16,1.); metalnessFactor=clamp(mt,0.,1.); aoRoupa=ao; if(vDet.w<.25&&vDet.w>.02) totalEmissiveRadiance+=c1*3.; }`;
@@ -48,14 +50,14 @@ export function materialRoupa({ pele = true } = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = GL_V + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvCor=vec4(pow(cor.rgb,vec3(2.2)),cor.a);vCor2=vec4(pow(cor2.rgb,vec3(2.2)),cor2.a);vDet=det;vUvR=uv;');
-    s.fragmentShader = GL_F + s.fragmentShader.replace('void main() {', 'void main() { float aoRoupa=1.;').replace('#include <normal_fragment_maps>', GL_M).replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=aoRoupa;reflectedLight.indirectSpecular*=aoRoupa*aoRoupa;reflectedLight.directDiffuse*=mix(.55,1.,aoRoupa);reflectedLight.directSpecular*=mix(.25,1.,aoRoupa);');
+    s.fragmentShader = GL_F + s.fragmentShader.replace('void main() {', 'void main() { float aoRoupa=1.;').replace('#include <normal_fragment_maps>', GL_M).replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=aoRoupa;reflectedLight.indirectSpecular*=aoRoupa*aoRoupa;reflectedLight.directDiffuse*=mix(.55,1.,aoRoupa);reflectedLight.directSpecular*=mix(.25,1.,aoRoupa);{float rz=pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.2);reflectedLight.indirectDiffuse+=rz*aoRoupa*(reflectedLight.indirectDiffuse*.9+irradiance*.022);}');
   };
-  m.customProgramCacheKey = () => 'roupa2'; return materialRoupa[k] = m;
+  m.customProgramCacheKey = () => 'roupa3'; return materialRoupa[k] = m;
 }
 // ---------- peças
 const PR = new Map();
 export function carregarRoupa(id) {
-  if (!PR.has(id)) PR.set(id, carregarPeca('roupa/' + id).then(p => {
+  if (!PR.has(id)) PR.set(id, carregarPeca('roupa/' + id).then(p => { p._id = id;
     if (!p.q) return p; const [qw, qo, qu, u0, v0] = p.q, w = new Float32Array(p.w.length), o = new Float32Array(p.off.length), u = new Float32Array(p.uvq.length);
     for (let i = 0; i < w.length; i++) { w[i] = p.w[i] * qw; o[i] = p.off[i] * qo; } for (let i = 0; i < u.length; i += 2) { u[i] = p.uvq[i] * qu + u0; u[i + 1] = p.uvq[i + 1] * qu + v0; }
     return { ...p, w, off: o, uv: u, uvq: null, escSet: new Set(p.esconde) };
@@ -65,13 +67,15 @@ export function carregarRoupa(id) {
 export function posicoes(corpo, pc, cresce = 0) {
   const P = corpo.pos, n = pc.nv, Q = new Float32Array(n * 3), s = pc.escala.map(([a, b, d], k) => Math.abs(P[a * 3 + k] - P[b * 3 + k]) / d); s[0] = s[2] = (s[0] + s[2]) / 2;
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { let v = pc.off[i * 3 + k] * s[k] * (1 + cresce); for (let j = 0; j < 3; j++) v += P[pc.ref[i * 3 + j] * 3 + k] * pc.w[i * 3 + j]; Q[i * 3 + k] = v; }
-  return Q;
+  esticar(pc, corpo, Q); return Q;
 }
 function normaisDe(P, tri, rv) {
   const N = new Float32Array(P.length);
   for (let i = 0; i < tri.length; i += 3) { const a = rv[tri[i]] * 3, b = rv[tri[i + 1]] * 3, c = rv[tri[i + 2]] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const q of [a, b, c]) { N[q] += x; N[q + 1] += y; N[q + 2] += z; } }
   for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } return N;
 }
+// a camada de baixo recua onde encosta na de cima (calça furando a túnica)
+function recuar(corpo, L, it, P, lod = 0) { const e = corpo.p.escala, m = new Float32Array(it.pc.nv); let N = null; for (const o of L) { if (o === it || o.corta || !((o.camada || 0) > (it.camada || 0)) || !o.pc.tri.length || !(o.pc.escSet?.size || /^(capa|capuz)/.test(o.pc._id))) continue; const r = recuo(it.pc, o.pc, corpo, posicoes, P); if (r) { N = r.N; for (let v = 0; v < m.length; v++) { const x = r.r[v] + (lod && r.cob[v] ? .014 : 0); if (x > m[v]) m[v] = x; } } } if (N) for (let v = 0; v < m.length; v++) if (m[v]) for (let k = 0; k < 3; k++) P[v * 3 + k] -= N[v * 3 + k] * m[v] * e; }
 // ---------- cores
 const PADRAO = { pano: '#8a7a62', pano2: '#5a4632', couro: '#4a2f1e', metal: '#a9abad', detalhe: '#a8842f', couro2: '#2b1c14', forro: '#6d604c', gema: '#5fb4ff' };
 export const CANAIS = Object.keys(PADRAO);
@@ -93,7 +97,7 @@ export function unir(corpo, L, { lod = 0, gema = true } = {}) {
   for (const it of L) {
     const { pc } = it, fora = L.filter(o => o !== it && (o.camada || 0) > (it.camada || 0) && o.pc.escSet?.size && !o.naoCobre); let tri = lod ? pc['tri' + lod] || pc.tri : pc.tri; if (!tri.length) continue; if (it.corta) { const t = [], q = v => { let s = 0; for (let d = 0; d < 4; d++) if (it.corta.has(pc.si[v * 4 + d])) s += pc.sw[v * 4 + d]; return s > 140; }; for (let i = 0; i < tri.length; i += 3) if (!(q(pc.rv[tri[i]]) || q(pc.rv[tri[i + 1]]) || q(pc.rv[tri[i + 2]]))) t.push(tri[i], tri[i + 1], tri[i + 2]); tri = t; if (!t.length) continue; }
     if (fora.length) { // some com o que ficou debaixo da camada de cima
-      const cob = new Uint8Array(pc.nv); for (let i = 0; i < pc.nv; i++) { let k = 0; for (let j = 1; j < 3; j++) if (pc.w[i * 3 + j] > pc.w[i * 3 + k]) k = j; const v = pc.ref[i * 3 + k]; for (const o of fora) if (o.pc.escSet.has(v)) { cob[i] = 1; break; } }
+      const cob = new Uint8Array(pc.nv), P0 = posicoes(corpo, pc, it.cresce), real = fora.map(o => recuo(pc, o.pc, corpo, posicoes, P0)?.cob); for (let i = 0; i < pc.nv; i++) { let k = 0; for (let j = 1; j < 3; j++) if (pc.w[i * 3 + j] > pc.w[i * 3 + k]) k = j; const v = pc.ref[i * 3 + k]; const pn = ehPerna(v); for (let q = 0; q < fora.length; q++) if (fora[q].slot === 'pes' ? it.slot !== 'pes' && (noPe(v) || fora[q].pc.escSet.has(v)) : !pn && real[q]?.[i] && fora[q].pc.escSet.has(v)) { cob[i] = 1; break; } }
       const t = []; for (let i = 0; i < tri.length; i += 3) if (!(cob[pc.rv[tri[i]]] && cob[pc.rv[tri[i + 1]]] && cob[pc.rv[tri[i + 2]]])) t.push(tri[i], tri[i + 1], tri[i + 2]); tri = t; if (!t.length) continue;
     }
     const mp = new Int32Array(pc.rv.length).fill(-1), us = []; for (const i of tri) if (mp[i] < 0) { mp[i] = us.length; us.push(i); }
@@ -101,11 +105,11 @@ export function unir(corpo, L, { lod = 0, gema = true } = {}) {
   }
   const p = new Float32Array(nv * 3), q = new Int8Array(nv * 4), uv = new Float32Array(nv * 2), si = new Uint8Array(nv * 4), sw = new Uint8Array(nv * 4), c1 = new Uint8Array(nv * 4), c2 = new Uint8Array(nv * 4), de = new Uint8Array(nv * 4), ix = nv > 65535 ? new Uint32Array(nt) : new Uint16Array(nt); let o = 0; const alt = corpo.alt || 1.8;
   for (const { it, tri, mp, us, a } of J) {
-    const { pc } = it, P = posicoes(corpo, pc, it.cresce), N = normaisDe(P, pc.tri, pc.rv), pal = paleta(it.cores), mem = {}, enc = x => Math.round(Math.min(Math.max(x, 0), 1) ** (1 / 2.2) * 255);
+    const { pc } = it, P = posicoes(corpo, pc, it.cresce); if (it.slot === 'torso') pesosSaia(pc, corpo, P); if (it.slot === 'cinto') apertar(pc, corpo, P, L, posicoes); recuar(corpo, L, it, P, lod); const N = normaisDe(P, pc.tri, pc.rv), pal = paleta(it.cores), mem = {}, enc = x => Math.round(Math.min(Math.max(x, 0), 1) ** (1 / 2.2) * 255);
     us.forEach((r, k) => {
       const i = a + k, v = pc.rv[r]; for (let d = 0; d < 3; d++) { p[i * 3 + d] = P[v * 3 + d]; q[i * 4 + d] = Math.round(N[v * 3 + d] * 127); } uv[i * 2] = pc.uv[r * 2]; uv[i * 2 + 1] = pc.uv[r * 2 + 1];
       for (let d = 0; d < 4; d++) { si[i * 4 + d] = pc.si[v * 4 + d]; sw[i * 4 + d] = pc.sw[v * 4 + d]; }
-      const cam = pc.mt[r * 3], can = pc.mt[r * 3 + 1], [x, y] = mem[cam * 16 + can] ||= pal(cam, can).map(z => z.map(enc)); c1.set(x, i * 4); c1[i * 4 + 3] = cam; c2.set(y, i * 4); c2[i * 4 + 3] = pc.ao[v]; const y_ = P[v * 3 + 1] / alt;
+      const cam = pc.mt[r * 3], can = pc.mt[r * 3 + 1], [x, y] = mem[cam * 16 + can] ||= pal(cam, can).map(z => z.map(enc)); c1.set(x, i * 4); c1[i * 4 + 3] = cam; c2.set(y, i * 4); c2[i * 4 + 3] = it.slot === 'pes' ? Math.max(120, pc.ao[v]) : pc.ao[v]; const y_ = P[v * 3 + 1] / alt;
       de[i * 4] = Math.min(255, pc.gs[v] * (it.gasto ?? 1)); de[i * 4 + 1] = pc.mt[r * 3 + 2]; de[i * 4 + 2] = 255 * Math.min(1, (it.suj ?? .3) * (.35 + Math.max(0, 1 - y_ * 2.2) * 1.1)); de[i * 4 + 3] = can === 7 && gema ? 26 : can === 2 || can === 5 ? 255 : 100;
     });
     for (const t of tri) ix[o++] = a + mp[t];

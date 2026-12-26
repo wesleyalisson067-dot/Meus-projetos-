@@ -12,7 +12,7 @@ const C = h => new THREE.Color(h);
 export const TONS = {
   porcelana: ['Porcelana', '#e8c3b0'], clara: ['Clara', '#dcae95'], rosada: ['Rosada', '#dfa58e'], pessego: ['Pêssego', '#d29f7e'], bege: ['Bege', '#c6926f'], dourada_sol: ['Queimada de sol', '#b57c58'], oliva: ['Oliva', '#ae8258'], canela: ['Canela', '#96633f'], jambo: ['Jambo', '#7d4e32'], castanha: ['Castanha', '#653c27'], negra: ['Negra', '#4a2b1d'], retinta: ['Retinta', '#301c14'],
   palida: ['Pálida', '#cfc0b8'], azulada: ['Azulada', '#8595ad'], violeta: ['Violeta', '#7d6585'], cinza: ['Cinza', '#8b8785'], dourada: ['Dourada', '#c59a5a'], rubra: ['Rubra', '#8e3d32'], verde: ['Musgo', '#7f8b62'], obsidiana: ['Obsidiana', '#2a2729'] };
-export const OLHOS = { castanho: ['Castanho', '#6b3f1f', '#3a1f0e'], castanho_claro: ['Mel', '#a8713a', '#5e3819'], preto: ['Preto', '#2e1b10', '#150b06'], ambar: ['Âmbar', '#d08a2a', '#7a4310'], verde: ['Verde', '#7f9455', '#3d5730'], esmeralda: ['Esmeralda', '#4fa06a', '#1f5a3c'], avela: ['Avelã', '#94783f', '#48573a'], azul: ['Azul', '#7fa3c4', '#3a5f88'], azul_gelo: ['Azul gelo', '#c0d6e2', '#6f93ad'], azul_escuro: ['Azul escuro', '#4a6c9c', '#1f3558'], cinza: ['Cinza', '#a5adb0', '#5b666c'], violeta: ['Violeta', '#9a7dc0', '#51376f'],
+export const OLHOS = { castanho: ['Castanho', '#6b3f1f', '#3a1f0e'], castanho_claro: ['Mel', '#a8713a', '#5e3819'], preto: ['Preto', '#4a2c1a', '#24130a'], ambar: ['Âmbar', '#d08a2a', '#7a4310'], verde: ['Verde', '#7f9455', '#3d5730'], esmeralda: ['Esmeralda', '#4fa06a', '#1f5a3c'], avela: ['Avelã', '#94783f', '#48573a'], azul: ['Azul', '#7fa3c4', '#3a5f88'], azul_gelo: ['Azul gelo', '#c0d6e2', '#6f93ad'], azul_escuro: ['Azul escuro', '#4a6c9c', '#1f3558'], cinza: ['Cinza', '#a5adb0', '#5b666c'], violeta: ['Violeta', '#9a7dc0', '#51376f'],
   luz_azul: ['Luz azul', '#9fdcff', '#3a9cff', 2.2], luz_violeta: ['Luz violeta', '#dcb0ff', '#9a3cff', 2.2], brasa: ['Brasa', '#ffc060', '#ff4a10', 2.2], luz_dourada: ['Luz dourada', '#ffeeb0', '#ffb93a', 2], fera: ['Olho de fera', '#ffc94a', '#8a4a08', .5, 1], serpente: ['Olho de serpente', '#c9d85a', '#4a6a1a', .5, 1], cego: ['Cego', '#c9cdd0', '#a8b0b6', 0, 0, 1] };
 export const CORES_CABELO = { preto: ['Preto', '#0d0b0a', '#17130f'], castanho_escuro: ['Castanho escuro', '#1e120b', '#33200f'], castanho: ['Castanho', '#38210f', '#5a3a1f'], castanho_claro: ['Castanho claro', '#5a3c22', '#8a6238'], avela: ['Avelã', '#4a2a14', '#7c4a24'], ruivo: ['Ruivo', '#6a230a', '#a8481a'], cobre: ['Cobre', '#85350f', '#c96f2c'], loiro_escuro: ['Loiro escuro', '#6e5230', '#a98650'], loiro: ['Loiro', '#9a7844', '#d3b378'], loiro_claro: ['Loiro claro', '#b89a68', '#e6d2a4'], platinado: ['Platinado', '#b9b0a0', '#ebe5d8'], grisalho: ['Grisalho', '#4b4845', '#a29d97'], branco: ['Branco', '#a9a6a2', '#e9e7e3'], vinho: ['Vinho', '#2c0a10', '#5c1520'], azul_noite: ['Azul-noite', '#0e1526', '#2a3f66'], musgo: ['Musgo', '#1f2a18', '#4c5c33'] };
 export const CABELOS = { nenhum: 'Careca', raspado: 'Raspado' }, BARBAS = { nenhuma: 'Sem barba', por_fazer: 'Por fazer' }, SOBRANCELHAS = { nenhuma: 'Sem' };
@@ -22,7 +22,7 @@ export const MARCAS = { nenhuma: null, ...Object.fromEntries([['cicatriz_sobranc
 export function uniformes() {
   const f = v => ({ value: v }); return { uTom: f(C('#c6926f')), uMedia: f(new THREE.Vector3(.8, .48, .32)), uContraste: f(1), uIdade: f(0), uLabio: f(new THREE.Vector4(.45, .16, .13, 0)), uCouroCor: f(C('#17130f')), uCouro: f(1), uBarbaS: f(0), uSuor: f(0), uSangue: f(0), uSujo: f(0), uFrio: f(0), uCansado: f(.2), uMarcaCor: f(C('#1c2a3a')), uMarcaK: f(new THREE.Vector4(0, 0, 0, 0)), uMarcaRot: f(0),
     uIris1: f(C('#6b3f1f')), uIris2: f(C('#3a1f0e')), uOlhoLuz: f(0), uFenda: f(0), uCego: f(0), uPupila: f(.32), uLinho: f(C('#b9a88c')), uFx: f(new THREE.Vector4(0, 0, 0, 0)), uTempo: f(0), tMasc: f(null), tVelho: f(null), tPoros: f(null), tOlho: f(null), tMarca: f(null),
-    uPelo1: f(C('#0d0b0a')), uPelo2: f(C('#17130f')), uMecha: f(C('#17130f')), uMechaK: f(0), uGrisalho: f(0), uSobr: f(C('#120d09')), uBarbaCor: f(C('#17130f')), uInercia: f(new THREE.Vector3()), uVentoP: f(new THREE.Vector3()), uMolhado: f(0), uCab: f(new THREE.Vector4(0, 1.6, 0, 1)), uCalvo: f(0), uElmo: f(99) };
+    uPelo1: f(C('#0d0b0a')), uPelo2: f(C('#17130f')), uMecha: f(C('#17130f')), uMechaK: f(0), uGrisalho: f(0), uSobr: f(C('#120d09')), uBarbaCor: f(C('#17130f')), uInercia: f(new THREE.Vector3()), uVentoP: f(new THREE.Vector3()), uMolhado: f(0), uCab: f(new THREE.Vector4(0, 1.6, 0, 1)), uCalvo: f(0), uElmo: f(99), tMusc: f(null), uMusc: f(.6), uVeia: f(0) };
 }
 const FX_PARS = `uniform vec4 uFx; uniform float uTempo;
 float fxH(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -36,32 +36,32 @@ export function comEfeito(mat, U) {
 // ---- pele, olho, boca e linho num material só
 const LUZ_PELE = `
 vec3 gCrua; float gFino,gPele; vec3 gNorS;
-vec3 sombraPele(float s){return gPele>.5?vec3(s)+vec3(.30,.05,.015)*s*(1.-s):vec3(s);}
+vec3 sombraPele(float s){return gPele>.5?vec3(s)+vec3(.12,.035,.015)*s*(1.-s):vec3(s);}
 void RE_Direct_Pele(const in IncidentLight L,const in vec3 P,const in vec3 N,const in vec3 V,const in vec3 Nc,const in PhysicalMaterial m,inout ReflectedLight R){
  float d=dot(N,L.direction),nl=saturate(d);
  vec3 E=nl*L.color;
  if(gPele>.5){
-  float ds=dot(gNorS,L.direction); vec3 w=vec3(.34,.13,.07), x=saturate((vec3(mix(d,ds,.75),mix(d,ds,.35),mix(d,ds,.15))+w)/(1.+w)); x*=x*(1.-w)+w; 
+  float ds=dot(gNorS,L.direction); vec3 w=vec3(.28,.13,.08), x=saturate((vec3(mix(d,ds,.75),mix(d,ds,.35),mix(d,ds,.15))+w)/(1.+w)); x*=x*(1.-w)+w; 
   R.directDiffuse+=L.color*x*BRDF_Lambert(m.diffuseColor);
-  float t=pow(saturate(dot(V,-normalize(L.direction+gNorS*.35))),3.)*gFino*.55+saturate(-ds)*gFino*.18; R.directDiffuse+=mix(L.color,gCrua,.35)*t*vec3(.95,.20,.09)*RECIPROCAL_PI*(.35+m.diffuseColor);
+  float t=pow(saturate(dot(V,-normalize(L.direction+gNorS*.35))),3.)*gFino*.55+saturate(-ds)*gFino*.18; R.directDiffuse+=mix(L.color,gCrua,.35)*t*vec3(.85,.24,.12)*RECIPROCAL_PI*(.35+m.diffuseColor);
   PhysicalMaterial a=m; a.roughness=min(1.,m.roughness*1.55); R.directSpecular+=E*(BRDF_GGX(L.direction,V,N,m)*.75+BRDF_GGX(L.direction,V,N,a)*.35);
  } else { R.directDiffuse+=E*BRDF_Lambert(m.diffuseColor); R.directSpecular+=E*BRDF_GGX(L.direction,V,N,m); }
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Pele
 `;
-const luzes = () => THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\([^;]*\)|getPointShadow\([^;]*\)) : 1\.0;/g, 'gCrua=directLight.color; directLight.color *= ( directLight.visible && receiveShadow ) ? sombraPele($1) : vec3(1.);');
+const suave = s => s.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\([^;]*\)|getPointShadow\([^;]*\)) : 1\.0;/g, 'gCrua=directLight.color; directLight.color *= ( directLight.visible && receiveShadow ) ? sombraPele($1) : vec3(1.);');
 const ATTR = `attribute vec4 aDados; varying vec4 vDados; varying vec3 vFxP; `;
 export function materialPele(U, { mapa, normal, rosto, alta = true }) {
-  const m = new THREE.MeshStandardMaterial({ map: mapa, normalMap: normal, roughness: .5, metalness: 0 }); m.defines = { ...(rosto ? { ROSTO: '' } : {}), ...(alta ? { ALTA: '' } : {}) }; m.envMapIntensity = 1;
-  m.customProgramCacheKey = () => 'pele3' + !!rosto + !!alta;
+  const m = new THREE.MeshStandardMaterial({ map: mapa, normalMap: normal, roughness: .5, metalness: 0 }); m.defines = { ...(rosto ? { ROSTO: '' } : {}), ...(alta ? { ALTA: '' } : {}) }; m.envMapIntensity = 1; m.userData.ehPele = 1;
+  m.customProgramCacheKey = () => 'pele6' + !!rosto + !!alta;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + ATTR + (rosto ? 'varying vec3 vOZ; varying vec3 vOX;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvDados=aDados; vFxP=position;')
       .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n' + (rosto ? 'mat3 sk=mat3(skinMatrix); vOZ=normalMatrix*(sk*vec3(0.,0.,1.)); vOX=normalMatrix*(sk*vec3(1.,0.,0.));' : ''));
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec4 vDados; varying vec3 vFxP; ${rosto ? 'varying vec3 vOZ; varying vec3 vOX;' : ''}
-uniform vec4 uCab; uniform float uCalvo; uniform vec3 uTom,uMedia,uCouroCor,uIris1,uIris2,uLinho,uMarcaCor; uniform vec4 uLabio,uMarcaK; uniform float uContraste,uIdade,uCouro,uBarbaS,uSuor,uSangue,uSujo,uFrio,uCansado,uOlhoLuz,uFenda,uCego,uPupila,uMarcaRot; uniform sampler2D tMasc,tVelho,tPoros,tOlho,tMarca;
+uniform sampler2D tMusc; uniform float uMusc; uniform vec4 uCab; uniform float uCalvo; uniform vec3 uTom,uMedia,uCouroCor,uIris1,uIris2,uLinho,uMarcaCor; uniform vec4 uLabio,uMarcaK; uniform float uContraste,uIdade,uCouro,uBarbaS,uSuor,uSangue,uSujo,uFrio,uCansado,uOlhoLuz,uFenda,uCego,uPupila,uMarcaRot; uniform sampler2D tMasc,tVelho,tPoros,tOlho,tMarca;
 ${FX_PARS}
 float gRug,gBump,gSpec; vec3 gN2; float gTp; vec2 gOlho;`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n gTp=floor(vDados.y*8.+.5); if(gTp>3.5&&vDados.w<.5)discard; ${FX_CORTE}`)
@@ -74,7 +74,7 @@ float gRug,gBump,gSpec; vec3 gN2; float gTp; vec2 gOlho;`)
   vec2 pu=vMapUv*34.; vec4 mk=vec4(0.);
   #endif
   vec4 po=texture2D(tPoros,pu); vec4 gr=texture2D(tPoros,pu*.137+.31); float bx=texture2D(tPoros,pu*.043+.7).b*.6+gr.b*.4;
-  vec3 rel=pow(max(cor/uMedia,vec3(.02)),vec3(uContraste)); cor=rel*uTom; float lum=dot(uTom,vec3(.333));
+  vec3 rel=pow(max(cor/uMedia,vec3(.02)),vec3(uContraste)); rel=mix(rel,vec3(dot(rel,vec3(.4,.4,.2))),.35); cor=rel*uTom; float lum=dot(uTom,vec3(.333));
   // variação de sangue sob a pele e poros
   cor*=mix(vec3(1.),vec3(1.05,.95,.93),(bx-.5)*1.6*smoothstep(.02,.3,lum)); cor*=1.-(1.-po.b)*.10;
   gRug=mix(.52,.44,smoothstep(.3,.7,bx)); gRug+=(po.b-.6)*-.10;
@@ -91,7 +91,7 @@ float gRug,gBump,gSpec; vec3 gN2; float gTp; vec2 gOlho;`)
    cor=mix(cor,cor*vec3(1.10,.82,.80)+.03,mc.r*uMarcaK.x); gRug=mix(gRug,.34,mc.r*uMarcaK.x); gN2.xy+=vec2(dFdx(mc.r),dFdy(mc.r))*-2.2*uMarcaK.x;
    cor=mix(cor,uMarcaCor,mc.g*uMarcaK.y*(.35+.6*des)); gRug=mix(gRug,.7,mc.g*uMarcaK.y*.7); cor=mix(cor,mix(uMarcaCor*.6,cor*.35,.35),mc.b*uMarcaK.z*.82); }
   #else
-  vec2 q=vMapUv; gRug+=.10; gSpec=.8;
+  vec2 q=vMapUv; gRug+=.07; gSpec=.9; vec3 ms=texture2D(tMusc,q).xyz; float km=uMusc*(1.-smoothstep(uCab.y-.27*uCab.w,uCab.y-.20*uCab.w,vFxP.y)); gN2.xy+=(ms.xy*2.-1.)*km*2.4; float cv=(ms.b*2.-1.)*km; cor*=mix(vec3(1.),vec3(.88,.76,.71),saturate(-cv*.9)); cor*=1.+max(cv,0.)*.16; ao*=1.-saturate(-cv)*.55; gRug-=max(cv,0.)*.06;
   #endif
   // sujeira, sangue e suor
   float su=uSujo*smoothstep(.95-.75*uSujo,1.15,bx+.35*(1.-ao)+.25*gr.b); cor=mix(cor,vec3(.085,.060,.042),su*.72); gRug=mix(gRug,.85,su*.7);
@@ -112,7 +112,7 @@ float gRug,gBump,gSpec; vec3 gN2; float gTp; vec2 gOlho;`)
  else if(gTp<3.5){ cor=vec3(.33,.075,.065)*mix(.5,1.,vDados.w); gRug=.28; gBump=0.; }
  #endif
  else { // linho cru da roupa de baixo
-  vec2 lu=vFxP.xy*620.; float tr=.5+.5*sin(lu.x+sin(vFxP.y*90.)*.6), ur=.5+.5*sin(lu.y+vFxP.z*300.); vec2 fw=fwidth(vFxP.xy)*620.; float kf=1.-smoothstep(.8,2.4,max(fw.x,fw.y)); float t2=mix(.5,tr*ur+(1.-tr)*(1.-ur),kf); float n=fxN(vFxP*vec3(26.,7.,26.)),n2=fxN(vFxP*vec3(9.,9.,9.)); cor=uLinho*(.72+.34*t2)*(.72+.42*n)*mix(vec3(1.),vec3(.72,.64,.52),smoothstep(.45,.9,n2)*(.4+.6*uSujo)); float bar=smoothstep(.5,.53,vDados.w)*(1.-smoothstep(.60,.63,vDados.w)); cor*=1.-.28*smoothstep(.60,.615,vDados.w)*(1.-smoothstep(.62,.64,vDados.w)); gRug=.92; gBump=0.; gN2.xy=vec2(dFdx(n),dFdy(n))*-6.*(1.-bar);
+  vec2 lu=vFxP.xy*620.; float tr=.5+.5*sin(lu.x+sin(vFxP.y*90.)*.6), ur=.5+.5*sin(lu.y+vFxP.z*300.); vec2 fw=fwidth(vFxP.xy)*620.; float kf=1.-smoothstep(.8,2.4,max(fw.x,fw.y)); float t2=mix(.5,tr*ur+(1.-tr)*(1.-ur),kf); float n=fxN(vFxP*vec3(26.,7.,26.)),n2=fxN(vFxP*vec3(9.,9.,9.)); cor=uLinho*(.72+.34*t2)*(.72+.42*n)*mix(vec3(1.),vec3(.72,.64,.52),smoothstep(.45,.9,n2)*(.4+.6*uSujo)); float bar=smoothstep(.5,.53,vDados.w)*(1.-smoothstep(.60,.63,vDados.w)); cor*=1.-.28*smoothstep(.60,.615,vDados.w)*(1.-smoothstep(.62,.64,vDados.w)); cor*=mix(1.,.34,step(.97,vDados.z)); gRug=.92; gBump=0.; gN2.xy=vec2(dFdx(n),dFdy(n))*-6.*(1.-bar);
  }
  #ifdef ROSTO
  if(gTp>1.5&&gTp<3.5)gFino=.0;
@@ -123,7 +123,7 @@ float gRug,gBump,gSpec; vec3 gN2; float gTp; vec2 gOlho;`)
  vec3 nG=normal; gNorS=nG; 
  if(gTp<.5){ vec3 mn=gN2;
   #ifdef ROSTO
-  vec3 a=texture2D(normalMap,vNormalMapUv).xyz*2.-1., v=texture2D(tVelho,vNormalMapUv).xyz*2.-1.; mn.xy+=a.xy*(.55-.3*uIdade)+v.xy*uIdade*1.15;
+  vec3 a=texture2D(normalMap,vNormalMapUv).xyz*2.-1., v=texture2D(tVelho,vNormalMapUv).xyz*2.-1.; mn.xy+=a.xy*(.42-.2*uIdade)+v.xy*uIdade*1.15;
   #endif
   float dl=length(fwidth(vMapUv))*${rosto ? '1024.' : '1500.'}; mn.xy*=.85/(1.+dl*.22); normal=normalize(tbn*vec3(mn.xy,1.)); }
  else if(gTp>3.5) normal=normalize(normal+(tbn*vec3(gN2.xy,0.)));
@@ -132,10 +132,15 @@ float gRug,gBump,gSpec; vec3 gN2; float gTp; vec2 gOlho;`)
  #endif`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=emi;' + FX_LUZ)
       .replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + LUZ_PELE)
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n gPele=gTp<.5?1.:0.; gFino=vDados.z*gPele; if(gTp<.5)material.specularColor=vec3(.030)*gSpec;')
-      .replace('#include <lights_fragment_begin>', luzes())
-      .replace('#include <aomap_fragment>', `float aV=clamp(ao,0.,1.); vec3 aoC=gTp<.5?pow(vec3(aV),vec3(.72,1.05,1.15)):vec3(aV); reflectedLight.indirectDiffuse*=aoC; reflectedLight.directDiffuse*=mix(vec3(1.),aoC,.45); float aS=clamp(pow(aV+dot(geometryNormal,geometryViewDir)*.5,1.6)*aV*1.4,0.,1.); reflectedLight.indirectSpecular*=gTp<.5||gTp>1.5?aS:mix(aV,1.,.4); reflectedLight.directSpecular*=mix(aS,1.,.35);`);
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n gPele=gTp<.5?1.:0.; gFino=vDados.z*gPele*${rosto ? '1.' : '.3'}; if(gTp<.5)material.specularColor=vec3(.030)*gSpec,material.specularF90=.55;`)
+      .replace('#include <aomap_fragment>', `float aV=clamp(ao,0.,1.); vec3 aoC=gTp<.5?pow(vec3(aV),vec3(.72,1.05,1.15)):vec3(aV); reflectedLight.indirectDiffuse*=aoC; reflectedLight.directDiffuse*=mix(vec3(1.),aoC,.45); float aS=clamp(pow(aV+dot(geometryNormal,geometryViewDir)*.5,1.6)*aV*1.4,0.,1.); reflectedLight.indirectSpecular*=gTp<.5||gTp>1.5?aS:mix(aV,1.,.4); reflectedLight.directSpecular*=mix(aS,1.,.35); { float rz=pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.2)*(gTp<.5||gTp>3.5?1.:0.); reflectedLight.indirectDiffuse+=rz*aV*(reflectedLight.indirectDiffuse*1.1+irradiance*vec3(.050,.042,.036)); }`);
   }; return m;
+}
+/* luz do lugar (tochas, janelas, escuro de dentro) em qualquer material de gente; na pele também a borda de sombra avermelhada */
+let ilum = null; import('../mundo/kit.js').then(k => { ilum = k.iluminarLocal; }).catch(() => { });
+export function luzLocal(m) {
+  if (!m?.isMeshStandardMaterial || m.userData.local) return; if (!ilum && !m.userData.ehPele) return; m.userData.local = 1; if (ilum) ilum(m); if (!m.userData.ehPele) return;
+  const a = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { a.call(m, s, r); s.fragmentShader = suave(s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin)); };
 }
 export const CATALOGO_APARENCIA = { ROSTOS, CONTROLES, TONS, OLHOS, CORES_CABELO, CABELOS, BARBAS, SOBRANCELHAS, MARCAS };
 /* foto-base conforme sexo, idade e tom */
@@ -144,11 +149,11 @@ export function basePele(c) {
 }
 /* cfg -> uniformes. Cores aceitam id do catálogo ou '#hex' */
 export async function aplicar(U, c) {
-  const cor = (v, T, i, d) => C(v ? (T[v] ? T[v][i] : v) : d); U.uTom.value.copy(cor(c.pele, TONS, 1, '#c6926f')); const l = (U.uTom.value.r + U.uTom.value.g + U.uTom.value.b) / 3; U.uContraste.value = c.contraste ?? (l < .12 ? .92 : 1.0); const id = c.corpo?.idade ?? .1; U.uIdade.value = Math.min(1, Math.max(0, id * 1.25 - .05)) * (c.rugas ?? 1); U.uCansado.value = c.cansado ?? .2 + id * .4; U.uSujo.value = c.sujeira ?? .12; U.uSuor.value = c.suor ?? 0; U.uSangue.value = c.sangue ?? 0; U.uFrio.value = c.corado ?? .2;
+  const cor = (v, T, i, d) => C(v ? (T[v] ? T[v][i] : v) : d); U.uTom.value.copy(cor(c.pele, TONS, 1, '#c6926f')); { const z = U.uTom.value, m = z.r * .35 + z.g * .5 + z.b * .15; z.r += (m - z.r) * .24; z.g += (m - z.g) * .24; z.b += (m - z.b) * .24; } /* tom da foto é saturado demais sob tocha */ U.uMusc.value = c.relevo ?? Math.max(0, Math.min(1.1, ((c.corpo?.musculo ?? .55) * 1.35 - .15) * (1.25 - (c.corpo?.peso ?? .45) * .9) * ((c.corpo?.fem ?? 0) > .5 ? .5 : 1))); if (!U.tMusc.value) U.tMusc.value = await tex('corpo/pele/normal_musculo.webp'); const l = (U.uTom.value.r + U.uTom.value.g + U.uTom.value.b) / 3; U.uContraste.value = c.contraste ?? (l < .12 ? .92 : 1.0); const id = c.corpo?.idade ?? .1; U.uIdade.value = Math.min(1, Math.max(0, id * 1.25 - .05)) ** 1.55 * (c.rugas ?? 1); U.uCansado.value = c.cansado ?? .2 + id * .4; U.uSujo.value = c.sujeira ?? .12; U.uSuor.value = c.suor ?? 0; U.uSangue.value = c.sangue ?? 0; U.uFrio.value = c.corado ?? .2;
   if (c.labio) { const k = C(c.labio); U.uLabio.value.set(k.r, k.g, k.b, .7); } else U.uLabio.value.w = 0;
   const o = OLHOS[c.olho] || (c.olho?.[0] === '#' ? ['', c.olho, '#' + C(c.olho).multiplyScalar(.4).getHexString()] : OLHOS.castanho); U.uIris1.value.set(o[1]); U.uIris2.value.set(o[2]); U.uOlhoLuz.value = c.olhoLuz ?? o[3] ?? 0; U.uFenda.value = o[4] || 0; U.uCego.value = o[5] || 0; U.uPupila.value = c.pupila ?? .32;
   const cc = CORES_CABELO[c.cabeloCor], a = cc ? C(cc[1]) : C(c.cabeloCor || '#38210f'), b = cc ? C(cc[2]) : a.clone().multiplyScalar(1.7); U.uPelo1.value.copy(a); U.uPelo2.value.copy(b); if (c.mecha) { U.uMecha.value.copy(cor(c.mecha, CORES_CABELO, 2)); U.uMechaK.value = c.mechaK ?? .35; } else U.uMechaK.value = 0; U.uGrisalho.value = c.grisalho ?? Math.max(0, (id - .42) * 1.1); const med = a.clone().lerp(b, .3); U.uCouroCor.value.copy(med).lerp(C('#8d8a86'), U.uGrisalho.value * .5); U.uSobr.value.copy(c.sobrancelhaCor ? cor(c.sobrancelhaCor, CORES_CABELO, 1) : a.clone().lerp(b, .25).multiplyScalar(.85)); U.uBarbaCor.value.copy(c.barbaCor ? cor(c.barbaCor, CORES_CABELO, 2) : b.clone().lerp(a, .4));
-  const careca = !c.cabelo || c.cabelo === 'nenhum'; U.uCouro.value = careca ? (c.careca ?? .0) : ({ raspado: .9, viking: .5, moicano: .5 })[c.cabelo] ?? 1; U.uBarbaS.value = c.barbaSombra ?? ({ nenhuma: (c.corpo?.fem ?? 0) > .5 ? 0 : .16, por_fazer: .75 }[c.barba || 'nenhuma'] ?? .95); if ((c.corpo?.fem ?? 0) > .5) U.uBarbaS.value *= c.barba && c.barba !== 'nenhuma' ? 1 : 0;
+  const careca = !c.cabelo || c.cabelo === 'nenhum'; U.uCouro.value = careca ? (c.careca ?? .0) : ({ raspado: .9, viking: .5, moicano: .5 })[c.cabelo] ?? 1; U.uBarbaS.value = c.barbaSombra ?? ({ nenhuma: (c.corpo?.fem ?? 0) > .5 ? 0 : .16, por_fazer: .75, curta: 1.5, cheia: 1.2 }[c.barba || 'nenhuma'] ?? .95); if ((c.corpo?.fem ?? 0) > .5) U.uBarbaS.value *= c.barba && c.barba !== 'nenhuma' ? 1 : 0;
   U.uCalvo.value = { tonsura: 1, calvo_coroa: 2 }[c.cabelo] || 0;
   // marcas: 'id' ou {id,tipo?,cor,k}; até uma por canal
   const M = [].concat(c.marca || []).map(m => typeof m === 'string' ? { id: m } : m).filter(m => m.id && m.id !== 'nenhuma'); U.uMarcaK.value.set(0, 0, 0, 0); if (M.length) { const D = MARCAS[M[0].id], t = D && await tex(`corpo/pele/marca_${D[1]}.webp`); if (t) { U.tMarca.value = t; for (const m of M) { const d = MARCAS[m.id]; if (d) U.uMarcaK.value.setComponent({ r: 0, g: 1, b: 2 }[d[2]], m.k ?? 1); if (m.cor) U.uMarcaCor.value.set(m.cor); else if (d?.[3]) U.uMarcaCor.value.set(d[3]); } } } if (!U.tMarca.value) U.tMarca.value = await tex('corpo/pele/mascara.webp');

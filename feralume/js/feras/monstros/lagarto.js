@@ -1,6 +1,6 @@
 import { Monstro } from './monstro.js';
 Monstro.DEF.lagarto_lava = {
-  nome: 'Cinzargo', regiao: 'brasas', domavel: true, tipo: 'chao', brasa: ['#ff3206', '#ffb347'], resp: [0, .42, .05, .42], respK: .014, fechada: .21,
+  nome: 'Cinzargo', regiao: 'brasas', domavel: true, tipo: 'chao', brasa: ['#ff3206', '#ffb347'], resp: [0, .42, .05, .42], respK: .014, fechada: .27, base: { y: -.05 },
   pernas: [{ ossos: ['braco_e', 'antebraco_e', 'mao_e'], dedos: 'dedosF_e', fase: 0, corre: .0, solto: [.12, .1, 0] }, { ossos: ['braco_d', 'antebraco_d', 'mao_d'], dedos: 'dedosF_d', fase: .5, corre: .5, solto: [.12, .1, 0] }, { ossos: ['coxa_e', 'perna_e', 'pe_e'], dedos: 'dedosT_e', fase: .58, corre: .5, solto: [.12, .1, 0] }, { ossos: ['coxa_d', 'perna_d', 'pe_d'], dedos: 'dedosT_d', fase: .08, corre: 0, solto: [.12, .1, 0] }],
   coluna: ['coluna1', 'peito'], pescoco: ['pescoco1', 'pescoco2'], cauda: [1, 2, 3, 4, 5, 6, 7].map(i => 'cauda' + i), lingua: ['lingua1', 'lingua2'],
   marcha: { passo: .62, alonga: .3, apoio: .68, onda: .13, torce: .10, bob: .012, gingado: .02, rola: .035, levanta: .10, folga: .14, raioGiro: .5, corre: 3 }, caudaK: { onda: .15, cai: -.35, r0: .13, r1: .025, ocio: .07 },

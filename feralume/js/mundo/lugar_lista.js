@@ -13,7 +13,7 @@ export const LUG = {
   anoes: { arq: 'anoes', R: 84, H: 56, vox: 1.2, tema: { cob: '#dfe6ee', nCob: .6, suj: .6, rCob: .75, luz: '#ff8a38' } },
   harpias: { arq: 'harpias', R: 56, H: 62, vox: 1.1, tema: { cob: '#e2e8f0', nCob: .7, suj: .6, rCob: .75 } },
   chacais: { arq: 'chacais', R: 98, H: 36, vox: 1.2, tema: { cob: '#c79a62', nCob: .6, suj: .5, luz: '#ffa04a' } },
-  nagas: { arq: 'nagas', R: 70, H: 40, vox: 1.1, tema: { cob: '#4b5a22', nCob: .95, suj: 1.2, luz: '#8fe0b0' } },
+  nagas: { arq: 'nagas', R: 70, H: 40, vox: 1.1, tema: { cob: '#4b5a22', nCob: .95, suj: 1.2, luz: '#a8e6cc' } },
   banshees: { arq: 'banshees', R: 42, H: 26, vox: .8, tema: { cob: '#444f2a', nCob: .8, suj: 1.3, luz: '#7fd6e8' } },
 };
 const TH = 48;

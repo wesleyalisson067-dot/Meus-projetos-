@@ -49,7 +49,7 @@ E.olho('cabeca', OL, .0295, (.93, .06, .30), 1); palpebra(E, 'palpebra_e', OL, .
 for i, (o, p, d) in enumerate(gar): garra(E, o, p, d, .062, .0125, 1, lados=5, an=4)
 D = []
 for lado in (1, -1):
-    for i, z in enumerate(np.linspace(1.03, 1.345, 11)):   # de cima
+    for i, z in enumerate(np.linspace(1.03, 1.32, 11)):   # de cima
         x = np.interp(z, [1.0, 1.12, 1.24, 1.33, 1.365], [.122, .094, .076, .056, .018]) * lado; p = E.raio((x, .55 + (z < 1.1) * .004, z), (0, 1, 0), .2); D.append(('cabeca', p, (lado * .12, -1, .02), [.034, .026, .040, .024, .034][i % 5] * (1.1 if z > 1.15 else .75), .0085, (0, 0, -1)))
     for i, z in enumerate(np.linspace(1.03, 1.30, 9)):
         x = np.interp(z, [.96, 1.08, 1.20, 1.30, 1.335], [.122, .092, .068, .048, .018]) * lado; p = E.raio((x, .585, z), (0, -1, 0), .2); D.append(('mandibula', p, (lado * .1, 1, .05), [.026, .036, .022, .032, .025][i % 5] * (1.1 if z > 1.12 else .8), .008, (0, 0, -1)))
@@ -66,7 +66,7 @@ for i, z in enumerate(np.linspace(.60, -1.75, 27)):        # crista dupla de las
 for i, (p0, d, L, r) in enumerate([((.135, .672, .86), (.75, .35, -1), .20, .026), ((.150, .62, .86), (1, 0, -.8), .15, .022), ((.135, .565, .85), (.9, -.35, -.8), .11, .018), ((.075, .705, .86), (.4, .75, -1), .13, .02)]): d = nz(d); p0 = v(*p0); E.chifre('coroa_e', [p0 - d * .04, p0 + d * L * .4, p0 + d * L * .8 + v(0, .012, 0), p0 + d * L + v(0, .04, .0)], r, lados=7, an=6, m=1, proto=f'coroa{i}', cima=(0, 1, 0))
 for i, (x, y, z, L) in enumerate([(.10, .718, .985, .045), (.112, .712, 1.02, .052), (.112, .704, 1.06, .04)]): E.chifre('cabeca', [(x, y - .012, z), (x + .008, y + L * .4, z - .01), (x + .014, y + L, z - .035)], .011, lados=5, an=3, m=1, proto=f'cr{i}', cima=(1, 0, 0))
 E.dens_partes = dict(olho=2.6, dente=1.5, garra=1.2, lingua=1.2, saliva=.4, lasca=1., chifre=1.2, palpebra=1.2)
-E.malhar(9300)
+E.malhar(8800)
 # --- superfície
 V, N = densos(E); tr = lambda p: E.coord('tronco', p)
 def tam(p):
@@ -75,7 +75,7 @@ def fluxo(p, n):
     f = np.tile([0, 0, -1.], (len(p), 1)); m = np.abs(p[:, 0]) > .3; f[m] = [0, -1., 0]; f[(p[:, 1] < .1) & m] = [0, 0, 1.]; return f
 S = Escamas(V, N, tam, fluxo, 1.35, 2); print(' escamas', S.n); C = {}
 def racha(p, ms): f, b, i = celula(p + .02 * fbm(p, 7, 3, 3)[:, None], 9.5, 4, .95); return b, i
-def ventre(p, n): c = tr(p); return ss(-.25, -.62, c[:, 2]) * (np.abs(p[:, 0]) < .22) * (p[:, 2] < .85), c
+def ventre(p, n): c = tr(p); return ss(-.45, -.85, n[:, 1]) * (np.abs(p[:, 0]) < .2) * (p[:, 1] > .1 + .2 * (p[:, 2] > -.7)) * ss(.86, .8, p[:, 2]), c
 def relevo(p, n, ms):
     h, b, i, a = S.relevo(p, .55, .25); bo = ms.get('boca', 0); ve, c = ventre(p, n); w = c[:, 0] / .034; fr = w - np.floor(w); esc = ss(0, .18, fr) * (1 - .35 * fr) * .008; hh = h * .17 * (1 - ve) + esc * ve; rb, _ = racha(p, ms); lat = 1 - ve; fen = np.exp(-(rb / .05) ** 2) * lat * (p[:, 2] < .8); rug = fbm(p, 28, 4, 2) * .0022 + fbm(p, 130, 3, 7) * .0007 + fbm(p * [1, 1, 1], 9, 3, 12, True) * .0035
     boc = fbm(p * [1, 1, 3], 55, 3, 3) * .0012 + np.sin(p[:, 2] * 330) * .0006; h = hh + rug - fen * .009; return h * (1 - bo) + boc * bo
@@ -84,8 +84,8 @@ def pele(p, n, ms):
     h, b, i, a = S.relevo(p, .55, .25); r = S.r[i]; bo = ms.get('boca', 0 * r); pa = ms.get('palpebra', 0 * r); ve, c = ventre(p, n); g1 = fbm(p, 3.2, 4, 21); g2 = fbm(p, 14, 4, 22); T = triplanar(material('Rock035')[0], p, n, .5).mean(1); T = T / T.mean(); dor = ss(-.3, .8, c[:, 2])
     k = mix(preto, cinza, np.clip(.22 + g1 * .5 + (r - .5) * .35 + dor * .15, 0, 1)); k = mix(k, ferrug, np.clip(g2 * .7 + .12 + (1 - dor) * .3, 0, .75)); k = mix(k, creme * .8, ve * .75); k = k * np.clip(.55 + .5 * T, .4, 1.6)[:, None]; k = mix(k, osso_, np.clip(a, 0, 1) ** 2 * .28 * ss(.05, .3, b)); lab = ms.get('cabeca', 0 * r) * ss(.02, .0, np.abs(p[:, 1] - .555) - .02); k = mix(k, cor('#3a1a14'), lab * .5)
     esc = ss(0, .22, b); k = k * (.35 + .65 * esc)[:, None]; w = c[:, 0] / .034; fr = w - np.floor(w); k = k * (1 - ve * .5 * (1 - ss(0, .15, fr)))[:, None]
-    rb, ri = racha(p, ms); lat = (1 - ve) * (p[:, 2] < .8) * ss(-.9, .35, g1 + .25 * (1 - np.abs(c[:, 2])) * 2 - .25 * (p[:, 2] < -1.3)); q = np.exp(-(rb / .035) ** 2) * lat; br = q * np.clip(.65 + g2, 0, 1); gl = ss(.0, -.6, c[:, 2]) * ss(.95, .55, p[:, 2]) * ss(.1, .45, p[:, 2]) * (np.abs(p[:, 0]) < .2); br = np.maximum(br, (1 - ss(0, .12, fr)) * ve * .55); br = np.maximum(br, gl * (1 - ss(0, .2, b)) * .8)
-    k = mix(k, cor('#120b09'), np.clip(np.exp(-(rb / .09) ** 2) * lat, 0, 1) * .8); mc = cor('#6e2320') * (.7 + .5 * fbm(p, 50, 3, 5))[:, None]; fundo = ss(1.1, .92, p[:, 2]); k = mix(k, mc * (1 - .5 * fundo)[:, None], bo); br = br * (1 - bo) + bo * fundo * .5; k = mix(k, cor('#241a17'), pa * .5)
+    rb, ri = racha(p, ms); lat = (1 - ve) * (p[:, 2] < .8) * ss(-.35, .45, g1 + .35 * (1 - np.abs(c[:, 2]))); q = np.exp(-(rb / .035) ** 2) * lat; br = q * np.clip(.65 + g2, 0, 1); gl = ss(-.1, -.8, n[:, 1]) * .8 * ss(.95, .55, p[:, 2]) * ss(.1, .45, p[:, 2]) * (np.abs(p[:, 0]) < .2); br = np.maximum(br, (1 - ss(0, .12, fr)) * ve * .55); br = np.maximum(br, gl * (1 - ss(0, .2, b)) * .8)
+    k = mix(k, cor('#120b09'), np.clip(np.exp(-(rb / .09) ** 2) * lat, 0, 1) * .8); mc = cor('#6e2320') * (.7 + .5 * fbm(p, 50, 3, 5))[:, None]; fundo = ss(1.1, .92, p[:, 2]); k = mix(k, mc * (1 - .5 * fundo)[:, None], bo); br = br * (1 - bo) + bo * fundo * .22; k = mix(k, cor('#0c0605'), bo * (p[:, 1] > .63)); k = mix(k, cor('#241a17'), pa * .5)
     return dict(cor=k, asp=np.clip(.62 + .2 * g2 - .16 * esc * r - .35 * bo + .15 * (1 - esc), .1, 1), brilho=br, cav=.55 + .45 * esc)
 pele.relevo = relevo
 pecas = dict(olho=pt_olho('#ffb52a', '#7a1c04', .75, .13), dente=pt_dente('#dfcca4', '#5a3a20'), garra=pt_garra('#17110e', '#6a5442'), chifre=pt_chifre('#241a16', '#8c7760', 9, .003, .5, 0, .16), lasca=pt_escama_placa('#77695b', '#1c1512', .005, .62, .9, .12), lingua=pt_carne('#7a2a26'), saliva=pt_saliva(), palpebra=pt_escama_placa('#3a2c25', '#1c1512', .001, .5, 0, .05))

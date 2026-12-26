@@ -113,7 +113,7 @@ def tang(p,d): # projeta na superfície da cabeça
 def radial(c): return lambda p,t:tang(p,Y(p)-np.array(c))
 def divide(lado=0.,frente=.25,tras=0.): # risca em x=lado, cai para os dois lados
     def f(p,t):
-        q=Y(p); s=1 if q[0]>lado else -1; return nz(tang(p,np.array([s*1.0,-.35,frente*np.clip(q[2]*12,-1,1)-tras]))) if q[1]>-.0 or abs(q[0])<.06 else np.array([0,-1.,-.1-tras*.3])
+        q=Y(p); s=1 if q[0]>lado else -1; at=float(np.clip((-.015-q[2])/.05,0,1)); return nz(tang(p,np.array([s*(1.0-.86*at),-.35-.65*at,frente*np.clip(q[2]*12,-1,1)-tras]))) if q[1]>-.0 or abs(q[0])<.06 else np.array([0,-1.,-.1-tras*.3])
     return f
 def varre(v,k=0): return lambda p,t:tang(p,np.array(v,float)+np.array([np.sign(Y(p)[0])*k,0,0]))
 def junta(alvo): return lambda p,t:nz(np.array(alvo)-p)
@@ -132,14 +132,18 @@ def pen(f): H[f.__name__]=f; return f
 def curto(s): camadas(s,880,.042,lambda p,t:tang(p,[Y(p)[0]*2.,-.35,1.0 if Y(p)[1]>.03 else -.7]),larg=.0125,grav=.18,levanta=.75,ruid=.35,h=(.003,.013),nseg=5,compf=lambda p:.32+.68*lateral(0.)(p),peso=None)
 @pen
 def risca_lado(s):
+    nuca(s,300,.045)
     risca(s,.030,.085,lambda p,t:tang(p,[-1.0 if Y(p)[0]<.030 else 1.,-.1 if Y(p)[0]<.030 else -.6,.3-.8*(Y(p)[2]<.0)]),n=110,grav=.25,levanta=.4,ruid=.08,nseg=7)
     camadas(s,560,.085,lambda p,t:(tang(p,[ -1.0,-.1,.35-.9*(Y(p)[2]<.0)]) if Y(p)[0]<.030 and Y(p)[1]>.02 else tang(p,[np.sign(Y(p)[0])*.4,-1,-.45])),larg=.015,grav=.25,levanta=.45,ruid=.12,h=(.003,.017),nseg=7,compf=lambda p:.22+.78*lateral(.025)(p))
 @pen
-def tras_medio(s): camadas(s,520,.15,lambda p,t:nz(tang(p,[Y(p)[0]*3.,-.05-.75*float(np.clip((.045-Y(p)[1])/.05,0,1))*float(np.clip((.02-Y(p)[2])/.06,0,1)),-1.0])),larg=.019,grav=.35,levanta=.5,ruid=.16,h=(.004,.018),nseg=9,compf=lambda p:.62+.38*lateral(.0)(p))
+def tras_medio(s): nuca(s,220,.075); camadas(s,520,.15,lambda p,t:nz(tang(p,[Y(p)[0]*3.,-.05-.75*float(np.clip((.045-Y(p)[1])/.05,0,1))*float(np.clip((.02-Y(p)[2])/.06,0,1)),-1.0])),larg=.019,grav=.35,levanta=.5,ruid=.16,h=(.004,.018),nseg=9,compf=lambda p:.62+.38*lateral(.0)(p))
+def nuca(s,n,comp,y=.035): # camada extra atrás, que é o lado que a câmera mais vê
+    camadas(s,n,comp,lambda p,t:nz(tang(p,[Y(p)[0]*2.5,-1,-.25])),larg=.0145,var=.35,grav=.35,levanta=.28,ruid=.12,h=(.0035,.012),nseg=6,filtro=lambda p:Y(p)[2]<.02 and Y(p)[1]<y,compf=lambda p:1-.55*float(np.clip((-.045-Y(p)[1])/.04,0,1)),cacho=(.002,1.5))
 @pen
-def desgrenhado(s): camadas(s,560,.088,lambda p,t:tang(p,Y(p)*[1.3,.0,1.1]+[.02,-.05,-.005]),larg=.014,grav=.45,levanta=.45,ruid=.24,freq=45,h=(.003,.015),nseg=8,compf=lambda p:(.6+.4*lateral(0)(p))*FR(p,.72),cacho=(.0035,2.0))
+def desgrenhado(s): nuca(s,330,.062); camadas(s,560,.088,lambda p,t:tang(p,Y(p)*[1.3,.0,1.1]+[.02,-.05,-.005]),larg=.014,grav=.45,levanta=.45,ruid=.24,freq=45,h=(.003,.015),nseg=8,compf=lambda p:(.6+.4*lateral(0)(p))*FR(p,.72),cacho=(.0035,2.0))
 @pen
 def tigela(s):
+    nuca(s,240,.045)
     borda=E[1]+.034
     def comp(p): q=Y(p); r=max(.0,(p[1]-borda)); return np.clip((r*1.25+.35*np.hypot(q[0],q[2])*(q[1]>.05)+.018)/.12,.12,1.25)
     camadas(s,430,.12,lambda p,t:tang(p,Y(p)*[1.,0,1.]+[0,-.03,0]),larg=.018,var=.06,grav=.35,levanta=.35,ruid=.06,h=(.004,.014),nseg=8,compf=lambda p:comp(p) if p[1]>borda else .10,ponta=1) if 0 else camadas(s,430,.12,lambda p,t:tang(p,Y(p)*[1.,0,1.]+[0,-.03,0]),larg=.018,var=.05,grav=.35,levanta=.35,ruid=.06,h=(.004,.014),nseg=8,compf=lambda p:comp(p) if p[1]>borda else .10)
@@ -156,7 +160,7 @@ def longo_liso(s): risca(s,.004,.46,divide(.004,.05,.45),grav=.6,levanta=.4,ruid
 @pen
 def longo_ondulado(s): risca(s,-.018,.42,divide(-.018,.15,.4),n=150,grav=.55,levanta=.45,ruid=.07,nseg=13,cacho=(.007,2.8)); camadas(s,540,.42,divide(-.018,.15,.4),larg=.020,var=.25,grav=.55,levanta=.42,ruid=.12,h=(.005,.027),nseg=14,cacho=(.0095,2.8))
 @pen
-def cacheado(s): camadas(s,600,.115,lambda p,t:tang(p,Y(p)*[1.4,.1,1.2]+[0,-.03,-.02]),larg=.020,var=.35,fx=(6,6,2,3),grav=.38,levanta=.8,ruid=.3,h=(.004,.026),nseg=11,cacho=(.0080,2.6),compf=lambda p:(.75+.25*lateral(0)(p))*FR(p))
+def cacheado(s): nuca(s,240,.07); camadas(s,600,.115,lambda p,t:tang(p,Y(p)*[1.4,.1,1.2]+[0,-.03,-.02]),larg=.020,var=.35,fx=(6,6,2,3),grav=.38,levanta=.8,ruid=.3,h=(.004,.026),nseg=11,cacho=(.0080,2.6),compf=lambda p:(.75+.25*lateral(0)(p))*FR(p))
 @pen
 def crespo(s):
     for cam,h_ in enumerate((.012,.024,.034)):
@@ -240,7 +244,7 @@ def bigode(s,n=110,comp=.020,sobe=0.,larg=.0045):
 BB={}
 def bar(f): BB[f.__name__]=f; return f
 @bar
-def curta(s): barba(s,900,.0095,larg=.009,nseg=2,h=(.0008,.0025),ruid=.25,levanta=.35); bigode(s,150,.010)
+def curta(s): barba(s,1500,.0075,larg=.0085,nseg=2,h=(.0006,.0018),ruid=.55,levanta=.35,var=.5); bigode(s,170,.009)
 @bar
 def cheia(s): barba(s,820,.030,larg=.0095,nseg=5,compf=lambda p:.45+.55*np.clip((BOCA+.02-p[1])/.05,0,1)); bigode(s,190,.016)
 @bar

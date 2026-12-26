@@ -5,7 +5,7 @@ def par(p, w=L, h=L): return abre(p, w, h) * 2 - 1
 def arm(p, w=L, h=L): return abre(p, w, h)[..., 1]
 def esc(a, w, h): return np.dstack([np.asarray(Image.fromarray(a[..., i].astype(np.float32)).resize((w, h), Image.LANCZOS)) for i in range(3)]) if a.ndim == 3 else np.asarray(Image.fromarray(a.astype(np.float32)).resize((w, h), Image.LANCZOS))
 def rochas():
-    for nome, a, g in (('rocha_musgo1', 'rock_moss_set_01', dict(mul=(1, 1, .95))), ('rocha_musgo2', 'rock_moss_set_02', dict(mul=(1, 1, .96))), ('rocha_deserto', 'namaqualand_boulder_03', dict(mul=(1, .98, .92), sat=.9)), ('rocha_costa', 'coast_rocks_05', dict(sat=.85)), ('rocha_fragua', 'boulder_01', dict(sat=.45))):
+    for nome, a, g in (('rocha_musgo1', 'rock_moss_set_01', dict(mul=(1, 1, .95))), ('rocha_musgo2', 'rock_moss_set_02', dict(mul=(1, 1, .96))), ('rocha_deserto', 'namaqualand_boulder_03', dict(mul=(1, .98, .92), sat=.9)), ('rocha_costa', 'namaqualand_boulder_05', dict(sat=.55, mul=(.85, .87, .88))), ('rocha_fragua', 'boulder_01', dict(sat=.45))):
         try: r = arm(M_(a, 'arm')); ao = abre(M_(a, 'arm'))[..., :1] * .6 + .4
         except FileNotFoundError: r = abre(M_(a, 'rough'), m='L'); ao = 1
         salva(nome, grada(abre(M_(a, 'diff')), **g) * ao, par(M_(a, 'nor_gl')), r)
@@ -52,24 +52,24 @@ def grama():
     def touca(ms, quais, n, e, alt, prof=.05, larg=.92, ey=1):
         L_ = []
         for i in range(n):
-            m = ms[quais[r.randint(len(quais))]]; k = e * r.uniform(.75, 1.25); x = (i + r.uniform(0, 1)) / n - .5; lo = m.pos[:, 1].min(); L_.append(Malha((m.pos - [0, lo, 0]) * [k, k * ey * r.uniform(.8, 1.15), k], m.nor, m.uv, m.idx, m.mat).move(eul(0, r.uniform(0, 6.3))).move(t=np.array([x * larg, 0, r.normal(0, prof)])))
+            m = ms[quais[r.randint(len(quais))]]; x = np.clip(r.normal(0, .23), -.47, .47); k = e * r.uniform(.8, 1.25) * (.32 + .68 * np.sqrt(max(0, 1 - (2.05 * x) ** 2))); lo = m.pos[:, 1].min(); L_.append(Malha((m.pos - [0, lo, 0]) * [k, k * ey * r.uniform(.8, 1.15), k], m.nor, m.uv, m.idx, m.mat).move(eul(0, r.uniform(0, 6.3))).move(t=np.array([x * larg, 0, r.normal(0, prof)])))
         return Malha.junta(L_)
     cx = lambda alt: (-alt, alt, -.004, alt - .004)
-    g1, t1 = carrega('grass_medium_01', g=dict(mul=(1.0, 1.05, .75), sat=.9)); _, td = carrega('grass_medium_01', dif=dry, g=dict(mul=(1.05, 1.0, .85))); _, tc = carrega('grass_medium_01', dif=dry, g=dict(mul=(.42, .38, .35), sat=.4)); g2, t2 = carrega('grass_medium_02', g=dict(mul=(1, 1.05, .8)))
+    g1, t1 = carrega('grass_medium_01', g=dict(mul=(1.0, 1.05, .75), sat=.9)); _, td = carrega('grass_medium_01', dif=dry, g=dict(mul=(.98, 1.0, .9), sat=.68)); _, tc = carrega('grass_medium_01', dif=dry, g=dict(mul=(.42, .38, .35), sat=.4)); g2, t2 = carrega('grass_medium_02', g=dict(mul=(1, 1.05, .8)))
     P[ps[0]] = assa(touca(g1, [0, 2, 7, 8, 1, 3], 34, 1.5, 0, ey=1.5), t1, W, H, cx(.5), (5, 9))
     m = Malha.junta([touca(g1, [0, 2, 7, 8], 24, 1.3, 0, ey=1.4), touca(g1, [3, 4, 5], 20, 1.25, 0, ey=1.25)]); P[ps[1]] = assa(m, t1, W, H, cx(.5), (5, 9))
-    P[ps[2]] = assa(touca(g1, [9, 10, 6, 1], 18, 1.5, 0, ey=1.3), [Tex((grada(t.c / 255., (.8, .92, .75)) * 255).astype(np.uint8), t.a, t.n) for t in t1], W, H, cx(.5), (5, 9))
+    P[ps[2]] = assa(touca(g1, [0, 2, 7, 8, 1], 24, 1.45, 0, ey=1.25), [Tex((grada(t.c / 255., (.72, .88, .72)) * 255).astype(np.uint8), t.a, t.n) for t in t1], W, H, cx(.5), (5, 9))
     P[ps[3]] = assa(Malha.junta([touca(g1, [0, 2, 7, 8, 1], 22, 1.5, 0, ey=1.4), touca(g1, [3, 4, 5], 18, 1.3, 0, ey=1.2)]), td, W, H, cx(.5), (5, 9))
     # duna: lâminas longas arqueadas + espigas
     def fita(nome, deit, mul, sat=1): return Tex((np.clip(grada(dilata(abre(ac(nome, 'Color')), abre(ac(nome, 'Opacity'), m='L')), mul, sat), 0, 1) * 255).astype(np.uint8), ac(nome, 'Opacity'), ac(nome, 'NormalGL')), celulas(nome, 0, deit)
-    F1 = [fita('Foliage001', False, m, .8) for m in ((1.0, .95, .75), (1.35, 1.2, .85), (.8, .85, .6))]; F2 = fita('Foliage002', False, (1, .9, .7)); txs = [f[0] for f in F1] + [F2[0]]
+    F1 = [fita('Foliage001', False, m, .8) for m in ((1.0, .95, .75), (1.75, 1.3, 1.0), (.8, .85, .6))]; F2 = fita('Foliage002', False, (1, .9, .7)); txs = [f[0] for f in F1] + [F2[0]]
     def feixe(n, hs, larg, curva, espig=0, cor=(0, 1, 2), sx=.8):
         M = []
         for i in range(n):
-            k = cor[r.randint(len(cor))]; ce = F1[0][1]; ce = ce[r.randint(len(ce) - 1)]; Pm, N, U, F = lamina(ce, False, r.uniform(*hs), larg * r.uniform(.7, 1.3), r.uniform(.1, 1) * curva); M.append(Malha(Pm, N, U, F, k).move(eul(r.normal(0, .12), r.uniform(0, 6.3), r.normal(0, .14))).move(t=np.array([r.normal(0, .5) * sx, 0, r.normal(0, .08)])))
+            k = cor[r.randint(len(cor))]; ce = F1[0][1]; ce = ce[r.randint(len(ce) - 1)]; Pm, N, U, F = lamina(ce, False, r.uniform(*hs), larg * r.uniform(.7, 1.3), r.uniform(.1, 1) * curva); xx = np.clip(r.normal(0, .42), -1, 1); f_ = .45 + .55 * np.sqrt(1 - min(1, abs(xx)) ** 2); M.append(Malha(Pm * f_, N, U, F, k).move(eul(r.normal(0, .12), r.uniform(0, 6.3), r.normal(0, .14) - xx * .25)).move(t=np.array([xx * sx, 0, r.normal(0, .08)])))
         for i in range(espig): ce = F2[1][r.randint(len(F2[1]))]; Pm, N, U, F = lamina(ce, False, hs[1] * r.uniform(.95, 1.2), .07, .35); M.append(Malha(Pm, N, U, F, 3).move(eul(0, r.uniform(-1, 1), r.normal(0, .15))).move(t=np.array([r.normal(0, .4) * sx, 0, 0])))
         return Malha.junta(M)
-    P[ps[4]] = assa(feixe(150, (.35, .85), .014, 1.5, 6, (1, 1, 0)), txs, W, H, (-.9, .9, 0, .9), (5, 8)); P[ps[5]] = assa(feixe(120, (.6, 1.25), .022, .7, 0, (0, 2, 2)), txs, W, H, (-1.15, 1.15, 0, 1.15), (5, 8))
+    P[ps[4]] = assa(feixe(150, (.35, .85), .014, 1.5, 9, (1, 1, 1, 0)), txs, W, H, (-1.0, 1.0, 0, 1.0), (5, 8)); P[ps[5]] = assa(feixe(120, (.6, 1.25), .022, .7, 0, (0, 2, 2)), txs, W, H, (-1.15, 1.15, 0, 1.15), (5, 8))
     P[ps[6]] = assa(touca(g1, [0, 2, 7, 8], 14, 1.4, 0, ey=1.1), tc, W, H, cx(.5), (5, 9)); P[ps[7]] = assa(touca(g2, [0, 1, 2], 16, 1.6, 0, ey=1.2), [Tex((grada(t.c / 255., (.9, .85, .62), .8) * 255).astype(np.uint8), t.a, t.n) for t in t2], W, H, cx(.5), (5, 9))
     # base densa: some com a borda reta
     C, N, A = quadro(P); 
@@ -104,7 +104,7 @@ def flores():
     U = 'flower_ursinia'; m, t = carrega(U); P[ps[0]] = foto(buque(m, [0, 1], 2, 1, 1.6), t, 256, 256)
     m, t = tinta(U, 1.25, (.86, .085, .05)); P[ps[1]] = foto(buque(m, [1, 2, 3], 3, 1, 2), t, 256, 256)
     m, t = tinta(U, 1.25, (.92, .91, .86)); P[ps[2]] = foto(buque(m, [0, 1], 2, 1, 1.8), t, 256, 256)
-    m, t = tinta(U, 1.25, (.24, .30, .85)); P[ps[3]] = foto(buque(m, [1, 2, 3], 3, 1, 2), t, 256, 256)
+    m, t = tinta(U, 1.25, (.30, .33, .68)); P[ps[3]] = foto(buque(m, [1, 2, 3], 3, 1, 2), t, 256, 256)
     m, t = carrega('dandelion_01'); P[ps[4]] = foto(m[0], t, 256, 256); P[ps[5]] = foto(buque(m, [0, 1], 2, 1), t, 256, 256)
     m, t = carrega('celandine_01'); P[ps[6]] = foto(buque(m, [0, 2, 3], 2, 1), t, 256, 256)
     m, t = carrega('flower_heliophila', g=dict(mul=(1, 1, 1.05))); P[ps[7]] = foto(buque(m, [2], 3, 1, 1.4), t, 256, 256)

@@ -25,6 +25,10 @@ def corpo(p,extra=None):
         h=p['altura'];add(f'altura-{g}-max',G*(h-.5)*2) if h>.5 else add(f'altura-{g}-min',G*(.5-h)*2)
         h=p['prop'];add(f'prop-{g}-ideal',G*(h-.5)*2) if h>.5 else add(f'prop-{g}-uncommon',G*(.5-h)*2)
     if p['fem']>.01: h=p['busto'];add('busto-max',p['fem']*(h-.5)*2) if h>.5 else add('busto-min',p['fem']*(.5-h)*2)
+    for k,v in p['fino'].items():
+        if k in _j['formas']: add(k,v); continue
+        for a,b in(('-decr','-incr'),('-down','-up'),('-in','-out'),('-backward','-forward'),('-concave','-convex'),('-compress','-uncompress')):
+            if k+a in _j['formas'] or k+b in _j['formas']: add(k+(a if v<0 else b),abs(v)); break
     if extra: extra(P)
     P[:,1]-=P[:13380,1].min(); P*=p['escala']; J=np.array([P[l].mean(0) for l in _j['juntas']]); return P,J
 def normais(P,F):
@@ -39,7 +43,7 @@ def bruto(f,nomes=None):
     """importa e devolve lista de objetos do Blender já em coordenadas cruas, sem armadura"""
     a=set(bpy.data.objects); (bpy.ops.wm.obj_import if f.endswith('.obj') else bpy.ops.import_scene.gltf)(filepath=f); r=[]
     for o in [o for o in bpy.data.objects if o not in a]:
-        if o.type=='MESH' and (nomes is None or o.name in nomes): r.append(o)
+        if o.type=='MESH' and (nomes is None or any(o.name==n or o.name.startswith(n+'.') for n in nomes)): r.append(o)
     for o in r: o.modifiers.clear(); m=o.matrix_world.copy(); o.parent=None; o.matrix_world=m
     return r
 def verts(o): v=np.empty(len(o.data.vertices)*3); o.data.vertices.foreach_get('co',v); return v.reshape(-1,3)
@@ -93,6 +97,14 @@ def ruido(P,f,sem=0):
     return s
 def desdobra(o,ang=62,margem=.006):
     so(o); [o.data.uv_layers.remove(u) for u in list(o.data.uv_layers)]; o.data.uv_layers.new(name='uv'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(ang),island_margin=margem,area_weight=.2); bpy.ops.object.mode_set(mode='OBJECT'); return o
+def desdobra2(o,dentro,ang=62):
+    """desdobra em separado as faces de dentro da boca (normais iguais se sobrepunham) e empacota tudo junto"""
+    desdobra(o,ang); me=o.data; dentro=np.asarray(dentro,bool)
+    for v in (dentro,~dentro):
+        if not v.any(): continue
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT'); me.polygons.foreach_set('select',v); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.smart_project(angle_limit=math.radians(ang),island_margin=.004,area_weight=.2); bpy.ops.object.mode_set(mode='OBJECT')
+    u=np.empty(len(me.loops)*2); me.uv_layers[0].data.foreach_get('uv',u); u=u.reshape(-1,2); lt=np.repeat(dentro,[p.loop_total for p in me.polygons]); u[lt]=u[lt]*.35+[1.2,0]; me.uv_layers[0].data.foreach_set('uv',u.ravel())
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.006,rotate=True); bpy.ops.object.mode_set(mode='OBJECT'); u=np.empty(len(me.loops)*2); me.uv_layers[0].data.foreach_get('uv',u); print('##uv',u.min().round(3),u.max().round(3)); return o
 def assa(baixo,altos,tipo,tam=1024,dist=.02,amostras=16,margem=12,atrib=None,imagem=False):
     """assa de altos->baixo. tipo: NORMAL, AO, EMIT (usa atributo de cor ou imagem do material)"""
     S=bpy.context.scene; S.render.engine='CYCLES'; S.cycles.samples=amostras; S.cycles.use_denoising=False; im=bpy.data.images.new('b',tam,tam,float_buffer=True); im.colorspace_settings.name='Non-Color'
