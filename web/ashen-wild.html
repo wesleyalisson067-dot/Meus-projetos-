@@ -436,6 +436,8 @@ const CREA={
   skeleton:{name:'Esqueleto Arqueiro',spr:'c_skeleton',beh:'aggressive',hp:20,dmg:6,def:1,spd:32,xp:10,det:110,chase:150,rng:12,cd:1.1,sz:6,shoot:{kind:'arrow',dmg:5,cd:2.2,range:120,speed:150,n:1},drops:[['bone',1,2,1],['arrow',2,4,.7]]},
   zombie:{name:'Zumbi',spr:'c_zombie',beh:'aggressive',hp:28,dmg:7,def:1,spd:26,xp:10,det:90,chase:150,rng:12,cd:1.2,sz:6,drops:[['leather',0,1,.4],['iron',1,1,.12]]},
   ghost:{name:'Espírito',spr:'c_ghost',beh:'aggressive',hp:18,dmg:6,def:0,spd:34,xp:12,det:100,chase:160,rng:11,cd:1.2,sz:6,fly:true,drops:[]},
+  scorpion:{name:'Escorpião do Deserto',spr:'c_spider',tint:'scorp',beh:'aggressive',hp:26,dmg:8,def:2,spd:40,xp:11,det:60,chase:110,rng:11,cd:1.1,sz:7,bl:'#e0b050',drops:[['raw_meat',1,1,.6],['bone',1,1,.5],['fiber',1,2,.4]]},
+  swamp_spirit:{name:'Espírito do Pântano',spr:'c_ghost',tint:'marsh',beh:'aggressive',hp:22,dmg:6,def:0,spd:32,xp:13,det:90,chase:150,rng:11,cd:1.2,sz:6,fly:true,bl:'#8ff0a8',drops:[['fiber',1,2,.7],['herb',0,1,.4]]},
   turtle:{name:'Tartaruga',proc:'turtle',beh:'passive',hp:14,dmg:0,def:2,spd:11,xp:4,det:30,chase:40,rng:10,cd:1.5,sz:6,drops:[['raw_meat',1,1,.6]]},
   sheep:{name:'Ovelha',proc:'sheep',beh:'passive',hp:10,dmg:0,def:0,spd:22,xp:3,det:40,chase:60,rng:10,cd:1.5,sz:6,drops:[['wool',1,3,1],['raw_meat',1,1,.8]]},
   eagle:{name:'Águia',spr:'c_eagle',beh:'passive',hp:10,dmg:0,def:0,spd:48,xp:5,det:70,chase:90,rng:10,cd:1.5,sz:6,fly:true,drops:[['raw_meat',1,1,1],['fiber',1,2,.6]]},
@@ -455,7 +457,7 @@ const CREA={
   dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:9,spread:.8},fireSlam:true,sty:'slam',drops:[['gold',5,8,1],['iron',6,10,1],['iron_sword',1,1,.3]]}
 };
 // nível a partir do qual o jogador consegue DERROTAR a criatura (todas aparecem sempre; abaixo disso o golpe não causa dano)
-const CLVL={fox:1,chicken:1,cow:1,deer:1,sheep:1,turtle:1,reindeer:1,arctic_fox:1,slime:1,zombie:1,boar:2,eagle:2,skeleton:2,spider:3,shroom:3,snake:3,bat:4,boar2:4,wolf:5,bear:6,arctic_wolf:6,panther:8,golem:9,polar_bear:8,blood_spider:10,demon:11,spider_boss:13,lava_golem:14,dragon:18,ghost:5,bone_golem:10,lich:16};
+const CLVL={fox:1,chicken:1,cow:1,deer:1,sheep:1,turtle:1,reindeer:1,arctic_fox:1,slime:1,zombie:1,boar:2,eagle:2,skeleton:2,spider:3,shroom:3,snake:3,bat:4,boar2:4,wolf:5,bear:6,arctic_wolf:6,panther:8,golem:9,polar_bear:8,blood_spider:10,demon:11,spider_boss:13,lava_golem:14,dragon:18,ghost:5,bone_golem:10,lich:16,scorpion:4,swamp_spirit:5};
 for(const k in CREA)CREA[k].lvl=CLVL[k]||99;
 // ================================================================ comportamento das criaturas (etapa 3)
 // beh: passive (vive e foge devagar) · fugitive (foge cedo e rápido) · neutral/defensiva (ataca se for provocada)
@@ -482,6 +484,7 @@ function strike(c,dist){
 }
 function updateCreature(c,dt){
   const d=c.d,P=S.p;
+  if(c.kt>0){c.kt-=dt;pushCreature(c,c.kx*dt,c.ky*dt)}
   c.atk=Math.max(0,c.atk-dt);c.flash=Math.max(0,c.flash-dt);c.shootT-=dt;c.spT=Math.max(0,(c.spT||0)-dt);if(c.hast>0)c.hast-=dt;if(c.rec>0)c.rec-=dt;if(c.ret>0)c.ret-=dt;if(c.lunge)c.lunge=Math.max(0,c.lunge-dt);
   if(c.night&&S.t<DAY){c.hp-=8*dt;if(Math.random()<.3)R.parts.push({x:c.x+(Math.random()*8-4),y:c.y-8,vx:0,vy:-20,t:.5,col:'#9e9e9e'});if(c.hp<=0){R.creatures.splice(R.creatures.indexOf(c),1);return}}
   const st=structAt(Math.floor(c.x/TILE),Math.floor(c.y/TILE));
@@ -545,7 +548,7 @@ const TUNE={
   bone_golem:{beh:'territorial',hp:230,dmg:26,def:6,xp:85,terr:80,leash:200,sty:'slam',wind:.85,rec:1.2},
   // especiais (chefes)
   golem:{beh:'territorial',hp:330,dmg:28,def:7,xp:100,terr:90,leash:220,sty:'slam',wind:.85,rec:1.2},spider_boss:{beh:'territorial',hp:430,dmg:22,def:6,xp:200,terr:90,leash:230,sty:'erratic',wind:.35,rec:.5},
-  lava_golem:{beh:'territorial',hp:620,dmg:34,def:10,xp:270,terr:90,leash:260,sty:'slam',fireSlam:true,wind:.9,rec:1},lich:{hp:460,dmg:16,def:7,xp:300,shoot:{dmg:12}},dragon:{hp:820,dmg:30,def:9,xp:520,shoot:{dmg:15}}
+  lava_golem:{beh:'territorial',hp:620,dmg:34,def:10,xp:270,terr:90,leash:260,sty:'slam',fireSlam:true,wind:.9,rec:1},lich:{hp:460,dmg:16,def:7,xp:300,shoot:{dmg:12}},dragon:{hp:820,dmg:30,def:9,xp:520,shoot:{dmg:15}},scorpion:{sty:'strike',wind:.25,rec:.5},swamp_spirit:{sty:'erratic',wind:.3,rec:.35}
 };
 const CCLASS={fox:'comum',chicken:'comum',cow:'comum',sheep:'comum',turtle:'comum',deer:'comum',reindeer:'comum',arctic_fox:'comum',eagle:'comum',slime:'comum',spider:'comum',snake:'comum',shroom:'comum',bat:'comum',
   boar:'forte',boar2:'forte',skeleton:'forte',zombie:'forte',ghost:'forte',wolf:'forte',arctic_wolf:'forte',bear:'forte',polar_bear:'forte',panther:'perigosa',
@@ -587,9 +590,9 @@ const BIOMES={
   forest:{name:'Floresta Verdejante',g:'#56702c',res:{tree:.036,tree_autumn:.007,pine:.012,bush:.02,twig:.025,pebble:.02,rock:.008,mushroom:.012,fiber:.015,herb:.008},cr:{turtle:.005,sheep:.012,fox:.025,deer:.015,chicken:.01,boar2:.006,eagle:.006,slime:.006,bear:.004}},
   field:{name:'Campos Abertos',g:'#6c7d33',res:{fiber:.06,bush:.04,twig:.012,pebble:.015,tree:.008,tree_autumn:.004,herb:.01},cr:{turtle:.005,sheep:.035,chicken:.03,cow:.025,deer:.015,boar:.012,eagle:.01,fox:.01}},
   dark_forest:{name:'Floresta Sombria',g:'#33462a',res:{tree_dark:.07,mushroom:.03,twig:.02,herb:.01},cr:{spider:.02,bat:.012,slime:.012,wolf:.012,ghost:.008,panther:.01,blood_spider:.006,bear:.006,bone_golem:.002,spider_boss:.0015,lich:.0006}},
-  swamp:{name:'Pântano',g:'#4d5a31',res:{dead_tree:.05,reeds:.06,herb:.03,mushroom:.02},cr:{turtle:.02,slime:.02,snake:.02,shroom:.02,ghost:.01,spider:.01,lich:.0005}},
+  swamp:{name:'Pântano',g:'#4d5a31',res:{dead_tree:.05,reeds:.06,herb:.03,mushroom:.02},cr:{turtle:.02,swamp_spirit:.012,slime:.02,snake:.02,shroom:.02,ghost:.01,spider:.01,lich:.0005}},
   mountain:{name:'Montanhas',g:'#7c7667',res:{rock:.07,tree_frozen:.02,pebble:.02},cr:{eagle:.012,wolf:.01,bat:.006,golem:.006}},
-  desert:{name:'Deserto',g:'#cbb07a',res:{rock:.02,cactus:.014,pebble:.02},cr:{snake:.015,eagle:.004,slime:.004,bone_golem:.004}},
+  desert:{name:'Deserto',g:'#cbb07a',res:{rock:.02,cactus:.014,pebble:.02},cr:{scorpion:.03,snake:.015,eagle:.004,slime:.004,bone_golem:.004}},
   frozen:{name:'Terras Congeladas',g:'#e3edf3',res:{tree_frozen:.035,rock:.02,pebble:.01},cr:{reindeer:.02,arctic_fox:.015,arctic_wolf:.014,polar_bear:.006}},
   volcanic:{name:'Terras Vulcânicas',g:'#4a3b3b',res:{rock:.04},cr:{demon:.008,slime:.012}}
 };
@@ -818,7 +821,7 @@ const GENSPR={
 };
 function whiteOf(c){if(!c)return null;if(c._w)return c._w;const w=document.createElement('canvas');w.width=c.width;w.height=c.height;const g=w.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);return c._w=w}
 const RAMP={diamond:['#1a4a5a','#2fa6c4','#7fe8ff','#e6fdff'],ember:['#3a0e06','#a8290f','#ff6a2a','#ffd0a0'],s_light:['#9a6a4a','#e0aa80','#ffd9b0','#fff0dc'],s_tan:['#4a2a16','#8a5232','#b87a4a','#dca070'],s_dark:['#1e1008','#3e2414','#64401f','#8a5a36'],iron:['#3b4650','#6b7a86','#a7b6c1','#e3edf3'],gold:['#5a3a06','#a8700f','#e6b422','#fff1a8'],leather:['#3a2414','#6d4428','#9a6a42','#c69a6a'],magic:['#2a1650','#5b2fa0','#9a6ae0','#d9c2ff'],shadow:['#120c1c','#2c1f40','#4d3a6e','#8c78b0'],
-  stone:['#3a3632','#6b655c','#9a9286','#c4bcae'],polar:['#5e6a72','#a9b8c2','#dfe9ef','#ffffff'],rein:['#3e3328','#7a6a58','#b0a08a','#e0d6c4'],
+  stone:['#3a3632','#6b655c','#9a9286','#c4bcae'],polar:['#5e6a72','#a9b8c2','#dfe9ef','#ffffff'],rein:['#3e3328','#7a6a58','#b0a08a','#e0d6c4'],scorp:['#3a2410','#7a4e1e','#c08a3a','#f0d08a'],marsh:['#14291a','#2c5a36','#4f9a5a','#a6e6a8'],
   c_blue:['#16223a','#2c4a7a','#4f78b0','#8fb2db'],c_green:['#17301a','#2f5a2c','#4f8a45','#8fc27a'],c_tan:['#3a2c18','#7a6038','#b08e5a','#e0c690'],c_white:['#4a4a48','#8f8c84','#cfcac0','#f4f1ea'],c_red:['#3a0f0f','#7a1e1e','#b03a2e','#e07a62'],c_purple:['#24123a','#4a2a72','#7a4fb0','#b896e0'],
   h_blond:['#5a3a10','#a8782a','#e0b24a','#f8e08a'],h_black:['#0e0c0c','#24201e','#3e3834','#5e5650'],h_gray:['#4a4846','#7e7a76','#b4b0aa','#e4e0da'],h_red:['#3a120a','#7a2a14','#b04a24','#e07a44'],h_brown:['#2a160c','#4e2c18','#7a4a2a','#a8724a'],roof_blue:['#141f3a','#26407a','#3f68b0','#86aee6'],roof_tile:['#3e140a','#842e16','#c25426','#ec9058'],h_white:['#6a6a72','#a9a9b2','#dcdce4','#ffffff'],h_blue:['#0f1a3a','#22386e','#3a5aa8','#7895e0'],h_pink:['#4a1430','#8a2c5c','#c95a8c','#f0a0c4'],c_black:['#0c0c10','#1e1e26','#34343e','#54545e'],c_orange:['#3a1a06','#8a3e10','#d0681e','#f4a050']};
 const ARMOR_RAMP={leather_helmet:'leather',leather_armor:'leather',iron_helmet:'iron',iron_armor:'iron'};
@@ -1194,7 +1197,7 @@ function freshState(seed){
     inv:Array(20).fill(null),sel:0,removed:{},structs:{},bags:[],spawn:sp,seen:{},quest:null,found:{},vfarm:{},look:null,sk:{learned:{},slots:[null,null,null,null]}};
 }
 function freshRuntime(){
-  return{res:new Map(),creatures:[],chunks:new Set(),ground:new Map(),gjobs:new Map(),pcd:{},water:new Map(),foam:new Map(),amb:[],viewTrees:[],wind:0,rings:[],trail:[],nBfly:0,mini:new Map(),parts:[],proj:[],eproj:[],fx:[],hitstop:0,flash:0,occ:new Map(),texts:[],
+  return{res:new Map(),creatures:[],corpses:[],chunks:new Set(),ground:new Map(),gjobs:new Map(),pcd:{},water:new Map(),foam:new Map(),amb:[],viewTrees:[],wind:0,rings:[],trail:[],nBfly:0,mini:new Map(),parts:[],proj:[],eproj:[],fx:[],hitstop:0,flash:0,occ:new Map(),texts:[],
     vocc:new Map(),villages:new Map(),npcs:[],
     pl:{fx:0,fy:1,face:1,dodge:0,dx:0,dy:0,atk:0,atkAnim:0,atkKind:'attack',ifr:0,hurt:0,dead:false,deadT:0,walk:0,edelay:0,moving:false,sprint:false,sleep:0,vx:0,vy:0,spdA:0,mv:0,sprintA:false,_ad:.25,_la:0},
     last:performance.now(),hudT:0,saveT:0,nightT:0,miniT:0,lastChunk:'',shake:0};
@@ -1332,11 +1335,13 @@ function hitCreature(c,dmg,kb=4,el=null,fl=0){
   const crit=!soft&&Math.random()<critChance();if(crit)dmg*=1.8+abilVal('crit')/60;
   if(!el&&!soft&&!R.noAdr)gainAdr(crit?.24:.14); // acertar golpes enche a adrenalina
   const real=Math.max(Math.ceil(dmg*.2),Math.round(dmg-c.d.def)),ec=el?ELEMS[el]:null;c.hp-=real;
-  if(!soft){c.flash=.15;burst(c.x,c.y-8,crit?'#ffd54f':ec?ec.c2:'#fff',crit?10:4);beep(crit?260:180,.05)}
-  floatText(c.x,c.y-20,(crit?'CRÍTICO -':'-')+real+(el&&mult>=1.3?' fraco!':el&&mult<=.5?' resiste':''),crit?'#ffd54f':ec?ec.c2:'#ffe0b2');
+  if(!soft){c.flash=.15;burst(c.x,c.y-8,crit?'#ffd54f':ec?ec.c2:'#fff',crit?10:4);beep(crit?260:180,.05);
+    const bc=bloodOf(c);for(let n=0;n<(crit?8:4);n++)pt(c.x+rf(-3,3),c.y-10+rf(-3,2),rf(-40,40),rf(-70,-25),.3+Math.random()*.2,bc,2,200)}
+  floatText(c.x,c.y-20,(crit?'CRÍTICO -':'-')+real+(el&&mult>=1.3?' fraco!':el&&mult<=.5?' resiste':''),crit?'#ffd54f':ec?ec.c2:'#ffe0b2',crit);
   c.aggro=true;if(c.hp<=0){killCreature(c);return}
   if(heavy){R.hitstop=.05;R.shake=Math.max(R.shake,.09)}
-  if(!soft){const l=Math.hypot(c.x-S.p.x,c.y-S.p.y)||1;pushCreature(c,(c.x-S.p.x)/l*kb,(c.y-S.p.y)/l*kb)}
+  // recuo com velocidade decrescente (0,16 s) em vez de um empurrão seco: a criatura é arremessada e desacelera
+  if(!soft){const l=Math.hypot(c.x-S.p.x,c.y-S.p.y)||1,v=kb*1.5/.16;c.kx=(c.x-S.p.x)/l*v;c.ky=(c.y-S.p.y)/l*v;c.kt=.16}
   if(c.beh==='neutral'||c.beh==='territorial')c.prov=true;
   if(!soft){if(!c.d.boss){c.state='hurt';c.hurt=.2;c.aw=0;c.dsh=0;c.pend=null}else if(c.state!=='attack')c.state='chase'}
   else if(HARMLESS(c)){if(c.state!=='flee'){c.state='flee';c.t=2.5}}
@@ -2307,8 +2312,17 @@ function shootAt(c,P){
   for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*(s.spread||.22);R.eproj.push({kind:s.kind,x:c.x,y:c.y-10,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,left:s.range+40,dmg:s.dmg*stWeak(c)})}
   beep(s.kind==='fire'?120:s.kind==='orb'?300:600,.12,s.kind==='arrow'?'triangle':'sawtooth',.04);
 }
+// sangue da criatura (cada tipo tem a sua cor)
+function bloodOf(c){return c.d.bl||(c.d.slime?'#7cb342':c.d.fly?'#b3e5fc':'#b71c1c')}
+// corpo que tomba para o lado e some aos poucos (0,6 s)
+function drawCorpse(k,t){
+  const c=k.c,a=Math.max(0,k.t/k.T),p=1-a;const art=c.d.proc?procCreature(c.d.proc):c.d.tint?tinted(c.d.spr,c.d.tint):sprCanvas(c.d.spr);if(!art)return;
+  const rot=Math.min(1.35,p*4)*(c.fx<0?-1:1);
+  ctx.save();ctx.globalAlpha=Math.min(1,a*2.2);ctx.translate(Math.round(c.x*D),Math.round((c.y+2+p*2)*D));ctx.rotate(rot);ctx.drawImage(art,-Math.round(art.width/2),-art.height);ctx.restore()}
 function killCreature(c){
   const i=R.creatures.indexOf(c);if(i<0)return;R.creatures.splice(i,1);if(c.vk)S.removed[c.vk]=1;burst(c.x,c.y-6,'#fff',8);burst(c.x,c.y-6,c.d.boss?'#ffd54f':'#e0e0e0',c.d.boss?40:10);
+  {const bc=bloodOf(c);for(let n=0;n<(c.d.boss?20:10);n++)pt(c.x+rf(-4,4),c.y-8+rf(-4,3),rf(-60,60),rf(-80,-20),.5+Math.random()*.3,bc,2,220)}
+  R.corpses.push({c,t:.6,T:.6});R.hitstop=Math.max(R.hitstop||0,c.d.boss?.12:.06);
   for(const [id,a,b,ch] of c.d.drops)if(Math.random()<=ch){const n=a+Math.floor(Math.random()*(b-a+1));if(n>0)grant(id,n,c.x,c.y)}
   if(c.d.dmg>0||c.d.boss)grant('coin',c.d.boss?25+Math.floor(Math.random()*25):1+Math.floor(Math.random()*2)+Math.floor(c.d.xp/10),c.x,c.y);
   if(S.quest&&S.quest.type==='hunt'&&S.quest.kind===c.kind&&S.quest.prog<S.quest.n){S.quest.prog++;toast(`Missão: ${S.quest.prog}/${S.quest.n} ${CREA[c.kind].name}`)}
@@ -2432,7 +2446,7 @@ function attack(){
   for(const r of R.res.values())if(!RES[r.kind].noHit)consider(r,false);
   pl.atkKind=best&&!best.isC?'chop':'attack';
   if(!best){beep(500,.02,'square',.02);return}
-  if(best.isC){hitCreature(best.o,dmg,kb);if(tool||(w&&!w.ranged))wearTool();return}
+  if(best.isC){hitCreature(best.o,dmg,kb,null,kb>=10?1:0);if(tool||(w&&!w.ranged))wearTool();return}
   const r=best.o,rd=RES[r.kind];
   if(rd.tool&&(rd.tool!==tool||tier<(rd.tier||0))){toast(rd.tool==='axe'?'Preciso de um machado':['Preciso de uma picareta','Preciso de uma picareta','Preciso de uma picareta de ferro'][rd.tier||0]);beep(110,.05);return}
   r.hp-=dmg;r.flash=.12;burst(r.x,r.y-8,['rock','pebble','pillar'].includes(rd.shape)?'#cfcfcf':'#8bc34a',5);beep(rd.shape==='rock'?140:220,.05);
@@ -2705,7 +2719,7 @@ function stationsNear(){
 
 // ================================================================ efeitos
 function burst(x,y,col,n){if(R.parts.length>PCAP)n=Math.ceil(n/3);for(let i=0;i<n;i++)R.parts.push({x,y,vx:(Math.random()-.5)*70,vy:-Math.random()*60-10,t:.4+Math.random()*.35,col})}
-function floatText(x,y,txt,col){R.texts.push({x,y,txt,col,t:.9})}
+function floatText(x,y,txt,col,big){R.texts.push({x,y,txt,col,t:.9,big})}
 function toast(t){const d=document.createElement('div');d.textContent=t;const box=$('#toast');box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),2600)}
 
 // ================================================================ loop
@@ -2750,6 +2764,7 @@ function update(dt){
   updatePowers(dt);updateAmbient(dt);updateMyVillage(dt);updateProj(dt);
   for(const r of R.res.values())if(r.flash>0)r.flash-=dt;
   R.parts=R.parts.filter(p=>(p.t-=dt)>0);for(const p of R.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g===undefined?160:p.g)*dt}
+  R.corpses=R.corpses.filter(k=>(k.t-=dt)>0);
   R.texts=R.texts.filter(p=>(p.t-=dt)>0);for(const p of R.texts)p.y-=22*dt;
   R.saveT+=dt;if(R.saveT>60){R.saveT=0;save(true)}
 }
@@ -3230,6 +3245,7 @@ function draw(t){
   for(const n of R.npcs)if(!n.hidden&&inView(n.x,n.y))list.push([n.y,6,n]);
   for(const b of S.bags)if(inView(b.x,b.y))list.push([b.y-1,2,b]);
   for(const c of R.creatures)if(inView(c.x,c.y,60))list.push([c.y+(c.d.fly?20:0),3,c]);
+  for(const k of R.corpses)if(inView(k.c.x,k.c.y,60))list.push([k.c.y,8,k]);
   const MV=[];if(mode==='play'){MV.push(P);for(const c of R.creatures){if(MV.length>7)break;if(Math.abs(c.x-P.x)<VW&&Math.abs(c.y-P.y)<VH)MV.push(c)}}
   for(let cy=c0y;cy<=c1y;cy++)for(let cx=c0x;cx<=c1x;cx++)for(const u of tuftsFor(cx,cy))if(inView(u.x,u.y,12))list.push([u.y,7,u]);
   if(mode==='play')list.push([P.y,4,null]);
@@ -3239,7 +3255,7 @@ function draw(t){
     if(kind===7){drawTuft(o,t,MV);continue}
     if(kind===0)drawRes(o,t);else if(kind===1)drawStruct(o[0],o[1],t);
     else if(kind===2){shadow(o.x,o.y+3,7);RC(o.x-4,o.y-3,8,7,'#6d4c41');RC(o.x-3,o.y-2,6,1,'#8d6e63');RC(o.x-2,o.y-5,4,2,'#8d6e63');RC(o.x-1,o.y,2,2,'#ffd54f')}
-    else if(kind===3)drawCreature(o,t);else if(kind===5)drawBuildAt(o[0].type,o[1],t,o[0]);else if(kind===6)drawNpc(o,t);else drawPlayer(t);
+    else if(kind===3)drawCreature(o,t);else if(kind===5)drawBuildAt(o[0].type,o[1],t,o[0]);else if(kind===6)drawNpc(o,t);else if(kind===8)drawCorpse(o,t);else drawPlayer(t);
   }
   const drawShot=(p,col)=>{if(p.sk){drawSkillShot(p);return}if(p.kind==='web'){RC(p.x-2,p.y-2,4,4,'#eceff1');RC(p.x-1,p.y-3,2,1,'#cfd8dc');return}if(p.kind==='acid'){RC(p.x-2,p.y-2,4,4,'#9ccc65');RC(p.x-1,p.y-1,2,2,'#dcedc8');return}if(p.kind==='bone'){RC(p.x-3,p.y-1,6,2,'#f5f5f0');RC(p.x-3,p.y-2,2,1,'#f5f5f0');return}if(p.kind==='arrow'){ctx.strokeStyle=col||'#e0d4c8';ctx.lineWidth=2;ctx.beginPath();const l=Math.hypot(p.vx,p.vy);ctx.moveTo(Math.round((p.x-p.vx/l*7)*D),Math.round((p.y-p.vy/l*7)*D));ctx.lineTo(Math.round(p.x*D),Math.round(p.y*D));ctx.stroke();RC(p.x-1,p.y-1,2,2,'#eceff1')}
     else if(p.kind==='orb'){RC(p.x-3,p.y-3,6,6,'#7b1fa2');RC(p.x-2,p.y-2,4,4,'#e1bee7')}else if(p.power){const f=Math.sin(performance.now()/40)>0?1:0;RC(p.x-5,p.y-4-f,10,9+f,'#b71c1c');RC(p.x-4,p.y-4,8,8,'#e64a19');RC(p.x-3,p.y-3,6,6,'#ff9800');RC(p.x-2,p.y-2,4,4,'#ffd54f');RC(p.x-1,p.y-1,2,2,'#ffffff')}else{RC(p.x-3,p.y-3,6,6,'#e64a19');RC(p.x-2,p.y-2,4,4,'#ffb74d');RC(p.x-1,p.y-1,2,2,'#fff59d')}};
@@ -3249,7 +3265,7 @@ function draw(t){
   for(const r of R.rings){const k=1-r.t/r.T,rr=r.r+(r.max-r.r)*k;ctx.strokeStyle=`rgba(${r.col},${(1-k)*.9})`;ctx.lineWidth=Math.max(1,(1-k)*3*D);ctx.beginPath();ctx.ellipse(Math.round(r.x*D),Math.round(r.y*D),rr*D,rr*.6*D,0,0,7);ctx.stroke()}
   for(const p of R.parts){ctx.fillStyle=p.col;const q=p.s||2;ctx.fillRect(Math.round(p.x*D),Math.round(p.y*D),q,q)}
   ctx.font='bold 10px "Pixelify Sans",monospace';ctx.textAlign='center';
-  for(const p of R.texts){ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle='#000';ctx.fillText(p.txt,Math.round(p.x*D)+1,Math.round(p.y*D)+1);ctx.fillStyle=p.col;ctx.fillText(p.txt,Math.round(p.x*D),Math.round(p.y*D))}ctx.globalAlpha=1;
+  for(const p of R.texts){ctx.font=p.big?'bold 15px "Pixelify Sans",monospace':'bold 10px "Pixelify Sans",monospace';ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle='#000';ctx.fillText(p.txt,Math.round(p.x*D)+1,Math.round(p.y*D)+1);ctx.fillStyle=p.col;ctx.fillText(p.txt,Math.round(p.x*D),Math.round(p.y*D))}ctx.globalAlpha=1;
   // feixes de luz do sol (mais fortes no amanhecer e no pôr do sol) + vinheta
   const sk=sky();
   if(mode==='play'){const sa=(1-clamp(sk.a*1.7,0,1))*(.07+sk.w*.3);
