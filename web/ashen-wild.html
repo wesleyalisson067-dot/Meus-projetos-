@@ -415,6 +415,18 @@ const ITEMS={
 };
 // móveis novos, feitos para dentro de casa (a bancada, a fornalha e a bigorna também podem ir para dentro)
 Object.assign(ITEMS,{table:{name:'Mesa de Madeira',cat:'building',stack:5,place:'table'},shelf:{name:'Estante',cat:'building',stack:5,place:'shelf'},lamp:{name:'Lampião',cat:'building',stack:5,place:'lamp'}});
+// cajados (magia à distância, gastam energia), mais armas corpo a corpo e um arco composto
+Object.assign(ITEMS,{
+  staff_wood:{name:'Cajado de Madeira',cat:'weapon',stack:1,weapon:{dmg:8,cd:.5,ranged:'magic',el:'nature',energy:8,speed:150,range:130,col:'#8bc34a',col2:'#dcedc8',glow:10}},
+  staff_iron:{name:'Cajado de Ferro',cat:'weapon',stack:1,weapon:{dmg:14,cd:.45,ranged:'magic',energy:12,speed:200,range:190,pierce:2,col:'#90caf9',col2:'#e3f2fd',glow:14}},
+  staff_ice:{name:'Cajado de Gelo',cat:'weapon',stack:1,weapon:{dmg:12,cd:.55,ranged:'magic',el:'ice',energy:14,speed:170,range:165,col:'#6fd3ff',col2:'#eafcff',glow:16}},
+  staff_dark:{name:'Cajado Sombrio',cat:'weapon',stack:1,weapon:{dmg:20,cd:.7,ranged:'magic',el:'shadow',energy:18,speed:150,range:175,homing:90,leech:.25,col:'#9a4dff',col2:'#e1bee7',glow:18}},
+  flail:{name:'Mangual',cat:'weapon',stack:1,weapon:{dmg:15,reach:30,cd:.75,kb:12,stun:.3}},
+  war_axe:{name:'Machado de Guerra',cat:'weapon',stack:1,weapon:{dmg:22,reach:28,cd:.8,kb:10}},
+  katana:{name:'Katana',cat:'weapon',stack:1,weapon:{dmg:16,reach:34,cd:.28,kb:3}},
+  pike:{name:'Lança Longa',cat:'weapon',stack:1,weapon:{dmg:16,reach:54,cd:.95,kb:6}},
+  comp_bow:{name:'Arco Composto',cat:'weapon',stack:1,weapon:{dmg:14,cd:.45,ranged:'arrow',ammo:'arrow',speed:260,range:210}}
+});
 // armas e ferramentas com menos dano; armas corpo a corpo ganham durabilidade (arco e besta não quebram)
 for(const id in ITEMS){const it=ITEMS[id];if(it.weapon&&it.weapon.dmg){it.weapon.dmg=Math.max(1,Math.round(it.weapon.dmg*.6));if(!it.weapon.ranged)it.weapon.dur=Math.max(60,Math.round(it.weapon.dmg*40))}if(it.tool&&it.tool.dmg)it.tool.dmg=Math.max(1,Math.round(it.tool.dmg*.7))}
 // tamanho em tiles [largura, altura] e papel de cada construção
@@ -454,6 +466,8 @@ const RECIPES=[
 ];
 const STATION_NAME={hand:'mãos',campfire:'fogueira',workbench:'bancada',furnace:'forja',anvil:'bigorna'};
 RECIPES.push({out:'table',n:1,st:'workbench',ing:{wood:8,fiber:2}},{out:'shelf',n:1,st:'workbench',ing:{wood:6}},{out:'lamp',n:1,st:'anvil',ing:{iron:1,coal:1,branch:2}});
+RECIPES.push({out:'staff_wood',n:1,st:'workbench',ing:{wood:4,fiber:3,herb:1}},{out:'staff_iron',n:1,st:'anvil',ing:{iron:3,wood:2,coal:1}},{out:'staff_ice',n:1,st:'anvil',ing:{iron:2,gold:1,wool:3}},{out:'staff_dark',n:1,st:'anvil',ing:{gold:2,coal:4,leather:2}},
+  {out:'flail',n:1,st:'anvil',ing:{iron:4,rope:2,wood:2}},{out:'war_axe',n:1,st:'anvil',ing:{iron:6,wood:2}},{out:'katana',n:1,st:'anvil',ing:{iron:4,leather:1,coal:2}},{out:'pike',n:1,st:'anvil',ing:{iron:3,wood:5,rope:1}},{out:'comp_bow',n:1,st:'anvil',ing:{iron:1,branch:4,rope:3}});
 const RES={
   tree:{shape:'tree',hp:30,tool:'axe',c:'#45652a',c2:'#9aaa4c',o:'#161d0d',trunk:'#5e4632',drops:[['wood',3,4,1],['branch',1,2,.8]]},
   tree_autumn:{shape:'tree',hp:30,tool:'axe',c:'#a8561e',c2:'#e0902c',o:'#2a1408',trunk:'#5e4632',drops:[['wood',3,4,1],['branch',1,2,.8]]},
@@ -1331,6 +1345,15 @@ function procIcon(id){
     case 'hoe':for(let i=0;i<10;i++)R(3+i,13-i,2,2,'#7a5534');R(10,2,5,3,'#9e9e9e');R(10,2,2,5,'#9e9e9e');break;
     case 'banner':R(3,1,2,14,'#5d4037');R(5,2,8,7,'#a32222');R(5,2,8,1,'#7a1414');R(7,4,4,3,'#ffd54f');R(5,9,3,2,'#a32222');R(10,9,3,2,'#a32222');break;
     case 'ashenite':R(2,7,12,5,'#7a1e0a');R(3,6,10,2,'#ff6a2a');R(2,11,12,1,'#3a0e06');R(5,8,3,1,'#ffd0a0');break;
+    case 'staff_wood':R(7,6,2,9,'#6d4c41');R(7,12,2,3,'#4e342e');R(5,2,6,5,'#66bb6a');R(6,1,4,1,'#81c784');R(4,3,1,2,'#43a047');R(11,3,1,2,'#43a047');R(6,3,2,2,'#c8e6c9');break;
+    case 'staff_iron':R(7,6,2,9,'#90a4ae');R(7,12,2,3,'#607d8b');R(5,3,6,4,'#b0bec5');R(4,2,1,4,'#78909c');R(11,2,1,4,'#78909c');R(6,4,4,2,'#4fc3f7');R(7,3,2,1,'#e1f5fe');break;
+    case 'staff_ice':R(7,6,2,9,'#b3e5fc');R(7,12,2,3,'#81d4fa');R(6,1,4,2,'#e1f5fe');R(5,3,6,3,'#4dd0e1');R(6,6,4,1,'#4dd0e1');R(6,3,1,2,'#ffffff');break;
+    case 'staff_dark':R(7,6,2,9,'#3e2352');R(7,12,2,3,'#2a1538');R(5,2,6,5,'#6a1b9a');R(6,1,4,1,'#7b1fa2');R(4,4,1,3,'#4a148c');R(11,4,1,3,'#4a148c');R(6,3,4,2,'#ce93d8');R(7,4,2,1,'#f3e5f5');break;
+    case 'flail':handle();R(10,6,1,1,'#bdbdbd');R(11,5,1,1,'#bdbdbd');R(10,1,5,5,'#757575');R(11,2,3,3,'#9e9e9e');R(9,1,1,1,'#424242');R(15,3,1,1,'#424242');R(12,0,1,1,'#424242');break;
+    case 'war_axe':handle();R(8,1,7,8,'#9e9e9e');R(7,2,1,6,'#cfd8dc');R(14,2,2,6,'#cfd8dc');R(9,3,2,4,'#757575');R(8,0,2,1,'#616161');break;
+    case 'katana':for(let i=0;i<10;i++){R(5+i,9-i,2,2,'#e0e0e0');R(5+i,9-i,1,1,'#ffffff')}for(let i=0;i<4;i++)R(1+i,12-i,2,2,'#3e2723');R(3,7,2,2,'#616161');R(4,8,2,2,'#616161');break;
+    case 'pike':R(7,4,2,12,'#8d6e63');R(7,4,1,12,'#6d4c41');R(6,0,4,4,'#cfd8dc');R(7,0,2,1,'#ffffff');R(7,1,2,3,'#b0bec5');R(9,6,3,2,'#c62828');break;
+    case 'comp_bow':for(let y=1;y<=14;y++){const x=3+Math.round(2*(1-Math.pow((y-7.5)/7,2)));R(x,y,2,1,'#6d4c41')}R(2,0,2,2,'#90a4ae');R(2,14,2,2,'#90a4ae');for(let y=1;y<=14;y++)R(11,y,1,1,'#eceff1');R(10,7,2,1,'#ffb74d');break;
     default:R(3,3,10,10,'#888');
   }
   return procIconC[id]=c;
@@ -2123,11 +2146,11 @@ const LINES={
 const PRICE={berry:2,carrot:3,mushroom:2,wheat:2,bread:6,raw_meat:8,cooked_meat:12,water:3,bucket_fresh:8,wheat_seed:3,carrot_seed:4,potion:45,potion_energy:30,potion_speed:60,potion_strength:80,
   wood:2,branch:1,stone:1,fiber:1,rope:6,wool:6,leather:4,bone:3,coal:3,herb:3,iron_ore:4,iron:10,gold_ore:8,gold:22,arrow:2,
   axe:15,pickaxe:15,sword:20,iron_axe:45,iron_pickaxe:45,iron_sword:55,
-  spear:25,dagger:15,club:28,hammer:45,bow:30,crossbow:85,staff:70,leather_helmet:15,leather_armor:22,iron_helmet:65,iron_armor:80,
+  spear:25,dagger:15,club:28,hammer:45,bow:30,crossbow:85,staff:70,staff_wood:30,staff_iron:90,staff_ice:130,staff_dark:160,flail:60,war_axe:75,katana:85,pike:55,comp_bow:95,leather_helmet:15,leather_armor:22,iron_helmet:65,iron_armor:80,
   torch:5,campfire:10,bed:30,chest:25,bucket:15,pot:25,hoe:15,fence:6,gate:15,door:20,wall:8,stonewall:8,workbench:30};
 const sellPrice=id=>PRICE[id]?Math.max(1,Math.floor(PRICE[id]*.4)):0;
 const SHOPS=[{id:'grocery',title:'Mercearia',stock:['berry','carrot','mushroom','bread','raw_meat','cooked_meat','water','wheat_seed','carrot_seed','potion','potion_energy','potion_speed','potion_strength']},
-  {id:'smith',title:'Ferreiro',stock:['axe','pickaxe','sword','iron_axe','iron_pickaxe','iron_sword','spear','dagger','club','hammer','bow','crossbow','arrow','leather_helmet','leather_armor','iron_helmet','iron_armor']},
+  {id:'smith',title:'Ferreiro',stock:['axe','pickaxe','sword','iron_axe','iron_pickaxe','iron_sword','spear','dagger','club','hammer','bow','crossbow','comp_bow','katana','pike','flail','war_axe','staff_wood','staff_iron','arrow','leather_helmet','leather_armor','iron_helmet','iron_armor']},
   {id:'general',title:'Armazém',stock:['torch','campfire','bed','chest','bucket','pot','hoe','rope','wool','leather','wood','stone','coal','iron','gold','fence','gate','door','wheat_seed','carrot_seed']}];
 const SHOP=SHOPS[0].stock.map(id=>[id,PRICE[id]]),SELL=new Proxy({},{get:(_,id)=>sellPrice(id)});
 const HOUSE_UP={1:{name:'Casa de Pedra',ing:{stone:30,wood:20,iron:2}},2:{name:'Casa Grande',ing:{stone:40,wood:30,iron:6,wool:4}}};
@@ -2703,7 +2726,7 @@ function attack(){
     if(w.ammo&&invCount(S.inv,w.ammo)<1){toast('Sem flechas: fabrique com galho, pedra e fibra');pl.atk=.3;return}
     if(w.energy&&S.p.en<w.energy){toast('Energia insuficiente');pl.atk=.3;return}
     if(w.ammo)invRemove(S.inv,w.ammo,1);if(w.energy){S.p.en-=w.energy;pl.edelay=CFG.regenDelay}
-    R.proj.push({kind:w.ranged,x:S.p.x+pl.fx*8,y:S.p.y-12+pl.fy*6,vx:pl.fx*w.speed,vy:pl.fy*w.speed,left:w.range,dmg:w.dmg*dmgMul()*(1+abilVal('eye')/100)});
+    R.proj.push({kind:w.ranged,x:S.p.x+pl.fx*8,y:S.p.y-12+pl.fy*6,vx:pl.fx*w.speed,vy:pl.fy*w.speed,left:w.range,dmg:w.dmg*dmgMul()*(1+abilVal('eye')/100),el:w.el,pierce:w.pierce,homing:w.homing,leech:w.leech,col:w.col,col2:w.col2,glow:w.glow});
     pl.atk=w.cd;pl.atkAnim=.25;pl.atkKind='shoot';beep(w.ranged==='fire'?260:520,.07,w.ranged==='fire'?'sawtooth':'triangle',.04);return;
   }
   let dmg=CFG.baseDmg,reach=CFG.reach,cd=CFG.atkCd,tool='',tier=0,kb=4;
@@ -2716,7 +2739,7 @@ function attack(){
   for(const r of R.res.values())if(!RES[r.kind].noHit)consider(r,false);
   pl.atkKind=best&&!best.isC?'chop':'attack';
   if(!best){beep(500,.02,'square',.02);return}
-  if(best.isC){hitCreature(best.o,dmg,kb,null,kb>=10?1:0);if(tool||(w&&!w.ranged))wearTool();return}
+  if(best.isC){hitCreature(best.o,dmg,kb,null,kb>=10?1:0);if(w?.stun&&Math.random()<w.stun)applyStatus(best.o,'stun',.6);if(tool||(w&&!w.ranged))wearTool();return}
   const r=best.o,rd=RES[r.kind];
   if(rd.tool&&(rd.tool!==tool||tier<(rd.tier||0))){toast(rd.tool==='axe'?'Preciso de um machado':['Preciso de uma picareta','Preciso de uma picareta','Preciso de uma picareta de ferro'][rd.tier||0]);beep(110,.05);return}
   r.hp-=dmg;r.flash=.12;burst(r.x,r.y-8,['rock','pebble','pillar'].includes(rd.shape)?'#cfcfcf':'#8bc34a',5);beep(rd.shape==='rock'?140:220,.05);
@@ -2727,20 +2750,29 @@ function attack(){
     addXp(rd.hp>=30?3:1);
   }
 }
+function magicHit(p,hit){
+  if(p.el==='ice'){const slowed=hit.st&&hit.st.slow>0;zap(hit,p.dmg,3,'ice',0,slowed?{freeze:1}:{slow:[2.5,.5]})}
+  else if(p.el==='shadow')zap(hit,p.dmg,3,'shadow',0,{weak:2.5});
+  else zap(hit,p.dmg,3,p.el||null,0,null);
+  if(p.leech&&!R.pl.dead)heal(Math.max(1,Math.round(p.dmg*p.leech)));
+  burst(p.x,p.y,p.col2||'#ffffff',10);
+}
 function updateProj(dt){
   for(const p of [...R.proj]){
+    if(p.homing&&!p.sk){let b=null,bd=p.homing;for(const c of R.creatures){if(HARMLESS(c))continue;const d=Math.hypot(c.x-p.x,c.y-8-p.y);if(d<bd){bd=d;b=c}}
+      if(b){const sp=Math.hypot(p.vx,p.vy)||1,dx=b.x-p.x,dy=b.y-8-p.y,l=Math.hypot(dx,dy)||1,k=Math.min(1,dt*5);p.vx+=(dx/l*sp-p.vx)*k;p.vy+=(dy/l*sp-p.vy)*k}}
     const step=Math.hypot(p.vx,p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.left-=step;p.age=(p.age||0)+dt;
-    if(p.sk)projTrail(p,dt);else if(p.kind==='fire')R.parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*10,vy:-10,t:.25,col:Math.random()<.5?'#ff9800':'#ffeb3b'});
+    if(p.sk)projTrail(p,dt);else if(p.kind==='fire')R.parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*10,vy:-10,t:.25,col:Math.random()<.5?'#ff9800':'#ffeb3b'});if(p.kind==='magic')R.parts.push({x:p.x+(Math.random()-.5)*4,y:p.y+(Math.random()-.5)*4,vx:(Math.random()-.5)*12,vy:-6-Math.random()*8,t:.3,col:Math.random()<.5?(p.col||'#90caf9'):(p.col2||'#ffffff')});
     let hit=null;for(const c of R.creatures)if(Math.hypot(c.x-p.x,c.y-8-p.y)<c.d.sz+6){hit=c;break}
     if(hit&&p.sk){projHit(p,hit);R.proj.splice(R.proj.indexOf(p),1);continue}
     if(hit){
       if(p.hitSet&&p.hitSet.has(hit))continue; // flecha que atravessa: já acertou este alvo
-      hitCreature(hit,p.dmg);if(p.kind==='fire')burst(p.x,p.y,'#ff7043',12);
+      if(p.kind==='magic')magicHit(p,hit);else hitCreature(hit,p.dmg);if(p.kind==='fire')burst(p.x,p.y,'#ff7043',12);
       if(p.power){R.rings.push({x:p.x,y:p.y,r:3,max:26,t:.35,T:.35,col:'255,140,40'});burst(p.x,p.y,'#ffd54f',16);R.shake=Math.max(R.shake,.12)}
       if(p.boom){const bx=p.x,by=p.y;R.noAdr=true;for(const c of foesIn(bx,by,p.boom,true))if(c!==hit)zap(c,p.dmg*.6,6,null,2,null);R.noAdr=false;ring(bx,by,3,p.boom+6,.35,'255,140,40');ring(bx,by,1,p.boom*.6,.25,'255,235,120');sparks(bx,by,14,['#ff9800','#ffd54f','#fff3c4'],90,.5,-20,2);R.shake=Math.max(R.shake,.12);beep(140,.14,'sawtooth',.06)}
       if(p.pierce>1){(p.hitSet=p.hitSet||new Set()).add(hit);p.pierce--;continue}
       R.proj.splice(R.proj.indexOf(p),1);continue}
-    if(p.left<=0||blocksShot(p.x,p.y+8)){if(p.sk)projHit(p,null);else burst(p.x,p.y,p.kind==='fire'?'#ff7043':'#bcaaa4',4);R.proj.splice(R.proj.indexOf(p),1)}
+    if(p.left<=0||blocksShot(p.x,p.y+8)){if(p.sk)projHit(p,null);else burst(p.x,p.y,p.kind==='fire'?'#ff7043':(p.col2||'#bcaaa4'),4);R.proj.splice(R.proj.indexOf(p),1)}
   }
   for(const p of [...R.eproj]){
     const step=Math.hypot(p.vx,p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.left-=step;
@@ -3622,7 +3654,7 @@ function draw(t){
     else if(kind===3)drawCreature(o,t);else if(kind===5)drawBuildAt(o[0].type,o[1],t,o[0]);else if(kind===6)drawNpc(o,t);else if(kind===8)drawCorpse(o,t);else drawPlayer(t);
   }
   const drawShot=(p,col)=>{if(p.sk){drawSkillShot(p);return}if(p.kind==='web'){RC(p.x-2,p.y-2,4,4,'#eceff1');RC(p.x-1,p.y-3,2,1,'#cfd8dc');return}if(p.kind==='acid'){RC(p.x-2,p.y-2,4,4,'#9ccc65');RC(p.x-1,p.y-1,2,2,'#dcedc8');return}if(p.kind==='bone'){RC(p.x-3,p.y-1,6,2,'#f5f5f0');RC(p.x-3,p.y-2,2,1,'#f5f5f0');return}if(p.kind==='arrow'){ctx.strokeStyle=col||'#e0d4c8';ctx.lineWidth=2;ctx.beginPath();const l=Math.hypot(p.vx,p.vy);ctx.moveTo(Math.round((p.x-p.vx/l*7)*D),Math.round((p.y-p.vy/l*7)*D));ctx.lineTo(Math.round(p.x*D),Math.round(p.y*D));ctx.stroke();RC(p.x-1,p.y-1,2,2,'#eceff1')}
-    else if(p.kind==='orb'){RC(p.x-3,p.y-3,6,6,'#7b1fa2');RC(p.x-2,p.y-2,4,4,'#e1bee7')}else if(p.power){const f=Math.sin(performance.now()/40)>0?1:0;RC(p.x-5,p.y-4-f,10,9+f,'#b71c1c');RC(p.x-4,p.y-4,8,8,'#e64a19');RC(p.x-3,p.y-3,6,6,'#ff9800');RC(p.x-2,p.y-2,4,4,'#ffd54f');RC(p.x-1,p.y-1,2,2,'#ffffff')}else{RC(p.x-3,p.y-3,6,6,'#e64a19');RC(p.x-2,p.y-2,4,4,'#ffb74d');RC(p.x-1,p.y-1,2,2,'#fff59d')}};
+    else if(p.kind==='magic'){const c=p.col||'#90caf9',c2=p.col2||'#ffffff';RC(p.x-4,p.y-3,8,6,c);RC(p.x-3,p.y-4,6,8,c);RC(p.x-3,p.y-3,6,6,c2);RC(p.x-1,p.y-1,2,2,'#ffffff');RC(p.x-Math.sign(p.vx||1)*6,p.y-1,3,2,c2)}else if(p.kind==='orb'){RC(p.x-3,p.y-3,6,6,'#7b1fa2');RC(p.x-2,p.y-2,4,4,'#e1bee7')}else if(p.power){const f=Math.sin(performance.now()/40)>0?1:0;RC(p.x-5,p.y-4-f,10,9+f,'#b71c1c');RC(p.x-4,p.y-4,8,8,'#e64a19');RC(p.x-3,p.y-3,6,6,'#ff9800');RC(p.x-2,p.y-2,4,4,'#ffd54f');RC(p.x-1,p.y-1,2,2,'#ffffff')}else{RC(p.x-3,p.y-3,6,6,'#e64a19');RC(p.x-2,p.y-2,4,4,'#ffb74d');RC(p.x-1,p.y-1,2,2,'#fff59d')}};
   for(const p of R.proj)drawShot(p);for(const p of R.eproj)drawShot(p,'#b0bec5');
   drawFx(t,'a');
   if(mode==='play'){drawWindGust(camI,camJ,t);drawCloudShadows(camI,camJ,t)}
