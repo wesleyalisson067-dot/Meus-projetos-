@@ -100,7 +100,7 @@ function criarPalco(renderer, q) {
 }
 
 async function carregarMundo(J, cfg, ui) {
-  const { q, renderer, camera, cena } = J;
+  const { q, renderer, camera, cena, regras } = J;
   ui.carregar(0, 'Desenhando o mapa');
   const terreno = J.terreno = new Terreno({ cena, q });
   await terreno.carregar(p => ui.carregar(p * .4, 'Erguendo as montanhas'));
