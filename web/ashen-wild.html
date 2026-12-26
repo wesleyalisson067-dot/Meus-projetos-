@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- vila completa: profissões, fome, felicidade, depósito e obras em etapas -->
 <title>Wildsworn</title>
@@ -56,6 +57,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 .slot.on{border-color:var(--ember);background:#ff8a3d26}
 #dragg{position:fixed;z-index:60;width:40px;height:40px;pointer-events:none;transform:translate(-50%,-50%);opacity:.92;filter:drop-shadow(0 4px 6px #000c)}
 #dragg img{width:36px;height:36px;image-rendering:pixelated}
+.slot img{pointer-events:none;-webkit-user-drag:none;user-select:none}
 #tip{position:fixed;z-index:55;pointer-events:none;max-width:250px;background:#120d09f4;border:2px solid var(--edge);border-radius:6px;padding:8px 10px;font:13px/1.35 system-ui,sans-serif;color:var(--ink);box-shadow:0 8px 22px #000b;animation:toastIn .14s ease-out both}
 #tip b{display:block;font:600 14px var(--px);margin-bottom:2px}
 #tip small{display:block;color:var(--mute)}
@@ -2739,7 +2741,7 @@ function attack(){
   for(const r of R.res.values())if(!RES[r.kind].noHit)consider(r,false);
   pl.atkKind=best&&!best.isC?'chop':'attack';
   if(!best){beep(500,.02,'square',.02);return}
-  if(best.isC){hitCreature(best.o,dmg,kb,null,kb>=10?1:0);if(w?.stun&&Math.random()<w.stun)applyStatus(best.o,'stun',.6);if(tool||(w&&!w.ranged))wearTool();return}
+  if(best.isC){hitCreature(best.o,dmg,kb,null,kb>=10?1:0);if(w?.stun&&Math.random()<w.stun)applyStatus(best.o,'stun',.6);if((tool||(w&&!w.ranged))&&S.p.lvl>=(best.o.d.lvl||1))wearTool();return}
   const r=best.o,rd=RES[r.kind];
   if(rd.tool&&(rd.tool!==tool||tier<(rd.tier||0))){toast(rd.tool==='axe'?'Preciso de um machado':['Preciso de uma picareta','Preciso de uma picareta','Preciso de uma picareta de ferro'][rd.tier||0]);beep(110,.05);return}
   r.hp-=dmg;r.flash=.12;burst(r.x,r.y-8,['rock','pebble','pillar'].includes(rd.shape)?'#cfcfcf':'#8bc34a',5);beep(rd.shape==='rock'?140:220,.05);
@@ -3065,6 +3067,9 @@ addEventListener('pointerup',()=>{
   if(d.to!=null&&S.inv[d.from]!==undefined&&d.to<S.inv.length){const a=S.inv[d.from],b=S.inv[d.to];S.inv[d.from]=b;S.inv[d.to]=a;if(pick===d.from)pick=d.to;else if(pick===d.to)pick=d.from;beep(520,.03);renderPanel();hotSig=''}
 });
 let justDragged=false;
+// o navegador arrasta a imagem do item por padrão e cancela o arrasto do jogo: bloqueia isso nos espaços
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.slot,#panel'))e.preventDefault()});
+document.querySelectorAll('img').forEach(i=>i.draggable=false);
 // ---- menu: partículas (vaga-lumes) com paralaxe do mouse
 (()=>{
   const c=$('#menufx');if(!c)return;const g=c.getContext('2d');let W=1,H=1,ps=[],mx=0,my=0,tx=0,ty=0;
@@ -3754,7 +3759,7 @@ function renderHotbar(){
 }
 function slotHtml(s,i,on,role,k){
   const dur=s&&s.dur!=null?`<span class="d"><b style="width:${s.dur/maxDur(s.id)*100}%"></b></span>`:'';
-  return`<button class="slot${on?' on':''}" data-role="${role}" data-i="${i}" data-id="${s?s.id:''}">${k?`<span class="k">${k}</span>`:''}${s?`<img alt="" src="${icon(s.id)}">${s.n>1?`<span class="n">${s.n}</span>`:''}`:''}${dur}</button>`;
+  return`<button class="slot${on?' on':''}" data-role="${role}" data-i="${i}" data-id="${s?s.id:''}">${k?`<span class="k">${k}</span>`:''}${s?`<img alt="" draggable="false" src="${icon(s.id)}">${s.n>1?`<span class="n">${s.n}</span>`:''}`:''}${dur}</button>`;
 }
 
 // ================================================================ painéis
@@ -4016,7 +4021,7 @@ function renderSlots(){
     const nm=esc(slotName(n));
     if(renaming===n){h+=`<div class="slotcard"><div><b>Nome do save ${n}</b><input id="slotname" maxlength="24" value="${esc(slotNames()[n]||'')}" placeholder="Ex.: Mundo do Davi" autocomplete="off" style="margin:6px 0 0"></div><div class="row"><button class="btn sm main" data-a="nameok" data-n="${n}">Salvar nome</button><button class="btn sm" data-a="nameno">Cancelar</button></div></div>`;continue}
     if(d){const when=d.savedAt?new Date(d.savedAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-      h+=`<div class="slotcard"><div><b>${nm}</b><br><small>Dia ${d.day} · Nível ${d.p.lvl} · mundo ${d.seed}${when?`<br>último jogo ${when}`:''}</small></div><div class="row">`+
+      h+=`<div class="slotcard"><div><b>${nm}</b><br><small>${esc(d.heroName||'Herói')} · Dia ${d.day} · Nível ${d.p.lvl}${when?`<br>último jogo ${when}`:''}</small></div><div class="row">`+
         (pendingDel===n?`<button class="btn sm main" data-a="delok" data-n="${n}">Confirmar apagar</button><button class="btn sm" data-a="delno">Cancelar</button>`
         :`<button class="btn sm main" data-a="play" data-n="${n}">Continuar</button><button class="btn sm" data-a="ren" data-n="${n}">Renomear</button><button class="btn sm" data-a="del" data-n="${n}">Apagar</button>`)+`</div></div>`}
     else h+=`<div class="slotcard empty"><div><b>${nm}</b><br><small>Vazio</small></div><div class="row"><button class="btn sm" data-a="new" data-n="${n}">Novo jogo</button><button class="btn sm" data-a="ren" data-n="${n}">Nomear</button></div></div>`;
