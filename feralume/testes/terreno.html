@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset=utf8><style>body{margin:0;background:#222}canvas{display:block}#mp{position:fixed;inset:0;display:none;margin:auto}</style><script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script><canvas id=c></canvas><script type=module>
+import * as THREE from 'three';import{Sky}from'three/addons/objects/Sky.js';import{Terreno}from'../js/mundo/terreno.js';import{NIVEIS}from'../js/qualidade.js';import{LUGARES,ESTRADAS}from'../js/mapa.js';
+const Q={...NIVEIS[new URLSearchParams(location.search).get('q')||'alta']},R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.62;
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,9000);S.fog=new THREE.FogExp2('#b9b4a8',.00032);
+const L=new THREE.DirectionalLight('#ffe0b4',6);S.add(L,L.target);const sky=new Sky();sky.scale.setScalar(8000);S.add(sky);const pm=new THREE.PMREMGenerator(R),se=new THREE.Scene();
+window.sol=(az=230,el=16)=>{const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-el),THREE.MathUtils.degToRad(az));L.position.copy(d).multiplyScalar(100);const u=sky.material.uniforms;u.turbidity.value=5;u.rayleigh.value=1.6;u.mieCoefficient.value=.004;u.mieDirectionalG.value=.8;u.sunPosition.value.copy(d);se.add(sky);u.mieCoefficient.value=.0005;S.environment=pm.fromScene(se,0,1,20000).texture;u.mieCoefficient.value=.004;S.add(sky);S.environmentIntensity=.55;T._sombra(true);T._sombra(true)};
+const T=new Terreno({cena:S,q:Q});const t0=performance.now();await T.carregar();console.log('carga ms',performance.now()-t0|0);
+// ver(x,z,altura sobre o chão, alvo x, z, dy)
+window.ver=(x,z,a,tx,tz,ty=0,t=.02,ab=0)=>{const y=Math.max(T.altura(x,z),T.agua(x,z));C.position.set(x,ab||y+a,z);C.lookAt(tx,(ab?0:C.position.y)+ty,tz);T.atualizar(t,C,C.position);R.render(S,C);return{tri:R.info.render.triangles,ch:R.info.render.calls,ter:T.triangulos,bio:T.bioma(x,z),solo:T.solo(x,z),y:+y.toFixed(1)}};
+window.ma=()=>{const m=T.mapa(Math.min(innerWidth,innerHeight));m.id='mp';m.style.display='block';document.body.append(m)};
+Object.assign(window,{T,S,C,R,THREE,LUGARES,ESTRADAS});sol();window.pronto=1;</script>

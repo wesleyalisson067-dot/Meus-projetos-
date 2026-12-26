@@ -1,0 +1,10 @@
+{"minotauro":{"musculo": 0.95, "peso": 0.78, "altura": 0.55, "prop": 0.35, "idade": 0.15, "escala": 1.2},
+"lupino":{"musculo": 0.92, "peso": 0.42, "altura": 0.56, "prop": 0.6, "escala": 1.07},
+"leonino":{"musculo": 0.95, "peso": 0.52, "altura": 0.56, "prop": 0.6, "escala": 1.07},
+"chacal":{"musculo": 0.8, "peso": 0.32, "altura": 0.6, "prop": 0.75, "escala": 1.04},
+"draconato":{"musculo": 0.95, "peso": 0.55, "altura": 0.56, "prop": 0.6, "escala": 1.09},
+"centauro":{"musculo": 0.85, "peso": 0.42, "altura": 0.52, "prop": 0.75, "escala": 1.04},
+"satiro":{"musculo": 0.75, "peso": 0.32, "altura": 0.45, "prop": 0.7, "escala": 1},
+"naga":{"fem": 1, "musculo": 0.55, "peso": 0.35, "altura": 0.55, "prop": 0.8, "busto": 0.5, "escala": 1},
+"sereia":{"fem": 1, "musculo": 0.5, "peso": 0.38, "altura": 0.52, "prop": 0.8, "busto": 0.5, "escala": 1},
+"harpia":{"fem": 1, "musculo": 0.62, "peso": 0.28, "altura": 0.48, "prop": 0.75, "busto": 0.35, "escala": 0.97}}

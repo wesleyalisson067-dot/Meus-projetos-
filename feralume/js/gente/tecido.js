@@ -53,6 +53,7 @@ export class Tecido {
   }
   reiniciar() { this.novo = true; }
   atualizar(dt, vento, chao) {
+    if (typeof chao !== "number") chao = undefined; // pessoa.js manda a física inteira: o pé do dono serve de chão
     const nv = this.nivel; this.quadro++; if (nv >= 2) { if (this.quadro % 8 && !this.novo) return; } if (!this.malha.visible) return;
     this.pessoa.esq.raiz.updateWorldMatrix(true, true); this.#alvos(); const { n, X, V, T, pin } = this, r = os0(this); if (Math.hypot(T[0] - X[0], T[1] - X[1], T[2] - X[2]) > 1.2) this.novo = true;
     if (this.novo || nv >= 2) { X.set(T); V.fill(0); if (this.novo && nv < 2) { this.novo = false; for (let k = 0; k < 20; k++) this.#passo(vento, chao ?? r); } this.novo = false; }

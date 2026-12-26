@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { carregarPeca, dados, geoCorpo, vestirMalha } from './corpo.js';
 import { Tecido } from './tecido.js';
-import { ROUPAS, CONJUNTOS, SLOTS, serveEm } from './roupas_dados.js';
+import { ROUPAS, CONJUNTOS, SLOTS, serveEm, SEM_BARRA } from './roupas_dados.js';
 import { ARMAS, malhaArma, bainhaDe } from './armas.js';
 export { ROUPAS, CONJUNTOS, SLOTS, serveEm, ARMAS, malhaArma, bainhaDe };
 const BASE = new URL('../../assets/pecas/roupa/', import.meta.url).href;
@@ -29,8 +29,8 @@ vec2 muv=enf?vUvR*vec2(1.4,.3):vUvR*(duro?1.67:1.33); float Lm=duro||Lc==5||Lc==
 vec3 a=texture(matA,vec3(ruv,float(Lc))).rgb, b=texture(matB,vec3(ruv,float(Lc))).rgb, m=texture(matB,vec3(muv,Lm)).rgb; vec2 ma=texture(matA,vec3(muv,Lm)).rg;
 float ao=vCor2.a, g=vDet.x, l=a.r*2.; l=pow(l,1.5);
 float gz=smoothstep(.45,.95,g*.75+(a.r-.5)*.9+(m.b-.5)*1.6);
-vec3 c1=vCor.rgb, c2=vCor2.rgb; vec3 c=mix(c1,c2,a.g)*l; float rg=b.b, mt=a.b;
-if(mt>.5){ c=mix(c,c1*1.25+.05,gz*.55); rg=mix(rg,rg*.62,gz); c*=mix(1.,.84,ma.g*(1.-g)); rg+=(m.b-.5)*.22+ma.g*.05; c*=.62; }
+bool pol=vDet.w>.6&&vDet.w<.72; if(pol) l=mix(1.,l,.22); vec3 c1=vCor.rgb, c2=vCor2.rgb; vec3 c=mix(c1,c2,a.g)*l; float rg=b.b, mt=a.b;
+if(mt>.5){ c=mix(c,c1*1.25+.05,gz*.55); rg=mix(rg,rg*.62,gz); c*=mix(1.,.84,ma.g*(1.-g)); rg+=(m.b-.5)*.22+ma.g*.05; c*=.62; if(pol){ c=mix(c1*.88,c,.35)*mix(1.,1.15,g); rg=mix(.36,.24,g)+(m.b-.5)*.20+ma.g*.07; } }
 else if(Lc==5||Lc==6||(enf&&!pano&&vDet.w>.5)){ c=mix(c,c2*.9,gz*.5); rg=mix(rg,.86,gz*.6)+(m.b-.5)*.3; c*=.86+.28*ma.r*1.; }
 else { c=mix(c,c*1.18+.018,gz*.6); c*=.80+.4*ma.r; }
 float sj=clamp(vDet.z*1.5*(.35+ma.g*.9)-.18,0.,1.)*sujeira; c=mix(c,vec3(.085,.062,.042)*(.6+.8*ma.r),sj*(mt>.5?.45:.72)); rg=mix(rg,.92,sj*.8); mt*=1.-sj*.7;
@@ -50,7 +50,7 @@ export function materialRoupa({ pele = true } = {}) {
     s.vertexShader = GL_V + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvCor=vec4(pow(cor.rgb,vec3(2.2)),cor.a);vCor2=vec4(pow(cor2.rgb,vec3(2.2)),cor2.a);vDet=det;vUvR=uv;');
     s.fragmentShader = GL_F + s.fragmentShader.replace('void main() {', 'void main() { float aoRoupa=1.;').replace('#include <normal_fragment_maps>', GL_M).replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=aoRoupa;reflectedLight.indirectSpecular*=aoRoupa*aoRoupa;reflectedLight.directDiffuse*=mix(.55,1.,aoRoupa);reflectedLight.directSpecular*=mix(.25,1.,aoRoupa);');
   };
-  m.customProgramCacheKey = () => 'roupa1'; return materialRoupa[k] = m;
+  m.customProgramCacheKey = () => 'roupa2'; return materialRoupa[k] = m;
 }
 // ---------- peças
 const PR = new Map();
@@ -91,7 +91,7 @@ export function paleta(cores = {}) {
 export function unir(corpo, L, { lod = 0, gema = true } = {}) {
   const J = []; let nv = 0, nt = 0;
   for (const it of L) {
-    const { pc } = it, fora = L.filter(o => o !== it && (o.camada || 0) > (it.camada || 0) && o.pc.escSet?.size && !o.naoCobre); let tri = lod ? pc['tri' + lod] || pc.tri : pc.tri; if (!tri.length) continue;
+    const { pc } = it, fora = L.filter(o => o !== it && (o.camada || 0) > (it.camada || 0) && o.pc.escSet?.size && !o.naoCobre); let tri = lod ? pc['tri' + lod] || pc.tri : pc.tri; if (!tri.length) continue; if (it.corta) { const t = [], q = v => { let s = 0; for (let d = 0; d < 4; d++) if (it.corta.has(pc.si[v * 4 + d])) s += pc.sw[v * 4 + d]; return s > 140; }; for (let i = 0; i < tri.length; i += 3) if (!(q(pc.rv[tri[i]]) || q(pc.rv[tri[i + 1]]) || q(pc.rv[tri[i + 2]]))) t.push(tri[i], tri[i + 1], tri[i + 2]); tri = t; if (!t.length) continue; }
     if (fora.length) { // some com o que ficou debaixo da camada de cima
       const cob = new Uint8Array(pc.nv); for (let i = 0; i < pc.nv; i++) { let k = 0; for (let j = 1; j < 3; j++) if (pc.w[i * 3 + j] > pc.w[i * 3 + k]) k = j; const v = pc.ref[i * 3 + k]; for (const o of fora) if (o.pc.escSet.has(v)) { cob[i] = 1; break; } }
       const t = []; for (let i = 0; i < tri.length; i += 3) if (!(cob[pc.rv[tri[i]]] && cob[pc.rv[tri[i + 1]]] && cob[pc.rv[tri[i + 2]]])) t.push(tri[i], tri[i + 1], tri[i + 2]); tri = t; if (!t.length) continue;
@@ -121,7 +121,8 @@ async function preparar(pessoa) {
     for (const p of d.pecas) { const o = typeof p === 'string' ? { id: p } : p; if (!serveEm(o, povo) || (o.sexo && (o.sexo === 'f') !== (fem > .5)) || (o.sem && o.sem.some(s => V[s]))) continue; const pc = await carregarRoupa(o.id).catch(e => (console.warn('peça', o.id, e.message), null)); if (!pc) continue; L.push({ pc, slot, camada: (d.camada || 0) + (o.camada || 0), cores: { ...d.cores, ...o.cores, ...v.cores }, suj: v.suj ?? d.suj, gasto: d.gasto, cresce: o.cresce, naoCobre: o.naoCobre }); if (!o.naoCobre) pc.esconde.forEach(i => esc.add(i)); }
   }
   // nunca sem roupa: entra a roupa de baixo
-  const nu = (a) => !L.some(l => l.slot === a); const rb = nu('pernas') && !['centauro', 'naga', 'satiro', 'harpia'].includes(povo), rt = fem > .5 && nu('torso');
+  if (SEM_BARRA.includes(povo)) { const c = new Set(); pessoa.esq.lista.forEach((o, i) => { if (/^(thigh|calf|foot|ball)/.test(o.name)) c.add(i); }); L.forEach(l => l.corta = c); } // cavalo ou cauda embaixo: a roupa termina no quadril
+  const nu = (a) => !L.some(l => l.slot === a); const rb = nu('pernas') && !['centauro', 'naga', 'sereia', 'satiro', 'harpia'].includes(povo), rt = fem > .5 && nu('torso');
   for (const [k, id] of [[rb, 'intima_baixo'], [rt, 'intima_faixa']]) if (k) { const pc = await carregarRoupa(id); L.push({ pc, slot: 'intima', camada: -1, cores: { pano: '#a39680' }, suj: .3 }); pc.esconde.forEach(i => esc.add(i)); }
   return { L, esc };
 }

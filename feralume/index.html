@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a09">
+<title>Feralume</title>
+<style>html,body{margin:0;background:#0b0a09;overflow:hidden;height:100%;touch-action:none}#cena{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="cena"></canvas>
+<script type="module">
+import { iniciar } from './js/jogo.js';
+iniciar(document.getElementById('cena')).catch(e => {
+  console.error(e);
+  const p = document.createElement('p'); p.style.cssText = 'position:fixed;left:16px;bottom:16px;color:#f3c9b0;font:15px sans-serif;z-index:99';
+  p.textContent = 'Não deu para abrir o jogo: ' + e.message; document.body.appendChild(p);
+});
+</script>
+</body>
+</html>
