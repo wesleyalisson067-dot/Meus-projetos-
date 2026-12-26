@@ -12,6 +12,7 @@ import { Pessoa } from './gente/pessoa.js';
 import { Terreno } from './mundo/terreno.js';
 import { Ceu, configurarRenderer } from './mundo/ceu.js';
 import { Construcoes } from './mundo/construcoes.js';
+import { Pos } from './mundo/pos.js';
 import { Regras } from './rpg/regras.js';
 import { ligarHistoria } from './historia_mundo.js';
 
@@ -180,6 +181,9 @@ async function carregarMundo(J, cfg, ui) {
     jogador.renascer?.(); jogador.teleportar(inicio.x, inicio.y, inicio.z, inicio.ry);
   };
   J.sairMenu = () => location.reload();
+  // efeitos de imagem: oclusão nos cantos, brilho e bordas lisas (desligados na qualidade baixa)
+  const pos = J.pos = new Pos({ renderer, cena, camera, q });
+  addEventListener('resize', () => pos.tamanho());
 
   ui.carregar(1, 'Pronto'); ui.fimCarregar();
   J.jogando = true; ui._jogando = true; ui.mudouPilha();
@@ -187,13 +191,14 @@ async function carregarMundo(J, cfg, ui) {
 
   // luz de preenchimento na masmorra: sem ela as pessoas ficam quase pretas contra a parede
   const fresta = new THREE.PointLight(0xffd9b4, 0, 9, 1.6); cena.add(fresta);
-  let ant = performance.now(), atravessando = false, tPos = 0;
+  let vidaAnt = jogador.vida, ant = performance.now(), atravessando = false, tPos = 0;
   const quadro = () => {
     const agora = performance.now(), dtReal = Math.min(.05, (agora - ant) / 1000); ant = agora;
     const c = J.controles; c.atualizar(dtReal);
     if (!ui.pausado) {
       const dt = J.combate.tempo.passo(dtReal);
       jogador.atualizar(dt, c);
+      if (jogador.vida < vidaAnt) pos.dano((vidaAnt - jogador.vida) / 30); vidaAnt = jogador.vida;
       for (const s of J.inimigos) {
         const dist = s.pos.distanceTo(camera.position);
         if (s.pessoa) s.pessoa.g.visible = dist < 45;
@@ -217,7 +222,7 @@ async function carregarMundo(J, cfg, ui) {
     }
     ui.hud({ vida: jogador.vida, vidaMax: jogador.vidaMax, folego: jogador.folego, folegoMax: jogador.folegoMax, energia: jogador.energia, energiaMax: jogador.energiaMax, objetivo: regras.missoes.objetivoAtual() });
     ui.atualizar(dtReal);
-    if (ui.precisaCena) renderer.render(cena, camera);
+    if (ui.precisaCena) pos.render(dtReal);
     requestAnimationFrame(quadro);
   };
   await respiro();
