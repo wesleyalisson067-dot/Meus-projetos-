@@ -596,7 +596,9 @@ const BIOMES={
 const CREATE_OPTS={hair:[[null,'Castanho','#7a4a2a'],['h_black','Preto','#3e3834'],['h_blond','Loiro','#e0b24a'],['h_red','Ruivo','#b04a24'],['h_gray','Grisalho','#b4b0aa'],['h_white','Branco','#dcdce4'],['h_blue','Azul','#3a5aa8'],['h_pink','Rosa','#c95a8c']],
   skin:[[null,'Média','#f1c27d'],['s_light','Clara','#ffd9b0'],['s_tan','Morena','#b87a4a'],['s_dark','Escura','#64401f']],
   cloth:[[null,'Cinza','#6b6b6b'],['c_blue','Azul','#4f78b0'],['c_green','Verde','#4f8a45'],['c_tan','Marrom','#b08e5a'],['c_white','Branca','#cfcac0'],['c_red','Vermelha','#b03a2e'],['c_purple','Roxa','#7a4fb0'],['c_black','Preta','#34343e'],['c_orange','Laranja','#d0681e']],
-  scarf:[[null,'Vermelho','#c62828'],['c_blue','Azul','#4f78b0'],['c_green','Verde','#4f8a45'],['gold','Dourado','#e6b422'],['c_white','Branco','#cfcac0'],['h_black','Preto','#3e3834'],['c_purple','Roxo','#7a4fb0'],['c_orange','Laranja','#d0681e']]};
+  scarf:[[null,'Vermelho','#c62828'],['c_blue','Azul','#4f78b0'],['c_green','Verde','#4f8a45'],['gold','Dourado','#e6b422'],['c_white','Branco','#cfcac0'],['h_black','Preto','#3e3834'],['c_purple','Roxo','#7a4fb0'],['c_orange','Laranja','#d0681e']],
+  hs:[[null,'Curto','#3e2a1e'],['bald','Careca','#d8a77a'],['long','Comprido','#7a4a2a'],['pony','Rabo de cavalo','#7a4a2a'],['bun','Coque','#7a4a2a'],['spiky','Espetado','#7a4a2a'],['curly','Cacheado','#7a4a2a'],['bangs','Franja','#7a4a2a']],
+  cs:[[null,'Camisa','#6b6b6b'],['vest','Colete','#8a6a3a'],['tunic','Túnica','#4f78b0'],['dress','Vestido','#b03a6e'],['cloak','Manto','#4a2a72']]};
 const ATTRS={vit:['Vitalidade','+10 de vida máxima'],str:['Força','+8% de dano'],agi:['Agilidade','+3% de velocidade'],res:['Resistência','−2% de dano recebido'],ene:['Energia','+10 de energia máxima']};
 
 // ================================================================ utilidades
@@ -827,7 +829,7 @@ const rampAt=(n,v)=>hex2(RAMP[n][Math.min(3,Math.max(0,Math.floor(v*4.6-.3)))]);
 const recCache={};
 // pinta cabelo (capacete), roupa (armadura) e cachecol direto nos pixels do herói
 function recolor(name,o){
-  const k=name+'|'+o.hair+'|'+o.cloth+'|'+o.scarf+'|'+(o.skin||'')+'|'+(o.helm||'');if(recCache[k])return recCache[k];
+  const k=name+'|'+o.hair+'|'+o.cloth+'|'+o.scarf+'|'+(o.skin||'')+'|'+(o.helm||'')+'|'+(o.hs||'')+'|'+(o.cs||'');if(recCache[k])return recCache[k];
   const src=sprCanvas(name);if(!src)return null;const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0);
   const img=g.getImageData(0,0,w,h),d=img.data,lying=name==='hero_dead'||name==='hero_sleep';
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<128)continue;const [H,S,V]=rgb2hsv(d[i],d[i+1],d[i+2]);
@@ -837,8 +839,49 @@ function recolor(name,o){
     else if(!lying&&!skin&&!red&&fy<.46&&o.hair&&!(S<.25&&V>.7))to=rampAt(o.hair,Math.min(1,V*1.25));
     else if(!lying&&!skin&&!red&&fy>=.44&&fy<.9&&S<.34&&o.cloth&&!(S<.25&&V>.7))to=rampAt(o.cloth,Math.min(1,V*1.35));
     if(to){d[i]=to[0];d[i+1]=to[1];d[i+2]=to[2]}}
+  if((o.hs||o.cs)&&name.startsWith('hero_')&&!lying)styleHero(d,src,w,h,o);
   let ok=true;if(o.helm&&!lying)ok=drawHelmet(d,w,h,o.helm,src);
   g.putImageData(img,0,0);if(!ok)return c;return recCache[k]=c;
+}
+// estilos do herói: cabelo (hs) e roupa (cs) desenhados por cima do sprite, nos pixels de cabelo/roupa/pele
+function styleHero(d,src,w,h,o){
+  const sg=src.getContext('2d').getImageData(0,0,w,h).data;
+  // 0 fora, 1 contorno/sombra escura, 2 pele, 3 cachecol vermelho, 4 cabelo ou roupa
+  const at=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return 0;const i=(y*w+x)*4;if(sg[i+3]<128)return 0;const [H,S,V]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);if(V>.6&&H>=8&&H<=50&&S>.15||V>.85&&S<.2)return 2;if(V<.22)return 1;if((H<=8||H>=340)&&S>.5&&V>.3||H<=12&&S>.55&&V>.35)return 3;return 4};
+  const put=(x,y,c)=>{if(x<0||y<0||x>=w||y>=h)return;const i=(y*w+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
+  const clr=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;d[(y*w+x)*4+3]=0};
+  let fx0=w,fx1=-1,fy0=h;
+  for(let y=0;y<h*.5;y++)for(let x=0;x<w;x++)if(at(x,y)===2){fx0=Math.min(fx0,x);fx1=Math.max(fx1,x);fy0=Math.min(fy0,y)}
+  if(fx1<0)return;
+  let fy1=fy0;for(let y=fy0;y<fy0+10;y++)for(let x=fx0;x<=fx1;x++)if(at(x,y)===2)fy1=Math.max(fy1,y);
+  let hx0=w,hx1=-1,hy0=h;
+  for(let y=0;y<fy0+3;y++)for(let x=0;x<w;x++){const c=at(x,y);if(c===4||c===1){hx0=Math.min(hx0,x);hx1=Math.max(hx1,x);hy0=Math.min(hy0,y)}}
+  if(hx1<0)return;
+  const HC=o.hair?rampAt(o.hair,.5):[74,44,26],HD=o.hair?rampAt(o.hair,.22):[40,24,16];
+  // tom de pele médio (o mais escuro entre os pixels de pele do rosto), para a cabeça careca não ficar branca
+  let SKN=[214,160,112],sk=1e9;for(let y=fy0;y<=fy1;y++)for(let x=fx0;x<=fx1;x++)if(at(x,y)===2){const i=(y*w+x)*4,q=d[i]+d[i+1]+d[i+2];if(q<sk){sk=q;SKN=[d[i],d[i+1],d[i+2]]}}
+  SKN=SKN.map(v=>Math.round(v*.8));
+  switch(o.hs){
+    case 'bald':for(let y=hy0;y<fy0;y++)for(let x=hx0;x<=hx1;x++){const c=at(x,y);if(c===4||(c===1&&at(x-1,y)&&at(x+1,y)&&at(x,y-1)&&at(x,y+1)))put(x,y,SKN)}break;
+    case 'bangs':for(let y=fy0;y<=fy0+2;y++)for(let x=fx0;x<=fx1;x++)if(at(x,y)===2&&(y===fy0||(y===fy0+1&&(x-fx0)%3!==1)||(y===fy0+2&&(x-fx0)%3===0)))put(x,y,HC);break;
+    case 'long':for(let y=hy0+1;y<=Math.min(h-1,fy1+8);y++){for(const x of[hx0-1,hx0-2])if(at(x,y)===0)put(x,y,HC);if(y>fy1&&at(hx1+1,y)===0)put(hx1+1,y,HC)}break;
+    case 'pony':for(let k=0;k<10;k++){const y=fy0+k-1,x=hx0-2-(k>5?1:0);if(at(x,y)===0)put(x,y,HC);if(k>1&&at(x-1,y)===0)put(x-1,y,HC)}break;
+    case 'bun':for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dy*dy<=4&&at(hx0+dx,hy0+2+dy)===0)put(hx0+dx,hy0+2+dy,HC);break;
+    case 'spiky':for(let x=hx0;x<=hx1;x++)if(at(x,hy0)===4&&(x-hx0)%3===1)clr(x,hy0);
+      for(let x=hx0;x<=hx1;x++)if(hy0>=1&&(x-hx0)%3===0&&at(x,hy0)===4)put(x,hy0-1,HC);break;
+    case 'curly':for(let y=hy0;y<=fy0+2;y++)for(let x=hx0-1;x<=hx1+1;x++){if(at(x,y)===0&&(at(x-1,y)===4||at(x+1,y)===4||at(x,y-1)===4)&&(x+y)%2===0)put(x,y,HC);else if(at(x,y)===4&&y<fy0&&(x+y)%2===0)put(x,y,HD)}break;
+  }
+  let bx0=w,bx1=-1;
+  for(let y=Math.floor(h*.5);y<=Math.floor(h*.68);y++)for(let x=0;x<w;x++)if(at(x,y)===4){bx0=Math.min(bx0,x);bx1=Math.max(bx1,x)}
+  if(bx1<0)return;
+  const CL=o.cloth?rampAt(o.cloth,.55):[107,107,107],CD=o.cloth?rampAt(o.cloth,.3):[70,70,78];
+  switch(o.cs){
+    case 'vest':{const mx=Math.round((bx0+bx1)/2);for(let y=Math.floor(h*.46);y<=Math.floor(h*.66);y++)for(const x of[mx-1,mx,mx+1])if(at(x,y)===4)put(x,y,[236,230,214]);break}
+    case 'cloak':for(let y=Math.floor(h*.46);y<=Math.floor(h*.86);y++)for(let x=bx0-3;x<=bx0-1;x++)if(at(x,y)===0)put(x,y,CD);break;
+    case 'tunic':for(let y=Math.floor(h*.66);y<=Math.floor(h*.8);y++)for(let x=bx0;x<=bx1;x++)if(at(x,y)===4)put(x,y,CL);break;
+    case 'dress':for(let y=Math.floor(h*.62);y<=Math.floor(h*.84);y++){for(let x=bx0;x<=bx1;x++)if(at(x,y)===4)put(x,y,CL);
+      if(y>=Math.floor(h*.66))for(let x=bx0-2;x<=bx1+2;x++)if(at(x,y)===0&&(at(x-1,y)||at(x+1,y)))put(x,y,CL)}break;
+  }
 }
 // capacetes feitos a partir da arte de referência do Wesley (recortados, sem fundo e com a abertura do rosto vazada)
 const HELM_ART={
@@ -3164,7 +3207,7 @@ function drawWeapon(id,x,y,flip,swing,kind,lunge,hdx=0,hdy=0,arcOnly=false,hand=
 function heroAnchor(c){return rigVar(c,'hax',()=>torsoX(c,Math.round(c.height*.62),Math.round(c.height*.96))/c.width)}
 function drawPlayer(t){
   const P=S.p,pl=R.pl;if(pl.ifr>0&&!pl.dead&&pl.dodge<=0&&pl.hurt<=0&&Math.floor(t*16)%2)return;
-  const fr=heroKind(),LK=S.look||{},look={hair:LK.hair||null,helm:P.eq.head||null,cloth:P.eq.body?ARMOR_RAMP[P.eq.body]:(LK.cloth||null),scarf:LK.scarf||null,skin:LK.skin||null};
+  const fr=heroKind(),LK=S.look||{},look={hair:LK.hair||null,helm:P.eq.head||null,cloth:P.eq.body?ARMOR_RAMP[P.eq.body]:(LK.cloth||null),scarf:LK.scarf||null,skin:LK.skin||null,hs:LK.hs||null,cs:P.eq.body?null:(LK.cs||null)};
   if(pl.atkAnim>(pl._la||0)+.001)pl._ad=pl.atkAnim;pl._la=pl.atkAnim;
   const st=HST;st.kind=fr;st.u=pl.walk;st.run=!!pl.sprintA;st.mv=pl.mv;st.p=pl.atkAnim>0?1-pl.atkAnim/(pl._ad||.25):0;st.ph=0;st.jp=pl.dodge>0?1-pl.dodge/CFG.dodgeTime:0;
   // com uma espada na mão, o herói usa SEMPRE as imagens com a espada desenhada (nada de arma separada)
@@ -3473,7 +3516,7 @@ function renderPanel(){
     h+=`<div class="cols"><div style="display:grid;place-items:center;align-content:start;gap:8px"><canvas id="lookPrev" width="96" height="96" style="width:230px;height:230px;image-rendering:pixelated;border:2px solid var(--edge);border-radius:10px;background:#3f6b2e"></canvas>
       <div class="row" style="gap:6px"><button class="btn sm" data-a="lpose">Trocar pose</button><button class="btn sm" data-a="lrand">Aleatório</button></div></div><div>`;
     h+=`<div style="margin:4px 0 8px"><b style="font:600 14px var(--px)">Nome do herói</b><input id="heroName" maxlength="16" placeholder="Ex.: Wesley" value="${esc(panel.heroName||'')}" autocomplete="off" style="display:block;width:100%;margin-top:4px"></div>`;
-    h+=opt('hair','Cabelo',CREATE_OPTS.hair);h+=opt('skin','Pele',CREATE_OPTS.skin);h+=opt('cloth','Roupa',CREATE_OPTS.cloth);h+=opt('scarf','Cachecol',CREATE_OPTS.scarf);
+    h+=opt('hs','Estilo do cabelo',CREATE_OPTS.hs);h+=opt('hair','Cor do cabelo',CREATE_OPTS.hair);h+=opt('skin','Pele',CREATE_OPTS.skin);h+=opt('cs','Modelo de roupa',CREATE_OPTS.cs);h+=opt('cloth','Cor da roupa',CREATE_OPTS.cloth);h+=opt('scarf','Cachecol',CREATE_OPTS.scarf);
     h+=`</div></div><div class="row" style="margin-top:12px;justify-content:center"><button class="btn" data-a="cback">Voltar</button><button class="btn main" data-a="cgo">Começar aventura</button></div>`;
   }
   else if(panel.name==='map'){
@@ -3544,7 +3587,7 @@ $('#panel').addEventListener('click',e=>{
     case 'hup':{const st=S.structs[R.inside.key],lv=st.lvl||1,up=HOUSE_UP[lv];if(!up||!Object.entries(up.ing).every(([id,n])=>invCount(S.inv,id)>=n))break;for(const [id,n] of Object.entries(up.ing))invRemove(S.inv,id,n);st.lvl=lv+1;closePanel();const o=R.inside.out;R.inside=null;S.p.x=o.x;S.p.y=o.y;enterOwn(R.lastOwn||Object.keys(S.structs).find(k=>S.structs[k]===st));toast(`Casa melhorada para o nível ${st.lvl}: ${up.name}!`);burst(S.p.x,S.p.y-20,'#ffd54f',24);beep(784,.3,'triangle',.06);save(true);return}
     case 'look':panel.look[b.dataset.k]=b.dataset.v||null;break;
     case 'lpose':panel.pose=((panel.pose||0)+1)%PREV_POSES.length;break;
-    case 'lrand':{const pk=a2=>a2[Math.floor(Math.random()*a2.length)][0];panel.look={hair:pk(CREATE_OPTS.hair),skin:pk(CREATE_OPTS.skin),cloth:pk(CREATE_OPTS.cloth),scarf:pk(CREATE_OPTS.scarf)};break}
+    case 'lrand':{const pk=a2=>a2[Math.floor(Math.random()*a2.length)][0];panel.look={hs:pk(CREATE_OPTS.hs),hair:pk(CREATE_OPTS.hair),skin:pk(CREATE_OPTS.skin),cs:pk(CREATE_OPTS.cs),cloth:pk(CREATE_OPTS.cloth),scarf:pk(CREATE_OPTS.scarf)};break}
     case 'cback':closePanel();$('#menu').hidden=false;return;
     case 'cgo':{const {slot,seed,look}=panel,nm=(($('#heroName')||{}).value||panel.heroName||'').trim().slice(0,16);closePanel();curSlot=slot;start(freshState(seed));S.look=look;S.heroName=nm||'Herói';toast(`${slotName(slot)}: colete galhos, pedras e fibras. Para beber, ache um poço numa vila ou faça um balde.`);save(true);beep(440,.1,'triangle');return}
     case 'sktab':panel.tab=b.dataset.t;panel.pick=null;break;
@@ -3757,7 +3800,7 @@ function start(state){
 }
 $('#slots').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,n=+b.dataset.n;
-  if(a==='new'){const v='',seed=v===''?(Math.random()*2**31)>>>0:/^\d+$/.test(v)?(+v>>>0):strSeed(v);$('#menu').hidden=true;openPanel('create',{slot:n,seed,look:{hair:null,skin:null,cloth:null,scarf:null}})}
+  if(a==='new'){const v='',seed=v===''?(Math.random()*2**31)>>>0:/^\d+$/.test(v)?(+v>>>0):strSeed(v);$('#menu').hidden=true;openPanel('create',{slot:n,seed,look:{hs:null,hair:null,skin:null,cs:null,cloth:null,scarf:null}})}
   else if(a==='play'){const d=loadSave(n);if(d){curSlot=n;start(d);toast(`${slotName(n)}: bem-vindo de volta`)}}
   else if(a==='ren'){renaming=n;pendingDel=0;renderSlots()}
   else if(a==='nameok'){setSlotName(n,($('#slotname').value||'').trim().slice(0,24));renaming=0;renderSlots()}
