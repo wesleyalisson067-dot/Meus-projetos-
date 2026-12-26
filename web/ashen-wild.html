@@ -995,6 +995,98 @@ function capeLayer(src,ramp){
   for(let y=Math.round(h*.3);y<h*.88;y++){const f=(y-h*.3)/(h*.58),hw=w*(.17+.1*f),[r,gg,b]=rampAt(ramp,.66-.24*f);g.fillStyle=`rgb(${r},${gg},${b})`;g.fillRect(w/2-hw,y,hw*2,1)}
   g.drawImage(src,0,0);return c;
 }
+// cabelo do herói: cada estilo é desenhado com primitivas de canvas numa escala 8x (arc, ellipse, path, fillRect),
+// depois reduzido para os pixels do sprite (amostra do centro de cada bloco) e quantizado em poucos tons.
+// A âncora vem da cabeça medida no próprio quadro: topo do crânio (T), rosto de pele (FL..FR, a testa começa em FY).
+const HS_SCALE=8;
+function headAnchor(src,w,h){
+  const sg=src.getContext('2d').getImageData(0,0,w,h).data;
+  const op=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&sg[(y*w+x)*4+3]>=128;
+  let T=-1;for(let y=0;y<h&&T<0;y++){let n=0;for(let x=0;x<w;x++)if(op(x,y))n++;if(n>=3)T=y}
+  if(T<0)return null;
+  let FL=w,FR=-1,FY=h,sr=0,sgn=0,sb=0,sn=0;
+  for(let y=T;y<Math.min(h,T+11);y++)for(let x=0;x<w;x++){if(!op(x,y))continue;const i=(y*w+x)*4,[H,S,V]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);
+    if(V>.72&&H>=8&&H<=50&&S>.15){FL=Math.min(FL,x);FR=Math.max(FR,x);FY=Math.min(FY,y);sr+=sg[i];sgn+=sg[i+1];sb+=sg[i+2];sn++}}
+  // rosto de largura normal (sprite de pulo tem pele nos braços: não ancora nesses quadros)
+  if(FR<0||FR-FL<6||FR-FL>13)return null;
+  const rx=(FR-FL)/2+3.5,ry=Math.max(4,FY+2-T);
+  return {T,FL,FR,FY,rx,ry,cx:(FL+FR)/2-1,cy:T+ry,skin:[sr/sn,sgn/sn,sb/sn],w,h};
+}
+const HS_FALLBACK_HAIR=[[30,18,12],[40,24,16],[74,44,26],[120,80,50]];
+const hsCol=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+// contorno do cabelo: topo elíptico + base (bottom(x)) lida da direita para a esquerda
+function hsCapPath(g,A,bottom){
+  const {cx,cy,rx,ry}=A;g.beginPath();
+  for(let k=0;k<=48;k++){const t=Math.PI*(1-k/48),x=cx+rx*Math.cos(t),y=cy-ry*Math.sin(t);k?g.lineTo(x,y):g.moveTo(x,y)}
+  for(let k=0;k<=48;k++){const x=cx+rx-2*rx*k/48;g.lineTo(x,bottom(x))}
+  g.closePath();
+}
+// base padrão: a testa fica de pele (FY) e a parte de trás desce só até um pouco abaixo do crânio
+const hsBottomFlat=A=>x=>{const u=(x-A.cx)/A.rx;
+  if(x>A.FR+.5)return A.FY+2.2;                                   // têmpora, na frente do rosto
+  if(x>=A.FL-.5)return A.FY+.6+.9*u*u;                            // linha da testa, levemente curva
+  return Math.min(A.cy+A.ry*.9*Math.sqrt(Math.max(0,1-u*u)),A.FY+6)}; // atrás: o cabelo desce até a altura da orelha
+// preenche com sombra, meio e luz (luz vinda de cima-esquerda) e desenha o contorno escuro
+function hsShade(g,A,P,pathFn){
+  g.save();pathFn(g);g.clip();
+  g.fillStyle=hsCol(P.D);g.fillRect(A.cx-A.rx-3,A.T-3,A.rx*2+6,A.ry*2+8);
+  g.fillStyle=hsCol(P.M);g.beginPath();g.ellipse(A.cx-.6,A.cy-1,A.rx*.92,A.ry*.92,0,0,7);g.fill();
+  g.fillStyle=hsCol(P.L);g.beginPath();g.ellipse(A.cx-2.2,A.T+2.4,A.rx*.42,A.ry*.3,-.25,0,7);g.fill();
+  g.restore();
+  pathFn(g);g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.stroke();
+}
+const hsDisk=(g,x,y,r,P)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=hsCol(P.M);g.fill();g.save();g.clip();g.fillStyle=hsCol(P.D);g.beginPath();g.arc(x+r*.5,y+r*.6,r*.9,0,7);g.fill();g.fillStyle=hsCol(P.L);g.beginPath();g.arc(x-r*.35,y-r*.4,r*.45,0,7);g.fill();g.restore();g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
+// cada estilo: paleta + desenho (em unidades de pixel do sprite) + filtro opcional de onde pode pintar
+const HS_STYLE={
+  bald:{pal:(A,hc)=>({O:[60,34,22],D:A.skin.map(v=>v*.72),M:A.skin.map(v=>v*.9),L:A.skin.map(v=>Math.min(255,v*1.12))}),
+    draw:(g,A,P)=>hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)))},
+  bangs:{draw:(g,A,P)=>{const bot=x=>x>=A.FL-1?A.FY+((Math.floor((x-A.FL+1)/2.5)&1)?1.5:.6):Math.min(A.FY+3,A.cy+A.ry*Math.sqrt(Math.max(0,1-((x-A.cx)/A.rx)**2)));hsShade(g,A,P,p=>hsCapPath(p,A,bot))}},
+  spiky:{draw:(g,A,P)=>{const top=A.T+2,ry=Math.max(3,A.FY+1-top),cy=top+ry,cx=A.cx,rx=A.rx;
+      const sp=[[.22,3.2],[.42,2.6],[.62,3.6],[.82,2.4],[1.0,2.8]];
+      for(const [f,hgt] of sp){const t=Math.PI*(1-f),bx=cx+rx*Math.cos(t)*.9,by=cy-ry*Math.sin(t),nx=Math.cos(t),ny=-Math.sin(t),tx=-Math.sin(t),ty=-Math.cos(t);
+        g.beginPath();g.moveTo(bx-.9*tx,by-.9*ty);g.lineTo(bx+nx*hgt,by+ny*hgt);g.lineTo(bx+.9*tx,by+.9*ty);g.closePath();
+        g.fillStyle=hsCol(P.M);g.fill();g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.stroke()}
+      hsShade(g,A,P,p=>hsCapPath(p,{...A,cy,ry,T:top},hsBottomFlat(A)))}},
+  curly:{draw:(g,A,P)=>{hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)));
+      for(const f of [.12,.3,.5,.7,.88]){const t=Math.PI*(1-f);hsDisk(g,A.cx+(A.rx-.6)*Math.cos(t),A.cy-(A.ry-.6)*Math.sin(t),1.9,P)}
+      hsDisk(g,A.cx-A.rx+1.2,A.cy-1,1.7,P)}},
+  bun:{draw:(g,A,P)=>{hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)));hsDisk(g,A.cx-.4,A.T+1.7,2.2,P)}},
+  pony:{draw:(g,A,P)=>{hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)));const x0=A.cx-A.rx;
+      g.beginPath();g.moveTo(x0+1.6,A.T+3);g.quadraticCurveTo(x0-4.2,A.T+2.2,x0-7.4,A.T+10.4);g.lineTo(x0-5.8,A.T+11);g.quadraticCurveTo(x0-4,A.T+6.6,x0+1.2,A.T+6.2);g.closePath();
+      g.fillStyle=hsCol(P.M);g.fill();g.save();g.clip();g.fillStyle=hsCol(P.D);g.fillRect(x0-8,A.T+7,6,7);g.restore();g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.stroke();
+      g.fillStyle=hsCol(P.E);g.fillRect(x0-.4,A.T+2.8,2.4,2.6);g.strokeStyle=hsCol(P.O);g.strokeRect(x0-.4,A.T+2.8,2.4,2.6)}},
+  long:{draw:(g,A,P)=>{hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)));const x0=A.cx-A.rx,yb=A.FY+10.5;
+      g.beginPath();g.moveTo(x0+2.6,A.T+4);g.quadraticCurveTo(x0-2.6,A.T+5,x0-1.6,yb);g.lineTo(x0+1.8,yb+.4);g.quadraticCurveTo(x0+1.4,A.T+11,x0+3.4,A.T+7);g.closePath();
+      g.fillStyle=hsCol(P.M);g.fill();g.save();g.clip();g.fillStyle=hsCol(P.D);g.fillRect(x0-3,A.T+8,4,yb-A.T);g.restore();g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.stroke();
+      g.strokeStyle=hsCol(P.D);g.lineWidth=.6;for(const dx of [.6,1.9]){g.beginPath();g.moveTo(x0+dx+.8,A.T+6);g.quadraticCurveTo(x0+dx-1,A.FY+3,x0+dx+.4,yb-1.2);g.stroke()}},
+    filter:(bx,by,A,at)=>{const c=at(bx,by);return c===0||c===1||(c===4&&by<=A.FY+4)}},
+};
+function hsHair(name,A,d,w,h,at,put,clr,hair){
+  const st=HS_STYLE[name];if(!st)return;
+  const hc=t=>hair?rampAt(hair,t):HS_FALLBACK_HAIR[t===.08?0:t===.22?1:t===.5?2:3];
+  const P={O:hc(.08),D:hc(.22),M:hc(.5),L:hc(.8),E:[176,50,58]};
+  if(st.pal){const q=st.pal(A,hc);Object.assign(P,q)}
+  // limpa o cabelo original do sprite ao redor da cabeça (pele e corpo não são tocados)
+  const cx0=Math.floor(A.cx-A.rx-3),cx1=Math.ceil(A.cx+A.rx+3);
+  const cleared=[];
+  for(let y=A.T-2;y<=A.FY+1;y++)for(let x=cx0;x<=cx1;x++){const c=at(x,y);if(c===1||c===4){clr(x,y);cleared.push([x,y])}}
+  if(name==='long'){for(let y=A.FY+2;y<=A.FY+10;y++)for(let x=cx0;x<=Math.ceil(A.cx-A.rx+3);x++){const c=at(x,y);if(c===1||c===4)clr(x,y)}}
+  const X0=Math.max(0,cx0-4),X1=Math.min(w,cx1+5),Y0=Math.max(0,A.T-4),Y1=Math.min(h,A.FY+12);
+  const S=HS_SCALE,cv=document.createElement('canvas');cv.width=(X1-X0)*S;cv.height=(Y1-Y0)*S;
+  const g=cv.getContext('2d');g.setTransform(S,0,0,S,-X0*S,-Y0*S);
+  st.draw(g,A,P);
+  const im=g.getImageData(0,0,cv.width,cv.height).data;
+  const keys=['O','D','M','L','E'].filter(k=>P[k]);const cols=keys.map(k=>P[k]);
+  for(let by=Y0;by<Y1;by++)for(let bx=X0;bx<X1;bx++){
+    const sx=(bx-X0)*S+(S>>1),sy=(by-Y0)*S+(S>>1),i=(sy*cv.width+sx)*4;
+    if(im[i+3]<128)continue;
+    if(st.filter&&!st.filter(bx,by,A,at))continue;
+    let best=0,bd=1e18;for(let k=0;k<cols.length;k++){const q=cols[k],dd=(im[i]-q[0])**2+(im[i+1]-q[1])**2+(im[i+2]-q[2])**2;if(dd<bd){bd=dd;best=k}}
+    put(bx,by,cols[best]);
+  }
+  // pixels do cabelo antigo que o desenho não cobriu viram o meio do cabelo (sem buraco verde entre o cabelo e a testa)
+  for(const [x,y] of cleared){if(y>A.FY+1||x<A.cx-A.rx||x>A.cx+A.rx)continue;const i=(y*w+x)*4;if(d[i+3]===0)put(x,y,P.M)}
+}
 // estilos do herói: cabelo (hs) e roupa (cs) desenhados por cima do sprite, nos pixels de cabelo/roupa/pele
 function styleHero(d,src,w,h,o){
   const sg=src.getContext('2d').getImageData(0,0,w,h).data;
@@ -1002,27 +1094,7 @@ function styleHero(d,src,w,h,o){
   const at=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return 0;const i=(y*w+x)*4;if(sg[i+3]<128)return 0;const [H,S,V]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);if(V>.6&&H>=8&&H<=50&&S>.15||V>.85&&S<.2)return 2;if(V<.22)return 1;if((H<=8||H>=340)&&S>.5&&V>.3||H<=12&&S>.55&&V>.35)return 3;return 4};
   const put=(x,y,c)=>{if(x<0||y<0||x>=w||y>=h)return;const i=(y*w+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
   const clr=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;d[(y*w+x)*4+3]=0};
-  let fx0=w,fx1=-1,fy0=h;
-  for(let y=0;y<h*.5;y++)for(let x=0;x<w;x++)if(at(x,y)===2){fx0=Math.min(fx0,x);fx1=Math.max(fx1,x);fy0=Math.min(fy0,y)}
-  if(fx1<0)return;
-  let fy1=fy0;for(let y=fy0;y<fy0+10;y++)for(let x=fx0;x<=fx1;x++)if(at(x,y)===2)fy1=Math.max(fy1,y);
-  let hx0=w,hx1=-1,hy0=h;
-  for(let y=0;y<fy0+3;y++)for(let x=0;x<w;x++){const c=at(x,y);if(c===4||c===1){hx0=Math.min(hx0,x);hx1=Math.max(hx1,x);hy0=Math.min(hy0,y)}}
-  if(hx1<0)return;
-  const HC=o.hair?rampAt(o.hair,.5):[74,44,26],HD=o.hair?rampAt(o.hair,.22):[40,24,16];
-  // tom de pele médio (o mais escuro entre os pixels de pele do rosto), para a cabeça careca não ficar branca
-  let SKN=[214,160,112],sk=1e9;for(let y=fy0;y<=fy1;y++)for(let x=fx0;x<=fx1;x++)if(at(x,y)===2){const i=(y*w+x)*4,q=d[i]+d[i+1]+d[i+2];if(q<sk){sk=q;SKN=[d[i],d[i+1],d[i+2]]}}
-  SKN=SKN.map(v=>Math.round(v*.8));
-  switch(o.hs){
-    case 'bald':for(let y=hy0;y<fy0;y++)for(let x=hx0;x<=hx1;x++){const c=at(x,y);if(c===4||(c===1&&at(x-1,y)&&at(x+1,y)&&at(x,y-1)&&at(x,y+1)))put(x,y,SKN)}break;
-    case 'bangs':for(let y=fy0;y<=fy0+2;y++)for(let x=fx0;x<=fx1;x++)if(at(x,y)===2&&(y===fy0||(y===fy0+1&&(x-fx0)%3!==1)||(y===fy0+2&&(x-fx0)%3===0)))put(x,y,HC);break;
-    case 'long':for(let y=hy0+1;y<=Math.min(h-1,fy1+8);y++){for(const x of[hx0-1,hx0-2])if(at(x,y)===0)put(x,y,HC);if(y>fy1&&at(hx1+1,y)===0)put(hx1+1,y,HC)}break;
-    case 'pony':for(let k=0;k<10;k++){const y=fy0+k-1,x=hx0-2-(k>5?1:0);if(at(x,y)===0)put(x,y,HC);if(k>1&&at(x-1,y)===0)put(x-1,y,HC)}break;
-    case 'bun':for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dy*dy<=4&&at(hx0+dx,hy0+2+dy)===0)put(hx0+dx,hy0+2+dy,HC);break;
-    case 'spiky':for(let x=hx0;x<=hx1;x++)if(at(x,hy0)===4&&(x-hx0)%3===1)clr(x,hy0);
-      for(let x=hx0;x<=hx1;x++)if(hy0>=1&&(x-hx0)%3===0&&at(x,hy0)===4)put(x,hy0-1,HC);break;
-    case 'curly':for(let y=hy0;y<=fy0+2;y++)for(let x=hx0-1;x<=hx1+1;x++){if(at(x,y)===0&&(at(x-1,y)===4||at(x+1,y)===4||at(x,y-1)===4)&&(x+y)%2===0)put(x,y,HC);else if(at(x,y)===4&&y<fy0&&(x+y)%2===0)put(x,y,HD)}break;
-  }
+  if(o.hs&&HS_STYLE[o.hs]){const A=headAnchor(src,w,h);if(A)hsHair(o.hs,A,d,w,h,at,put,clr,o.hair)}
   let bx0=w,bx1=-1;
   for(let y=Math.floor(h*.5);y<=Math.floor(h*.68);y++)for(let x=0;x<w;x++)if(at(x,y)===4){bx0=Math.min(bx0,x);bx1=Math.max(bx1,x)}
   if(bx1<0)return;
