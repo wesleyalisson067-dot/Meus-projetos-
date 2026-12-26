@@ -206,7 +206,11 @@ def nad(u,v,h=1.40):m=limpo(acao(ual(u),raiz=False,trava=False,nivel=False));m['
 P('nadar_andar',nad('Swim_Fwd_Loop',1.5));P('nadar_parado',nad('Swim_Idle_Loop',0));P('mergulhar_nadar',nad('Swim_Fwd_Loop',1.4,.95));P('mergulhar',nad('Swim_Idle_Loop',0,.95));P('carregar_andar',ciclo(ual('Walk_Carry_Loop'),.5,2)) if 0 else tenta('carregar_andar',lambda:lugar(ual('Walk_Carry_Loop')))
 P('golpe_escudo',acao(ual('Shield_OneShot')));P('escudo_parado',limpo(acao(ual('Idle_Shield_Loop'),raiz=False)))
 tenta('pousar_correndo',lambda:acao(cmu('16_05',1.0,1.6)));tenta('pular_correndo',lambda:acao(cmu('16_05',.4,1.1)))
-for n,k,a,b in(('parado_olhar','137_28',4,10),):tenta(n,lambda:acao(cmu(k,a,b),raiz=False,trava=True),30)
+def olhar_volta():  # parado que olha em volta com calma (antes era uma captura que saía andando)
+    m=recorte(PARADO,0,round(6/PARADO['dt']));n=len(m['q']);t=np.arange(n)*m['dt'];k=pchip([0,.7,1.3,2.6,3.5,4.7,5.4,6],[np.array([x]) for x in(0,0,34,30,-36,-31,0,0)],np.clip(t,0,6))[:,0];k=suave(k[:,None],.06/m['dt'])[:,0]
+    for o,w in(('spine_02',.10),('spine_03',.12),('neck_01',.33),('Head',.45)):m['q'][:,IX[o]]=qm(qe([0,1,0],np.radians(k*w)),m['q'][:,IX[o]])
+    m['loop']=False;return m
+tenta('parado_olhar',olhar_volta,30)
 # ---- espada: golpe da captura com o pico da ponta casado com a janela de acerto do combate
 def pico(m,a=.05):
     G,X=fk(m['q'],m['p']);from anim_poses import grip
