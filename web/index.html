@@ -1005,6 +1005,109 @@ function capeLayer(src,ramp){
   for(let y=Math.round(h*.3);y<h*.88;y++){const f=(y-h*.3)/(h*.58),hw=w*(.17+.1*f),[r,gg,b]=rampAt(ramp,.66-.24*f);g.fillStyle=`rgb(${r},${gg},${b})`;g.fillRect(w/2-hw,y,hw*2,1)}
   g.drawImage(src,0,0);return c;
 }
+// mapas de cabelo desenhados à mão: 20 colunas (centro entre a 9 e a 10), linha 0 = uma linha acima do topo do cabelo
+// O contorno · D sombra · M meio · L luz · F franja escura · S couro cabeludo · K sombra da pele · B brilho da pele
+const HAIR_ART={
+ bald:[
+  "....................",
+  "......OOOOOOOOOO....",
+  "....OSSSBSSSSSSSSO..",
+  "...OSSBSSSSSSSSSSSKO",
+  "...OSSSSSSSSSSSSSSKO",
+  "...OSSSSSSSSSSSSSSKO",
+  "...OSSSSSSSSSSSSSSKO",
+  "....OKKKKKKKKKKKKKO.",
+  ".....OKSSSSSSSSSSKO.",
+ ],
+ long:[
+  ".......OOOOOOOO.....",
+  ".....OLLMMMMMMMMMO..",
+  "....OLMMMMMMMMMMMMO.",
+  "...OLMMMMMMMMMMMMMMO",
+  "..OMMMMMMMMMMMMMMMMO",
+  "..OMMMMMMMMMMMMMMMMD",
+  "..OMMMMMMMMMMMMMMMMD",
+  "..OMMMMMDDMMMMMMMMMD",
+  ".OMMMOO.OMMMMMMDDMDO",
+  ".OMMMO.....OOMMMMMDO",
+  ".OMMO........OMMMDO.",
+  "..ODDO...........ODO",
+  "..OO.............OO."
+ ],
+ pony:[
+  "....................",
+  "......OOOOOOOOO.....",
+  "....OLLMMMMMMMMO....",
+  "...OLMMMMMMMMMMMO...",
+  "...OMMMMMMMMMMMMMO..",
+  "...OMMMMMMMMMMMMMMO.",
+  "..OMMMMMMMMMMMMMMMO.",
+  "..OMMMMMMMMMMMMMMMDO",
+  "..OMMMMDOMMMMMMMDDO.",
+  ".OMDO..OMMMMMMDOO...",
+  "OMO...OOOOOOO.......",
+  "OO.................."
+ ],
+ bun:[
+  ".......OOOOOO.......",
+  "......OLLMMMMMO.....",
+  "....OOLMMMMMMMMMMO..",
+  "...OLMMMMMMMMMMMMMO.",
+  "...OMMMMMMMMMMMMMMMO",
+  "...OMMMMMMMMMMMMMMMO",
+  "...OMMMMMMMMMMMMMMDO",
+  "....OMMMMDOMMMMMMDDO",
+  "....OMMDO.OMMMMDDO..",
+  ".....OOO............"
+ ],
+ spiky:[
+  "....O.O.O.O.O.O.....",
+  "...OLOMOLOMOLOMO....",
+  "...OLMMLMMLMMLMMO...",
+  "...OLMMMMMMMMMMMMO..",
+  "...OMMMMMMMMMMMMMMO.",
+  "...OMMMMMMMMMMMMMMO.",
+  "...OMMMMMMMMMMMMMDO.",
+  "....OMMMMDMMMMMMMDO.",
+  "....OMMDO.OOMMDDO..."
+ ],
+ curly:[
+  "....................",
+  ".....OOOOOOOOOOO....",
+  "...OOLOOLOOLOOO.....",
+  "..OLOMMOLOMMOLOO....",
+  "..OMOLMOMOLMOMOO....",
+  "..OLOMMOLOMOLMOMO...",
+  "..OMOLMOMOLMOMOLO...",
+  "...OOLOMOOLOOMOLO...",
+  "...OMO.O..O.OMO.....",
+  "....OO.....OO......."
+ ],
+ bangs:[
+  "....................",
+  "......OOOOOOOOOO....",
+  "....OLLMMMMMMMMMO...",
+  "...OLMMMMMMMMMMMMO..",
+  "..OMMMMMMMMMMMMMMMO.",
+  "..OMMMMMMMMMMMMMMMMO",
+  "..OMMMMMMMMMMMMMMMMD",
+  "..OMMMMMDMMMDDMMMMMM",
+  "..OMMMDO.OMMO..OMMDM",
+  "..OMMO.......ODDO...",
+  "..OMO.........OO...."
+ ]
+};
+// pinta o cabelo desenhado: limpa o cabelo antigo do sprite na região da cabeça e aplica o mapa ancorado no rosto
+function paintHair(name,c){
+  const {d,w,h,at,put,clr,fx0,fx1,fy0,hx0,hx1,hy0,o}=c;
+  const map=HAIR_ART[name];if(!map)return;
+  const hc=t=>o.hair?rampAt(o.hair,t):[[30,18,12],[40,24,16],[74,44,26],[120,80,50]][t===.08?0:t===.22?1:t===.5?2:3];
+  const SK=c.SKN,pal={O:hc(.08),D:hc(.22),F:hc(.22),M:hc(.5),L:hc(.8),S:SK,K:SK.map(v=>Math.round(v*.72)),B:SK.map(v=>Math.min(255,Math.round(v*1.12)))};
+  // limpa o cabelo antigo do sprite acima do rosto e nas laterais, sem tocar nos olhos nem no corpo
+  for(let y=0;y<=fy0+3;y++)for(let x=hx0-4;x<=hx1+4;x++){if(x<0||y<0||x>=w||y>=h)continue;const k=at(x,y);if(k!==4&&k!==1)continue;if(y>=fy0&&x>=fx0&&x<=fx1)continue;clr(x,y)}
+  const c0=Math.round((fx0+fx1)/2)-10,r0=hy0-1;
+  for(let r=0;r<map.length;r++)for(let q=0;q<map[r].length;q++){const ch=map[r][q];if(ch==='.'||ch===' ')continue;put(c0+q,r0+r,pal[ch])}
+}
 // estilos do herói: cabelo (hs) e roupa (cs) desenhados por cima do sprite, nos pixels de cabelo/roupa/pele
 function styleHero(d,src,w,h,o){
   const sg=src.getContext('2d').getImageData(0,0,w,h).data;
@@ -1023,16 +1126,7 @@ function styleHero(d,src,w,h,o){
   // tom de pele médio (o mais escuro entre os pixels de pele do rosto), para a cabeça careca não ficar branca
   let SKN=[214,160,112],sk=1e9;for(let y=fy0;y<=fy1;y++)for(let x=fx0;x<=fx1;x++)if(at(x,y)===2){const i=(y*w+x)*4,q=d[i]+d[i+1]+d[i+2];if(q<sk){sk=q;SKN=[d[i],d[i+1],d[i+2]]}}
   SKN=SKN.map(v=>Math.round(v*.8));
-  switch(o.hs){
-    case 'bald':for(let y=hy0;y<fy0;y++)for(let x=hx0;x<=hx1;x++){const c=at(x,y);if(c===4||(c===1&&at(x-1,y)&&at(x+1,y)&&at(x,y-1)&&at(x,y+1)))put(x,y,SKN)}break;
-    case 'bangs':for(let y=fy0;y<=fy0+2;y++)for(let x=fx0;x<=fx1;x++)if(at(x,y)===2&&(y===fy0||(y===fy0+1&&(x-fx0)%3!==1)||(y===fy0+2&&(x-fx0)%3===0)))put(x,y,HC);break;
-    case 'long':for(let y=hy0+1;y<=Math.min(h-1,fy1+8);y++){for(const x of[hx0-1,hx0-2])if(at(x,y)===0)put(x,y,HC);if(y>fy1&&at(hx1+1,y)===0)put(hx1+1,y,HC)}break;
-    case 'pony':for(let k=0;k<10;k++){const y=fy0+k-1,x=hx0-2-(k>5?1:0);if(at(x,y)===0)put(x,y,HC);if(k>1&&at(x-1,y)===0)put(x-1,y,HC)}break;
-    case 'bun':for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dy*dy<=4&&at(hx0+dx,hy0+2+dy)===0)put(hx0+dx,hy0+2+dy,HC);break;
-    case 'spiky':for(let x=hx0;x<=hx1;x++)if(at(x,hy0)===4&&(x-hx0)%3===1)clr(x,hy0);
-      for(let x=hx0;x<=hx1;x++)if(hy0>=1&&(x-hx0)%3===0&&at(x,hy0)===4)put(x,hy0-1,HC);break;
-    case 'curly':for(let y=hy0;y<=fy0+2;y++)for(let x=hx0-1;x<=hx1+1;x++){if(at(x,y)===0&&(at(x-1,y)===4||at(x+1,y)===4||at(x,y-1)===4)&&(x+y)%2===0)put(x,y,HC);else if(at(x,y)===4&&y<fy0&&(x+y)%2===0)put(x,y,HD)}break;
-  }
+  if(o.hs&&HAIR_ART[o.hs])paintHair(o.hs,{d,w,h,at,put,clr,fx0,fx1,fy0,hx0,hx1,hy0,o,SKN});
   let bx0=w,bx1=-1;
   for(let y=Math.floor(h*.5);y<=Math.floor(h*.68);y++)for(let x=0;x<w;x++)if(at(x,y)===4){bx0=Math.min(bx0,x);bx1=Math.max(bx1,x)}
   if(bx1<0)return;
