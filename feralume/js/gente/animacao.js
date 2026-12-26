@@ -100,7 +100,7 @@ export class Animador {
     this._aditivos(dt, P, vel, cj, ca); this._quadril(P); rig.fk(P, this._res[0] + this.imp.px.x, this._res[1] + Math.max(this.imp.py.x, -.3) - this.porteK.baixo * (cj === 'normal' || cj === 'pesado' || cj === 'guarda' ? 1 : .3), this._res[2] + this.imp.pz.x);
     if (g) { g.updateWorldMatrix(true, false); Mi.copy(g.matrixWorld).invert(); QG.setFromRotationMatrix(g.matrixWorld); }
     const semPe = cima || e.montado || e.nadando || e.mergulhado || e.planando || cj === 'quatro' || cj === 'ar' || !e.chao || (ca && ca.inf.semPe); if (!cima) if (e.escalando && !ca) this._escalar(dt, g); else this._pes(dt, fisica, g, vel, apoioL, apoioR, semPe, !!ca); if (!(e.escalando && !ca)) for (const k in this.pesoIK) this.pesoIK[k] *= 1 - expo(dt, .04);
-    this._maos(dt, ca, arma, cj); this._olhar(dt, g, ca, cj); rig.gravar(cima, null, this.t);
+    this._maos(dt, ca, arma, cj); this._apoiarCoxas(dt, ca, arma, cj); this._olhar(dt, g, ca, cj); rig.gravar(cima, null, this.t);
     this._rosto(dt);
   }
   // o tronco do clipe parcial é aplicado sobre o quadril da base sem herdar o giro dele
@@ -174,6 +174,21 @@ export class Animador {
     }
     let d = this.mao.d || inf.md, es = this.mao.e || inf.me; const arm = arma !== 'nenhuma'; if (!d) d = e.escalando ? 'garra' : arma === 'arco' ? (e.mirando || tr?.c.nome === 'arco_puxar' ? 'corda' : 'relaxada') : arm && !livre ? 'pega' : e.guarda ? 'punho' : Math.hypot(this.v.x, this.v.z) > 3 ? 'pegaLeve' : 'relaxada'; if (!es) es = e.escalando ? 'garra' : arma === 'adagas' || arma === 'arco' ? 'pega' : this.pesoDuas > .5 ? 'pega' : e.guarda && arma === 'nenhuma' ? 'punho' : Math.hypot(this.v.x, this.v.z) > 3 ? 'pegaLeve' : 'relaxada'; r.dedos('r', d, k); r.dedos('l', es, k);
   }
+  // agachado e parado: mãos e antebraços descansam sobre as coxas; andando, soltam. Com arma, só o braço livre apoia
+  _apoiarCoxas(dt, ca, arma, cj) {
+    const r = this.rig, { G, P } = r, e = this.estado, A = this.apoioC ||= { l: 0, r: 0 }, f = this.fogo, pode = !ca && cj === 'agachado' && e.chao && !e.guarda && !e.mirando && !f.tronco && !f.bracos && (this.w0 ?? 1) > .75 && Math.hypot(e.vel.x, e.vel.z) < .15;
+    for (const s of ['l', 'r']) {
+      const L = s === 'l' ? 1 : -1, q = pode && (s === 'l' ? !f.bracoE && arma !== 'duas' && arma !== 'adagas' && arma !== 'arco' : !f.bracoD && (arma === 'nenhuma' || arma === 'arco')) ? 1 : 0; A[s] = lim(A[s] + dt / (q ? .45 : .28) * (q ? 1 : -1), 0, 1); const w = suav(A[s]); if (w <= 0) continue;
+      const t = s === 'l' ? O.tl : O.tr, u = s === 'l' ? O.ul : O.ur, h = u + 2, m = r.mao[s], a = t * 3, b = a + 3, k = r.perna / .86, C = COXA; let x = P[b] - P[a], y = P[b + 1] - P[a + 1], z = P[b + 2] - P[a + 2]; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
+      // d = ao longo da coxa até o joelho (dedos um pouco para dentro); n = palma, para baixo contra a coxa
+      let nx = y * x, ny = y * y - 1, nz = y * z; nx += L * .22; let c = nx * x + ny * y + nz * z; nx -= c * x; ny -= c * y; nz -= c * z; c = Math.hypot(nx, ny, nz) || 1; nx /= c; ny /= c; nz /= c; const R = l * C.pos, g = C.raio * k; const px = P[a] + x * R - nx * g, py = P[a + 1] + y * R - ny * g, pz = P[a + 2] + z * R - nz * g;
+      x += -L * C.dentro; c = x * nx + y * ny + z * nz; x -= c * nx; y -= c * ny; z -= c * nz; c = Math.hypot(x, y, z) || 1; x /= c; y /= c; z /= c;
+      if (!m.qb) m.qb = new THREE.Quaternion().setFromRotationMatrix(MA.makeBasis(V1.fromArray(m.dir), VA.fromArray(m.n).addScaledVector(V1, -VA.dot(V1)).normalize(), VB.crossVectors(V1, VA))).invert();
+      MA.makeBasis(V1.set(x, y, z), VA.set(nx, ny, nz), VB.crossVectors(V1, VA)); QA.setFromRotationMatrix(MA).multiply(m.qb); T[16] = QA.x; T[17] = QA.y; T[18] = QA.z; T[19] = QA.w;
+      const sobe = Math.sin(w * PI) * .05; for (let i = 0; i < 2; i++) { slerp(G, h * 4, G, h * 4, T, 16, i ? (w > .999 ? 1 : 0) : w); rot(T, 0, G, h * 4, m.pos[0], m.pos[1], m.pos[2]); r.ik(u, px - T[0], py - T[1] + sobe, pz - T[2], i ? (w > .999 ? 1 : 0) : w, s === 'l' ? POLO_CE : POLO_CD, .35 * w); }
+      r.dedos(s, 'apoiada', expo(dt, .06));
+    }
+  }
   _olhar(dt, g, ca, cj) {
     const o = this.olhar, e = this.estado, r = this.rig, { G, P } = r, h = O.head; let y = 0, p = 0, w = 0; if (e.olhar && g && !(ca?.inf.semOlhar)) { V1.copy(e.olhar).applyMatrix4(Mi); const dx = V1.x - P[h * 3], dy = V1.y - P[h * 3 + 1] - .08, dz = V1.z - P[h * 3 + 2]; y = Math.atan2(dx, dz); p = Math.atan2(dy, Math.hypot(dx, dz)); if (!e.mirando) p = lim(dy < -1.1 ? Math.atan2(dy + 1.5, Math.hypot(dx, dz)) : p, -.3, .6); w = Math.abs(y) > 2.3 ? 0 : 1; if (ca) w *= .5; o.ay = (o.ay || 0) + (y - (o.ay || 0)) * expo(dt, .05); o.ap = (o.ap || 0) + (p - (o.ap || 0)) * expo(dt, .05); } else { o.ay = (o.ay || 0) * .9; o.ap = (o.ap || 0) * .9; }
     const s = this.sac; if ((s.t -= dt) < 0) { s.t = .5 + Math.random() * 2.4; const k = e.olhar ? .05 : .22; s.y = (Math.random() - .5) * 2 * k; s.p = (Math.random() - .5) * k; }
@@ -185,4 +200,5 @@ export class Animador {
   pega(l) { const m = this.rig.mao[l === 'e' || l === 'l' ? 'l' : 'r'], y = new THREE.Vector3().fromArray(m.eixo), z = new THREE.Vector3().fromArray(m.n).negate(); z.addScaledVector(y, -z.dot(y)).normalize(); const x = new THREE.Vector3().crossVectors(y, z); return { pos: new THREE.Vector3().fromArray(m.pos), quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)) }; }
 }
 import { entre as entreG } from './anim_mat.js';
+const COXA = { pos: .93, raio: .1, dentro: .22 }, MA = new THREE.Matrix4(), VA = new THREE.Vector3(), VB = new THREE.Vector3(), QA = new THREE.Quaternion(), POLO_CE = [.6, -.35, -.4], POLO_CD = [-.6, -.35, -.4];
 const E1 = new THREE.Euler(), UM2 = new Float64Array(4), mask0 = mask([[0, 0, 1], [1, 1, .4], [14, 21, 1]]), POLO_ME = [.5, -.75, -.35], POLO_MD = [-.5, -.75, -.35], POLO_JE = [.34, 0, .2], POLO_JD = [-.34, 0, .2];
