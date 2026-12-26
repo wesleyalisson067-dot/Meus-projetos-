@@ -2400,8 +2400,12 @@ function hurtPlayer(dmg,fx,fy,kind){
 }
 function movePlayer(mx,my){
   if(R.inside){const I=R.inside;if(my>0&&Math.abs(S.p.x-I.W/2*TILE)<12&&S.p.y+my>(I.H-.65)*TILE){exitHouse();return}if(mx&&insideFree(S.p.x+mx,S.p.y))S.p.x+=mx;if(my&&insideFree(S.p.x,S.p.y+my))S.p.y+=my;return}
+  const bx=S.p.x,by=S.p.y;
   if(mx&&boxFree(S.p.x+mx,S.p.y,10,6,'p'))S.p.x+=mx;
   if(my&&boxFree(S.p.x,S.p.y+my,10,6,'p'))S.p.y+=my;
+  // assistência de quina: se um eixo travou num canto, desliza 1 px para o lado livre e segue (sem enroscar em pedra/árvore)
+  if(mx&&S.p.x===bx&&!my){for(const d of [1,-1,2,-2,3,-3]){if(boxFree(bx+mx,by+d,10,6,'p')){S.p.x+=mx;S.p.y+=Math.sign(d)*.9;break}}}
+  else if(my&&S.p.y===by&&!mx){for(const d of [1,-1,2,-2,3,-3]){if(boxFree(bx+d,by+my,10,6,'p')){S.p.y+=my;S.p.x+=Math.sign(d)*.9;break}}}
 }
 function die(){
   const pl=R.pl;if(pl.dead)return;pl.dead=true;pl.deadT=CFG.respawn;pl.dodge=0;pl.vx=pl.vy=0;
@@ -2781,16 +2785,29 @@ function update(dt){
     mx+=input.stick.x;my+=input.stick.y;
     if(pl.stunT>0){mx=0;my=0}const l=Math.hypot(mx,my);pl.moving=l>.15&&pl.sleep<=0;pl.sprint=false;
     let tvx=0,tvy=0;
-    if(pl.dodge>0){pl.dodge-=dt;pl.vx=pl.vy=0;movePlayer(pl.dx*CFG.dodgeSpeed*dt,pl.dy*CFG.dodgeSpeed*dt)}
+    // esquiva com buffer: Espaço apertado um instante antes de a esquiva ficar pronta
+    if(pl.dbuf>0){pl.dbuf-=dt;if(pl.dodge<=0&&!pl.dead&&dodge())pl.dbuf=0}
+    if(pl.dodge>0){pl.dodge-=dt;pl.vx=pl.vy=0;movePlayer(pl.dx*CFG.dodgeSpeed*dt,pl.dy*CFG.dodgeSpeed*dt);if(Math.random()<.5)pt(P.x+rf(-5,5),P.y+rf(0,3),-pl.dx*rf(10,40),rf(-8,2),rf(.25,.4),'#d7c8a6',2,-10)}
     else if(pl.moving){
       const nx=mx/Math.max(1,l),ny=my/Math.max(1,l);pl.fx=mx/l;pl.fy=my/l;if(Math.abs(mx)>.2)pl.face=Math.sign(mx);
-      const sprint=(k.has('ShiftLeft')||k.has('ShiftRight')||input.stick.sprint)&&P.en>0;pl.sprint=sprint;
-      const sp=CFG.speed*(1+(P.attr.agi-1)*.03)*(sprint?CFG.sprint:1)*(P.buffs.spd>0?1.35:1)*(headIs('leather_helmet')?1.08:1)*(wearing('leather_boots')?1.08:1)*(pl.slowT>0?.5:1);
-      if(sprint){P.en=Math.max(0,P.en-CFG.sprintCost*dt);pl.edelay=CFG.regenDelay;if(Math.random()<.3)R.parts.push({x:P.x-pl.fx*4,y:P.y+3,vx:0,vy:-6,t:.3,col:'#d7ccc8'})}
+      // sem fôlego: ao zerar a energia correndo, só volta a correr com ~22% de energia (evita correr e parar toda hora)
+      if(pl.winded&&P.en>=maxEn()*.22)pl.winded=false;
+      const sprint=(k.has('ShiftLeft')||k.has('ShiftRight')||input.stick.sprint)&&P.en>0&&!pl.winded;pl.sprint=sprint;
+      // terreno: lama do pântano deixa mais lento; areia, um pouco. Espirra lama/poeira enquanto anda
+      const gh=gen.info(Math.floor(P.x/TILE),Math.floor(P.y/TILE)),mud=gh.biome==='swamp'&&gh.terrain==='land',sand=gh.terrain==='sand';
+      const terr=mud?.62:sand?.86:1;
+      const sp=CFG.speed*(1+(P.attr.agi-1)*.03)*(sprint?CFG.sprint:1)*(P.buffs.spd>0?1.35:1)*(headIs('leather_helmet')?1.08:1)*(wearing('leather_boots')?1.08:1)*(pl.slowT>0?.5:1)*terr*(pl.winded?.8:1);
+      if(mud&&Math.random()<.3)pt(P.x+rf(-6,6),P.y+3,rf(-18,18),-rf(12,34),rf(.25,.4),Math.random()<.6?'#6d5a2e':'#8a7a4a',2,130);
+      else if(sand&&Math.random()<.12)pt(P.x-pl.fx*4+rf(-3,3),P.y+3,-pl.fx*rf(8,20),-rf(4,10),rf(.2,.3),'#d6bf8c',1,40);
+      if(sprint){P.en=Math.max(0,P.en-CFG.sprintCost*dt);pl.edelay=CFG.regenDelay;if(Math.random()<.45)pt(P.x-pl.fx*5+rf(-2,2),P.y+3,-pl.fx*rf(8,22),-rf(6,14),rf(.25,.4),Math.random()<.5?'#d7ccc8':'#bcaaa4',2,50);
+        if(P.en<=0&&!pl.winded){pl.winded=true;toast('Sem fôlego! Ande um pouco para recuperar a energia');floatText(P.x,P.y-30,'cansado','#ffcc80')}}
+      else if(pl.winded&&Math.random()<dt*2.5)pt(P.x+rf(-4,4),P.y-22,rf(-6,6),-rf(10,22),.5,'#bfe6ff',1,60); // suor/respiração pesada quando cansado
       tvx=nx*sp;tvy=ny*sp;
     }
     if(!pl.dodge||pl.dodge<=0){
-      const a=1-Math.exp(-dt*(pl.moving?32:24));pl.vx+=(tvx-pl.vx)*a;pl.vy+=(tvy-pl.vy)*a;
+      // aceleração: normal ao andar, mais firme ao virar de direção (sem sensação de gelo), atrito curto ao parar
+      const turn=pl.moving&&(pl.vx*tvx+pl.vy*tvy)<0;
+      const a=1-Math.exp(-dt*(pl.moving?(turn?46:32):24));pl.vx+=(tvx-pl.vx)*a;pl.vy+=(tvy-pl.vy)*a;
       if(!pl.moving&&Math.hypot(pl.vx,pl.vy)<3)pl.vx=pl.vy=0;
       if(pl.vx||pl.vy){const x0=P.x,y0=P.y;movePlayer(pl.vx*dt,pl.vy*dt);const dd=Math.min(Math.hypot(P.x-x0,P.y-y0),(pl.sprint?220:150)*dt);pl.walk+=dd/(pl.sprintA?12.5:11);pl.spdA+=(dd/dt-pl.spdA)*Math.min(1,dt*14)}
       else pl.spdA*=Math.max(0,1-dt*14);
@@ -2808,9 +2825,14 @@ function update(dt){
   R.saveT+=dt;if(R.saveT>60){R.saveT=0;save(true)}
 }
 function dodge(){
-  const pl=R.pl;if(pl.dead||pl.dodge>0||S.p.en<CFG.dodgeCost)return;
-  S.p.en-=CFG.dodgeCost;pl.edelay=CFG.regenDelay;pl.dodge=CFG.dodgeTime;pl.dx=pl.fx;pl.dy=pl.fy;pl.ifr=CFG.iframes;beep(300,.05,'triangle',.03);
+  const pl=R.pl;if(pl.dead||pl.dodge>0||S.p.en<CFG.dodgeCost)return false;
+  S.p.en-=CFG.dodgeCost;pl.edelay=CFG.regenDelay;pl.dodge=CFG.dodgeTime;pl.dx=pl.fx;pl.dy=pl.fy;pl.ifr=CFG.iframes;pl.dbuf=0;beep(300,.05,'triangle',.03);
+  // poeira de rolagem: sai dos pés e fica para trás da direção da esquiva
+  const P=S.p;for(let i=0;i<9;i++)pt(P.x+rf(-7,7),P.y+rf(0,4),-pl.dx*rf(25,70)+rf(-12,12),rf(-12,4),rf(.3,.5),i%3?'#d7c8a6':'#efe6cf',2+(Math.random()<.4?1:0),-18);
+  ring(P.x,P.y+3,3,14,.22,'215,200,166');return true;
 }
+// buffer de Espaço: se apertar rolar logo antes de a esquiva ficar pronta, ela sai assim que possível
+function dodgeOrBuffer(){if(!dodge())R.pl.dbuf=.16}
 function hour(){return S.t<DAY?6+S.t/DAY*12:(18+(S.t-DAY)/NIGHT*12)%24}
 // ciclo contínuo: [hora, escuridão 0..1, r,g,b da penumbra]. Madrugada (0–4h) é o ponto mais escuro; nunca chega a 100% (sobra visão mínima)
 const SKY=[[0,.90,5,8,28],[3,.92,4,7,26],[5,.82,16,20,56],[6,.50,70,52,96],[7,.2,255,150,100],[8,.04,255,200,150],[9,0,255,255,255],[17,0,255,255,255],[18,.14,255,130,60],[19,.42,120,52,70],[20.5,.76,18,22,60],[22,.86,8,12,40],[24,.90,5,8,28]];
@@ -3228,7 +3250,8 @@ function drawPlayer(t){
   const hdx=_o.tx||0,hdy=(_o.ty||0)+(_o.rdy||0); // onde está a mão neste quadro
   const hpt=HAND[_o.pose],hox=(_o.tx||0)+(_o.ax||0),hand=hpt&&art?{dx:hpt[0]-art.width/2+hox,dy:hpt[1]-art.height+hdy}:null;
   const bob=_o.by/D,jump=pl.dodge>0?Math.sin((1-pl.dodge/CFG.dodgeTime)*Math.PI)*8:0;
-  shadow(P.x+2,P.y+3,jump?8:10);
+  // sombra: encolhe quando o corpo sobe no passo e na esquiva; some um pouco no ar
+  const lift=Math.max(0,-bob);shadow(P.x+2,P.y+3,jump?8:Math.max(7.5,10-lift*1.3));
   if(!art){RC(P.x-4,P.y-14,8,16,'#3b5bdb');return}
   const swing=pl.atkAnim>0?1-pl.atkAnim/.25:-1,lunge=pl.atkKind==='attack'&&swing>=0?Math.sin(swing*Math.PI)*3:0;
   const y=P.y+5+bob-jump,img=pl.hurt>.2?whiteOf(art):art,h=held();
@@ -3237,7 +3260,11 @@ function drawPlayer(t){
   for(const g of R.trail){ctx.globalAlpha=g.t/.28*.45;blit(whiteOf(art),g.x,g.y+5,flip);ctx.globalAlpha=1}
   if(behind)drawWeapon(h.id,P.x,y,flip,swing,pl.atkKind,lunge,hdx,hdy,false,hand);
   if(swordSet)blit(img,P.x+(flip?-lunge:lunge),y,flip,pl.dodge>0?.85:1,heroAnchor(art));
-  else if(fr==='dead'||fr==='sleep'||fr==='hurt'||fr==='dodge')blit(img,P.x+(flip?-lunge:lunge),y,flip,pl.dodge>0?.85:1);else humDraw(art,P.x+(flip?-lunge:lunge),y,flip,1,img);
+  else if(fr==='dead'||fr==='sleep'||fr==='hurt'||fr==='dodge')blit(img,P.x+(flip?-lunge:lunge),y,flip,pl.dodge>0?.85:1);else{
+    // inclinação leve do corpo para a frente ao andar/correr (a base dos pés fica no lugar)
+    const lean=fr==='move'?clamp(pl.vx/(CFG.speed*(pl.sprintA?CFG.sprint:1)),-1,1)*(pl.sprintA?.11:.07):0;
+    if(Math.abs(lean)>.004){const ix=Math.round((P.x+(flip?-lunge:lunge))*D),iy=Math.round(y*D);ctx.save();ctx.translate(ix,iy);ctx.transform(1,0,-lean,1,0,0);ctx.translate(-ix,-iy);humDraw(art,P.x+(flip?-lunge:lunge),y,flip,1,img);ctx.restore()}
+    else humDraw(art,P.x+(flip?-lunge:lunge),y,flip,1,img)}
   if(showW&&!behind){drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy,false,hand);if(hand&&!ITEMS[h.id].weapon?.ranged)coverHand(art,hpt,flip,P.x+(flip?-lunge:lunge),y,hox,hdy)}
   if(bakedAtk)drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy,true); // só o rastro do golpe
   if(fr==='sleep'&&Math.floor(t*2)%2)RC(P.x+6,y-26,2,2,'#bbdefb');
@@ -3769,7 +3796,7 @@ addEventListener('keydown',e=>{
   if(panel)return;
   input.keys.add(c);
   if(c.startsWith('Digit')){const n=+c.slice(5);if(n>=1&&n<=5)S.sel=n-1}
-  if(c==='Space'){e.preventDefault();dodge()}
+  if(c==='Space'){e.preventDefault();dodgeOrBuffer()}
   if(c==='KeyE')interact();
   if(c==='KeyX')demolish();
   if(c==='KeyZ')sleepGround();
@@ -3798,7 +3825,7 @@ if(matchMedia('(pointer:coarse)').matches)enableTouch(); // celular: controles p
   st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
   let holdT=null;
   $('#acts').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||mode!=='play'||panel)return;e.preventDefault();const t=b.dataset.t;
-    const run=()=>{if(t==='atk')primary();else if(t==='act')interact();else if(t==='dodge')dodge();else if(t==='use')useHeld();else if(t==='pick')demolish()};run();
+    const run=()=>{if(t==='atk')primary();else if(t==='act')interact();else if(t==='dodge')dodgeOrBuffer();else if(t==='use')useHeld();else if(t==='pick')demolish()};run();
     if(t==='atk'){clearInterval(holdT);holdT=setInterval(run,180)}});
   const stopHold=()=>{clearInterval(holdT);holdT=null};
   addEventListener('pointerup',stopHold);addEventListener('pointercancel',stopHold);
