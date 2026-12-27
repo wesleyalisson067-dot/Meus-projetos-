@@ -2,7 +2,7 @@
 
 ## Intenção
 Jogo original de passeio livre: balançar com um cabo de luz entre os prédios de
-uma cidade ao anoitecer. O prazer está no movimento, sem pressa nem derrota.
+uma cidade que vai da manhã à noite. O prazer está no movimento, sem pressa nem derrota.
 Roda no navegador do celular e do computador.
 
 ## Decidido com o usuário
@@ -34,7 +34,7 @@ Segurar depois do pulo lança o cabo. O jogo aceita telas em pé e deitadas.
 ### Movimento
 - O cabo prende em pontos reais (beirais, guindastes, caixas-d'água), escolhendo
   o melhor à frente e acima. O ponto escolhido aparece destacado.
-- O cabo tem comprimento fixo e só puxa quando está esticado. Soltar conserva a velocidade.
+- O cabo só puxa quando está esticado e encurta sozinho perto da rua, para não arrastar. Soltar conserva a velocidade.
 - Há sempre um ponto alcançável a partir da rua e entre prédios vizinhos.
 - Dá para pousar e andar nos telhados. As fachadas ficam ao fundo e não bloqueiam.
 - Física em passo fixo, igual em telas de 60 ou 120 Hz.
@@ -42,7 +42,7 @@ Segurar depois do pulo lança o cabo. O jogo aceita telas em pé e deitadas.
 ### Cidade
 - Infinita para os dois lados e gerada por semente: voltar mostra os mesmos prédios.
 - Três bairros originais: Varais, Guindastes e Jardins Altos.
-- O céu passa lentamente do entardecer à noite e volta.
+- Dia completo: manhã, tarde, entardecer e noite, num ciclo de 5 minutos.
 - Lanternas apagadas nos telhados acendem quando ele passa e continuam acesas
   durante a visita. Opcionais e sem contador.
 
