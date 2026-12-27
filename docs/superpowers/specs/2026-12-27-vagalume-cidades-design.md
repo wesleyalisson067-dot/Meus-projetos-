@@ -13,7 +13,11 @@ Uma aba "Cidades" que muda o cenário para cidades famosas. Escolhas: Rio de Jan
 - As distâncias são encurtadas; direções e vizinhanças seguem a geografia. Os monumentos são desenhos simplificados próprios.
 - `core.js`: cada quarteirão pode ter várias caixas empilhadas ou suspensas; dá para escalar, contornar beiradas e passar por baixo.
 - `modos.js`: 12 fases por cidade, cada uma terminando num monumento; recorde e estrelas separados.
-- Mapas 0 a 4 são os biomas; 5 a 12, as cidades. O progresso antigo é mantido.
+- Mapas 0 a 4 são os biomas; 5 a 13, as cidades. O progresso antigo é mantido.
 
 ## Verificação
 `npm test` cobre regras, trânsito, cabos em toda rua, colisão com os monumentos e um robô que termina as fases.
+
+## Versão 1.6
+- Teresina (mapa 13): rios Parnaíba e Poti e oito pontos famosos, com o Encontro dos Rios ao norte.
+- No Passeio livre a energia da Turbina e da Rajada não acaba; o voo tem teto de cerca de 190 m. Na Corrida infinita e nas Fases nada muda.

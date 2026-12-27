@@ -18,3 +18,5 @@ for(let b=0;b<5;b++){C.setBioma(b);M.refazFases();assert.equal(M.FASES.length,12
    C.step(s,q,DT);s.events.length=0;assert(Number.isFinite(s.x+s.y+s.z)&&s.y>=C.HALF*s.k-.01,'fora do mundo');assert(!dentro(s),`${id} entrou na parede no bioma ${b}`)}}}
 ok('5 biomas com 12 fases cada e ponto ao alcance');ok('os 5 heróis, com comandos ao acaso, nunca entram em paredes nem somem');
 C.setBioma(1);assert(C.naAgua(22,22)&&!C.naAgua(15,0));{const a=anda(novo('vagalume',rua),I({mz:-1}),240),b=anda(novo('mare',rua),I({mz:-1,poder:true}),240);assert(22-a.z<9&&22-b.z>40);ok('no Porto, nada devagar; Rajada corre sobre a água')}
+{for(const[id,p]of[['parafuso',{x:22,z:22,y:60,ground:false}],['mare',rua]]){const q=I({mz:id==='mare'?-1:0,poder:true}),a=novo(id,p),b=novo(id,p);b.livre=true;anda(a,q,120*12);anda(b,q,120*12);assert(a.en<1&&b.en===1&&b.ativo)}
+ const s=novo('parafuso',{x:22,z:22,y:60,ground:false});s.livre=true;anda(s,I({poder:true}),120*60);assert(s.ativo&&s.y>150&&s.y<200);ok('no Passeio livre a energia não acaba, e o voo tem teto')}

@@ -1,8 +1,10 @@
-// uso: node teste-cidades.mjs [mapa 5-12]; sem número, testa as oito cidades
+// uso: node teste-cidades.mjs [mapa 5-13]; sem número, testa as nove cidades
 import assert from 'node:assert/strict';import * as C from './core.js';import * as M from './modos.js';import * as V from './vida.js';import {HEROIS} from './herois.js';import {CIDADES} from './cidades.js';
 const DT=1/120,so=process.argv[2],mapas=so?[+so]:CIDADES.map((_,i)=>i+5),ok=n=>console.log('ok -',n);
 const dentro=(x,z,y0,y1,f=.1)=>C.building(Math.round(x/44),Math.round(z/44)).partes.find(p=>Math.abs(x-p.cx)<p.hx-f&&Math.abs(z-p.cz)<p.hz-f&&y0<p.h-f&&y1>(p.y0||0)+f);
-assert.equal(CIDADES.length,8);assert.equal(new Set(CIDADES.map(c=>c.nome)).size,8);
+assert.equal(CIDADES.length,9);assert.equal(new Set(CIDADES.map(c=>c.nome)).size,9);
+// o Poti só encontra o Parnaíba no parque do Encontro dos Rios
+C.setBioma(13);assert(C.naAgua(-5*44,-9*44)&&C.naAgua(-4*44,-9*44)&&!C.naAgua(-4*44,-8*44));
 for(const n of mapas){C.setBioma(n);M.refazFases();const c=C.cidade;let ruas=0;
  // mapa: sem monumento por cima de outro, e o começo num telhado
  assert.equal(c.mapa.size,c.marcos.reduce((s,m)=>s+m.n*m.n,0));assert(!C.building(0,0).aberto||C.building(0,0).marco,c.nome+' começa em terreno aberto');

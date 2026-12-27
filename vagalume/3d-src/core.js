@@ -82,7 +82,8 @@ export function poder(s,inp,dt){
   if(h==='novela'){if(novo){const k=s.k<1?1:PEQUENA;s.y+=HALF*(k-s.k);s.k=k;s.ativo=k<1;s.duplo=s.ativo;s.events.push('poder')}return}
   if(h==='parafuso'||h==='mare'){
     const quer=ap&&!s.rope&&(h!=='mare'||s.ground||s.climb),pode=era?s.en>0:s.en>.12;s.ativo=quer&&pode;
-    if(s.ativo){s.en=Math.max(0,s.en-dt/(h==='mare'?7:6));if(h==='parafuso'){s.climb=null;if(s.ground){s.ground=false;s.vy=5;s.y+=.03}}}
+    if(s.ativo){s.en=s.livre?1:Math.max(0,s.en-dt/(h==='mare'?7:6)); // no Passeio livre a energia não acaba
+     if(h==='parafuso'){s.climb=null;if(s.ground){s.ground=false;s.vy=5;s.y+=.03}}}
     else if(h==='mare'||s.ground||s.climb||s.rope)s.en=Math.min(1,s.en+dt/3)}
   else if(h==='dobra')s.ativo=ap&&!s.ground&&!s.rope&&!s.climb;
   else s.ativo=false;
@@ -142,7 +143,7 @@ function passo(s,inp,dt){
       else{const goal=Math.max(6,r.a.y-HALF-2);if(r.L>goal)r.L=Math.max(goal,r.L-14*dt)}
     }else{const v=s.vx*mx+s.vz*mz;if(v<14){s.vx+=mx*13*dt;s.vz+=mz*13*dt}}
     const v=Math.hypot(s.vx,s.vy,s.vz);if(v>VMAX){const k=VMAX/v;s.vx*=k;s.vy*=k;s.vz*=k}
-    if(s.ativo&&he==='parafuso'){s.vy+=(10.5-s.vy)*Math.min(1,14*dt);const q=Math.min(1,2.2*dt);s.vx+=(mx*17-s.vx)*q;s.vz+=(mz*17-s.vz)*q}
+    if(s.ativo&&he==='parafuso'){s.vy+=((s.y>190?0:10.5)-s.vy)*Math.min(1,14*dt);const q=Math.min(1,2.2*dt);s.vx+=(mx*17-s.vx)*q;s.vz+=(mz*17-s.vz)*q}
     if(s.ativo&&he==='dobra'&&s.vy<-2.6){s.vy+=(-2-s.vy)*Math.min(1,26*dt);const q=Math.min(1,1.3*dt),fx=mx||mz?mx:0,fz=mx||mz?mz:0;s.vx+=(fx*21-s.vx)*q;s.vz+=(fz*21-s.vz)*q}
     if(s.wall&&!s.rope&&s.vy<-4)s.vy+=(-4-s.vy)*Math.min(1,30*dt);
   }
