@@ -1,0 +1,19 @@
+# Andamento das etapas
+
+O dono autorizou em 27/12/2026 fazer todas as etapas em sequência, sem pedir autorização entre elas, e entregar completo no fim.
+Modelo dos agentes: Opus 5.6, esforço médio, cerca de 4 por vez. Só passar de etapa sem erro crítico na atual e com `ferramentas/fumaca.mjs` passando.
+Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servidor sem perguntar.
+
+| Etapa | Situação | Conteúdo |
+|---|---|---|
+| 1 Auditoria | concluída | AUDITORIA.md |
+| 2 Fundação | em andamento | salvar/continuar (feito), percurso cela ao campo, memória, combate e itens, cenas, ruínas, povos, créditos |
+| 3 Gameplay | a fazer | movimentação, transições, combate por arma, comportamento dos inimigos, efeitos de golpes |
+| 4 Personagem | a fazer | rosto, roupas, capacetes (joelheira e chapéu soltos), povos, classes, lume ligado às torres |
+| 5 Mundo | a fazer | regiões, relevo, rotina de NPCs e animais, monstros, dia/noite, clima, entardecer estourado, mancha preta |
+| 6 Sistemas de RPG | a fazer | inventário, comparação, coleta, caça, fabricação, cavalo (perna some na sela) |
+| 7 Missões | a fazer | principais, secundárias, contratos, cenas, seis torres, escolhas |
+| 8 Cidades | a fazer | vilas dos povos, moradores, comércio, interiores |
+| 9 Interface e áudio | a fazer | telas, controles ajustáveis, som, música |
+| 10 Otimização e testes | a fazer | qualidade por aparelho, salvamento, partida do início ao fim |
+| 11 Acabamento | a fazer | polimento e preparação para publicar |
