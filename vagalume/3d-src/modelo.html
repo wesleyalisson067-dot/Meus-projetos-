@@ -63,6 +63,9 @@ input[type=range]{width:100%;accent-color:#ffd34d;height:28px}
 @media(orientation:portrait){#menu.claro{background:linear-gradient(0deg,#161c40f5 45%,#161c4000 66%)}#menu.claro>div{max-width:480px;margin:auto 0 0}#menu.claro h1{font-size:36px}}
 @media(max-height:480px) and (orientation:landscape){#menu{padding-top:14px;padding-bottom:14px}h1{font-size:36px;margin-bottom:4px}p{font-size:15px;margin-bottom:10px}#menu>div{max-width:600px}
 [data-tela=inicio] .modo{padding:8px 16px;margin-bottom:7px}.modo b{font-size:18px}.modo span{font-size:14px}.acoes{margin-top:8px}.sec{padding:9px 16px}#lbio{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#lher .modo{padding:6px 14px;margin-bottom:5px}}
+#lcid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#lcid .modo{margin:0;padding:9px 12px;align-content:start}#lcid .modo b{font-size:17px}#lcid .modo span{font-size:14px;line-height:1.25}
+.par{gap:8px}.par .sec{padding:10px 12px}.par b{font-size:16px;line-height:1.15}
+@media(max-height:480px) and (orientation:landscape){#lcid{grid-template-columns:repeat(3,1fr);gap:6px}#lcid .modo{padding:6px 10px}#lcid .modo b{font-size:16px}#lcid .modo span{font-size:12.5px}.par .sec{padding:5px 12px}[data-tela=inicio] .modo{padding-top:5px;padding-bottom:5px;margin-bottom:5px}[data-tela=inicio] .par{margin-bottom:5px}}
 </style>
 </head>
 <body>
@@ -81,12 +84,13 @@ input[type=range]{width:100%;accent-color:#ffd34d;height:28px}
 <button class="modo" id="play"><b>Passeio livre</b><span>Sem tempo nem derrota</span></button>
 <button class="modo" id="bcorrida"><b>Corrida infinita</b><span id="rec"></span></button>
 <button class="modo" id="bfases"><b>Fases</b><span id="tot"></span></button>
-<div class="acoes par"><button class="sec" id="bher" data-ir="herois"><b></b><span>Trocar herói</span></button><button class="sec" id="bbio" data-ir="biomas"><b></b><span>Trocar bioma</span></button></div>
+<div class="acoes par"><button class="sec" id="bher" data-ir="herois"><b></b><span>Trocar herói</span></button><button class="sec" id="bbio" data-ir="biomas"><b></b><span>Trocar bioma</span></button><button class="sec" id="bcid" data-ir="cidades"><b></b><span>Escolher</span></button></div>
 <div class="acoes"><button class="sec" data-ir="ajustes">Ajustes e controles</button><button class="sec" id="install" hidden>Instalar aplicativo</button></div>
 <p id="ios" hidden>Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
 </section>
 <section data-tela="herois" hidden><div id="lher"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="biomas" hidden><div id="lbio"></div><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="cidades" hidden><div id="lcid"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="fases" hidden><div id="grade"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="ajustes" hidden><div id="opts"></div>
 <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></div>
