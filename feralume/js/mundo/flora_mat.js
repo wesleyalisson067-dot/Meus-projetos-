@@ -88,9 +88,9 @@ export function profundidade(tam = 1024) {
 }
 async function img(u) { return createImageBitmap(await (await fetch(BASE + u)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }
 function pix(b, w, h, sy = 0, sh = b.height) { const c = new OffscreenCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, sy, b.width, sh, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; }
-function matriz(w, h, n, srgb, anis, rep) { const t = new THREE.DataArrayTexture(new Uint8Array(w * h * 4 * n), w, h, n); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = anis; t.onUpdate = () => { t.onUpdate = null; }; return t; }
+function matriz(w, h, n, srgb, anis, rep) { const t = new THREE.DataArrayTexture(new Uint8Array(w * h * 4 * n), w, h, n); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = anis; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; } // a cópia na memória sai depois de ir para a placa de vídeo
 const respiro = () => new Promise(r => setTimeout(r));
-export async function carregarTexturas(J, q, um) {
+export async function carregarTexturas(J, q, um, renderer) {
   const n = J.camadas.length, a = J.arvores, T = q.nivel === 'baixa' ? 512 : q.nivel === 'media' ? 768 : 1024, TN = q.nivel === 'alta' ? 1024 : q.nivel === 'media' ? 512 : 256, iw = q.nivel === 'baixa' ? 512 : 1024, C = matriz(T, T, n, true, q.anis, true), N = matriz(TN, TN, n, false, Math.min(2, q.anis), true), IC = matriz(iw, iw / 2, a, true, 2), IN = matriz(iw / 2, iw / 4, a, false, 1);
   const uma = async i => {
     const k = String(i).padStart(2, '0'), [c, m] = await Promise.all([img(`c${k}.webp`), img(`n${k}.webp`)]), op = J.camadas[i].op, d = pix(c, T, T), e = pix(m, TN, TN); c.close();
@@ -100,7 +100,9 @@ export async function carregarTexturas(J, q, um) {
   for (let f = 0; f * 9 < a; f++) {
     const [c, m] = await Promise.all([img(`imp_c${f}.webp`), img(`imp_n${f}.webp`)]); for (let i = f * 9; i < Math.min(a, f * 9 + 9); i++) { const y = i - f * 9, w = iw, h = iw / 2, d = pix(c, w, h, y * 512, 512), g = pix(m, w, h, y * 256, 256), e = pix(m, w / 2, h / 2, y * 256, 256); for (let j = 0; j < d.length; j += 4) d[j + 3] = g[j + 2]; IC.image.data.set(d, i * w * h * 4); IN.image.data.set(e, i * w * h); } um(); await respiro();
   }
-  C.needsUpdate = N.needsUpdate = IC.needsUpdate = IN.needsUpdate = true; U.tC.value = C; U.tN.value = N; U.tIC.value = IC; U.tIN.value = IN; return T;
+  C.needsUpdate = N.needsUpdate = IC.needsUpdate = IN.needsUpdate = true; U.tC.value = C; U.tN.value = N; U.tIC.value = IC; U.tIN.value = IN;
+  if (renderer) for (const t of [C, N, IC, IN]) { renderer.initTexture(t); await respiro(); } // envia já no carregamento: baixa o pico de memória
+  return T;
 }
 export async function carregarMalhas(J) {
   let b = await (await fetch(BASE + 'flora.bin')).arrayBuffer(); if (new Uint8Array(b)[0] === 31) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();

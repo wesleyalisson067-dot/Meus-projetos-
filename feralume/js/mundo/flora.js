@@ -41,17 +41,20 @@ class Lote { // malha instanciada de um modelo num LOD
   fecha() { const v = this.n > 0; this.m.visible = v; if (v) { this.m.geometry.instanceCount = this.n; this.buf.clearUpdateRanges(); this.buf.addUpdateRange(0, this.n * S); this.buf.needsUpdate = true; } }
 }
 export class Flora {
-  constructor({ cena, terreno, q, fisica }) {
-    Object.assign(this, { cena, terreno, q, fisica }); this.g = new THREE.Group(); this.g.name = 'flora'; cena.add(this.g); this.blocos = new Map(); this.livres = []; this._w = new Float32Array(7); this._n = new THREE.Vector3(); this._cp = new THREE.Vector3(1e9, 0, 0); this._cy = 9; this._fila = []; this._fc = [1e9, 1e9]; this.pronto = false;
+  constructor({ cena, terreno, q, fisica, renderer }) {
+    Object.assign(this, { cena, terreno, q, fisica }); this.renderer = renderer; this.g = new THREE.Group(); this.g.name = 'flora'; cena.add(this.g); this.blocos = new Map(); this.livres = []; this._w = new Float32Array(7); this._n = new THREE.Vector3(); this._cp = new THREE.Vector3(1e9, 0, 0); this._cy = 9; this._fila = []; this._fc = [1e9, 1e9]; this.pronto = false;
     const v = { baixa: [9, 34, .5], media: [15, 58, .8], alta: [18, 80, 1] }[q.nivel] || [20, 70, .8]; this.D0 = v[0]; this.D1 = v[1]; this.kSub = v[2]; this.longe = Math.min(q.distArvores || 600, 1600); this.raioSub = q.nivel === 'baixa' ? 60 : q.nivel === 'media' ? 85 : 120;
   }
   async carregar(prog = () => { }) {
     const J = this.J = await (await fetch(BASE + 'flora.json')).json(); let f = 0; const T = J.camadas.length + 3, um = () => prog(++f / T); await carregarMalhas(J); um();
-    const tam = await carregarTexturas(J, this.q, um); this.id = {}; J.mods.forEach((m, i) => { this.id[m.n] = i; }); this.nA = J.arvores;
+    const tam = await carregarTexturas(J, this.q, um, this.renderer); this.id = {}; J.mods.forEach((m, i) => { this.id[m.n] = i; }); this.nA = J.arvores;
     material.ex = { uLad: { value: Array.from({ length: 24 }, (_, i) => J.mods[i]?.imp || 1) } }; this.mat = material('malha', tam); this.mProf = profundidade(tam); this.mImp = material('imp', tam); this.mCap = material('capim', tam);
     this.lotes = J.mods.map((m, i) => { const arv = i < this.nA, r = m.lods.map((l, k) => new Lote(this, l, this.mat, !arv && k === 0 && !/regia|lotus|folhagem/.test(m.n))); if (arv) { r.s = new Lote(this, m.lods[1], this.mat, true); r.s.m.receiveShadow = false; const M = r.s.m; M.onBeforeRender = () => { M.geometry.instanceCount = 0; }; M.onBeforeShadow = () => { M.geometry.instanceCount = r.s.n; }; } return r; });
     const quad = { monta: b => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-.5, 0, 0, .5, 0, 0, -.5, 1, 0, .5, 1, 0]), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3)); g.setIndex([0, 1, 2, 1, 3, 2]); instancia(g, b); return g; } };
-    this.imp = new Lote(this, quad, this.mImp, false); this.imp.cabe(3000); this._capim(); prog(1); this.pronto = true; return this;
+    this.imp = new Lote(this, quad, this.mImp, false); this.imp.cabe(3000); this._capim(); prog(1);
+    // as texturas não ficam mais na memória: se o celular derrubar o contexto gráfico, recarregar (o jogo é salvo)
+    this.renderer?.domElement.addEventListener('webglcontextrestored', () => location.reload());
+    this.pronto = true; return this;
   }
   // área sem plantas (chame antes ou depois de carregar)
   livre(x, z, r) { this.livres.push([x, z, r]); for (const b of this.blocos.values()) if (Math.abs(b.x + L / 2 - x) < L + r && Math.abs(b.z + L / 2 - z) < L + r) { this._solta(b); this.blocos.delete(b.k); } this._fc[0] = 1e9; this._sujo = true; this._cx0 = undefined; }
@@ -147,7 +150,7 @@ export class Flora {
     this._sujo = false; this._tr = 0; this._cp.copy(p); this._cy = yaw; fx /= lh || 1; fz /= lh || 1; const ang = lh < .5 ? Math.PI : Math.min(Math.PI, Math.atan(Math.tan(meio) / Math.max(.3, lh)) + .24), cos = Math.cos(ang); this._monta(p.x, p.z, fx, fz, cos); this._aneis(p.x, p.z, fx, fz, cos);
   }
   _monta(px, pz, fx, fz, cos) {
-    const { D0, D1, longe, lotes, nA, imp, raioSub } = this, ds = (this.q.distSombra || 70) * .6 + 12; for (const l of lotes) { for (const k of l) k.zera(); l.s?.zera(); } imp.zera();
+    const { D0, D1, longe, lotes, nA, imp, raioSub } = this, ds = (this.q.distSombra || 70) * .6 + (this.q.nivel === 'baixa' ? 3 : 12); for (const l of lotes) { for (const k of l) k.zera(); l.s?.zera(); } imp.zera();
     for (const b of this.blocos.values()) {
       const bx = b.x + 30 - px, bz = b.z + 30 - pz, d = Math.hypot(bx, bz); if (d > longe + 45) continue; const vis = d < 75 || bx * fx + bz * fz > cos * d - 48; if (!vis && d > ds + 45) continue; const perto = d - 45 < D1 * 1.7 * 1.2; // copas gigantes entram antes
       if (!perto && vis) { const n = d > 825 ? b.nF[0] : d > 545 ? b.nF[1] : d > 375 ? b.nF[2] : b.nImp; if (n) { imp.cabe(imp.n + n); imp.a.set(b.imp.subarray(0, n * S), imp.n * S); imp.n += n; } }
