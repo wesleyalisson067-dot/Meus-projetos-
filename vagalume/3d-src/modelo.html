@@ -31,7 +31,7 @@ svg{width:22px;height:22px;fill:none;stroke:#fff7e0;stroke-width:2.4;stroke-line
 #rope{right:calc(24px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:104px;height:104px;background:#ffd34de0;color:#1b2348;font-size:19px}
 #jump{right:calc(132px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:74px;height:74px;background:#1b2348b8;font-size:16px}
 #menu{position:fixed;inset:0;display:flex;padding:24px max(24px,7vw);background:linear-gradient(90deg,#161c40ee,#161c4090);overflow:auto}
-#menu>div{max-width:470px;width:100%;margin:auto 0}
+#menu>div{max-width:480px;width:100%;margin:auto 0}
 h1{font-size:clamp(40px,9vw,72px);line-height:1;margin:0 0 10px;letter-spacing:-.03em;color:#ffd34d}
 p{font-size:17px;line-height:1.4;margin:0 0 16px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0 0 18px;font-size:15px;line-height:1.35}
@@ -41,14 +41,24 @@ dt{font-weight:700;color:#ffd34d}dd{margin:0}
 .seg button{flex:1;background:none;border-radius:9px;padding:9px 6px;font-size:15px}
 .seg button[aria-pressed=true]{background:#fff7e0;color:#1b2348;font-weight:700}
 input[type=range]{width:100%;accent-color:#ffd34d;height:28px}
-#play{background:#ffd34d;color:#1b2348;font-weight:700;font-size:20px;padding:13px 34px;border-radius:16px;margin-top:10px}
-#install{background:#0d1236a0;font-size:17px;padding:14px 22px;border-radius:16px;margin:10px 0 0 6px}#ios{margin:14px 0 0;font-size:15px}
-#play:hover{background:#ffe17f}
+.modo{display:grid;gap:2px;width:100%;text-align:left;background:#0d1236b0;border-radius:16px;padding:13px 18px;margin-bottom:10px;border-left:6px solid #ffd34d}
+.modo:hover,.sec:hover{background:#2a3470}.modo b{font-size:20px}.modo span{font-size:15px;color:#d9dcf0}
+#bcorrida{border-color:#ef6a5b}#bfases{border-color:#4fb3a6}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.sec,.pri{padding:12px 20px;border-radius:14px;font-size:16px;background:#0d1236b0}.pri{background:#ffd34d;color:#1b2348;font-weight:700;font-size:19px}.pri:hover{background:#ffe17f}
+#ios{margin:14px 0 0;font-size:15px}
+#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:14px}
+#grade button{background:#0d1236b0;border-radius:12px;padding:10px 12px;text-align:left;display:grid;gap:3px;font-size:14px}#grade button:hover:enabled{background:#2a3470}#grade button:disabled{opacity:.45;cursor:default}
+.est{color:#ffd34d;letter-spacing:2px;font-size:17px}#res{font-size:19px;line-height:1.5}#res b{font-size:34px;color:#ffd34d;display:block;line-height:1.2}#res .est{font-size:40px}
+#hud{position:fixed;left:calc(18px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));pointer-events:none;font-weight:700;font-size:20px;text-shadow:0 1px 4px #1b2348,0 0 2px #1b2348;font-variant-numeric:tabular-nums}
+#h2{font-size:15px}#bar{width:170px;height:13px;border-radius:7px;background:#1b2348c0;margin:5px 0;overflow:hidden}#bar i{display:block;height:100%;background:#ffd34d;transform-origin:left}#bar.fim i{background:#ff6a55}
+#goal{position:fixed;left:0;top:0;pointer-events:none;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 4px #1b2348,0 0 2px #1b2348}#goal i{display:block;width:24px;height:24px;margin:-12px;background:#ef6a5b;border:3px solid #fff7e0;border-radius:50% 50% 50% 4px;transform:rotate(-45deg)}#goal span{position:absolute;left:0;top:18px;transform:translateX(-50%);white-space:nowrap}
+#aviso{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:28px;font-weight:700;color:#ffe17f;text-shadow:0 2px 8px #1b2348,0 0 3px #1b2348;opacity:0;transition:opacity .3s;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Jogo Vagalume 3D"></canvas>
-<div id="mark" hidden></div><div id="place"></div>
+<div id="mark" hidden></div><div id="goal" hidden><i></i><span></span></div><div id="hud" hidden><div id="h1"></div><div id="bar"><i></i></div><div id="h2"></div></div><div id="aviso" role="status"></div><div id="place"></div>
 <div id="touch" hidden><div id="stick"><div id="knob"></div></div><button class="act" id="jump">Pulo</button><button class="act" id="rope">Cabo</button></div>
 <div id="top">
 <button id="mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mutep"/></svg></button>
@@ -57,11 +67,20 @@ input[type=range]{width:100%;accent-color:#ffd34d;height:28px}
 <div id="menu"><div>
 <h1 id="title">Vagalume 3D</h1>
 <p id="sub">A cidade é sua. Balance entre os prédios e acenda as lanternas que encontrar.</p>
-<div id="opts"></div>
-<div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></div>
-<button id="play">Passear</button> <button id="install" hidden>Instalar aplicativo</button>
+<section data-tela="inicio">
+<button class="modo" id="play"><b>Passeio livre</b><span>Sem tempo nem derrota</span></button>
+<button class="modo" id="bcorrida"><b>Corrida infinita</b><span id="rec"></span></button>
+<button class="modo" id="bfases"><b>Fases</b><span id="tot"></span></button>
+<div class="acoes"><button class="sec" data-ir="ajustes">Ajustes e controles</button><button class="sec" id="install" hidden>Instalar aplicativo</button></div>
 <p id="ios" hidden>Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
-<dl id="help" style="margin-top:18px"></dl>
+</section>
+<section data-tela="fases" hidden><div id="grade"></div><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="ajustes" hidden><div id="opts"></div>
+<div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></div>
+<dl id="help"></dl><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="pausa" hidden><button class="pri" id="cont">Continuar</button>
+<div class="acoes"><button class="sec" id="denovo">Recomeçar</button><button class="sec" data-ir="ajustes">Ajustes</button><button class="sec" data-ir="inicio">Sair para o menu</button></div></section>
+<section data-tela="fim" hidden><div id="res"></div><div class="acoes"><button class="pri" id="prox">Próxima fase</button><button class="pri" id="outra">Jogar de novo</button><button class="sec" data-ir="inicio">Menu</button></div></section>
 </div></div>
 <!--JOGO-->
 </body>

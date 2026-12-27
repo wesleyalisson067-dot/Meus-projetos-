@@ -87,6 +87,6 @@ public class Jogo extends Activity {
 
   /** Voltar pausa o jogo; na pausa, sai do aplicativo. */
   @SuppressWarnings("deprecation") @Override public void onBackPressed() {
-    web.evaluateJavascript("(function(){var v=window.vagalume;if(v&&v.playing){v.pause();return 1}return 0})()", r -> { if (!"1".equals(r)) finish(); });
+    web.evaluateJavascript("(function(){var v=window.vagalume;if(v&&v.back)return v.back();if(v&&v.playing){v.pause();return 1}return 0})()", r -> { if (!"1".equals(r)) finish(); });
   }
 }
