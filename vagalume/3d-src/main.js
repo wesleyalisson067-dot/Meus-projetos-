@@ -266,6 +266,15 @@ function pause(){if(!playing)return;playing=false;$('title').textContent='Pausa'
 $('play').onclick=start;$('pause').onclick=pause;$('mute').onclick=()=>{setMute(!muted);$('mute').blur()};setMute(muted);
 addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
+/* ---------- instalação pelo navegador (só quando publicado num link) ---------- */
+if(location.protocol.startsWith('http')&&window.isSecureContext){
+  const l=document.createElement('link');l.rel='manifest';l.href='app.webmanifest';document.head.append(l);
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
+  $('install').onclick=()=>{ask?.prompt();$('install').hidden=true};addEventListener('appinstalled',()=>$('install').hidden=true);
+  const apple=/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  if(apple&&!navigator.standalone)$('ios').hidden=false}
+
 /* ---------- quadro ---------- */
 const NAMES=['Varais','Guindastes','Jardins Altos'];let shown=-1,label=0;
 function update(dt){
@@ -282,4 +291,4 @@ function update(dt){
   const a=playing&&!s.rope?Core.pick(s,inp.fx,inp.fz):null,m=$('mark');let show=false;if(a){tmp.set(a.x,a.y,a.z).project(camera);show=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1;if(show)m.style.transform=`translate(${(tmp.x+1)/2*innerWidth}px,${(1-tmp.y)/2*innerHeight}px)`}m.hidden=!show}
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame)}
 apply();requestAnimationFrame(frame);
-window.vagalume={s,inp,opt,update,get playing(){return playing},set time(v){time=v},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},draw:()=>renderer.render(scene,camera),info:()=>renderer.info.render};
+window.vagalume={s,pause,inp,opt,update,get playing(){return playing},set time(v){time=v},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},draw:()=>renderer.render(scene,camera),info:()=>renderer.info.render};
