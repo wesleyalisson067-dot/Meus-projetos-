@@ -5,9 +5,11 @@ import { tabelas, transmitancia, ceuCpu, materialCeuLut } from './clima_atmosfer
 import { Nuvens } from './clima_nuvens.js';
 import { Clima, CLIMAS, BIOMAS } from './clima.js';
 import { Particulas } from './clima_particulas.js';
+import { G as KIT } from './kit.js';
 export { UMIDADE, NEVE, CLIMAS, BIOMAS, U as UNIFORMES_CEU };
 const BASE = new URL('../../assets/mundo/ceu/', import.meta.url).href;
-const ES = 6, EL = .05, RAD = Math.PI / 180, { Vector3, Color, Matrix3, Matrix4 } = THREE;
+// EL (lua) é bem mais forte que na vida real: a noite fica na mesma escala das tochas e janelas do jogo (exposição até 7, não 34)
+const ES = 6, EL = .5, NOITE = 11, EXP_MAX = 7, AMB_KIT = KIT.ambMin.value.clone(), RAD = Math.PI / 180, { Vector3, Color, Matrix3, Matrix4 } = THREE;
 const lim = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, suave = (a, b, x) => { x = lim((x - a) / (b - a)); return x * x * (3 - 2 * x); }, lum = c => c.r * .2126 + c.g * .7152 + c.b * .0722;
 // gradação por região: [sombras rgb, contraste, luzes rgb, saturação]
 const GRAD = {
@@ -39,7 +41,7 @@ void main(){ vec3 d=normalize(vD); vec3 c=ferCeu(d);
   e+=uSolC*.0022*exp(-an*26.)+uSolC*.012*exp(-an*120.);
   float mascara=1.; float cl=dot(d,uLuaD); if(cl>.999){ vec2 q=vec2(dot(d,uLuaX),dot(d,uLuaY))/uLuaT.x; float r2=dot(q,q); if(r2<1.05){ vec3 N=vec3(q,sqrt(max(0.,1.-r2))); float a=pow(texture2D(tLua,q*vec2(.49,.49)+.5).r,1.5)*1.6; float l=pow(clamp(dot(N,uLuaF),0.,1.),.55); float bo=smoothstep(1.,.965,r2); mascara=1.-bo; e+=uLuaC*(a*l+.012*a)*bo; } }
   e+=uLuaC*uLuaT.y*(.012*exp(-acos(clamp(cl,-1.,1.))*24.)+.0035*exp(-acos(clamp(cl,-1.,1.))*7.));
-  if(uNoite>.01){ vec3 k=uCel*d; float ho=smoothstep(.0,.35,d.y); e+=mascara*uNoite*ho*(estrelas(k)*.055+pow(texture2D(tVia,vec2(atan(k.z,k.x)*.1591549,.5-asin(clamp(k.y,-1.,1.))*.8952)).rgb,vec3(1.6))*step(abs(k.y),.529)*.0052); }
+  if(uNoite>.01){ vec3 k=uCel*d; float ho=smoothstep(.0,.35,d.y); e+=mascara*uNoite*ho*(estrelas(k)*1.5+pow(texture2D(tVia,vec2(atan(k.z,k.x)*.1591549,.5-asin(clamp(k.y,-1.,1.))*.8952)).rgb,vec3(1.6))*step(abs(k.y),.529)*.16); }
   e*=T*exp(-min(ferOd(cameraPosition.y,vec3(d.x,max(d.y,.01),d.z),9000.),30.)*.35);
  }
 #endif
@@ -57,7 +59,7 @@ export class Ceu {
     Object.assign(this, { cena, renderer, camera, q, terreno }); this.baixa = q.nivel === 'baixa'; instalar({ cascata: !this.baixa });
     this._h = 10; this.velocidade = 24 / (20 * 60); cena.userData.ceu = this; // dia inteiro em 20 min; Pos acha o céu pela cena
     this.dia = 11; // dia da lunação (0 nova, 14.7 cheia)
-    this.estado = new Clima(); this.vento = new Vector3(2, 0, 1); this.noite = 0; this.interior = 0; this._int = 0; this.exposicao = 1; this.ganhoExposicao = 1; this.autoGrad = true; this._raioCb = []; this._raios = []; this.regiao = 'campina';
+    this.estado = new Clima(); this.vento = new Vector3(2, 0, 1); this.noite = 0; this.interior = 0; this._int = 0; this.exposicao = 1; this.ganhoExposicao = 1; this.expMasmorra = 1.45; this.autoGrad = true; this._raioCb = []; this._raios = []; this.regiao = 'campina';
     this.dirSol = new Vector3(0, 1, 0); this.dirLua = new Vector3(0, 1, 0); this.dirLuz = new Vector3(0, 1, 0); this.corSol = new Color(); this.corAmbiente = new Color(); this.corHorizonte = new Color(); this.corChao = new Color(.16, .15, .11);
     cena.fog = new THREE.FogExp2(0x9fb0c0, .0004); cena.background = null;
     // luzes
@@ -84,6 +86,7 @@ export class Ceu {
   async carregar(prog) {
     tabelas(); prog?.(.2); const tl = new THREE.TextureLoader(), p = n => tl.loadAsync(BASE + n + '.webp');
     const [lua, via] = await Promise.all([p('lua'), p('vialactea'), this.nuvens.carregar(BASE + 'nuvem128.webp')]); via.wrapS = THREE.RepeatWrapping; via.generateMipmaps = false; via.minFilter = THREE.LinearFilter; lua.anisotropy = 4; this.uD.tLua.value = lua; this.uD.tVia.value = via; prog?.(.7);
+    this.terreno?.cenaAgua?.traverse(o => { for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial && !m.defines?.SEM_CLIMA) { m.defines = { ...m.defines, SEM_CLIMA: 1 }; m.needsUpdate = true; } }); // rio não junta neve nem poça
     this._iniciarAmbiente(); this._forcar = true; this.atualizar(0, this.camera.position); prog?.(1); return this;
   }
   get hora() { return this._h; } set hora(h) { h = ((h % 24) + 24) % 24; const d = Math.abs(h - this._h); if (Math.min(d, 24 - d) > .12) this._forcar = true; if (h < this._h - 12) this.dia = (this.dia + 1) % 29.53; this._h = h; }
@@ -107,11 +110,11 @@ export class Ceu {
     const v = this.estado.v, B = this.estado.bio, o = this._t.a, S = this.dirSol, L = this.dirLua, mie = v.mie * B.mie;
     const so = suave(-.018, .03, S.y); transmitancia(.35, Math.max(.004, S.y), mie, o); this.corSol.setRGB(o[0], o[1], o[2]).multiplyScalar(ES * so); this.uD.uSolC.value.set(o[0], o[1], o[2]).multiplyScalar(ES * 46 * suave(-.012, .004, S.y) * (1 - v.nub * .9) * (1 - v.po));
     const el = EL * (.4 + .6 * this.fase), lo = suave(-.01, .12, L.y) * suave(.02, -.12, S.y); transmitancia(.35, Math.max(.004, L.y), mie, o); const cL = this._cL ||= new Color(); cL.setRGB(o[0] * .78, o[1] * .92, o[2] * 1.22).multiplyScalar(el * lo * 1.2);
-    this.uD.uLuaC.value.set(o[0], o[1], o[2]).multiplyScalar(.62 * suave(-.02, .02, L.y) * (1 - v.nub * .85) * (1 - v.po)); this.uD.uLuaT.value.y = this.fase;
+    this.uD.uLuaC.value.set(o[0], o[1], o[2]).multiplyScalar(4.2 * suave(-.02, .02, L.y) * (1 - v.nub * .85) * (1 - v.po)); this.uD.uLuaT.value.y = this.fase;
     // radiância do céu limpo
     const amb = this.corAmbiente.setRGB(0, 0, 0), E = this._E ||= new Color(), hz = this.corHorizonte.setRGB(0, 0, 0); E.setRGB(0, 0, 0); let sw = 0;
-    const base = this._bN ||= new Vector3(); base.set(.00042, .00062, .00115).multiplyScalar(1 + .6 * this.fase);
-    for (const [d, w] of this.dirs) { ceuCpu(d, S, mie, o); const r = o[0] * ES + base.x, g = o[1] * ES + base.y, b = o[2] * ES + base.z; ceuCpu(d, L, mie, o); const k = EL * (.4 + .6 * this.fase), R = r + o[0] * k, G = g + o[1] * k, Bz = b + o[2] * k; E.r += R * w; E.g += G * w; E.b += Bz * w; sw += w; if (d.y < .3) { hz.r += R / 6; hz.g += G / 6; hz.b += Bz / 6; } }
+    const base = this._bN ||= new Vector3(); base.set(.00042, .00062, .00115).multiplyScalar(NOITE * (1 + .6 * this.fase) * suave(.12, -.1, S.y)); const es = ES * (1 + 4 * suave(.01, -.07, S.y)); // crepúsculo mais claro que o real, para não haver buraco escuro entre o sol e a lua
+    for (const [d, w] of this.dirs) { ceuCpu(d, S, mie, o); const r = o[0] * es + base.x, g = o[1] * es + base.y, b = o[2] * es + base.z; ceuCpu(d, L, mie, o); const k = EL * (.4 + .6 * this.fase), R = r + o[0] * k, G = g + o[1] * k, Bz = b + o[2] * k; E.r += R * w; E.g += G * w; E.b += Bz * w; sw += w; if (d.y < .3) { hz.r += R / 6; hz.g += G / 6; hz.b += Bz / 6; } }
     E.multiplyScalar(1 / sw); // radiância média do hemisfério
     const mu = Math.max(0, S.y), ml = Math.max(0, L.y), totR = this.corSol.r * (mu + .06) + cL.r * ml + E.r * Math.PI, totG = this.corSol.g * (mu + .06) + cL.g * ml + E.g * Math.PI, totB = this.corSol.b * (mu + .06) + cL.b * ml + E.b * Math.PI;
     // céu coberto: luz difusa que atravessa a nuvem (22%), quase cinza
@@ -125,10 +128,10 @@ export class Ceu {
     // chão visto no reflexo
     const y = Math.max(.02, this.dirLuzAlvo.y), g = this.corChao; this.uD.uChao.value.set(g.r * (c.r * y + amb.r * 3.14) / Math.PI, g.g * (c.g * y + amb.g * 3.14) / Math.PI, g.b * (c.b * y + amb.b * 3.14) / Math.PI);
     // exposição: olho humano, a noite continua mais escura que o dia
-    const Et = lum(c) * (.25 + .75 * y) + lum(amb) * Math.PI, dia = 5.6, alvo = .92 * Math.pow(dia / Et, .86) * .8; this._expAlvo = Math.min(alvo, 34);
-    const U1 = this.mLut.uniforms; U1.uSol.value.copy(S); U1.uLua.value.copy(L); U1.uEs.value.setScalar(ES); U1.uEl.value.set(.8, .93, 1.2).multiplyScalar(EL * (.4 + .6 * this.fase)); U1.uMie.value = mie; U1.uBase.value.copy(base);
+    const Et = lum(c) * (.34 + .66 * y) + lum(amb) * Math.PI, dia = 5.6, alvo = .92 * Math.pow(dia / Et, .86) * .8; this._expAlvo = Math.min(alvo, EXP_MAX) * (1 - .5 * (1 - .8 * v.nub) * this.noite * (1 - .45 * suave(.35, -.0, L.y))); // noite é noite: metade do brilho do dia
+    const U1 = this.mLut.uniforms; U1.uSol.value.copy(S); U1.uLua.value.copy(L); U1.uEs.value.setScalar(es); U1.uEl.value.set(.8, .93, 1.2).multiplyScalar(EL * (.4 + .6 * this.fase)); U1.uMie.value = mie; U1.uBase.value.copy(base);
     // nuvens: sol na altura delas
-    const N = this.nuvens.mat.uniforms, luaN = this.usaLua || S.y < -.07 && L.y > 0; if (luaN) { transmitancia(2, Math.max(.002, L.y), mie, o); N.uL.value.copy(L); N.uLc.value.set(o[0] * .8, o[1] * .93, o[2] * 1.2).multiplyScalar(EL * (.4 + .6 * this.fase) * suave(-.01, .08, L.y)); } else { transmitancia(2.2, S.y + .024, mie, o); N.uL.value.copy(S); if (S.y < .03) { N.uL.value.y = .03; N.uL.value.normalize(); } N.uLc.value.set(o[0], o[1], o[2]).multiplyScalar(ES * suave(-.075, .0, S.y)); }
+    const N = this.nuvens.mat.uniforms, luaN = this.usaLua || S.y < -.07 && L.y > 0; if (luaN) { transmitancia(2, Math.max(.002, L.y), mie, o); N.uL.value.copy(L); N.uLc.value.set(o[0] * .8, o[1] * .93, o[2] * 1.2).multiplyScalar(EL * (.4 + .6 * this.fase) * suave(-.01, .08, L.y)); } else { transmitancia(2.2, S.y + .024, mie, o); N.uL.value.copy(S); if (S.y < .03) { N.uL.value.y = .03; N.uL.value.normalize(); } N.uLc.value.set(o[0], o[1], o[2]).multiplyScalar(es * suave(-.075, .0, S.y)); }
     const e = 1 - .55 * v.raio - .1 * v.chuva; N.uAt.value.set(E.r, E.g, E.b).multiplyScalar(1.0 * e); N.uAb.value.set(totR, totG, totB).multiplyScalar(.055 * e).add(this._t.v.set(E.r, E.g, E.b).multiplyScalar(.28 * e)); if (v.po > 0) { N.uAb.value.lerp(this._t.v.set(po.x, po.y, po.z), v.po * .8); N.uAt.value.lerp(this._t.v, v.po * .8); }
     N.uP.value.set(v.cob * (.55 + .45 * B.cob), v.ext, v.base, v.esp); N.uQ.value.set(v.cir, 62000 / (1 + v.mie * .22), v.tam, v.ero);
   }
@@ -141,7 +144,7 @@ export class Ceu {
     this.envA.scissorTest = false; this.envA.viewport.set(0, 0, this.envA.width, this.envA.height); this._eixos = [[1, 1.618, 0], [-1, 1.618, 0], [0, 1, 1.618], [1.618, 0, 1], [-1.618, 0, 1]].map(a => new Vector3(...a).normalize());
   }
   _passoAmbiente(tudo) {
-    if (!this.pm) return; const r = this.renderer, p = this.pm, ac = r.autoClear, alvo = r.getRenderTarget(), face = r.getActiveCubeFace(), tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; r.autoClear = false;
+    if (!this.pm) return; const r = this.renderer, p = this.pm, ac = r.autoClear, alvo = r.getRenderTarget(), face = r.getActiveCubeFace(), tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; if (tudo) this._passoA = 0; // refaz as 6 faces: metade velha + exposição nova estourava a imagem
     do { const i = this._passoA++; if (i < 6) { r.setRenderTarget(this.cubo, i); r.render(this.cenaA, this.camC.children[i]); } else if (i === 6) p._textureToCubeUV(this.cubo.texture, this.envB); else if (i < this.nPassos - 1) { const k = i - 6, s = p._sigmas; p._blur(this.envB, k - 1, k, Math.sqrt(s[k] * s[k] - s[k - 1] * s[k - 1]), this._eixos[i % 5]); } else { this._quad(this.mCopia, this.envA); this._passoA = 0; } } while (tudo && this._passoA);
     r.setRenderTarget(alvo, face); r.autoClear = ac; r.toneMapping = tm;
   }
@@ -179,6 +182,7 @@ export class Ceu {
     const cam = this.camera; cam.getWorldDirection(t.v); t.v.y = 0; t.v.normalize(); const P = t.c2 ||= new Vector3(); P.copy(foco).addScaledVector(t.v, this.meia * .5); this._seguir(s, this.meia, P, dirU);
     if (this.longe) { const l = this.longe; if (forc || this._fr % 4 === 0 || fl > .02 && this._fr % 2 === 0) { P.copy(foco).addScaledVector(t.v, this.meiaL * .45); this._seguir(l, this.meiaL, P, dirU, 8); l.shadow.needsUpdate = true; } l.intensity = 0; }
     // ambiente
+    KIT.ambMin.value.copy(AMB_KIT).multiplyScalar(.1 + .9 * it); KIT.forca.value = 1.35 * (.4 + .6 * it) * Math.min(1, 1.7 / Math.max(.1, this.exposicao)); // a tocha acompanha o olho: não estoura quem está perto; o mínimo de luz do kit é para lugar fechado: ao ar livre deixava gente e parede acesas à noite
     this.cena.environmentIntensity = .85 * (1 - it * .93) * (1 + fl * 2.2); const hi = this.hemi, a = this.corAmbiente, am = Math.max(a.r, a.g, a.b, 1e-6); hi.color.setRGB(a.r / am, a.g / am, a.b / am); hi.groundColor.setRGB(this.uD.uChao.value.x / am, this.uD.uChao.value.y / am, this.uD.uChao.value.z / am); hi.intensity = am * Math.PI * .16 * (1 - it) + it * (masm ? .012 : .03) * (masm ? 1 : lim(amb * 1.2 + .25));
     if (it > .5) { hi.color.lerp(t.ci ||= new Color(.75, .82, 1), it); hi.groundColor.lerp(t.cj ||= new Color(.5, .38, .28), it); }
     // contorno dos personagens: luz de trás na cor do sol/lua, mais um fio de céu (lugar fechado: brasa quente)
@@ -190,7 +194,7 @@ export class Ceu {
     UMIDADE.value = v.um * (1 - it); NEVE.value = v.ac * (1 - it); U0.uFerCli.value.set(UMIDADE.value, NEVE.value, v.chuva * (1 - it), v.som * (1 - it) * (fl > .02 ? 0 : 1) * suave(.04, .2, D.y)); U0.uFerNuv.value.set(-this.nuvens.desl.x * -1, this.nuvens.desl.z, v.cob, v.base); U0.uFerLuz.value.set(D.x, D.y, D.z, 0);
     this.part.atualizar(dt, v, bi.brasa * (1 - v.chuva), this.vento, a, s.color.clone === undefined ? a : (t.cs ||= new Color()).copy(s.color).multiplyScalar(s.intensity), foco, this._alt, it);
     // exposição e gradação
-    const eA = this._expAlvo * (1 + it * (masm ? 14 * 0 + 0 : 1.1)) * this.ganhoExposicao, ef = masm ? 3.2 : it > .5 ? Math.min(6, Math.max(1.4, eA * 1.6)) : eA; this.exposicao = forc ? ef : this.exposicao + (ef - this.exposicao) * (1 - Math.exp(-dt * (ef < this.exposicao ? 2.4 : .9))); this.renderer.toneMappingExposure = this.exposicao / (1 + fl * .8);
+    const eA = this._expAlvo * (1 + it * (masm ? 14 * 0 + 0 : 1.1)) * this.ganhoExposicao, ef = masm ? this.expMasmorra : it > .5 ? Math.min(3.6, Math.max(1.4, eA * 1.6)) : eA; this.exposicao = forc ? ef : this.exposicao + (ef - this.exposicao) * (1 - Math.exp(-dt * (ef < this.exposicao ? 2.4 : .9))); this.renderer.toneMappingExposure = this.exposicao / (1 + fl * .8);
     if (this.autoGrad) { const g = GRAD[masm ? 'masmorra' : B] || GRAD.campina, k = forc ? 1 : 1 - Math.exp(-dt * .5), G = this.g1; for (let i = 0; i < 8; i++) G[i] += (g[i] - G[i]) * k; const ou = suave(.3, .04, Math.abs(this.dirSol.y - .06)) * (1 - v.nub), no = this.noite * (1 - it); U0.uFerG1.value.set(G[0] - .16 * no - .02 * ou, G[1] - .03 * no, G[2] + .16 * no + .04 * ou, G[3] + .02 * v.nub); U0.uFerG2.value.set(G[4] - .1 * no + .05 * ou, G[5] - .02 * no, G[6] + .08 * no - .05 * ou, G[7] - .26 * no - .06 * v.chuva); }
     this._forcar = false;
   }

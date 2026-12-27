@@ -1,7 +1,7 @@
 // Detalhes do mundo de Feralume: pedras e penhascos, ruínas medievais, marcos, acampamentos, carroças, cercas, troncos,
 // fogueiras e baús. Distribuição determinística por região, tudo instanciado, colisores na Física.
 // Uso: const det = new Detalhes({cena,terreno,q,fisica}); await det.carregar(prog); det.atualizar(dt,camera,foco)
-// Opcional: det.ligarFlora(flora) impede árvores dentro das ruínas e acampamentos. Listas públicas: det.pois, det.baus, det.fogueiras
+// Opcional: det.ligarFlora(flora) impede árvores dentro das ruínas e acampamentos. Listas públicas: det.pois, det.baus, det.fogueiras, det.bocas
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -14,27 +14,28 @@ const DIST = { gigante: 900, estrutura: 520, medio: 260, pequeno: 130 };
 const acaso = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const semente = (i, j, k) => (Math.imul(i + 1009, 73856093) ^ Math.imul(j + 1013, 19349663) ^ Math.imul(k, 83492791)) | 0;
 // tom das pedras por região
-const TOM = { campina: [1, .98, .93], floresta: [.82, .86, .74], picos: [.86, .9, .98], brasas: [.5, .43, .42], deserto: [1.3, 1.04, .74], pantano: [.66, .72, .6], costa: [1.08, 1.04, .98] };
+const TOM = { campina: [1, .98, .93], floresta: [.82, .86, .74], picos: [.86, .9, .98], brasas: [.34, .34, .38], deserto: [1.3, 1.04, .74], pantano: [.66, .72, .6], costa: [1.08, 1.04, .98] };
 // que lugar especial nasce em cada região (peso)
 const SITIOS = {
   campina: { ruina: 3, torre: 1.2, acampamento: 2, carroca: 1.5, circulo: .8, lenhador: 1.2, rochedo: 1.5, estatua: .6 },
   floresta: { ruina: 2.5, torre: .6, acampamento: 1.5, carroca: .5, circulo: 1.8, lenhador: 2.5, rochedo: 1.5, estatua: .8 },
   picos: { ruina: 1, torre: 1.5, acampamento: 1, carroca: .5, circulo: 1, rochedo: 4, estatua: .4 },
-  brasas: { ruina: 2, torre: 1.5, acampamento: 1, carroca: 1, circulo: .8, rochedo: 3, estatua: .6 },
-  deserto: { ruina: 3, acampamento: 1.5, carroca: 1.5, circulo: .6, rochedo: 2.5, estatua: 1.5 },
+  brasas: { ruina: 1, torre: .8, rochedo: .8, estatua: .3, basalto: 3, obsidiana: 2.2, cratera: 2.6, ossada: 1.4, cinzas: 1.6 },
+  deserto: { ruina: 1.8, caravana: 1.5, carroca: .7, circulo: .3, rochedo: .6, estatua: .7, ossada: 1.8, agulhas: 2.8, soterrado: 1.4 },
   pantano: { ruina: 3, torre: 1, acampamento: .6, circulo: 1.5, lenhador: .8, rochedo: .6, estatua: 1 },
   costa: { ruina: 1.5, torre: 1.5, acampamento: 2, carroca: 1, rochedo: 3, lenhador: .5 },
 };
-const NOMES = { ruina: 'Ruínas', torre: 'Torre caída', acampamento: 'Acampamento', carroca: 'Carroça abandonada', circulo: 'Círculo de pedras', lenhador: 'Clareira do lenhador', rochedo: 'Rochedo', estatua: 'Estátua antiga', colosso: 'Colosso antigo', arco: 'Arco dos Antigos' };
+const NOMES = { ruina: 'Ruínas', torre: 'Torre caída', acampamento: 'Acampamento', carroca: 'Carroça abandonada', circulo: 'Círculo de pedras', lenhador: 'Clareira do lenhador', rochedo: 'Rochedo', estatua: 'Estátua antiga', colosso: 'Colosso antigo', arco: 'Arco dos Antigos', ossada: 'Ossada de fera', agulhas: 'Agulhas de arenito', caravana: 'Pouso de caravana', soterrado: 'Cabeça soterrada', basalto: 'Colunas de basalto', obsidiana: 'Espinhos de vidro', cratera: 'Boca de fogo', cinzas: 'Altar das cinzas', leviata: 'Ossos do Leviatã' };
 // marcos grandes, vistos de longe
-const MARCOS = [['colosso', 40, 330], ['arco', 130, 20], ['colosso', -640, 80], ['arco', -1180, 420], ['colosso', 830, 250], ['arco', 1180, -40], ['colosso', -250, -720], ['arco', 620, -1050], ['colosso', -720, 880], ['arco', 420, 1100], ['arco', -90, -430], ['colosso', 700, -430]];
+const MARCOS = [['colosso', 40, 330], ['arco', 130, 20], ['colosso', -640, 80], ['arco', -1180, 420], ['colosso', 830, 250], ['arco', 1180, -40], ['colosso', -250, -720], ['arco', 620, -1050], ['colosso', -720, 880], ['arco', 420, 1100], ['arco', -90, -430], ['colosso', 700, -430], ['leviata', 1000, 520], ['leviata', 1150, -950]];
 
 export class Detalhes {
   constructor({ cena, terreno, q, fisica }) {
     Object.assign(this, { cena, terreno, q: q || {}, fisica });
     this.g = new THREE.Group(); this.g.name = 'detalhes'; cena?.add(this.g);
     this.k = { baixa: .45, media: .7, alta: 1 }[this.q.nivel] || .7;
-    this.pois = []; this.baus = []; this.fogueiras = []; this.blocos = new Map(); this.protos = {}; this._occ = new Map();
+    this.pois = []; this.baus = []; this.fogueiras = []; this.bocas = []; // bocas de fogo (dano de calor, se o líder quiser)
+    this.blocos = new Map(); this.protos = {}; this._occ = new Map();
     this._cp = new THREE.Vector3(1e9, 0, 0); this._cd = new THREE.Vector3(); this._d = new THREE.Vector3(); this._f = new THREE.Frustum(); this._pm = new THREE.Matrix4(); this._s = new THREE.Sphere();
     this._m = new THREE.Matrix4(); this._qq = new THREE.Quaternion(); this._e = new THREE.Euler(); this._v = new THREE.Vector3(); this._es = new THREE.Vector3(); this._n = new THREE.Vector3();
     this.t = 0; this.pronto = false;
@@ -98,7 +99,7 @@ export class Detalhes {
   }
   // peça em coordenadas locais de um sítio
   _em(S, nome, lx, lz, ry = 0, o = {}) { const c = Math.cos(S.ry), s = Math.sin(S.ry); return this._poe(nome, S.x + lx * c + lz * s, S.z - lx * s + lz * c, S.ry + ry, o); }
-  _bau(S, lx, lz, ry = 0) { const p = this._em(S, 'bau', lx, lz, ry, { e: 1.25 }); if (p) this.baus.push({ id: 'bau_' + this.baus.length, ...p, ry: S.ry + ry, sitio: S.tipo }); }
+  _bau(S, lx, lz, ry = 0) { const p = this._em(S, 'bau', lx, lz, ry, { e: 1.25 }); if (p) this.baus.push({ id: 'det_bau_' + this.baus.length, ...p, ry: S.ry + ry, sitio: S.tipo }); }
   _fogo(S, lx, lz) { const p = this._em(S, 'fogueira', lx, lz, 0, { e: 1.15, afunda: .04 }); if (p) this.fogueiras.push({ x: p.x, y: p.y + .15, z: p.z }); }
   _sitio(tipo, x, z, r, rnd) {
     const S = { tipo, x, z, r, ry: rnd() * 6.283 }; this.reservar(x, z, r); this['_s_' + tipo](S, rnd);
@@ -161,7 +162,8 @@ export class Detalhes {
   }
   _s_colosso(S, r) {
     this._em(S, 'pedestal', 0, 0, 0, { e: 3.4, afunda: 1 }); this._em(S, 'estatua', 0, 0, 0, { e: 7.5, y: this.terreno.altura(S.x, S.z) + 3.5, cor: [1.15, 1.1, .98] });
-    for (let i = -1; i <= 1; i += 2) for (let j = 0; j < 3; j++) this._em(S, r() < .6 ? 'coluna' : 'coluna_quebrada', i * 8, 6 + j * 5, 0, { e: 1.6, afunda: .4 });
+    const t = this.terreno, h0 = t.altura(S.x, S.z), c = Math.cos(S.ry), s = Math.sin(S.ry);
+    for (let i = -1; i <= 1; i += 2) for (let j = 0; j < 3; j++) { const nome = r() < .6 ? 'coluna' : 'coluna_quebrada', lx = i * 8, lz = 6 + j * 5; if (Math.abs(t.altura(S.x + lx * c + lz * s, S.z - lx * s + lz * c) - h0) < 2.5) this._em(S, nome, lx, lz, 0, { e: 1.6, afunda: .6 }); }
     for (let i = 0; i < 10; i++) this._em(S, 'escombros', (r() - .5) * 22, (r() - .5) * 22, r() * 6, { afunda: .2, e: 1 + r() * 1.5 });
     this._bau(S, 0, 5, 0);
   }
@@ -170,6 +172,53 @@ export class Detalhes {
     for (const i of [-1, 1]) { this._em(S, 'muro_b', i * 10.5, 0, 0, { e: 1.5, afunda: .8 }); this._em(S, 'monolito', i * 6, 7, 0, { e: 1.3, afunda: .4 }); }
     for (let i = 0; i < 8; i++) this._em(S, 'escombros', (r() - .5) * 20, (r() - .5) * 14, r() * 6, { afunda: .2, e: 1 + r() });
     this._em(S, 'coluna_caida', 4, -5, r() * 3, { e: 1.5, afunda: .2 });
+  }
+  _ossos(S, r, n, raio) { for (let i = 0; i < n; i++) { const a = r() * 6.3, d = raio * (.55 + r() * .6); this._em(S, 'cranio', Math.cos(a) * d, Math.sin(a) * d, r() * 6, { e: .6 + r() * .6, afunda: .08 }); } }
+  _s_ossada(S, r) { this._em(S, 'ossada', 0, 0, 0, { e: .95 + r() * .4, afunda: .25 }); this._ossos(S, r, 3, 8); if (r() < .5) this._bau(S, .2, .6, r() * 3); }
+  _s_leviata(S, r) {
+    this._em(S, 'ossada', 0, 0, 0, { e: 2.9, afunda: .9 }); this._ossos(S, r, 6, 19);
+    for (const i of [-1, 1]) for (let j = 0; j < 2; j++) this._em(S, S.x > 0 && S.z < -600 ? 'obsidiana' : 'agulha_baixa', i * (11 + j * 3), -8 + j * 14, r() * 6, { e: 1 + r() * .6, afunda: .5 });
+    this._bau(S, 0, 1, 0);
+  }
+  _s_agulhas(S, r) {
+    this._em(S, 'agulha', 0, 0, 0, { e: 1.1 + r() * .5, afunda: .5 });
+    for (let i = 0; i < 5; i++) { const a = i * 1.26 + r() * .6, d = 4.5 + r() * 5; this._em(S, r() < .45 ? 'agulha' : 'agulha_baixa', Math.cos(a) * d, Math.sin(a) * d, r() * 6, { e: .5 + r() * .5, afunda: .4 }); }
+    for (let i = 0; i < 6; i++) { const e = .4 + r(); this._em(S, 'rocha_d', (r() - .5) * 18, (r() - .5) * 18, r() * 6, { e, afunda: .25 * e }); }
+  }
+  _s_caravana(S, r) {
+    this._fogo(S, 0, 0);
+    this._em(S, 'toldo', 0, -4, 0); this._em(S, 'toldo', -4.2, .2, Math.PI / 2); this._em(S, 'barraca', 4.3, -.5, -Math.PI / 2, { e: 1.2 }); this._em(S, 'carroca', 3, 4.2, .9, { afunda: .03 });
+    for (let i = 0; i < 11; i++) this._em(S, ['anfora', 'vaso', 'vaso_pintado', 'cesto'][r() * 4 | 0], (i < 6 ? -2.6 : 2) + r() * 1.8, -3.6 + r() * 2, r() * 6, { e: 1.4 + r() * .5 });
+    this._em(S, 'banco_tronco', 1.8, .3, Math.PI / 2); this._em(S, 'estandarte', -2, 4, .4); this._em(S, 'caixote', 1.4, 4, r(), { e: 1.3 }); if (r() < .6) this._bau(S, -3.2, -2.8, .7);
+  }
+  _s_soterrado(S, r) { // um gigante de pedra afundado na areia
+    const P = this.protos.estatua, e = 6, chao = this.terreno.altura(S.x, S.z);
+    if (P) this._em(S, 'estatua', 0, 0, 0, { e, y: chao - P.tam.y * e * .66, rz: .2 + r() * .15, rx: -.1 });
+    this._em(S, 'obelisco', -6, 3, r(), { rz: .35, afunda: .8, e: 1.2 }); this._em(S, 'coluna_caida', 5, 4, r() * 3, { e: 1.7, afunda: .35 });
+    for (let i = 0; i < 4; i++) this._em(S, r() < .5 ? 'coluna' : 'coluna_quebrada', -4.5 + i * 3, -6, 0, { e: 1.4, afunda: .8 + r() * 2 });
+    for (let i = 0; i < 9; i++) this._em(S, 'escombros', (r() - .5) * 18, (r() - .5) * 18, r() * 6, { afunda: .2, e: .8 + r() });
+    this._bau(S, 0, 4.5, 0);
+  }
+  _s_basalto(S, r) {
+    this._em(S, 'basalto', 0, 0, 0, { e: 1 + r() * .5, afunda: .2 });
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + r() * .5, d = 3.8 + r() * 5; this._em(S, r() < .25 ? 'basalto' : 'basalto_baixo', Math.cos(a) * d, Math.sin(a) * d, r() * 6, { e: .6 + r() * .5, afunda: .25 }); }
+    for (let i = 0; i < 3; i++) this._em(S, 'cristais', (r() - .5) * 12, (r() - .5) * 12, r() * 6, { e: .8 + r() * .7, afunda: .05 });
+  }
+  _s_obsidiana(S, r) {
+    this._em(S, 'obsidiana', 0, 0, 0, { e: 1.6 + r() * .6, afunda: .3 });
+    for (let i = 0; i < 7; i++) { const a = i * .9, d = 3.5 + r() * 5; this._em(S, r() < .65 ? 'obsidiana' : 'cristais', Math.cos(a) * d, Math.sin(a) * d, r() * 6, { e: .6 + r() * .7, afunda: .15 }); }
+    if (r() < .5) this._bau(S, 2.2, 1.6, 2);
+  }
+  _boca(S, lx, lz, e) { const p = this._em(S, 'cratera', lx, lz, 0, { e, afunda: .06 }); if (p) this.bocas.push({ x: p.x, y: p.y + .1, z: p.z, r: 1.65 * e, s: 1.8 * e }); }
+  _s_cratera(S, r) {
+    this._boca(S, 0, 0, 1.2 + r() * .4);
+    if (r() < .6) this._boca(S, 6 + r() * 2, 3, .6);
+    for (let i = 0; i < 8; i++) { const a = i * .8 + r() * .4, d = 4.5 + r() * 5; this._em(S, ['basalto_baixo', 'obsidiana', 'cristais', 'rocha_e'][r() * 4 | 0], Math.cos(a) * d, Math.sin(a) * d, r() * 6, { e: .6 + r() * .6, afunda: .2 }); }
+  }
+  _s_cinzas(S, r) {
+    this._em(S, 'altar', 0, 0, 0, { e: 1.5, afunda: .1 }); this._em(S, 'cranio', 0, 0, 0, { e: .55, y: this.terreno.altura(S.x, S.z) + 1.2 });
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; this._em(S, 'estaca', Math.cos(a) * 5.2, Math.sin(a) * 5.2, -a + Math.PI / 2 + Math.PI, { e: .9 + r() * .4, afunda: .1 }); }
+    this._boca(S, 0, 3.4, .55); this._boca(S, 0, -3.4, .55); this._ossos(S, r, 4, 6); this._bau(S, 2.4, 0, -Math.PI / 2);
   }
   _marcos() {
     MARCOS.forEach(([tipo, x0, z0], k) => {
@@ -185,7 +234,19 @@ export class Detalhes {
         const x = (i + .08 + .84 * r()) * G, z = (j + .08 + .84 * r()) * G, reg = this.terreno.bioma?.(x, z) || 'campina', P = SITIOS[reg] || SITIOS.campina;
         if (!this._livre(x, z, 9) || !this._plano(x, z, 7.5, 2)) continue;
         let s = 0; for (const k in P) s += P[k]; s *= r(); let tipo; for (tipo in P) { s -= P[tipo]; if (s <= 0) break; }
-        this._sitio(tipo, x, z, tipo === 'rochedo' ? 12 : 9, r); break;
+        this._sitio(tipo, x, z, tipo === 'rochedo' || tipo === 'ossada' ? 12 : 9, r); break;
+      }
+    }
+    // segunda passada: deserto e brasas são abertos e vazios, pedem mais coisa para achar
+    const H = 115, m = Math.floor(1950 / H);
+    for (let i = -m; i < m; i++) for (let j = -m; j < m; j++) {
+      const r = acaso(semente(i, j, 3));
+      for (let t = 0; t < 6; t++) {
+        const x = (i + .1 + .8 * r()) * H, z = (j + .1 + .8 * r()) * H, reg = this.terreno.bioma?.(x, z);
+        if (reg !== 'deserto' && reg !== 'brasas') break;
+        if (!this._livre(x, z, 9) || !this._plano(x, z, 7.5, 2.6)) continue;
+        const L = reg === 'deserto' ? ['agulhas', 'ossada', 'agulhas', 'ruina'] : ['basalto', 'cratera', 'obsidiana', 'basalto', 'ossada'];
+        this._sitio(L[r() * L.length | 0], x, z, 10, r); break;
       }
     }
   }
@@ -220,6 +281,8 @@ export class Detalhes {
         this._poe('penhasco', x, z, ry, { e, y: baixo - .8 * e, ey: 1 + r() * .6 }); this.reservar(x, z, 4 * e); continue;
       }
       if (r() > chance[reg] || !this._livre(x, z, 4)) continue;
+      const propria = reg === 'brasas' ? ['basalto_baixo', 'obsidiana', 'cristais', 'basalto', 'basalto_baixo'] : reg === 'deserto' ? ['agulha_baixa', 'cranio', 'agulha'] : null;
+      if (propria && r() < (reg === 'brasas' ? .7 : .5)) { const nome = propria[r() * propria.length | 0], e = .6 + r() * .9; this._poe(nome, x, z, r() * 6.3, { e, afunda: (nome === 'cranio' ? .08 : .3) * e }); this.reservar(x, z, 3 * e); continue; }
       const big = 1.3 + r() * r() * 3.8; this._poe(R[r() * 3 | 0], x, z, r() * 6.3, { e: big, afunda: .3 * big, rz: (r() - .5) * .25 });
       const m = 2 + r() * 4 | 0;
       for (let k = 0; k < m; k++) { const a = r() * 6.3, d = big + 1 + r() * 4, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, e = .35 + r() * big * .4; if (t.estrada(px, pz) < .05 && !(t.agua(px, pz) > t.altura(px, pz))) this._poe(R[r() * 4 | 0], px, pz, r() * 6.3, { e, afunda: .25 * e }); }
@@ -252,7 +315,7 @@ float a=smoothstep(0.,.35,(1.-p.y)*(1.-x*x)-r*.55+.12)*smoothstep(0.,.08,p.y);ve
 #include <colorspace_fragment>
 }`,
     });
-    const f = this.chama = new THREE.InstancedMesh(g, m, Math.max(1, this.fogueiras.length)); f.count = 0; f.frustumCulled = false; this.g.add(f);
+    const f = this.chama = new THREE.InstancedMesh(g, m, Math.max(1, this.fogueiras.length + this.bocas.length)); f.count = 0; f.frustumCulled = false; this.g.add(f);
     this.luzes = Array.from({ length: { baixa: 0, media: 1, alta: 2 }[this.q.nivel] ?? 1 }, () => { const l = new THREE.PointLight('#ff8a3a', 0, 14, 1.6); this.g.add(l); return l; });
   }
   // remonta as listas visíveis (chamado quando a câmera anda ou gira)
@@ -270,13 +333,13 @@ float a=smoothstep(0.,.35,(1.-p.y)*(1.-x*x)-r*.55+.12)*smoothstep(0.,.08,p.y);ve
     }
     for (const P of this.usados) for (const im of P.malhas) { im.count = P.n; im.visible = P.n > 0; if (!P.n) continue; const a = im.instanceMatrix, k = im.instanceColor; a.clearUpdateRanges(); a.addUpdateRange(0, P.n * 16); a.needsUpdate = true; k.clearUpdateRanges(); k.addUpdateRange(0, P.n * 3); k.needsUpdate = true; }
     // fogueiras
-    const perto = this.fogueiras.map(f => [Math.hypot(f.x - p.x, f.z - p.z), f]).filter(a => a[0] < 220).sort((a, b) => a[0] - b[0]); let n = 0;
-    for (const [, f] of perto) { this._m.makeTranslation(f.x, f.y, f.z); this.chama.setMatrixAt(n++, this._m); }
+    const perto = this.fogueiras.concat(this.bocas).map(f => [Math.hypot(f.x - p.x, f.z - p.z), f]).filter(a => a[0] < 220).sort((a, b) => a[0] - b[0]); let n = 0;
+    for (const [, f] of perto) { const s = f.s || 1; this._m.makeScale(s, s * .8, s).setPosition(f.x, f.y, f.z); this.chama.setMatrixAt(n++, this._m); }
     this.chama.count = n; this.chama.instanceMatrix.needsUpdate = true; this._perto = perto;
   }
   atualizar(dt, camera, foco) {
     if (!this.pronto) return; const f = foco || camera.position, dentro = f.x > 2300 || f.y < -100; this.g.visible = !dentro; if (dentro) return;
-    this.t += dt; this.uT.value = this.t % 600; camera.updateMatrixWorld(); camera.getWorldDirection(this._d);
+    this._queimar(dt); this.t += dt; this.uT.value = this.t % 600; camera.updateMatrixWorld(); camera.getWorldDirection(this._d);
     if (this._cp.distanceToSquared(camera.position) > 9 || this._d.dot(this._cd) < .995) { this._cp.copy(camera.position); this._cd.copy(this._d); this._monta(camera); }
     for (let i = 0; i < this.luzes.length; i++) { const l = this.luzes[i], a = this._perto?.[i]; if (a && a[0] < 60) { l.position.set(a[1].x, a[1].y + .7, a[1].z); l.intensity = 14 * (.85 + .1 * Math.sin(this.t * 11 + i) + .08 * Math.sin(this.t * 23)); } else l.intensity = 0; }
   }
@@ -285,6 +348,18 @@ float a=smoothstep(0.,.35,(1.-p.y)*(1.-x*x)-r*.55+.12)*smoothstep(0.,.08,p.y);ve
     const antes = flora._ocupado.bind(flora); flora._ocupado = (x, z, f = 1) => antes(x, z, f) || this.ocupado(x, z, f > 1 ? 1.5 : 0);
     for (const b of flora.blocos.values()) flora._solta(b); flora.blocos.clear(); flora._fc = [1e9, 1e9]; flora._cx0 = undefined; flora._sujo = true;
   }
-  // baú fechado mais perto de p (para o líder ligar à interação)
+  // liga ao jogo: abrir baú (botão da tela e tecla) e queimadura nas bocas de fogo. Chame uma vez, depois da história.
+  ligarJogo(J, regras) {
+    const perto = () => { const b = this.bauPerto(J.jogador.pos, 1.9); return b && !regras.e.baus.includes(b.id) ? b : null; };
+    (J.interacoes ||= []).push(() => { const b = J.jogador.vivo && perto(); return b ? { texto: 'Abrir o baú', nome: '', x: b.x, y: b.y, z: b.z } : null; });
+    const antes = J.jogador.aoInteragir;
+    J.jogador.aoInteragir = (...a) => { const b = perto(); if (!b) return antes?.(...a); b.aberto = true; regras.abrirBau(b.id, 'bau_comum', regras.e.nivel); return true; };
+    this._jogo = J; this._tq = 0;
+  }
+  _queimar(dt) {
+    const j = this._jogo?.jogador; if (!j?.vivo || (this._tq -= dt) > 0) return; const p = j.pos;
+    if (this.bocas.some(b => (b.x - p.x) ** 2 + (b.z - p.z) ** 2 < b.r * b.r && Math.abs(b.y - p.y) < 1.2)) { this._tq = .6; j.receberDano({ dano: 8, tipo: 'magia', elem: 'fogo', forca: .2, inaparavel: true }); }
+  }
+  // baú fechado mais perto de p
   bauPerto(p, r = 2) { return this.baus.find(b => !b.aberto && (b.x - p.x) ** 2 + (b.z - p.z) ** 2 < r * r && Math.abs(b.y - p.y) < 2.5) || null; }
 }

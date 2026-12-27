@@ -5,9 +5,9 @@ const Z = { cob: .42, ext: .035, base: 1300, esp: 1500, cir: .5, tam: 5200, ero:
 export const CLIMAS = {
   limpo: { ...Z },
   nublado: { ...Z, cob: .8, ext: .026, base: 1050, esp: 1500, cir: .7, tam: 6200, ero: .34, sol: .16, nub: .72, mie: 1.8, nev: 1.0e-4, vale: 3.5e-4, som: .25, vento: 4, poeira: 0 },
-  chuva: { ...Z, cob: .93, ext: .03, base: 750, esp: 1900, cir: 0, tam: 6800, ero: .26, sol: .035, nub: .93, mie: 2.4, nev: 5.2e-4, vale: 7e-4, valeH: 70, som: 0, chuva: .6, vento: 6.5, um: .95, poeira: 0 },
-  tempestade: { ...Z, cob: .97, ext: .045, base: 620, esp: 2600, cir: 0, tam: 7400, ero: .3, sol: .012, nub: .97, mie: 3, nev: 9e-4, vale: 7e-4, valeH: 80, som: 0, chuva: 1, vento: 13, um: 1, raio: 1, poeira: 0 },
-  neblina: { ...Z, cob: .5, ext: .02, base: 700, esp: 1000, cir: .3, sol: .3, nub: .6, mie: 4, nev: 1.6e-3, vale: 1.3e-2, valeH: 26, som: 0, vento: .7, um: .3, poeira: 0 },
+  chuva: { ...Z, cob: .93, ext: .03, base: 750, esp: 1900, cir: 0, tam: 6800, ero: .26, sol: .035, nub: .78, mie: 2.4, nev: 5.2e-4, vale: 7e-4, valeH: 70, som: 0, chuva: .6, vento: 6.5, um: .95, poeira: 0 },
+  tempestade: { ...Z, cob: .97, ext: .045, base: 620, esp: 2600, cir: 0, tam: 7400, ero: .3, sol: .012, nub: .8, mie: 3, nev: 9e-4, vale: 7e-4, valeH: 80, som: 0, chuva: 1, vento: 13, um: 1, raio: 1, poeira: 0 },
+  neblina: { ...Z, cob: .5, ext: .02, base: 700, esp: 1000, cir: .3, sol: .22, nub: .88, mie: 4, nev: 4.2e-3, vale: 1.5e-2, valeH: 40, som: 0, vento: .7, um: .3, poeira: 0 },
   neve: { ...Z, cob: .9, ext: .022, base: 700, esp: 1500, cir: 0, tam: 6400, ero: .25, sol: .07, nub: .9, mie: 2, nev: 1.3e-3, vale: 8e-4, valeH: 90, som: 0, neve: 1, vento: 3.4, ac: 1, poeira: 0 },
   cinzas: { ...Z, cob: .78, ext: .05, base: 900, esp: 1700, cir: 0, tam: 5600, ero: .3, sol: .3, nub: .35, mie: 5, nev: 5.5e-4, vale: 9e-4, valeH: 60, som: .2, cinza: 1, brasa: .8, vento: 3.2, po: .62, pr: .42, pg: .27, pb: .2, poeira: 0 },
   areia: { ...Z, cob: .2, ext: .02, cir: .2, sol: .2, nub: .1, mie: 6, nev: 9.5e-3, vale: 8e-3, valeH: 60, som: 0, areia: 1, vento: 17, po: .93, pr: .68, pg: .45, pb: .24, poeira: 0 },

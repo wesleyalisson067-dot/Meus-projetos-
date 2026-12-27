@@ -69,10 +69,17 @@ if __name__=='__main__':
         return im
     def cabeca(im,w=W,h=H):
         iw,ih=im.size; return im.transform((w,h),Image.EXTENT,(.636*iw,(1-.143-.681)*ih,.998*iw,(1-.143)*ih),Image.BICUBIC)
-    S=PK+'/'; peles={
-     'm_jovem':MHS+'/skins/young_caucasian_male/young_lightskinned_male_diffuse.png','m_meia':MHS+'/skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png','m_velho':MHS+'/skins/old_caucasian_male/old_lightskinned_male_diffuse.png',
-     'm_negro':MHS+'/skins/young_african_male/young_darkskinned_male_diffuse.png','f_jovem':MHS+'/skins/young_caucasian_female2/young_lightskinned_female_diffuse2.png','f_meia':MHS+'/skins/middleage_caucasian_female/middleage_lightskinned_female_diffuse.png',
-     'f_velha':MHS+'/skins/old_caucasian_female/old_lightskinned_female_diffuse.png','f_negra':MHS+'/skins/young_african_female/young_darkskinned_female_diffuse.png','f_oriente':MHS+'/skins/young_asian_female/young_lightskinned_female_diffuse3.png'}
+    D=lambda d,f:f'{MHS}/skins/{d}/{f}_diffuse'; peles={
+     'm_jovem':D('young_caucasian_male','young_lightskinned_male')+'.png','m_meia':D('middleage_caucasian_male','middleage_lightskinned_male')+'.png','m_velho':D('old_caucasian_male','old_lightskinned_male')+'.png',
+     'm_oriente':D('young_asian_male','young_lightskinned_male')+'3.png','m_oriente_meia':D('middleage_asian_male','middleage_lightskinned_male')+'2.png','m_oriente_velho':D('old_asian_male','old_lightskinned_male')+'2.png',
+     'm_negro':D('young_african_male','young_darkskinned_male')+'.png','m_negro_meia':D('middleage_african_male','middleage_darkskinned_male')+'.png','m_negro_velho':D('old_african_male','old_darkskinned_male')+'.png',
+     'f_jovem':D('young_caucasian_female2','young_lightskinned_female')+'2.png','f_jovem2':D('young_caucasian_female','young_lightskinned_female')+'.png','f_meia':D('middleage_caucasian_female','middleage_lightskinned_female')+'.png','f_velha':D('old_caucasian_female','old_lightskinned_female')+'.png',
+     'f_oriente':D('young_asian_female','young_lightskinned_female')+'3.png','f_oriente_meia':D('middleage_asian_female','middleage_lightskinned_female')+'2.png','f_oriente_velha':D('old_asian_female','old_lightskinned_female')+'2.png',
+     'f_negra':D('young_african_female','young_darkskinned_female')+'.png','f_negra_meia':D('middleage_african_female','middleage_darkskinned_female')+'.png','f_negra_velha':D('old_african_female','old_darkskinned_female')+'.png'}
+    # sarapintado da pele viva: melanina (escurece) e sangue (avermelha), em três tamanhos
+    rm=np.random.default_rng(9); no=lambda r,k:blur(rm.normal(size=(H,W)),r)*r*k
+    mel=np.clip(no(1.1,2.2)*.35+no(3.2,3)*.40+no(11,3.4)*.35,-1.6,1.6); san=np.clip(no(2.2,2.6)*.35+no(7,3)*.45+no(26,3.4)*.4,-1.6,1.6)
+    vivo=1+mel[...,None]*np.array([-.026,-.040,-.046])+san[...,None]*np.array([.010,-.036,-.030])
     up=lambda a:np.asarray(Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)).resize((W,H),Image.BICUBIC),np.float32)/255
     C=up(couro); CR=np.clip(blur(up(ss(-.030,-.008,Y-lim)*ss(-.02,-.05,dz)+ss(-.008,.004,Y-lim)*ss(-.05,-.02,dz)),4),0,1)[...,None]; ok2=np.asarray(Image.fromarray(ok).resize((W,H)))
     meta={}; prev=[]
@@ -82,9 +89,9 @@ if __name__=='__main__':
         ref=((up(ss(.0,.012,Z-E[2]-.0)*(Y<E[1]+.052)*(Y>E[1]+.030)*(np.abs(X)<.045)))>.5)&ok2; cor=a[ref].mean(0)
         tb=np.stack([blur(a[...,k]*(1-CR[...,0])*ok2,30)/(blur((1-CR[...,0])*ok2,30)+1e-3) for k in range(3)],-1); lw=np.clip(blur((1-CR[...,0])*ok2,30)*3,0,1)[...,None]; base=tb*lw+cor*(1-lw)
         nz=rng.normal(size=(H,W)).astype(np.float32); nz=(blur(nz,1.2)*2.2+blur(nz,4)*5+blur(nz,14)*10); base=base*(1+nz[...,None]*.022*np.array([.8,1,1.1]))
-        h=a*(1-CR)+base*CR; ok3=cv2.erode(ok2.astype(np.uint8),np.ones((9,9)))>0; h=np.where(ok3[...,None],h,fora(h,ok3))
+        h=a*(1-CR)+base*CR; ok3=cv2.erode(ok2.astype(np.uint8),np.ones((9,9)))>0; h=np.where(ok3[...,None],h,fora(h,ok3)); g1=np.stack([blur(h[...,k],2.6) for k in range(3)],-1); h=np.clip(h+(h-g1)*(.55 if 'vel' in n else .85),0,1)*(1+(vivo-1)*(.45 if n[0]=='f' else .7)*(1.5 if 'vel' in n else 1.2 if 'meia' in n else 1))
         che=((up((np.abs(np.abs(X)-.036)<.012)*(np.abs(Y-E[1]+.035)<.012)*(Z>E[2]-.01)))>.5)&ok2; med=h[che].mean(0); lin=lambda c:np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
-        Image.fromarray((np.clip(h,0,1)*255).astype(np.uint8)).save(f'{OUT}{n}_rosto.webp',quality=86,method=6)
+        Image.fromarray((np.clip(h,0,1)*255).astype(np.uint8)).save(f'{OUT}{n}_rosto.webp',quality=88,method=6)
         bd=np.asarray(im.resize((1024,1024),Image.LANCZOS),np.float32)/255
         # apaga detalhes íntimos (roupa de baixo sempre cobre)
         yy,xx=np.mgrid[0:1024,0:1024]/1024.

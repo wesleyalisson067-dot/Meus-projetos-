@@ -141,7 +141,7 @@ export function aplicarChunks({ cascata = false } = {}) {
 		if ( uFerCli.y > 0.004 ) {
 			float ferN = ferR( ferPw.xz * 1.3 + ferPw.y ) * 0.5 + ferR( ferPw.xz * 7.0 ) * 0.3 + ferR( ferPw.xz * 31.0 ) * 0.2;
 			float ferS = smoothstep( 0.0, 0.22, ferC * 0.75 + ferN * 0.5 - 1.22 + uFerCli.y * 0.85 );
-			material.diffuseColor = mix( material.diffuseColor, vec3( 0.80, 0.84, 0.89 ), ferS ); material.specularColor = mix( material.specularColor, vec3( 0.03 ), ferS );
+			material.diffuseColor = mix( material.diffuseColor, mix( vec3( 0.60, 0.68, 0.80 ), vec3( 0.86, 0.88, 0.90 ), smoothstep( 0.25, 0.7, ferR( ferPw.xz * 0.11 ) * 0.55 + ferN * 0.45 ) ), ferS ); material.specularColor = mix( material.specularColor, vec3( 0.03 ), ferS );
 			material.roughness = mix( material.roughness, 0.78, ferS ); normal = normalize( mix( normal, normalize( nonPerturbedNormal ), ferS * 0.6 ) );
 		}
 	}

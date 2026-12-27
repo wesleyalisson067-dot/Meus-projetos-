@@ -4,7 +4,7 @@ const quad = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribu
 // tipo: n, caixa(m), queda(m/s), arrasto do vento, tamanho, risco (1 = estica na velocidade), giro (turbulência), macio
 const TIPOS = {
   chuva: { n: 4200, cx: [26, 16, 26], queda: 9.5, ar: .42, tam: .0065, risco: .075, giro: 0, a: .34 },
-  neve: { n: 3000, cx: [26, 14, 26], queda: 1.15, ar: .75, tam: .021, risco: .006, giro: .5, a: .95 },
+  neve: { n: 3000, cx: [26, 14, 26], queda: 1.15, ar: .75, tam: .034, risco: .006, giro: .5, a: .95 },
   cinza: { n: 1300, cx: [26, 14, 26], queda: .55, ar: .8, tam: .02, risco: .004, giro: .8, a: .85 },
   brasa: { n: 420, cx: [30, 13, 30], queda: -.75, ar: .8, tam: .017, risco: .018, giro: 1.3, a: 1 },
   areia: { n: 2400, cx: [30, 9, 30], queda: .5, ar: 1.05, tam: .011, risco: .05, giro: .7, a: .5 },

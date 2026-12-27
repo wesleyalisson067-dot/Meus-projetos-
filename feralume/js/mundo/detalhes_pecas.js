@@ -7,7 +7,8 @@ export const GLB = {
   penhasco: { classe: 'gigante', col: [.82, .9, .62] }, rocha_a: { classe: 'medio', col: [.75, .85, .75] }, rocha_b: { classe: 'medio', col: [.7, .8, .7] },
   rocha_d: { classe: 'medio', col: [.72, .85, .72] }, rocha_e: { classe: 'medio', col: [.72, .85, .72] }, estatua: { classe: 'estrutura', col: [.7, 1, .7] },
   bau: { classe: 'pequeno', col: [1, 1, 1], solo: 'madeira', cobre: false }, barril: { classe: 'pequeno', col: [.9, 1, .9], solo: 'madeira', cobre: false }, caixote: { classe: 'pequeno', col: [1, 1, 1], solo: 'madeira', cobre: false },
-  cesto: { classe: 'pequeno', solo: 'madeira', cobre: false }, fogueira: { classe: 'medio' }, machado: { classe: 'pequeno', solo: 'madeira', cobre: false },
+  cesto: { classe: 'pequeno', solo: 'madeira', cobre: false },
+  anfora: { classe: 'pequeno', col: [.8, 1, .8], solo: 'madeira', cobre: false }, vaso: { classe: 'pequeno', solo: 'madeira', cobre: false }, vaso_pintado: { classe: 'pequeno', solo: 'madeira', cobre: false }, fogueira: { classe: 'medio' }, machado: { classe: 'pequeno', solo: 'madeira', cobre: false },
   tronco: { classe: 'medio', col: [.95, .8, .7], solo: 'madeira', tipo: 'madeira' }, toco: { classe: 'medio', col: [.6, .8, .6], solo: 'madeira', tipo: 'madeira' }, raizes: { classe: 'medio', solo: 'madeira', tipo: 'madeira' },
 };
 // musgo nas faces de cima (regiões úmidas), neve no alto dos picos, pé escurecido
@@ -38,7 +39,12 @@ export async function materiais(q = {}) {
   const um = async (nome, o = {}, tipo) => { const [map, normalMap] = await Promise.all([tex(nome + '_c', true), tex(nome + '_n')]); return cobrir(new THREE.MeshStandardMaterial({ map, normalMap, roughness: .95, vertexColors: true, ...o }), tipo); };
   const [pedra, rocha, madeira, viga, pano, ferro] = await Promise.all([um('pedra'), um('rocha'), um('tabua', {}, 'madeira'), um('viga', {}, 'madeira'), um('linho', { side: THREE.DoubleSide }, 'pano'), um('ferro', { metalness: .6, roughness: .6 }, 'pano')]);
   const runa = new THREE.MeshStandardMaterial({ color: '#10302c', emissive: '#46e0c0', emissiveIntensity: 1.7, roughness: .5, vertexColors: true });
-  return { pedra, rocha, madeira, viga, pano, ferro, runa, cobrir };
+  // deserto e brasas: osso, basalto, obsidiana (vidro negro) e cristal em brasa
+  const liso = (o, tipo) => cobrir(new THREE.MeshStandardMaterial({ vertexColors: true, normalMap: rocha.normalMap, ...o }), tipo);
+  const osso = liso({ color: '#d9cba8', roughness: .8 }, 'pano'), basalto = liso({ color: '#4b4650', roughness: .62, flatShading: true }, 'pedra');
+  const obsidiana = liso({ color: '#2c2038', roughness: .14, metalness: .45, flatShading: true }, 'pano');
+  const brasa = new THREE.MeshStandardMaterial({ color: '#3a0d02', emissive: '#ff5a10', emissiveIntensity: 2.1, roughness: .4, vertexColors: true, flatShading: true });
+  return { pedra, rocha, madeira, viga, pano, ferro, runa, osso, basalto, obsidiana, brasa, cobrir };
 }
 
 // ---------- construtor ----------
@@ -137,5 +143,54 @@ export function pecas(mats) {
   P = new Peca(); P.pau(0, .3, 0, .2, 1.8, 0, 0, Math.PI / 2, 'viga', 10); for (const x of [-.6, .6]) P.pedra(x, 0, 0, .25, .14, .42); P.caixa(0, 0, 0, 1.8, .5, .4); R.banco_tronco = P.fim('pequeno', 'madeira');
   P = new Peca(); for (let f = 0; f < 3; f++) for (let i = 0; i < 5 - f; i++) P.pau(-.5 + i * .25 + f * .125, .12 + f * .215, v(-.05, .05), v(.1, .125), v(.95, 1.15), Math.PI / 2, 0, 0); for (const x of [-.68, .68]) P.pau(x, .4, 0, .045, .85); P.caixa(0, 0, 0, 1.4, .7, 1.05); R.lenha = P.fim('pequeno', 'madeira');
   P = new Peca(); P.pau(0, 1.6, 0, .055, 3.3); P.tabua(.38, 3.05, 0, .85, .07, .07); P.add('pano', lona([[.08, 1.9, .02], [.72, 2.05, .1], [.74, 3.02, 0], [.06, 3.02, 0]], 5), 0, 0, 0, 0, 0, 0, [.6, .16, .13], 1); P.add('ferro', new THREE.ConeGeometry(.07, .24, 6), 0, 3.37, 0, 0, 0, 0, [.8, .7, .5]); P.pedra(0, 0, 0, .4, .2, .4); P.caixa(0, 0, 0, .15, 3, .15); R.estandarte = P.fim('medio', 'madeira');
+  _desertoEBrasas(R, lasca);
   return R;
 }
+// tubo que afina de r0 a r1 ao longo dos pontos (ossos, chifres)
+function curva(pts, r0, r1, seg = 10, lados = 6) {
+  const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(c, seg, 1, lados), A = g.attributes.position, q = new THREE.Vector3(), o = new THREE.Vector3();
+  for (let i = 0; i <= seg; i++) { c.getPointAt(i / seg, o); const r = r0 + (r1 - r0) * i / seg; for (let j = 0; j <= lados; j++) { const k = i * (lados + 1) + j; q.fromBufferAttribute(A, k).sub(o).multiplyScalar(r).add(o); A.setXYZ(k, q.x, q.y, q.z); } }
+  return g;
+}
+const bola = (rx, ry, rz, a = 10, b = 8) => { const g = new THREE.SphereGeometry(1, a, b); g.scale(rx, ry, rz); return g; };
+const OSSO = () => { const c = v(.85, 1.08); return [c, c * .97, c * .92]; };
+function osso(P, x, y, z, c, ry, r = .07) { const dx = Math.cos(ry) * c / 2, dz = Math.sin(ry) * c / 2; P.add('osso', curva([[x - dx, y, z - dz], [x, y + .03, z], [x + dx, y, z + dz]], r, r * .8, 4), 0, 0, 0, 0, 0, 0, OSSO()); for (const s of [-1, 1]) P.add('osso', bola(r * 1.7, r * 1.3, r * 1.7, 6, 5), x + s * dx, y, z + s * dz, 0, 0, 0, OSSO()); }
+// crânio de fera com chifres, olhando para +z. s = tamanho (1 ≈ 1,6 m)
+function cranio(P, x, y, z, s, chifres = true) {
+  const put = (g, c = OSSO()) => { g.scale(s, s, s); P.add('osso', g, x, y, z, 0, 0, 0, c); };
+  let g = bola(.52, .42, .55); g.translate(0, .55, 0); put(g);
+  g = new THREE.CylinderGeometry(.17, .38, 1.05, 7); g.rotateX(Math.PI / 2 + .18); g.scale(1, .8, 1); g.translate(0, .42, .82); put(g);
+  for (const l of [-1, 1]) {
+    g = bola(.15, .13, .09, 8, 6); g.translate(l * .27, .62, .47); put(g, [.06, .04, .03]);
+    g = bola(.19, .08, .22, 8, 6); g.translate(l * .27, .76, .38); put(g);
+    put(curva([[l * .34, .22, .1], [l * .28, .08, .7], [l * .08, .08, 1.3]], .1, .05, 8));
+    for (let i = 0; i < 4; i++) { g = new THREE.ConeGeometry(.04, .2, 5); g.rotateX(Math.PI); g.translate(l * (.2 - i * .025), .24 - i * .02, .72 + i * .18); put(g); }
+    if (chifres) put(curva([[l * .38, .8, -.1], [l * .95, 1.05, -.3], [l * 1.25, 1.55, -.05], [l * 1.1, 2.0, .45]], .17, .015, 14, 7), [.6, .5, .38]);
+  }
+}
+function _desertoEBrasas(R, lasca) {
+  // esqueleto de um bicho enorme: espinha, costelas, crânio e rabo
+  let P = new Peca(); { const alt = z => 2.5 - (z + .5) * (z + .5) * .055, cauda = z => Math.min(1, Math.max(0, (z + 5.6) / 3.2));
+    for (let i = 0; i < 22; i++) { const z = -5.4 + i * .42, y = Math.max(.12, alt(z) * cauda(z)), k = 1 - Math.abs(z) * .08; P.add('osso', bola(.24 * k, .2 * k, .17, 8, 6), v(-.05, .05), y, z, 0, 0, 0, OSSO()); P.add('osso', new THREE.ConeGeometry(.09 * k, .55 * k, 5), 0, y + .3 * k, z - .05, -.35, 0, 0, OSSO()); }
+    for (let i = 0; i < 7; i++) { const z = -2.2 + i * .72, h = alt(z), w = 2.05 - Math.abs(i - 3) * .2; for (const s of [-1, 1]) { if (i === 5 && s > 0) { osso(P, 2.6, .1, z + .4, 1.6, v(0, 3), .09); continue; } P.add('osso', curva([[s * .12, h, z], [s * w * .75, h + .12, z - .05], [s * w, h * .55, z - .18], [s * w * .82, -.15, z - .42]], .14, .045, 14), 0, 0, 0, 0, 0, 0, OSSO()); } }
+    P.add('osso', curva([-5.4, -4, -2.6, -1.2, .2, 1.6, 2.8, 3.8].map(z => [0, Math.max(.1, alt(z) * cauda(z)) - .04, z]), .06, .13, 28), 0, 0, 0, 0, 0, 0, OSSO()); cranio(P, 0, .0, 4.3, 1.35); for (let i = 0; i < 5; i++) osso(P, v(-3, 3), .08, v(-5, 3), v(.6, 1.3), v(0, 3));
+    P.caixa(0, 0, 5.1, 1.5, 1.3, 2.3).caixa(0, 0, -5, .8, .7, 1.4); } R.ossada = P.fim('estrutura', 'madeira');
+  P = new Peca(); cranio(P, 0, -.05, 0, .7); for (let i = 0; i < 6; i++) osso(P, v(-1.6, 1.6), .06, v(-1.6, 1.2), v(.4, .9), v(0, 3), .05); R.cranio = P.fim('medio', 'madeira');
+  P = new Peca(); P.pau(0, 1.15, 0, .085, 2.4, 0, 0, v(-.05, .05)); cranio(P, 0, 2.05, .02, .42); P.pau(0, 1.75, 0, .035, .9, 0, 0, Math.PI / 2); for (const s of [-1, 1]) { P.add('pano', new THREE.BoxGeometry(.13, .55, .02), s * .34, 1.45, 0, 0, 0, s * .1, [.6, .14, .1]); osso(P, s * .35, .07, .25, .6, s * .9, .05); } P.caixa(0, 0, 0, .2, 2.4, .2); R.estaca = P.fim('medio', 'madeira');
+  // agulha de arenito: camadas coloridas, cintura fina e chapéu de pedra
+  const CAM = [[1.25, .98, .76], [.95, .62, .45], [1.35, 1.14, .86], [1.05, .74, .5]];
+  const agulha = perfil => { const P = new Peca(); let y = 0; const h = .62;
+    for (let i = 0; i < perfil.length - 1; i++) { const r0 = perfil[i], r1 = perfil[i + 1], g = new THREE.CylinderGeometry(r1, r0, h, 11, 1), A = g.attributes.position, d = new Map(); for (let k = 0; k < A.count; k++) { const key = A.getX(k).toFixed(2) + ',' + A.getY(k).toFixed(2) + ',' + A.getZ(k).toFixed(2); let f = d.get(key); if (!f) d.set(key, f = v(.82, 1.16)); A.setXYZ(k, A.getX(k) * f, A.getY(k), A.getZ(k) * f); } g.computeVertexNormals(); P.add('rocha', g, v(-.1, .1), y + h / 2, v(-.1, .1), 0, v(0, 6), 0, CAM[i % 4], 2.6); y += h * .97; }
+    P.caixa(0, 0, 0, perfil[0] * 1.3, y, perfil[0] * 1.3); return P.fim('estrutura'); };
+  R.agulha = agulha([2.1, 1.8, 1.6, 1.62, 1.4, 1.22, 1.25, 1.08, .98, 1.02, .86, 1.2, 1.3, .6]);
+  R.agulha_baixa = agulha([1.9, 1.6, 1.38, 1.15, 1.02, 1.28, 1.25, .5]);
+  // colunas de basalto: prismas de seis lados, mais altos no meio
+  const basalto = (raio, alto) => { const P = new Peca(), d = .62; for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { const x = (i + (j & 1) * .5) * d, z = j * d * .87, r = Math.hypot(x, z); if (r > raio || al() < .1) continue; const h = Math.max(.3, alto * (1 - .75 * r / raio) * v(.65, 1.15)); P.add('basalto', new THREE.CylinderGeometry(.34, .35, h, 6), x, h / 2 - .1, z, v(-.03, .03), 0, v(-.03, .03)); } P.caixa(0, 0, 0, raio * 1.1, alto * .7, raio * 1.1); P.caixa(0, 0, 0, raio * 1.8, alto * .25, raio * 1.8); return P; };
+  R.basalto = basalto(2.6, 4.6).fim('estrutura'); R.basalto_baixo = basalto(1.6, 1.7).fim('medio');
+  P = new Peca(); { P.add('obsidiana', new THREE.ConeGeometry(.55, 3.8, 5), 0, 1.75, 0, .08, v(0, 3), -.07, [1, 1, 1]); for (let i = 0; i < 7; i++) { const a = i * .9 + v(-.2, .2), d = v(.45, 1.1), h = v(.8, 2.3); P.add('obsidiana', new THREE.ConeGeometry(h * .14, h, 4 + (i & 1)), Math.cos(a) * d, h * .42, Math.sin(a) * d, Math.sin(a) * .45, v(0, 3), -Math.cos(a) * .45, [1, 1, 1]); } P.caixa(0, 0, 0, 1.2, 2.6, 1.2); } R.obsidiana = P.fim('medio');
+  const cristal = (r, h, x, z, rx = 0, rz = 0) => { const g = new THREE.OctahedronGeometry(1); g.scale(r, h, r); P.add('brasa', g, x, h * .7, z, rx, v(0, 3), rz, [1, 1, 1]); };
+  P = new Peca(); cristal(.2, .85, 0, 0); for (let i = 0; i < 5; i++) { const a = i * 1.26, h = v(.25, .55); cristal(h * .25, h, Math.cos(a) * .45, Math.sin(a) * .45, Math.sin(a) * .6, -Math.cos(a) * .6); } for (let i = 0; i < 6; i++) P.pedra(Math.cos(i) * .65, -.05, Math.sin(i) * .65, v(.3, .6), v(.15, .35), v(.3, .6), v(0, 3), v(-.3, .3), v(-.3, .3), 'basalto'); P.caixa(0, 0, 0, .8, 1, .8); R.cristais = P.fim('medio');
+  // boca de fogo: poça de lava com crosta e anel de pedras
+  P = new Peca(); { const g = new THREE.CircleGeometry(1.65, 14); g.rotateX(-Math.PI / 2); P.add('brasa', g, 0, .14, 0, 0, 0, 0, [1, 1, 1]); for (let i = 0; i < 9; i++) { const a = v(0, 6.3), d = v(.2, 1.4); P.pedra(Math.cos(a) * d, .05, Math.sin(a) * d, v(.25, .7), .14, v(.2, .55), v(0, 3), 0, 0, 'basalto'); } for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; P.pedra(Math.cos(a) * 1.95, -.15, Math.sin(a) * 1.95, v(.6, .95), v(.45, .95), v(.55, .8), -a + Math.PI / 2, v(-.25, .25), v(-.25, .25), 'basalto'); } P.caixa(0, 0, 0, 3.4, .5, 3.4); } R.cratera = P.fim('medio');
+}
+

@@ -141,6 +141,7 @@ cons('racao_festa', 'Ração de Festa', 6, { alimentaFera: 14 }, 20, 'Ossos, mel
 cons('licor_esquecer', 'Licor de Esquecer', 1, { redistribui: true }, 120, 'Você acorda sabendo menos e podendo escolher de novo.');
 
 const mat = (id, nome, nivel, preco, desc) => ITENS[id] = { id, nome, tipo: 'material', visual: id, raridade: nivel >= 25 ? 'raro' : nivel >= 12 ? 'incomum' : 'comum', nivel, empilha: true, preco, desc };
+mat('carne_crua', 'Carne de Caça', 1, 3, 'Pede fogo, sal e alguém para dividir.');
 mat('pano', 'Retalho de Pano', 1, 2, 'Todo reino cai um pedaço de pano por vez.'); mat('couro', 'Couro Cru', 1, 4, 'Precisa de sal, sol e paciência.'); mat('ferro', 'Lingote de Ferro', 1, 6, 'Vermelho por dentro, se você perguntar direito.');
 mat('madeira', 'Madeira de Lei', 1, 3, 'Freixo, teixo, olmo.'); mat('osso', 'Osso Grande', 1, 4, 'Cabo, flauta ou lembrança.'); mat('pena', 'Pena Forte', 3, 4, 'Voa mais reto que ganso.');
 mat('couro_curtido', 'Couro Curtido', 10, 12, 'Cheira a casca de carvalho.'); mat('aco', 'Aço de Korrun', 12, 20, 'Azulado. Os anões não dizem por quê.'); mat('seda', 'Seda de Nhal', 14, 22, 'As aranhas daqui cobram aluguel.');

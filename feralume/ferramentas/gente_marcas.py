@@ -35,6 +35,21 @@ M['runas_tempora']=(0,0,np.maximum.reduce([runa(-56-.0*k,34-k*13,10,t) for k,t i
 M['tatuagem_queixo']=(0,0,np.maximum.reduce([traco([(x,-81-abs(x)*.15),(x*.85,-103+abs(x)*.5)],.8,.3) for x in(-9,-4.5,0,4.5,9)]+[traco([(-15,-110),(0,-107),(15,-110)],.7,.3)]+[(1-S(1.0,1.6,np.hypot(X-x,Y-14)))*fr for x in(-6,0,6)]))
 esp=[(s*(34+a*3.2*np.cos(a*1.05+.6)),-31+a*3.0*np.sin(a*1.05+.6)) for s in(1,) for a in np.linspace(.3,6.5,40)]
 M['tatuagem_espiral']=(0,0,np.maximum.reduce([traco(esp,.8,.2),traco([(-x,y) for x,y in esp],.8,.2),traco([(-14,41),(0,30),(14,41)],.9,.2),traco([(-10,48),(0,39),(10,48)],.7,.2)]))
+M['cicatriz_olho']=(np.maximum.reduce([traco([(41,44),(35,26),(32,12)],1.5),traco([(30,-9),(25,-24),(24,-40),(19,-50)],1.6),traco([(27,-20),(33,-26)],.7)]),0,0)
+M['cicatriz_queixo']=(np.maximum.reduce([traco([(-22,-80),(-10,-90),(4,-95)],1.4),traco([(-14,-84),(-11,-94)],.7),traco([(44,10),(52,-6)],.9)]),0,0)
+qm=np.exp(-(((X+46)/26)**2+((Y+26)/44)**2)**2)*(X<4); qr=np.abs(gf(rng.normal(size=X.shape),6)*21); M['queimadura']=(np.clip(S(.30,.62,qm+n2*.16)*(.28+.85*S(.05,.75,qr)),0,1)*fr*(1-np.exp(-(((np.abs(X)-31)/17)**2+((Y-0)/9)**2)**2)),0,0)
+def pontos(n,den,r0,r1,k0):
+    o=np.zeros_like(X)
+    for y_,x_ in (rng.random((n,2))*X.shape).astype(int):
+        if fr[y_,x_] and rng.random()<den[y_,x_]:
+            r=r0+rng.random()**2*(r1-r0); w=int(r*9)+4; y0,y1,x0,x1=max(0,y_-w),y_+w+1,max(0,x_-w),x_+w+1; el=.75+rng.random()*.5; d=np.hypot((X[y0:y1,x0:x1]-X[y_,x_])*el,(Y[y0:y1,x0:x1]-Y[y_,x_])/el)+n1[y0:y1,x0:x1]*.10; o[y0:y1,x0:x1]=np.maximum(o[y0:y1,x0:x1],(1-S(r*.45,r*1.25,d))*(k0+(1-k0)*rng.random()))
+    return o
+M['sardas_fortes']=(0,0,pontos(26000,np.clip(.75*np.exp(-((np.abs(X)-24)/30)**2-((Y+16)/24)**2)+.55*np.exp(-(X/42)**2-((Y-34)/22)**2)+.10,0,1),.45,1.5,.25)*.8)
+M['pintas']=(0,0,pontos(900,np.full(X.shape,.05),.6,1.3,.8))
+def fixa(p): # pintas de lugar certo
+    return np.maximum.reduce([(1-S(r*.6,r*1.1,np.hypot(X-x,Y-y)))*fr for x,y,r in p])
+M['pintas']=(0,0,np.maximum(M['pintas'][2],fixa([(-21,-52,1.5),(38,-34,1.1),(-47,-12,1.0),(14,-86,1.0)])))
+M['fuligem']=(0,np.clip(S(.0,1.1,n2*1.1+.25+.5*np.exp(-((np.abs(X)-45)/22)**2-((Y+20)/30)**2)+.35*S(20,60,Y)),0,1)*fr*.8,0)
 for k,v in M.items():
     a=np.stack([np.zeros_like(X)+c for c in v],-1); Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)).resize((512,1024),Image.LANCZOS).save(f'{R}/assets/corpo/pele/marca_{k}.webp',quality=84,method=6)
 print(len(M),sum(os.path.getsize(f'{R}/assets/corpo/pele/marca_{k}.webp') for k in M)//1024,'kb')

@@ -21,6 +21,7 @@ for (const [id, l] of Object.entries(LOJAS)) l.id = id;
 const R = (item, qtd, mat, ouro, nivel = 1, exige = null) => ({ item, qtd, mat, ouro, nivel, exige });
 export const RECEITAS = {
   pocao_vida: R('pocao_vida', 1, { erva_amarga: 2, sal: 1 }, 4), pocao_vida_forte: R('pocao_vida_forte', 1, { erva_amarga: 3, cogumelo_lume: 2, escama: 1 }, 18, 16), pocao_lume: R('pocao_lume', 1, { cogumelo_lume: 2 }, 5, 4), antidoto: R('antidoto', 2, { erva_amarga: 1, cogumelo_lume: 1 }, 5, 5),
+  carne_assada: R('carne_assada', 1, { carne_crua: 1 }, 0),
   flecha: R('flecha', 12, { madeira: 1, pena: 1, ferro: 1 }, 2), faca_arremesso: R('faca_arremesso', 3, { ferro: 1 }, 3), bomba_fumaca: R('bomba_fumaca', 2, { pano: 1, erva_amarga: 1, sal: 1 }, 4, 3), bomba_brasa: R('bomba_brasa', 1, { ferro: 1, osso: 1, sal: 2 }, 8, 9), oleo_fogo: R('oleo_fogo', 1, { osso: 1, pano: 1 }, 6, 4), oleo_luz: R('oleo_luz', 1, { cogumelo_lume: 2, sal: 2, osso: 1 }, 10, 16), veneno_brejo: R('veneno_brejo', 2, { erva_amarga: 2, presa: 1 }, 8, 8), isca_pedra: R('isca_pedra', 1, { sal: 3, cobre: 1 }, 10, 18), racao_festa: R('racao_festa', 1, { osso: 1, erva_amarga: 1, couro: 1 }, 4, 4),
   couro_curtido: R('couro_curtido', 1, { couro: 3, sal: 1 }, 4, 8), aco: R('aco', 1, { ferro: 3 }, 8, 10),
   machado_lenha: R('machado_lenha', 1, { ferro: 3, madeira: 2 }, 30, 2), espadas_irmas: R('espadas_irmas', 1, { ferro: 6, couro: 2 }, 60, 4), arco_caca: R('arco_caca', 1, { madeira: 5, couro: 2, pena: 2 }, 70, 5), cajado_vento: R('cajado_vento', 1, { madeira: 5, pena: 5, essencia_vento: 1 }, 120, 7),

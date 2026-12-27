@@ -10,9 +10,12 @@
 import * as THREE from 'three';
 import { Pessoa } from './gente/pessoa.js';
 import { Ser } from './ia.js';
-import { LUGARES, REGIOES } from './mapa.js';
+import { CONJUNTOS } from './gente/roupas_dados.js';
+import { ARMAS } from './gente/armas.js';
+import { LUGARES, REGIOES, MASMORRA } from './mapa.js';
 import { NPCS } from './rpg/personagens.js';
 import { posicaoDe } from './rpg/missoes.js';
+import { LOCAIS } from './rpg/personagens.js';
 import { INIMIGOS } from './rpg/inimigos.js';
 import { ITENS } from './rpg/itens.js';
 import { LOJAS } from './rpg/economia.js';
@@ -21,13 +24,19 @@ import { CENAS, DICAS } from './rpg/historia.js';
 const LUG = Object.fromEntries(LUGARES.map(l => [l.id, l]));
 const QUADROS = ['valdouro', 'refugio']; // onde há mural de contratos
 const CLIMA = { limpo: 'limpo', chuva: 'chuva', tempestade: 'tempestade', neblina: 'neblina', neve: 'neve', areia: 'areia' };
+// alturas de verdade dos lugares fundos da masmorra (esgoto e cisterna ficam 8 m abaixo do corredor)
+for (const [id, y] of [['masm_esgoto', -8], ['masm_cisterna', -8], ['masm_tunel', -4.6]]) { const l = LOCAIS[id]; if (l && !l.pos) l.pos = { x: MASMORRA.x + l.dx, y: MASMORRA.y + y, z: MASMORRA.z + l.dz }; }
+if (LOCAIS.masm_grade) LOCAIS.masm_grade.r = 6; // cabe o primeiro esconderijo
+// bichos da história → corpo animado de js/feras (o mais parecido) e tamanho
+const CORPO = { lobo: ['lobo', 1], mastim: ['lobo', .95], felino_nevoa: ['lobo', 1.1], lobo_gigante: ['lobo', 1.5], javali_ferro: ['javali', 1.15], urso_musgo: ['urso', 1.15], rato_gigante: ['rato', 2.6], cervo: ['cervo', 1], bode_trovao: ['cervo', .8], corvo_rei: ['rato', 1.5], serpente_brejo: ['lagarto_lava', .6], lagarto_brasa: ['lagarto_lava', 1], escorpiao_cristal: ['lagarto_lava', .6], caranguejo_recife: ['lagarto_lava', .6], golem: ['urso', 1.6], grifo: ['urso', 1.2] };
 const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export function ligarHistoria(J) {
   const { regras, ui, cena, q, construcoes: obras } = J;
   const npcs = new Map(), objetos = new Map(), marcas = new Map();
   let segue = null, conversando = false, semente = 90, tLento = 0, tSalvar = 0, tEvento = 90, escondido = 0, evento = null, seguro = null;
-  let classePendente = false, ctxAnt = '';
+  let classePendente = false;
+  const rastro = []; // por onde o jogador passou (o companheiro segue)
   const falas = []; let tFala = 7; // a legenda de abertura do jogo fica 7 s
   const M = () => regras.missoes;
   const dentro = () => J.jogador.pos.x > 2500;
@@ -37,6 +46,17 @@ export function ligarHistoria(J) {
     if (x > 2500) { const c = J.fisica.chao(x, z, y + .5, .2).y; return c > -900 ? c : y; }
     return J.terreno.altura(x, z);
   }
+  // ponto livre mais perto de (x,z): sem parede, tenda, árvore, água nem barranco
+  function livre(x, z, y, raio = .5) {
+    if (x > 2500) return { x, y: chaoEm(x, z, y), z };
+    const T = J.terreno;
+    for (let i = 0; i < 40; i++) {
+      const a = i * 2.4, d = i ? .7 * Math.sqrt(i) * (1 + raio) : 0, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, h = T.altura(X, Z), q = { x: X, y: h, z: Z };
+      if (T.agua?.(X, Z) > h + .15 || Math.abs(T.altura(X + 1, Z) - h) > .8 || Math.abs(T.altura(X, Z + 1) - h) > .8) continue;
+      J.fisica.empurrar(q, raio, 1.8, .3); if (Math.hypot(q.x - X, q.z - Z) < .02) return { x: X, y: chaoEm(X, Z, h), z: Z };
+    }
+    return { x, y: T.altura(x, z), z };
+  }
   const dizer = (quem, texto, seg) => { if (texto) falas.push({ quem: NPCS[quem]?.nome || quem || '', texto: M().texto(texto), seg: seg || Math.min(8, 2.5 + texto.length * .045) }); };
   const tocarCena = id => { for (const p of CENAS[id]?.planos || []) dizer(p.quem, p.texto, Math.min(p.dur, 7)); };
 
@@ -45,11 +65,6 @@ export function ligarHistoria(J) {
   const matOuro = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#c8801a', emissiveIntensity: 1.4, roughness: .35, metalness: .4 });
   const matAnel = new THREE.MeshBasicMaterial({ color: '#ffcf70', transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide });
   const marcaObjeto = () => { const g = new THREE.Group(), j = new THREE.Mesh(geoJoia, matOuro), a = new THREE.Mesh(geoAnel, matAnel); j.position.y = .75; a.position.y = .03; g.add(a, j); g.userData.joia = j; return g; };
-  const sinais = {};
-  function sinal(txt) {
-    if (!sinais[txt]) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = 'bold 54px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 7; x.strokeStyle = '#2a1a06'; x.fillStyle = '#ffd36a'; x.strokeText(txt, 32, 34); x.fillText(txt, 32, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; sinais[txt] = new THREE.SpriteMaterial({ map: t, depthWrite: false }); }
-    const s = new THREE.Sprite(sinais[txt]); s.scale.set(.45, .45, 1); return s;
-  }
   function mural() {
     const g = new THREE.Group(), madeira = new THREE.MeshStandardMaterial({ color: '#5a3a22', roughness: .9 }), papel = new THREE.MeshStandardMaterial({ color: '#d9c9a0', roughness: .95 });
     const caixa = (m, l, a, p, x, y, z, rz = 0) => { const k = new THREE.Mesh(new THREE.BoxGeometry(l, a, p), m); k.position.set(x, y, z); k.rotation.z = rz; k.castShadow = true; g.add(k); };
@@ -59,21 +74,33 @@ export function ligarHistoria(J) {
     return g;
   }
 
+  function boneco() {
+    const g = new THREE.Group(), c = new THREE.Group(), palha = new THREE.MeshStandardMaterial({ color: '#c2a05a', roughness: 1 }), pano = new THREE.MeshStandardMaterial({ color: '#8a7552', roughness: .95 }), pau = new THREE.MeshStandardMaterial({ color: '#5d4028', roughness: .9 }), corda = new THREE.MeshStandardMaterial({ color: '#3f2f1c', roughness: 1 }), alvo = new THREE.MeshStandardMaterial({ color: '#8f2c20', roughness: .9 });
+    const m = (geo, mat, x, y, z, rx = 0, rz = 0) => { const k = new THREE.Mesh(geo, mat); k.position.set(x, y, z); k.rotation.set(rx, 0, rz); k.castShadow = true; c.add(k); };
+    m(new THREE.CylinderGeometry(.045, .055, 1.5, 7), pau, 0, .7, 0); m(new THREE.CylinderGeometry(.035, .035, 1.25, 7), pau, 0, 1.28, 0, 0, Math.PI / 2);
+    m(new THREE.CylinderGeometry(.21, .17, .66, 12), pano, 0, 1.08, 0); m(new THREE.SphereGeometry(.145, 12, 10), pano, 0, 1.6, 0); m(new THREE.TorusGeometry(.19, .016, 5, 16), corda, 0, .95, 0, Math.PI / 2); m(new THREE.TorusGeometry(.1, .016, 5, 14), corda, 0, 1.46, 0, Math.PI / 2); m(new THREE.CircleGeometry(.09, 16), alvo, 0, 1.14, .215);
+    for (const l of [-1, 1]) { m(new THREE.CylinderGeometry(.075, .065, .42, 9), pano, l * .38, 1.28, 0, 0, Math.PI / 2); m(new THREE.ConeGeometry(.09, .2, 9, 1, true), palha, l * .64, 1.28, 0, 0, l * Math.PI / 2 + Math.PI); }
+    m(new THREE.ConeGeometry(.23, .26, 11, 1, true), palha, 0, .7, 0); m(new THREE.ConeGeometry(.12, .16, 9, 1, true), palha, 0, 1.76, 0);
+    g.add(c); let bal = 0, t = 0, ult = 1e9, q = 0;
+    return { g, ataques: [], atacar() { }, tomba(d, s) { if (s.vida < ult) { if (ult < 1e9) bal = .35; ult = s.vida; } }, atualizar(d, o) { t += d; bal *= Math.exp(-3 * d); q += ((o.morto ? 1 : 0) - q) * Math.min(1, d * 5); c.rotation.x = Math.sin(t * 16) * bal - q * 1.45; }, dispose: () => g.removeFromParent() };
+  }
+
   // ---------- personagens ----------
   function vagaDe(lugar, id) {
     const p = posicaoDe(lugar), L = LUG[lugar];
     if (!L) return { x: p.x + 1.1 + (hash(id) % 3) * .45, y: p.y, z: p.z - (hash(id) % 2) * .5 };
+    if (id === 'quadro') { const v = livre(p.x + 5, p.z - 5, p.y, 1.5); return { ...v, ry: Math.atan2(p.x - v.x, p.z - v.z) }; }
     const pts = obras.pontos.filter(o => o.lugar === lugar && o.tipo === 'npc');
-    const usados = [...npcs.values()].filter(n => n.lugar === lugar).length;
+    const usados = [...npcs.values()].filter(n => n.lugar === lugar && n.id !== 'quadro').length;
     if (pts[usados]) return pts[usados];
     const a = usados * 2.4 + 1, r = 5 + usados * .8;
-    return { x: p.x + Math.cos(a) * r, y: p.y, z: p.z + Math.sin(a) * r };
+    return livre(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, p.y);
   }
   async function por(id, lugar, auto = false) {
     const d = NPCS[id]; if (!d || !posicaoDe(lugar)) return;
     let n = npcs.get(id);
     if (n && n.lugar === lugar) { n.auto &&= auto; return; }
-    const novo = !n; if (novo) { n = { id, pos: new THREE.Vector3(), ry: Math.PI, pessoa: null, sinal: null, txt: '' }; }
+    const novo = !n; if (novo) { n = { id, pos: new THREE.Vector3(), ry: Math.PI, pessoa: null }; }
     const v = vagaDe(lugar, id); n.lugar = lugar; n.auto = auto; n.pos.set(v.x, chaoEm(v.x, v.z, v.y), v.z); n.casaRy = v.ry ?? Math.atan2(posicaoDe(lugar).x - v.x, posicaoDe(lugar).z - v.z); n.ry = n.casaRy;
     npcs.set(id, n); if (!novo) return;
     try {
@@ -82,22 +109,32 @@ export function ligarHistoria(J) {
       else { const g = marcaObjeto(); n.pessoa = { g, atualizar() { }, dispose: () => cena.remove(g) }; }
     } catch (e) { console.warn('npc', id, e); const g = marcaObjeto(); n.pessoa = { g, atualizar() { }, dispose: () => cena.remove(g) }; }
     if (npcs.get(id) !== n) { n.pessoa.dispose?.(); return; }
+    if (d.povo && (d.idade || 25) < 14) n.pessoa.g.scale.setScalar(.7); // criança
     n.pessoa.g.position.copy(n.pos); n.pessoa.g.rotation.y = n.ry; cena.add(n.pessoa.g);
   }
-  function tirarNpc(id) { const n = npcs.get(id); if (!n) return; if (n.sinal) n.sinal.removeFromParent(); n.pessoa?.dispose?.(); n.pessoa?.g.removeFromParent(); npcs.delete(id); }
+  function tirarNpc(id) { const n = npcs.get(id); if (!n) return; n.pessoa?.dispose?.(); n.pessoa?.g.removeFromParent(); npcs.delete(id); }
 
   // ---------- inimigos e bichos ----------
   const corpos = new Map();
+  // espécie sem golpe próprio (rato, cervo) ganha uma mordida; sem isso a IA pede um golpe que não existe e o jogo para
+  const MORDIDA = { alcance: 1.5, arco: 1.6, tempo: .45, dur: .95, dano: 6, chaves: [[.28, { z: -.1, px: -.3, boca: .7 }], [.45, { z: .2, px: .35, boca: .8 }, 'i'], [.55, { z: .2, px: .4, boca: .03 }, 'o'], [.95, {}]] };
   async function corpoDeFera(especie, seed) {
+    const f = await _corpoDeFera(especie, seed);
+    if (!f.ataques?.length && f.def) { f.def = { ...f.def, ataques: { mordida: MORDIDA } }; f.ataques = [{ nome: 'mordida', alcance: 1.5, arco: 1.6, tempo: .45, dano: 6, dur: .95, avanco: 0 }]; }
+    return f;
+  }
+  async function _corpoDeFera(especie, seed) {
     if (J.criarFera) { const f = await J.criarFera(especie, { q, seed }); if (f) return f; }
     try {
       const m = await import('./feras/monstros/especies.js');
-      if (m.ESPECIES[especie]) { await m.carregar([m.ESPECIES[especie].modelo || especie]); return m.criar(especie, { q, seed }); }
+      const [id, escala] = m.ESPECIES[especie] ? [especie, 1] : CORPO[especie] || [especie, 1];
+      if (m.ESPECIES[id]) { await m.carregar([m.ESPECIES[id].modelo || id]); return m.criar(id, { q, seed, escala }); }
     } catch (e) { console.warn('monstro', especie, e); }
     try {
-      const { Fera } = await import('./feras/fera.js');
-      if (Fera.ESPECIES[especie]) { await Fera.carregar([especie]); return new Fera(especie, { q, seed }); }
-    } catch { /* sem js/feras/fera.js: modelo parado abaixo */ }
+      const [{ Fera }, { ESPECIES }] = await Promise.all([import('./feras/fera.js'), import('./feras/especies.js')]);
+      const [id, escala] = CORPO[especie] || [especie, 1];
+      if (ESPECIES[id]) { await Fera.carregar([id]); return new Fera(id, { q, seed, escala }); }
+    } catch (e) { console.warn('fera', especie, e); }
     return feraParada(especie);
   }
   async function feraParada(especie) {
@@ -112,22 +149,26 @@ export function ligarHistoria(J) {
     if (/gigante/.test(especie) && !/rato/.test(especie)) m.scale.setScalar(1.45);
     return { g, atualizar(dt, o) { const v = Math.hypot(o.vel?.x || 0, o.vel?.z || 0); t += dt * (2 + v * 3); queda += ((o.morto ? 1 : 0) - queda) * Math.min(1, dt * 6); m.position.y = o.morto ? .2 * queda : Math.abs(Math.sin(t)) * Math.min(.12, v * .03); m.rotation.x = Math.sin(t) * Math.min(.08, v * .02); m.rotation.z = queda * 1.45; }, dispose: () => g.removeFromParent() };
   }
+  const regiaoEm = (x, z) => { if (x > 2500) return 'masmorra'; const F = LUG.fortaleza; if (Math.hypot(x - F.x, z - F.z) < F.r) return 'fortaleza'; return REGIOES.reduce((a, b) => Math.hypot(x - a.x, z - a.z) / a.r < Math.hypot(x - b.x, z - b.z) / b.r ? a : b).id; };
   const armaDe = I => { const a = ITENS[I.arma]?.arma || I.arma || ''; return /lanca/.test(a) ? 'lanca' : /arco/.test(a) ? 'arco' : /machado/.test(a) ? 'machado' : 'espada'; };
   async function criarInimigo(tipo, x, y, z, extra = {}) {
     const I = INIMIGOS[tipo] || INIMIGOS.soldado, bicho = I.fera, chefe = I.ia === 'chefe' || I.tags.includes('chefe'), presa = I.ia === 'passivo';
-    let nivel = regras.e.nivel; try { nivel = regras.nivelInimigo(tipo, J.terreno.bioma?.(x, z) || 'campina'); } catch { /* região sem faixa */ }
-    const vida = Math.round(100 * Math.min(chefe ? 6 : 4, I.vida || 1) * (extra.elite ? 1.5 : 1));
+    let nivel = regras.e.nivel; try { nivel = regras.nivelInimigo(tipo, regiaoEm(x, z)); } catch { /* região sem faixa */ }
+    const ficha = regras.criarInimigo(INIMIGOS[tipo] ? tipo : 'soldado', { nivel, elite: !!extra.elite }), vida = ficha.vida = ficha.vidaMax = Math.round(ficha.vida * (chefe && !regras.e.classe ? .5 : 1)); // o chefe do prólogo cai em cerca de um minuto
     const comp = chefe ? 'chefe' : presa ? 'presa' : bicho ? 'fera' : I.ia === 'distancia' ? 'arqueiro' : I.ia === 'apoio' ? 'mago' : 'guarda';
-    const s = new Ser(J, { x, y, z, time: bicho ? 'fera' : 'rei', nivel, nome: extra.apelido || I.nome, d: { vida, dano: 12 * (I.dano || 1) * (bicho ? .8 : 1), arma: bicho ? 'nenhuma' : armaDe(I), comportamento: comp, vel: { correr: Math.min(8, I.vel || 4.6), andar: 1.35 }, visao: presa ? 30 : 22, territorio: 10 } });
-    s.tipoRpg = tipo; s.origem = extra.origem; s.fixoLugar = extra.lugar;
-    if (tipo === 'boneco_treino') s.time = 'rei', s.d.comportamento = 'neutro';
+    const s = new Ser(J, { x, y, z, time: bicho ? 'fera' : 'rei', nivel, nome: extra.apelido || I.nome, d: { vida, dano: ficha.dano, arma: bicho ? 'nenhuma' : armaDe(I), comportamento: comp, vel: { correr: Math.min(8, I.vel || 4.6), andar: 1.35 }, visao: presa ? 30 : 22, territorio: 10 } });
+    s.tipoRpg = tipo; s.ficha = ficha; s.origem = extra.origem; s.fixoLugar = extra.lugar;
+    if (tipo === 'boneco_treino') { // fica fincado no chão: não pensa, não anda, só balança e tomba
+      s.d.comportamento = 'neutro'; s.fera = boneco(); s.altura = 1.75; s.raio = .3; s.pensar = d => { s.vel.set(0, 0, 0); s.atordoado = 0; s.fera.tomba(d, s); }; cena.add(s.fera.g); s.ry = hash(x | 0) % 6; J.inimigos.push(s); return s;
+    }
     J.inimigos.push(s);
     try {
       if (bicho) {
-        const f = await corpoDeFera(I.fera, semente++); s.fera = f; s.especie = I.especie || I.fera; s.raio = Math.max(.3, f.raio || (/rato|corvo/.test(I.fera) ? .3 : .55)); s.altura = f.altura || (/rato|corvo/.test(I.fera) ? .5 : 1.1); cena.add(f.g);
+        const f = await corpoDeFera(I.fera, semente++); s.fera = f; s.especie = I.especie || I.fera; if (f.ataques?.length) { const m = Math.min(...f.ataques.map(x => x.dano || 10)); for (const x of f.ataques) x.mult ??= Math.min(1.6, (x.dano || 10) / m); } s.raio = Math.max(.3, f.raio || (/rato|corvo/.test(I.fera) ? .3 : .55)); s.altura = f.altura || (/rato|corvo/.test(I.fera) ? .5 : 1.1); cena.add(f.g);
       } else {
-        const base = { povo: I.povo || 'humano', seed: semente++, roupa: I.conjunto || 'soldado', armas: { d: armaDe(I) } };
-        s.pessoa = await Pessoa.criar(base, { q, lod: 1 }).catch(() => Pessoa.criar({ povo: 'humano', seed: base.seed, roupa: 'soldado', armas: { d: 'espada' } }, { q, lod: 1 }));
+        const roupa = CONJUNTOS[I.conjunto] ? I.conjunto : 'soldado_rei', A = ARMAS[I.arma] || (bicho ? null : I.arma && ARMAS.espada_soldado), id = A && (ARMAS[I.arma] ? I.arma : 'espada_soldado');
+        const base = { povo: I.povo || 'humano', seed: semente++, roupa, armas: A ? A.par ? { d: id, e: id } : { [A.mao || 'd']: id } : {} };
+        s.pessoa = await Pessoa.criar(base, { q, lod: 1 }).catch(() => Pessoa.criar({ povo: 'humano', seed: base.seed, roupa: 'soldado_rei', armas: { d: 'espada_soldado' } }, { q, lod: 1 }));
         cena.add(s.pessoa.g);
       }
     } catch (e) { console.warn('inimigo', tipo, e); }
@@ -143,7 +184,7 @@ export function ligarHistoria(J) {
   }
   function espalhar(p, i, raio) {
     const a = i * 2.4 + .5, r = p.x > 2500 ? Math.min(raio, 1.6) : raio, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r * (p.x > 2500 ? .45 : 1);
-    return { x, y: chaoEm(x, z, p.y), z };
+    return livre(x, z, p.y, .7);
   }
   function inimigos(a) {
     const p = ondeAcao(a.lugar); if (!p) return;
@@ -175,28 +216,21 @@ export function ligarHistoria(J) {
       case 'sumir': tirarNpc(a.alvo); objetos.get(a.alvo)?.g.removeFromParent(); objetos.delete(a.alvo); break;
       case 'objeto': objeto(a); break;
       case 'spawnar': inimigos(a); break;
-      case 'cena': tocarCena(a.cena); break;
-      case 'dica': if (DICAS[a.dica]) ui.dica?.(DICAS[a.dica], 9); break;
+      case 'cena': if (!J.cinema) tocarCena(a.cena); break;
+      case 'dica': if (!J.cinema && DICAS[a.dica]) ui.dica?.(DICAS[a.dica], 9); break;
       case 'clima': J.ceu?.definirClima?.(CLIMA[a.tipo] || 'limpo', 6); break;
       case 'hora': if (J.ceu) J.ceu.hora = a.hora; break;
       case 'musica': J.som?.musica?.(a.estado); break;
       case 'levar': { const p = posicaoDe(a.lugar); if (p) ui.transicao(async () => { if (p.x > 2500) await obras.preparar('masmorra'); else await obras.preparar(a.lugar); J.jogador.teleportar(p.x, chaoEm(p.x, p.z, p.y), p.z, 0); }); break; }
       case 'escolherClasse': if (!a.classe) classePendente = true; else regras.escolherClasse(a.classe); break;
-      case 'final': if (a.final) { dizer('', a.final.titulo, 5); for (const t of a.final.paragrafos) dizer('', t, 9); } break;
+      case 'final': if (a.final && !J.cinema) { dizer('', a.final.titulo, 5); for (const t of a.final.paragrafos) dizer('', t, 9); } break;
       case 'salvar': salvar(); break;
     }
   });
 
   // ---------- recompensas e avisos ----------
-  const premioTexto = R => [R.xp && `${R.xp} de experiência`, R.ouro && `${R.ouro} de ouro`, ...Object.entries(R.itens || {}).map(([i, n]) => `${n > 1 ? n + '× ' : ''}${ITENS[i]?.nome || i}`)].filter(Boolean).join(', ');
-  regras.em('missao', d => {
-    if (d.estado === 'nova') ui.anuncio?.(d.nome, d.tipo === 'principal' ? 'Nova missão' : d.tipo === 'contrato' ? 'Contrato aceito' : d.tipo === 'evento' ? 'Algo na estrada' : 'Missão aceita');
-    else { ui.anuncio?.(d.nome, 'Missão cumprida'); const t = premioTexto(d.recompensa || {}); if (t) ui.aviso({ titulo: 'Recompensa', texto: t }); if (evento?.id === d.id) evento = null; tSalvar = 29; }
-  });
-  regras.em('objetivo', d => { if (d.total > 1 || d.feito) ui.aviso(`${d.feito ? '✓ ' : ''}${d.texto}${d.total > 1 ? ` (${d.qtd}/${d.total})` : ''}`); });
-  regras.em('nivel', d => ui.anuncio?.(`Nível ${d.nivel}`, 'Você ficou mais forte'));
-  regras.em('descobriu', d => { const L = LUG[d.lugar]; if (L) ui.anuncio?.(L.nome, 'Lugar descoberto'); });
-  regras.em('saque', s => { const t = [s.ouro && `${s.ouro} de ouro`, ...(s.itens || []).map(x => `${x.qtd > 1 ? x.qtd + '× ' : ''}${ITENS[x.id]?.nome || x.id}`)].filter(Boolean).join(', '); if (t) ui.aviso({ titulo: 'Você pegou', texto: t }); });
+  // quem mostra na tela é js/ui/mundo_hud.js; aqui só o que muda no mundo
+  regras.em('missao', d => { if (d.estado !== 'nova') { if (evento?.id === d.id) evento = null; tSalvar = 29; } });
 
   // morte de inimigo ou de caça
   const POR_ESPECIE = {}; for (const [id, I] of Object.entries(INIMIGOS)) if (I.fera) { POR_ESPECIE[I.fera] ||= id; if (I.especie) POR_ESPECIE[I.especie] ||= id; }
@@ -225,25 +259,71 @@ export function ligarHistoria(J) {
   const alvoDe = o => [].concat(o.alvo)[0];
 
   function acaoPerto() {
-    const n = perto(npcs.values(), 2.6); if (n) return { texto: n.id === 'quadro' ? 'Ler o quadro' : `Falar com ${NPCS[n.id].nome.split(',')[0]}`, fazer: () => conversar(n) };
-    const o = perto(objetos.values(), 2.2); if (o) return { texto: o.texto || 'Usar', fazer: () => usarObjeto(o) };
+    // o que a missão espera passa na frente; no empate, o mais perto (senão o companheiro ao lado tapa o objeto)
+    const espera = new Set(pendentes('falou').map(alvoDe)), oferece = k => k.id === 'quadro' || M().ofertas(k.id).length > 0, nota = k => { const p = k.pos || k; return Math.hypot(p.x - J.jogador.pos.x, p.z - J.jogador.pos.z); };
+    const conversa = k => ({ icone: k.id === 'quadro' ? 'pergaminho' : 'npc', nome: NPCS[k.id].nome, em: k.pos, texto: k.id === 'quadro' ? 'Ler o quadro' : `Falar com ${NPCS[k.id].nome.split(',')[0]}`, fazer: () => conversar(k) });
+    const n = perto([...npcs.values()].filter(k => espera.has(k.id)), 2.6) || perto([...npcs.values()].filter(oferece), 2.6), o = perto(objetos.values(), 2.2), solto = perto(npcs.values(), 2.6);
+    if (n && !(o && !espera.has(n.id) && nota(o) < nota(n))) return conversa(n);
+    if (o) return { em: o, texto: o.texto || 'Usar', fazer: () => usarObjeto(o) };
     const P = J.jogador.pos, pts = obras.pontos.filter(p => Math.abs(p.y - P.y) < 2.5 && Math.abs(p.x - P.x) < 4 && Math.abs(p.z - P.z) < 4);
     for (const o of pendentes('interagiu', 'pegou')) { // chave na mesa e outras coisas do cenário
       const p = perto(pts.filter(x => x.dados?.id === alvoDe(o) && !['porta', 'alavanca'].includes(x.tipo)), 2.6);
-      if (p) return { texto: o.texto, fazer: () => { regras.emitir(o.evento, { alvo: alvoDe(o), qtd: 1 }); ui.aviso(o.texto); ui.som?.('ui_confirmar'); } };
+      if (p) return { em: p, texto: o.texto, fazer: () => { regras.emitir(o.evento, { alvo: alvoDe(o), qtd: 1 }); ui.aviso(o.texto); ui.som?.('ui_confirmar'); } };
     }
     const porta = perto(pts.filter(x => x.tipo === 'porta'), 2.4);
     if (porta) {
       const d = porta.dados, preso = d.id.startsWith('cela_') && obras.pontos.some(x => x.tipo === 'prisao' && x.dados?.porta === d.id);
       const solta = preso && !regras.e.marcas['solta_' + d.id] && pendentes('libertou').find(o => alvoDe(o) === 'prisioneiro');
-      if (solta) return { texto: 'Abrir a cela', fazer: () => { regras.e.marcas['solta_' + d.id] = true; M().mundo.portas[d.id] = true; obras.porta(d.id, true); regras.emitir('libertou', { alvo: 'prisioneiro', qtd: 1 }); } };
-      if (d.trancada && !d.alavanca && !d.aberta && !obras.aberta(d.id)) return { texto: 'Trancada', fazer: () => ui.aviso('Trancada.') };
+      if (solta) return { em: porta, texto: 'Abrir a cela', fazer: () => { regras.e.marcas['solta_' + d.id] = true; M().mundo.portas[d.id] = true; obras.porta(d.id, true); regras.emitir('libertou', { alvo: 'prisioneiro', qtd: 1 }); } };
+      if (d.trancada && !d.alavanca && !d.aberta && !obras.aberta(d.id)) return { em: porta, icone: 'cadeado', texto: 'Trancada', fazer: () => ui.aviso('Trancada.') };
     }
     const bau = perto(pts.filter(x => x.tipo === 'bau' && !regras.e.baus.includes(x.dados.id)), 1.9);
-    if (bau) return { texto: 'Abrir o baú', fazer: () => { obras.porta(bau.dados.id, true); regras.abrirBau(bau.dados.id, 'bau_comum', bau.dados.nivel); } };
-    const forja = perto(pts.filter(x => x.tipo === 'forja'), 2.2); if (forja) return { texto: 'Usar a forja', fazer: () => ui.forja() };
-    const loja = perto(pts.filter(x => x.tipo === 'loja' && LOJAS[x.dados.id]), 2.2); if (loja) return { texto: 'Negociar', fazer: () => ui.loja(loja.dados.id) };
-    return null;
+    if (bau) return { em: bau, texto: 'Abrir o baú', fazer: () => { obras.porta(bau.dados.id, true); regras.abrirBau(bau.dados.id, 'bau_comum', bau.dados.nivel); } };
+    const forja = perto(pts.filter(x => x.tipo === 'forja'), 2.2); if (forja) return { em: forja, texto: 'Usar a forja', fazer: () => ui.forja() };
+    const loja = perto(pts.filter(x => x.tipo === 'loja' && LOJAS[x.dados.id]), 2.2); if (loja) return { em: loja, texto: 'Negociar', fazer: () => ui.loja(loja.dados.id) };
+    if (perto(pts.filter(x => x.tipo === 'porta' || x.tipo === 'alavanca'), 2.4)) return null; // porta e alavanca comuns são do jogo.js; papo sem compromisso fica por último
+    return solto ? conversa(solto) : null;
+  }
+
+  // o botão da tela mostra exatamente o que interagir() vai fazer (js/ui/mundo_hud.js lê J.interacoes)
+  let ctx = null, tCtx = 0;
+  (J.interacoes ||= []).push(() => {
+    const t = performance.now(); if (t - tCtx > 120) { tCtx = t; ctx = conversando || !J.jogador.vivo ? null : acaoPerto(); if (!ctx && J.achados) { const a = perto(J.achados.lista, 2.4); if (a) ctx = { texto: 'Ler', nome: a.l.titulo || '', em: a, icone: 'pergaminho' }; } }
+    return ctx && { texto: ctx.texto, icone: ctx.icone, nome: ctx.nome, x: ctx.em.x, y: ctx.em.y, z: ctx.em.z };
+  });
+
+  // ---------- o personagem usa o que a história dá: arma, roupa, vida, poderes, poções ----------
+  function ficha(curar) {
+    const j = J.jogador, a = regras.atributos(); if (!j) return;
+    for (const [k, m, v] of [['vida', 'vidaMax', a.vidaMaxima], ['folego', 'folegoMax', a.folegoMaximo], ['energia', 'energiaMax', a.energiaMaxima]]) { const f = j[k] / (j[m] || 1); j[m] = v || 100; j[k] = curar ? j[m] : Math.min(j[m], f * j[m]); }
+    j.poderes = regras.tela.slots();
+  }
+  let ligado = false, filaRoupa = Promise.resolve();
+  function vestir(d) {
+    const j = J.jogador; if (!j || !ligado || !('visual' in d)) return; // o mesmo nome chega também como evento de missão, sem visual
+    if (d.slot === 'arma') { const arma = regras.vestido().arma; j.armas = j.armas.filter(x => x === arma); j.equipar(arma); }
+    else if (d.slot !== 'amuleto' && j.pessoa?.trocar) filaRoupa = filaRoupa.then(() => j.pessoa.trocar(d.slot, d.visual || null)).catch(e => console.warn('roupa', d.slot, e.message));
+    ficha();
+  }
+  function ligarJogador() {
+    const j = J.jogador; ligado = true; j.calcular = (mult, alvo, c = {}) => regras.dano({ ...c, mult, tipo: c.tipo || 'leve' }, alvo?.ficha || {});
+    j.mitigar = (d, i) => regras.mitigar(d, i); ficha(true); const v = regras.vestido(); if (v.arma) j.equipar(v.arma);
+    if (regras.e.inv.length) for (const sl in v.roupa) if (!/^prisioneiro/.test(v.roupa[sl])) vestir({ slot: sl, visual: v.roupa[sl] });
+  }
+  regras.em('equipou', vestir);
+  regras.em('nivel', () => ficha(true)); regras.em('poder', d => { if (regras.e?.poderes.includes(d.id)) ficha(); });
+  // primeira arma e peça de roupa melhor que a de preso: veste na hora
+  regras.em('item', d => { const I = ITENS[d.id], x = d.item, e = regras.e; if (!J.jogador || !I?.slot || !x?.uid) return; const at = regras.item(e.eq[I.slot]); if (!at || (ITENS[at.id].conjunto === 'prisioneiro' && I.conjunto !== 'prisioneiro')) setTimeout(() => regras.item(x.uid) && regras.equipar(x.uid)); });
+  regras.em('usou', d => { const j = J.jogador, u = d.uso; if (!u || !j?.vivo) return; if (d.cura) j.vida = Math.min(j.vidaMax, j.vida + d.cura); if (d.energia) j.energia = Math.min(j.energiaMax, j.energia + d.energia * j.energiaMax); if (u.folego) j.folego = j.folegoMax; });
+  function beber() { const j = J.jogador, x = ['pocao_vida', 'pocao_vida_forte', 'carne_assada', 'pao_duro'].map(id => regras.e.inv.find(i => i.id === id)).find(Boolean); if (j.vida >= j.vidaMax) return ui.aviso('Você está inteiro.'); if (!x) return ui.aviso('Nada para beber ou comer.'); regras.usar(x.uid); ui.som?.('ui_confirmar'); }
+
+  // ---------- etapas com relógio (etapa.tempo) ----------
+  function relogio(dt) {
+    let achou = null; for (const id in regras.e.missoes.ativas) { const E = M().etapa(id); if (E?.tempo) { achou = [id, E]; break; } }
+    if (!achou) { M().relogio = null; return; } const [id, E] = achou, a = regras.e.missoes.ativas[id];
+    let R = M().relogio; if (!R || R.id !== id || R.etapa !== E.id) R = M().relogio = { id, etapa: E.id, resta: E.tempo, corre: false };
+    R.corre ||= a.prog.some(x => x > 0) || !E.objetivos[0].lugar; // só conta depois do primeiro ponto
+    if (R.corre && !conversando && (R.resta -= dt) <= 0) { M().relogio = null; M().reiniciarEtapa(id); ui.aviso({ titulo: 'O tempo acabou', texto: 'Volte ao começo e tente de novo.' }); }
   }
 
   // ---------- coisas que aparecem perto do jogador (~2x/s) ----------
@@ -259,6 +339,8 @@ export function ligarHistoria(J) {
     for (const n of [...npcs.values()]) if (n.auto && LUG[n.lugar] && D(n.pos) > LUG[n.lugar].r + 130) tirarNpc(n.id);
     // quem uma missão manda procurar e não está em cena
     for (const o of pendentes('falou')) { const id = alvoDe(o); if (o.lugar && NPCS[id] && !npcs.has(id) && D(posicaoDe(o.lugar) || { x: 1e9, z: 0 }) < 90 && Math.abs((posicaoDe(o.lugar)?.y ?? 0) - P.y) < 60) por(id, o.lugar, true); }
+    // alavanca puxada antes da hora também vale
+    for (const o of pendentes('interagiu')) { const a = obras.pontos.find(p => p.tipo === 'alavanca' && p.dados?.id === alvoDe(o)); if (a?.dados.abre && obras.aberta(a.dados.abre)) regras.emitir('interagiu', { alvo: alvoDe(o), qtd: 1 }); }
     // coisas de objetivo que nenhuma ação criou
     for (const o of pendentes('interagiu', 'libertou', 'pegou')) {
       const id = alvoDe(o); if (!o.lugar || objetos.has(id) || id === 'prisioneiro' || obras.pontos.some(p => p.dados?.id === id)) continue;
@@ -310,7 +392,7 @@ export function ligarHistoria(J) {
     }
     if ((tEvento -= dt) > 0 || dentro() || regras.e.lugar || J.jogador.emCombate) return;
     tEvento = 150 + Math.random() * 120;
-    const P = J.jogador.pos, reg = REGIOES.reduce((a, b) => Math.hypot(P.x - a.x, P.z - a.z) / a.r < Math.hypot(P.x - b.x, P.z - b.z) / b.r ? a : b).id;
+    const P = J.jogador.pos, reg = regiaoEm(P.x, P.z);
     const h = J.ceu?.hora ?? 12, ev = M().eventoMundo(reg, h < 6 || h > 19); if (!ev) return;
     evento = { id: ev.id, t: ev.expira || 240, ponto: null }; if (!M().iniciar(ev.id)) evento = null;
   }
@@ -326,12 +408,6 @@ export function ligarHistoria(J) {
     }
     for (const [id, m] of atual) { const s = `${m.x | 0},${m.z | 0}`; if (marcas.get(id) !== s) { marcas.set(id, s); ui.marcador?.(id, m); } }
     for (const id of marcas.keys()) if (!atual.has(id)) { marcas.delete(id); ui.marcador?.(id, null); }
-    const falou = new Set(pendentes('falou').map(alvoDe));
-    for (const n of npcs.values()) {
-      const txt = falou.has(n.id) ? '?' : (M().ofertas(n.id).length ? '!' : '');
-      if (txt === n.txt || !n.pessoa) continue; n.txt = txt; n.sinal?.removeFromParent(); n.sinal = null;
-      if (txt) { n.sinal = sinal(txt); cena.add(n.sinal); }
-    }
   }
 
   // ---------- salvar e continuar ----------
@@ -349,16 +425,19 @@ export function ligarHistoria(J) {
     J.jogador.teleportar(p.x, p.y, p.z, p.ry || 0); seguro = { x: p.x, y: p.y, z: p.z, ry: p.ry };
   }
   function comecar(cfg = {}, povo = cfg.povo || 'humano') {
+    // guardas que já estavam no cenário entram nas regras; o carcereiro de verdade quem põe é a missão
+    for (const s of [...J.inimigos]) { if (s.nome === 'Carcereiro') tirarSer(s); }
+    const contas = () => { for (const s of J.inimigos) if (!s.ficha && !s.fera) { s.tipoRpg = 'guarda_cela'; s.ficha = regras.criarInimigo('guarda_cela', { regiao: 'masmorra', elite: false }); s.vida = s.vidaMax = s.ficha.vida; s.nivel = s.ficha.nivel; s.d.dano = s.ficha.dano; } };
     if (J.continuar && regras.carregar()) {
-      const e = regras.e, j = J.jogador; J.ceu && (J.ceu.hora = e.hora ?? J.ceu.hora);
+      contas(); const e = regras.e, j = J.jogador; J.ceu && (J.ceu.hora = e.hora ?? J.ceu.hora);
       for (const k in e.marcas) if (k.startsWith('solta_')) obras.porta(k.slice(6), true);
       for (const id of e.baus) obras.porta(id, true);
       M().retomar();
       if (e.pos) voltarAo(e.pos);
-      const a = regras.atributos(); j.vida = j.vidaMax = a.vidaMaxima || 100;
+      ligarJogador();
       return true;
     }
-    regras.novo({ nome: cfg.nome || 'Forasteiro', povo, cfg });
+    regras.novo({ nome: cfg.nome || 'Forasteiro', povo, cfg }); contas(); ligarJogador();
     M().comecar();
     return false;
   }
@@ -381,17 +460,21 @@ export function ligarHistoria(J) {
     },
     atualizar(dt) {
       const P = J.jogador.pos, t = performance.now() / 1000;
+      const u = rastro.at(-1);
+      if (J.jogador.noChao !== false && (!u || Math.hypot(u.x - P.x, u.z - P.z) > .6 || Math.abs(u.y - P.y) > .6)) { if (u && Math.hypot(u.x - P.x, u.z - P.z) > 12) rastro.length = 0; rastro.push({ x: P.x, y: P.y, z: P.z }); if (rastro.length > 160) { rastro.splice(0, 40); for (const n of npcs.values()) if (n.ir) n.ir = Math.max(0, n.ir - 40); } }
       for (const n of npcs.values()) {
         if (!n.pessoa) continue;
-        const dx = P.x - n.pos.x, dz = P.z - n.pos.z, D = Math.hypot(dx, dz); let vel = 0;
+        const dx = P.x - n.pos.x, dz = P.z - n.pos.z, D = Math.hypot(dx, dz); let vel = 0, rumo = 0;
         if (segue === n.id && D > 2.4) {
-          if (D > 30 || Math.abs(P.y - n.pos.y) > 5) n.pos.set(P.x - 1.2, P.y, P.z - 1.2);
-          else { vel = D > 6 ? 4 : 1.6; n.pos.x += dx / D * vel * dt; n.pos.z += dz / D * vel * dt; J.fisica.empurrar?.(n.pos, .3, 1.7, .45); n.pos.y = chaoEm(n.pos.x, n.pos.z, n.pos.y + .3); }
+          // anda por onde o jogador andou: assim passa por portas e escadas e não fica preso numa parede
+          if (n.ir === undefined || n.ir >= rastro.length) { let m = 1e9; n.ir = 0; rastro.forEach((c, i) => { const k = Math.hypot(c.x - n.pos.x, c.z - n.pos.z) + Math.abs(c.y - n.pos.y) * 2; if (k <= m) { m = k; n.ir = i; } }); }
+          if (D > 26 || Math.abs(P.y - n.pos.y) > 6 || rastro.length - n.ir > 60) { n.ir = Math.max(0, rastro.length - 4); const c = rastro[n.ir]; if (c) n.pos.set(c.x, c.y, c.z); }
+          const c = rastro[n.ir] || P, cx = c.x - n.pos.x, cz = c.z - n.pos.z, k = Math.hypot(cx, cz);
+          if (k < .35) n.ir++; else { vel = D > 6 ? 4.4 : 2; const a = Math.min(k, vel * dt); n.pos.x += cx / k * a; n.pos.z += cz / k * a; n.pos.y += (c.y - n.pos.y) * Math.min(1, dt * 6 / Math.max(.3, k)); rumo = Math.atan2(cx, cz); }
         }
-        n.ry = D < 6 || vel ? Math.atan2(dx, dz) : n.casaRy;
+        n.ry = vel ? rumo : D < 6 ? Math.atan2(dx, dz) : n.casaRy;
         if (n.id === 'quadro') n.ry = n.casaRy;
         n.pessoa.g.visible = D < 60;
-        if (n.sinal) { n.sinal.visible = D < 60; n.sinal.position.set(n.pos.x, n.pos.y + (n.id === 'quadro' ? 2.45 : 2.2) + Math.sin(t * 3) * .05, n.pos.z); }
         if (D >= 60) continue;
         n.pessoa.g.position.copy(n.pos); n.pessoa.g.rotation.y = n.ry;
         n.pessoa.atualizar(dt, { vel: { x: 0, y: 0, z: vel, length: () => vel }, chao: true, giro: 0 }, J.fisica);
@@ -406,16 +489,16 @@ export function ligarHistoria(J) {
         if (p && Math.hypot(p.x - P.x, p.z - P.z) < p.r + 9 && (j.escondido || j.agachado)) {
           if (!escondido) dizer('', 'Passos de metal. Fique abaixado e não se mexa.', 3);
           if ((escondido += dt) > 4) { regras.emitir('escapou', { alvo: alvoDe(esconder) }); escondido = 0; }
-        } else escondido = 0;
+        } else { escondido = 0; if (p && P.y < -100 && Math.hypot(p.x - P.x, p.z - P.z) > 17) regras.emitir('escapou', { alvo: alvoDe(esconder) }); } // já passou adiante sem ser visto
       }
       if (classePendente && !conversando) { classePendente = false; if (!regras.e.classe) ui.classe().then(id => regras.escolherClasse(id)); }
-      encontros(dt);
+      encontros(dt); relogio(dt);
+      if (J.controles?.apertou?.('cura')) beber();
       if ((tLento -= dt) <= 0) {
         tLento = .5; povoar(); marcar();
-        const c = !conversando && acaoPerto(), txt = c ? c.texto : '';
-        if (txt !== ctxAnt) { ctxAnt = txt; J.controles?.contexto?.(txt ? [{ acao: 'interagir', texto: txt }] : []); }
       }
-      if (J.jogador.estado === 'chao' && J.jogador.vida > 0) (seguro ||= { x: 0, y: 0, z: 0 }).x = P.x, seguro.y = P.y, seguro.z = P.z;
+      if (dentro() && P.y < -230 && seguro) J.jogador.teleportar(seguro.x, seguro.y, seguro.z, J.jogador.ry); // caiu para fora do cenário
+      if (J.jogador.estado === 'chao' && J.jogador.vida > 0 && (P.x < 2500 || P.y > -212)) (seguro ||= { x: 0, y: 0, z: 0 }).x = P.x, seguro.y = P.y, seguro.z = P.z;
       if ((tSalvar += dt) > 30 && !J.jogador.emCombate) { tSalvar = 0; salvar(); }
     },
   };

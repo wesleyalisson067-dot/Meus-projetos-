@@ -5,8 +5,9 @@ export const CARV = [.42, .33, .25], MAD = [.8, .68, .52], VELHA = [.95, .9, .82
 export const REB = ['#e6dcc6', '#dcc9a2', '#d8b98c', '#cfc8b8', '#c9a583', '#e0d6c8', '#b9b8a6', '#d7a98a'].map(c => cor(c, 1.9)); // rebocos
 export const TELHA = [[1, 1, 1], [.85, .8, .78], [1.1, .95, .85], [.75, .72, .7], [.95, .85, .7]];
 // janela na face +z, centro (x,y base)
-export function janela(O, x, y, z, l = .9, a = 1.2, o = {}) {
-  const c = o.cor || CARV, e = .09, lz = O.r() < .6 ? .4 + O.r() * .6 : 0; if (!O.malha) { return; }
+export function janela(O, x, y, z, l = .9, a = 1.2, o = {}) { O.vis(() => janela_(O, x, y, z, l, a, o)); }
+function janela_(O, x, y, z, l, a, o) {
+  const c = o.cor || CARV, e = .09, lz = O.r() < .6 ? .4 + O.r() * .6 : 0; if (!O.malha) { O.sil('vidro', () => O._cx(x, y, z + .06, l + .1, a, .02, null, lz > .5 ? [.3, .2, .09] : [.035, .035, .04], 32)); return; }
   O.bloco('vidro', x, y, z - .02, l, a, .05, { f: 32, s: lz, var: .15 }); if (lz > .5) O.luz(x, y + a * .4, z + .7, 5, .55, true);
   O.det(() => { O.bloco('viga', x, y - .1, z + .03, l + .3, .1, .24, { cor: c, f: 58 }); O.bloco('viga', x, y + a, z + .03, l + .22, .13, .16, { cor: c, f: 57 }); for (const s of [-1, 1]) O.bloco('viga', x + s * (l / 2 + .05), y, z + .03, .11, a, .13, { cor: c, f: 44 });
   if (O.q !== 'baixa') { O.bloco('viga', x, y, z + .01, .05, a, e, { cor: c, f: 44 }); O.bloco('viga', x, y + a * .6, z + .01, l, .05, e, { cor: c, f: 35 }); }
@@ -15,14 +16,15 @@ export function janela(O, x, y, z, l = .9, a = 1.2, o = {}) {
   if (o.flor) { O.det(() => O.bloco('prancha', x, y - .22, z + .24, l, .26, .28, { cor: VELHA, f: 62 })); for (let i = 0; i < 5; i++) mato(O, x + O.rnd(-.4, .4) * l, y + .02, z + .24, .38, o.flor); }
 }
 // tufo de folhas/flor barato (cartas da textura folha)
-export function mato(O, x, y, z, e = .5, c = [1, 1, 1]) { if (!O.malha) return; const g = O.r() * 3; for (let i = 0; i < 2; i++) { const a = g + i * 1.6, C = Math.cos(a) * e / 2, S = Math.sin(a) * e / 2; O.pano('folha', (u, v) => [x + C * (u * 2 - 1), y + v * e, z + S * (u * 2 - 1)], 1, 1, { cor: c, uv: (u, v) => [u, 1 - v], peso: (u, v) => v * .3, var: .3, nrm: [C * .4, .9, S * .4] }); } }
+export function mato(O, x, y, z, e = .5, c = [1, 1, 1]) { if (!O.malha) return; const g = O.rv() * 3; for (let i = 0; i < 2; i++) { const a = g + i * 1.6, C = Math.cos(a) * e / 2, S = Math.sin(a) * e / 2; O.pano('folha', (u, v) => [x + C * (u * 2 - 1), y + v * e, z + S * (u * 2 - 1)], 1, 1, { cor: c, uv: (u, v) => [u, 1 - v], peso: (u, v) => v * .3, var: .3, nrm: [C * .4, .9, S * .4] }); } }
 export function porta(O, x, y, z, l = 1.1, a = 2.1, o = {}) {
   if (!O.malha) return; O.det(() => { O.bloco('tabua', x, y, z + .02, l, a, .1, { f: 32, cor: o.cor || [.8, .55, .38] }); for (const h of [.35, 1.6]) O.bloco('ferro', x, y + a * h / 2.1, z + .085, l * .9, .06, .02, { f: 34 }); O.bloco('ferro', x + l * .36, y + a * .48, z + .1, .08, .08, .07, {});
   const m = o.m || 'viga', c = o.m ? null : CARV; for (const s of [-1, 1]) O.bloco(m, x + s * (l / 2 + .1), y, z + .05, .2, a + .1, .22, { cor: c, f: 60 }); O.bloco(m, x, y + a, z + .06, l + .5, .24, .26, { cor: c }); O.bloco('pedra', x, 0, z + .4, l + .5, Math.max(.12, y + .02), .8, { ch: .03, livre: 1 }); });
 }
 // quadros de enxaimel numa face: largura l, altura a, y base, z face; vãos = posições x de janelas [x,l]
-export function enxaimel(O, y, z, l, a, V = [], o = {}) {
-  if (!O.malha) return; const c = o.cor || CARV, w = .19, d = .09, H = (x0, y0, x1, y1, ww = w) => O.viga('viga', [x0, y0, z], [x1, y1, z], d, ww, { cor: c, tort: .03, pontas: 0, parede: 1 });
+export function enxaimel(O, y, z, l, a, V = [], o = {}) { O.vis(() => enxaimel_(O, y, z, l, a, V, o)); }
+function enxaimel_(O, y, z, l, a, V, o) {
+  if (!O.malha) { O.sil('viga', () => { const c = [.09, .065, .045], n = Math.max(2, Math.round(l / 2.2)); for (const h of [0, a - .2]) O._cx(0, y + h, z, l, .2, .1, null, c, 32); for (let i = 0; i <= n; i++) O._cx(-l / 2 + .1 + (l - .2) * i / n, y, z, .2, a, .1, null, c, 32); }); return; } const c = o.cor || CARV, w = .19, d = .09, H = (x0, y0, x1, y1, ww = w) => O.viga('viga', [x0, y0, z], [x1, y1, z], d, ww, { cor: c, tort: .03, pontas: 0, parede: 1 });
   H(-l / 2, y + w / 2, l / 2, y + w / 2, .22); H(-l / 2, y + a - w / 2, l / 2, y + a - w / 2, .22); const X = [-l / 2 + w / 2, l / 2 - w / 2]; for (const [x, jl] of V) X.push(x - jl / 2 - .16, x + jl / 2 + .16); X.sort((p, q) => p - q);
   const Y = [X[0]]; for (let i = 1; i < X.length; i++) { const g = X[i] - Y[Y.length - 1]; if (g > 1.5) { const n = Math.round(g / 1.15), b = Y[Y.length - 1]; for (let k = 1; k < n; k++) Y.push(b + g * k / n); } if (g > .24) Y.push(X[i]); }
   for (const x of Y) H(x, y + .1, x, y + a - .1); for (let i = 0; i < Y.length - 1; i++) { const x0 = Y[i], x1 = Y[i + 1], m = (x0 + x1) / 2, jan = V.find(([x, jl]) => Math.abs(x - m) < jl / 2 + .1); if (jan) { H(x0, y + .78, x1, y + .78, .13); continue; } const r = O.r(); if (O.q === 'baixa' && r > .5) continue; if (r < .34) H(x0, y + .15, x1, y + a - .15, .15); else if (r < .5) H(x0, y + a - .15, x1, y + .15, .15); else if (r < .72) { H(x0, y + .15, x1, y + a - .15, .13); H(x0, y + a - .15, x1, y + .15, .13); } else H(x0, y + a * .5, x1, y + a * .5, .13); }
