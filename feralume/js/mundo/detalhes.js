@@ -352,8 +352,10 @@ float a=smoothstep(0.,.35,(1.-p.y)*(1.-x*x)-r*.55+.12)*smoothstep(0.,.08,p.y);ve
   ligarJogo(J, regras) {
     const perto = () => { const b = this.bauPerto(J.jogador.pos, 1.9); return b && !regras.e.baus.includes(b.id) ? b : null; };
     (J.interacoes ||= []).push(() => { const b = J.jogador.vivo && perto(); return b ? { texto: 'Abrir o baú', nome: '', x: b.x, y: b.y, z: b.z } : null; });
-    const antes = J.jogador.aoInteragir;
-    J.jogador.aoInteragir = (...a) => { const b = perto(); if (!b) return antes?.(...a); b.aberto = true; regras.abrirBau(b.id, 'bau_comum', regras.e.nivel); return true; };
+    // entra por dentro de historia.interagir: jogo.js redefine jogador.aoInteragir depois desta chamada, e chama a história primeiro
+    const abrir = () => { const b = J.jogador.vivo && perto(); if (!b) return false; b.aberto = true; regras.abrirBau(b.id, 'bau_comum', regras.e.nivel); return true; };
+    const H = J.historia, antes = H.interagir;
+    H.interagir = () => antes() || abrir();
     this._jogo = J; this._tq = 0;
   }
   _queimar(dt) {
