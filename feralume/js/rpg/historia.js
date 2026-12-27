@@ -132,10 +132,10 @@ export const nomeDe = id => NPCS[id]?.nome ?? id;
 
 // ——————————————————————————————————————————————————————————————— NA TELA (só navegador)
 const CSS = `.nar{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-family:Letra,Georgia,serif;color:#f1e8d5;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background-color 1s}
-.nar.preto{background:radial-gradient(ellipse at 50% 115%,#3a1d0c 0,#0b0807 45%,#040404 100%);justify-content:center}
+.nar.escuro{background:radial-gradient(ellipse at 50% 115%,#3a1d0c 0,#0b0807 45%,#040404 100%);justify-content:center}
 .nar:before,.nar:after{content:'';position:absolute;left:0;right:0;height:11vh;background:#000}.nar:before{top:0}.nar:after{bottom:0}
 .nar .cx{position:relative;z-index:1;max-width:min(760px,86vw);text-align:center;padding:0 0 calc(13vh + 8px);opacity:0;transform:translateY(10px);transition:opacity .9s,transform 1.4s;text-shadow:0 2px 8px #000,0 0 22px #000}
-.nar.preto .cx{padding:0}.nar .cx.on{opacity:1;transform:none}
+.nar.escuro .cx{padding:0}.nar .cx.on{opacity:1;transform:none}
 .nar h1{margin:0 0 .35em;font:600 clamp(30px,8vmin,66px)/1.1 Marca,Letra,serif;letter-spacing:.12em;color:#e6b86a}
 .nar p{margin:0;font-size:clamp(18px,4.6vmin,28px);line-height:1.45;text-wrap:balance}.nar b{display:block;font-size:.72em;letter-spacing:.1em;color:#edc07c;margin-bottom:.3em}
 .nar button{position:absolute;z-index:2;right:max(16px,env(safe-area-inset-right));top:calc(5.5vh - 20px);height:40px;padding:0 18px;background:#141110;border:1px solid #6d5535;color:#d9cdb4;font:500 16px Corpo,sans-serif;cursor:pointer}
@@ -162,7 +162,7 @@ export function criarCinema(J) {
     const passo = () => {
       tempos.forEach(clearTimeout); tempos.length = 0;
       const P = item.planos[++i]; if (!P) return fim();
-      raiz.classList.toggle('preto', !!P.preto); cx.classList.remove('on');
+      raiz.classList.toggle('escuro', !!P.preto); cx.classList.remove('on');
       tempos.push(setTimeout(() => {
         cx.textContent = ''; if (P.tit) no('h1', '', P.tit, cx);
         const par = no('p', '', '', cx); if (P.quem) no('b', '', NPCS[P.quem]?.nome, par); par.append(texto(P.texto));
