@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';import * as C from './core.js';
+const DT=1/120,ok=n=>console.log('ok -',n),I=o=>({mx:0,mz:0,fx:0,fz:-1,hold:false,jump:false,...o});
+const inside=s=>{const b=C.building(Math.round(s.x/C.CELL),Math.round(s.z/C.CELL));return Math.abs(s.x-b.cx)<b.hx+C.RAD-.02&&Math.abs(s.z-b.cz)<b.hz+C.RAD-.02&&s.y-C.HALF<b.h-.5};
+for(let i=-60;i<60;i++)for(let j=-9;j<9;j++)for(const[ox,oz]of[[22,0],[22,22],[0,22],[15,9],[-15,-15],[22,11]])for(const[fx,fz]of[[1,0],[-1,0],[0,1],[0,-1]])
+  assert(C.pick({x:i*44+ox,y:.9,z:j*44+oz},fx,fz));ok('sempre há ponto ao alcance da rua');
+for(let i=-20;i<20;i++)for(let j=-20;j<20;j++){const b=C.building(i,j),s=C.create();s.x=b.cx;s.z=b.cz;s.y=b.h+.9;const q=I({hold:true,jump:true});let g=false;for(let k=0;k<90&&!g;k++){C.step(s,q,DT);g=!!s.rope}assert(g,'telhado '+b.k)}ok('dá para lançar o cabo de qualquer telhado');
+{const s=C.create(),y=s.y;for(let k=0;k<600;k++)C.step(s,I(),DT);assert(s.ground&&s.y===y);ok('fica parado no telhado');
+ const q=I({mx:1,fx:1,fz:0});for(let k=0;k<1500;k++){C.step(s,q,DT);assert(!inside(s))}assert(s.ground&&s.y===C.HALF);ok('cai na rua sem perder')}
+{const b=C.building(0,0),s=C.create();s.ground=false;s.x=b.hx+1;s.y=20;s.vx=-10;const q=I({mx:-1});for(let k=0;k<120;k++)C.step(s,q,DT);
+ assert(s.wall&&s.vy>-5&&s.vy<0);ok('desliza devagar na parede');q.jump=true;q.mx=0;C.step(s,q,DT);assert(s.vx>9&&s.vy>9);ok('empurra a parede com o pulo')}
+{const s=C.create();s.x=22;s.z=11;s.y=.9;const q=I({mz:-1,hold:true,jump:true});for(let k=0;k<30;k++)C.step(s,q,DT);assert(s.rope);
+ for(let k=0;k<200;k++)C.step(s,q,DT);const v=Math.hypot(s.vx,s.vz);q.hold=false;q.mz=0;C.step(s,q,DT);assert(Math.abs(Math.hypot(s.vx,s.vz)-v)<.3);ok('sobe da rua e soltar conserva a velocidade')}
+for(const[x,z]of[[1,0],[-1,0],[0,1],[0,-1]]){const s=C.create();s.x=22;s.z=22;s.y=.9;const q=I({mx:x,mz:z,fx:x,fz:z});let n=0,w=0;
+ for(let k=0;k<7200;k++){if(s.ground||(s.wall&&!s.rope))q.jump=true;
+  if(s.rope){const f=(s.x-s.rope.a.x)*x+(s.z-s.rope.a.z)*z;if(f>s.rope.L*.5||(f>0&&s.vx*x+s.vz*z<2))q.hold=false}else if(s.vy<1)q.hold=true;
+  C.step(s,q,DT);assert(!inside(s),'dentro do prédio');assert(Number.isFinite(s.x+s.y+s.z));n+=s.events.filter(e=>e==='cabo').length;w+=s.events.filter(e=>e==='parede').length;s.events.length=0}
+ const d=(s.x-22)*x+(s.z-22)*z;console.log('  ',x,z,'metros em 60 s:',Math.round(d),'cabos',n,'paredes',w);assert(d>400)}
+ok('atravessa a cidade nas quatro direções sem entrar em prédios');
