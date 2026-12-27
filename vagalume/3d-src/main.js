@@ -115,7 +115,7 @@ function rebuild(ci,cj){
 }
 
 /* ---------- Vagalume ---------- */
-const mat=c=>lambert({color:c}),M={y:mat('#ffc42e'),y2:mat('#d99a1c'),n:mat('#33427a'),n2:mat('#24305a'),w:mat('#fff3d8'),t:mat('#2f7f86'),d:mat('#1b2348'),g:mat('#3f8f7d'),r:lambert({color:'#ef6a5b',side:T.DoubleSide}),l:new T.MeshBasicMaterial({color:'#fff6cf'})};
+const mat=c=>lambert({color:c}),M={y:mat('#ffc42e'),y2:mat('#d99a1c'),n:mat('#33427a'),n2:mat('#24305a'),w:mat('#fff3d8'),t:mat('#2f7f86'),d:mat('#1b2348'),g:mat('#3f8f7d'),r:lambert({color:'#ef6a5b',side:T.DoubleSide}),i:mat('#8f9bb0'),l:new T.MeshBasicMaterial({color:'#fff6cf'})};
 const mesh=(g,m,p,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
 const hero=new T.Group(),body=new T.Group();hero.add(body);scene.add(hero);
 mesh(new T.CapsuleGeometry(.23,.3,6,14),M.y,body,0,.12);mesh(new T.CylinderGeometry(.238,.238,.07,16),M.w,body,0,.02);
@@ -125,7 +125,9 @@ mesh(new T.SphereGeometry(.27,20,14),M.t,body,0,.62);{const v=mesh(new T.SphereG
 mesh(new T.BoxGeometry(.38,.42,.2),M.g,body,0,.14,.3);mesh(new T.BoxGeometry(.39,.06,.21),M.w,body,0,.22,.3);
 function limb(x,y,l,r,m,end,em){const a=new T.Group();a.position.set(x,y,0);body.add(a);mesh(new T.CapsuleGeometry(r,l/2-r,4,8),m,a,0,-l/4);const k=new T.Group();k.position.y=-l/2;a.add(k);mesh(new T.CapsuleGeometry(r*.95,l/2-r,4,8),m,k,0,-l/4);mesh(end,em,k,0,-l/2,end.type==='BoxGeometry'?-.05:0);return{a,k}}
 const boot=new T.BoxGeometry(.17,.13,.3),hand=new T.SphereGeometry(.095,10,8);
+const magnet=(l,y,z,sx,sz)=>{mesh(new T.BoxGeometry(sx,.05,sz),M.i,l.k,0,y,z);mesh(new T.BoxGeometry(sx*.45,.055,sz*1.04),M.l,l.k,0,y,z)};
 const legL=limb(-.12,-.18,.66,.09,M.n2,boot,M.w),legR=limb(.12,-.18,.66,.09,M.n,boot,M.w),armL=limb(-.29,.28,.6,.075,M.y2,hand,M.w),armR=limb(.29,.28,.6,.075,M.y,hand,M.w);
+for(const l of[legL,legR])magnet(l,-.4,-.03,.19,.32);for(const l of[armL,armR])magnet(l,-.22,0,.19,.19);
 // cachecol: corda simulada desenhada como fita
 const SN=14,sc=Array.from({length:SN},(_,i)=>({p:V(s.x,s.y+.4,s.z+i*.14),o:V(s.x,s.y+.4,s.z+i*.14)})),sg=new T.BufferGeometry(),sa=new T.BufferAttribute(new Float32Array(SN*6),3);sg.setAttribute('position',sa);
 {const ix=[];for(let i=0;i<SN-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}sg.setIndex(ix)}const scarf=new T.Mesh(sg,M.r);scarf.frustumCulled=false;scarf.castShadow=true;scene.add(scarf);
@@ -139,6 +141,12 @@ rope.frustumCulled=ropeG.frustumCulled=false;scene.add(rope,ropeG);
 const handGlow=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));scene.add(handGlow);
 const torch=new T.PointLight('#ffc870',0,22,1.6);scene.add(torch);
 const glove=new T.Group();glove.scale.setScalar(.6);camera.add(glove);{const a=mesh(new T.CylinderGeometry(.055,.1,1.9,12),M.y,glove,0,0,.99);a.rotation.x=-Math.PI/2;a.castShadow=false;mesh(new T.SphereGeometry(.07,12,10),M.w,glove).castShadow=false;const r=mesh(new T.TorusGeometry(.062,.018,6,14),M.l,glove,0,0,.07);r.castShadow=false}
+// faíscas dos ímãs
+const SP=Array.from({length:48},()=>({p:V(0,-99,0),v:V(),t:0})),spG=new T.BufferGeometry(),spA=new T.BufferAttribute(new Float32Array(SP.length*3),3);spG.setAttribute('position',spA);
+const sparks=new T.Points(spG,glowMat(.5,1));sparks.frustumCulled=false;scene.add(sparks);let spI=0;
+function spark(){const n=s.wall;if(!n)return;const e=Math.floor(s.walk)%2?1:-1;for(let i=0;i<8;i++){const q=SP[spI++%SP.length],up=i<5?.75:-.75;
+  q.p.set(s.x-n.x*.42-n.z*.26*e,s.y+up,s.z-n.z*.42+n.x*.26*e);q.v.set(n.x*2+(Math.random()-.5)*4,Math.random()*3,n.z*2+(Math.random()-.5)*4);q.t=.4}}
+function simSparks(dt){SP.forEach((q,i)=>{if(q.t>0){q.t-=dt;q.v.y-=9*dt;q.p.addScaledVector(q.v,dt)}else q.p.y=-99;spA.setXYZ(i,q.p.x,q.p.y,q.p.z)});spA.needsUpdate=true}
 const setLimb=(l,ax,az,k)=>{l.a.rotation.x+=(ax-l.a.rotation.x)*.22;l.a.rotation.z+=(az-l.a.rotation.z)*.22;l.k.rotation.x+=(k-l.k.rotation.x)*.22};
 function pose(){
   const sp=Math.hypot(s.vx,s.vz);let want=face;
@@ -150,7 +158,8 @@ function pose(){
   const ph=s.walk*Math.PI,run=s.ground&&sp>.6,a=run?Math.sin(ph)*clamp(sp/9,.4,1):0;
   if(s.ground){setLimb(legL,a,0,run?-Math.max(0,-Math.cos(ph))*1.3:0);setLimb(legR,-a,0,run?-Math.max(0,Math.cos(ph))*1.3:0);setLimb(armL,-a,-.12,.5*!!run);setLimb(armR,a,.12,.5*!!run)}
   else if(s.rope){setLimb(armR,Math.PI,-.12,0);setLimb(armL,-.5,-.5,.6);setLimb(legL,-.35,0,-.9);setLimb(legR,.45,0,-.5)}
-  else if(s.wall){setLimb(armL,-1.2,-.3,.5);setLimb(armR,-1.2,.3,.5);setLimb(legL,.9,0,-1.2);setLimb(legR,.3,0,-.7)}
+  else if(s.climb){const c=Math.sin(ph)*.45;setLimb(armL,2.3+c,-.25,.5);setLimb(armR,2.3-c,.25,.5);setLimb(legL,.95-c,-.2,-1.3);setLimb(legR,.95+c,.2,-1.3)}
+  else if(s.wall){setLimb(armL,1.5,-.3,.4);setLimb(armR,1.5,.3,.4);setLimb(legL,.9,0,-1.2);setLimb(legR,.3,0,-.7)}
   else{setLimb(armL,-.4,-1.4,.3);setLimb(armR,-.4,1.4,.3);setLimb(legL,-.5,0,-.8);setLimb(legR,.6,0,-1)}
   body.position.y=s.ground&&!run?Math.sin(clock*2.4)*.012:0;
   for(let i=0;i<SN;i++){const p=sc[i].p,n=sc[Math.min(i+1,SN-1)].p,m=sc[Math.max(i-1,0)].p;tmp.subVectors(n,m).normalize();tmp2.set(0,1,0).addScaledVector(tmp,-tmp.y);if(tmp2.lengthSq()<.05)tmp2.set(1,0,0);tmp2.normalize().multiplyScalar(.11);sa.setXYZ(i*2,p.x+tmp2.x,p.y+tmp2.y,p.z+tmp2.z);sa.setXYZ(i*2+1,p.x-tmp2.x,p.y-tmp2.y,p.z-tmp2.z)}
@@ -177,11 +186,19 @@ function daylight(){let i=0;while(SKY[i+1][0]<time)i++;const a=SKY[i],b=SKY[i+1]
 const eye=V(),fwd=V();let dist=7,fov=65,roll=0;
 function moveCamera(dt){
   const sp=Math.hypot(s.vx,s.vy,s.vz),calm=opt.calm==='sim',auto=coarse&&opt.ctl==='auto',hs=Math.hypot(s.vx,s.vz);
-  if(coarse&&playing&&hs>5&&(auto||lookIdle>1.1)){const h=auto?heading:Math.atan2(-s.vx,-s.vz);yaw+=Math.atan2(Math.sin(h-yaw),Math.cos(h-yaw))*(1-Math.exp(-(auto?3.5:1.4)*dt));pitch+=(clamp(s.vy*.012,-.35,.2)-.05-pitch)*(1-Math.exp(-1.2*dt))}
+  // acompanha o sentido do movimento; se a pessoa mexer na câmera, espera um instante
+  if(playing&&(auto||lookIdle>.8)){
+    const slow=calm?.5:1,go=(h,k)=>{yaw+=Math.atan2(Math.sin(h-yaw),Math.cos(h-yaw))*(1-Math.exp(-k*slow*dt))},tilt=(p,k)=>{pitch+=(p-pitch)*(1-Math.exp(-k*slow*dt))};
+    const ahead=hs>.1?(-Math.sin(yaw)*s.vx-Math.cos(yaw)*s.vz)/hs:0;
+    if(s.climb){go(Math.atan2(s.climb.x,s.climb.z),3);tilt(clamp(s.vy*.07,-.45,.4),1.6)}
+    else if(auto){if(hs>5)go(heading,3.5)}
+    // no vaivém do cabo (e andando de costas em primeira pessoa) não vira para trás
+    else if(hs>(s.ground?1.5:4)&&(ahead>-.2||!(s.rope||(s.ground&&opt.cam==='olhos'))))go(Math.atan2(-s.vx,-s.vz),s.ground?2.4:2.8);
+    if(!s.climb&&hs>1.5)tilt(s.ground?-.12:clamp(s.vy*.012,-.35,.2)-.05,1.2)}
   fwd.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
   const first=opt.cam==='olhos';hero.visible=scarf.visible=!first;glove.visible=first;
   if(first){eye.copy(pos);eye.y+=.68+(s.ground&&!calm?Math.abs(Math.sin(s.walk*Math.PI))*Math.min(.06,hs*.008):0);camera.position.copy(eye);
-    const e=s.rope?tmp.set(.3,-.04,-.66):tmp.set(.36,-.36,-.66);if(s.ground&&hs>1)e.y+=Math.sin(s.walk*Math.PI)*.03;glove.position.lerp(e,.2);glove.rotation.x+=((s.rope?.7:.15)-glove.rotation.x)*.2}
+    const e=s.rope?tmp.set(.3,-.04,-.66):tmp.set(.36,-.36,-.66);if(s.climb)e.set(.24,-.12+Math.sin(s.walk*Math.PI)*.1,-.42);if(s.ground&&hs>1)e.y+=Math.sin(s.walk*Math.PI)*.03;glove.position.lerp(e,.2);glove.rotation.x+=((s.rope?.7:.15)-glove.rotation.x)*.2}
   else{const base=tmp.copy(pos);base.y+=1.1;const want=calm?7:7+sp*.07;tmp2.copy(base).addScaledVector(fwd,-want);tmp2.y+=.6;
     const k=Core.clear(base,tmp2,Core.near(pos.x,pos.z,30),.35);let t=Math.max(.12,k);if(tmp2.y<.4)t=Math.min(t,Math.max(.12,(base.y-.4)/(base.y-tmp2.y)));
     dist=t<dist?t:mix(dist,t,1-Math.exp(-5*dt));camera.position.copy(base).lerp(tmp2,Math.min(1,dist))}
@@ -193,14 +210,14 @@ let ac=null,wind=null,master=null,muted=false;try{muted=localStorage.getItem('va
 function initAudio(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);
   const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=buf;n.loop=true;f.type='bandpass';f.Q.value=.7;g.gain.value=0;n.connect(f).connect(g).connect(master);n.start();wind={f,g}}
 function tone(type,a,b,dur,vol,delay=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur)}
-const SND={cabo:()=>tone('triangle',420,1250,.13,.12),solta:()=>tone('sine',700,330,.11,.07),passo:()=>tone('sine',130,70,.06,.1),pulo:()=>tone('sine',220,420,.12,.07),pouso:()=>tone('sine',140,50,.14,.2),parede:()=>tone('sine',170,90,.1,.1),
+const SND={cabo:()=>tone('triangle',420,1250,.13,.12),solta:()=>tone('sine',700,330,.11,.07),passo:()=>tone('sine',130,70,.06,.1),pulo:()=>tone('sine',220,420,.12,.07),pouso:()=>tone('sine',140,50,.14,.2),parede:()=>tone('sine',170,90,.1,.1),ima:()=>{tone('square',900,520,.035,.03);tone('sine',240,130,.07,.12)},
  lanterna:()=>{const n=[392,440,523,587,659][Math.floor(Math.random()*5)];tone('sine',n,n,.9,.12);tone('sine',n*1.5,n*1.5,1.1,.07,.1)}};
 function setMute(m){muted=m;if(master)master.gain.value=m?0:1;$('mutep').setAttribute('d',m?'M17 9l5 6M22 9l-5 6':'M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11');$('mute').setAttribute('aria-label',m?'Ligar som':'Desligar som');try{localStorage.setItem('vagalume-mudo',m?'1':'0')}catch(e){}}
 
 /* ---------- controles ---------- */
-const keys=new Set(),K=(...c)=>c.some(k=>keys.has(k)),look={id:null,x:0,y:0},stick={id:null,x:0,y:0,cx:0,cy:0},autoP={id:null,x:0};let mouse=false,ropeBtn=null,heading=0,locked=false,skipMove=0;
+const keys=new Set(),K=(...c)=>c.some(k=>keys.has(k)),look={id:null,x:0,y:0},stick={id:null,x:0,y:0,cx:0,cy:0},autoP={id:null,x:0};let mouse=false,ropeBtn=null,heading=0,locked=false,skipMove=0,moveYaw=0,moveA=0,moveOn=false;
 const cv=$('c'),jump=()=>{if(s.ground||(s.wall&&!s.rope))inp.jump=true},isAuto=()=>coarse&&opt.ctl==='auto';
-const turn=(dx,dy,k)=>{yaw-=dx*k*opt.sens;pitch=clamp(pitch-dy*k*opt.sens,-1.35,1.25);lookIdle=0};
+const turn=(dx,dy,k)=>{yaw-=dx*k*opt.sens;pitch=clamp(pitch-dy*k*opt.sens,-1.35,1.25);if(Math.abs(dx)+Math.abs(dy)>1)lookIdle=0};
 addEventListener('keydown',e=>{
   if(!playing){if(e.code==='Escape'&&started&&!e.repeat)start();return}
   if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)pause();return}
@@ -212,7 +229,7 @@ addEventListener('mousemove',e=>{if(!playing||coarse)return;if(skipMove){skipMov
 cv.addEventListener('pointerdown',e=>{if(!playing)return;e.preventDefault();
   if(e.pointerType==='mouse'){if(e.button)return;lock();mouse=true;jump();return}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  if(isAuto()){if(autoP.id===null){autoP.id=e.pointerId;autoP.x=e.clientX;jump()}return}
+  if(isAuto()){if(autoP.id===null){autoP.id=e.pointerId;autoP.x=e.clientX;if(s.climb)heading+=Math.PI/2;jump()}return}
   if(e.clientX<innerWidth*.42&&stick.id===null){const r=$('stick').getBoundingClientRect();stick.id=e.pointerId;stick.cx=r.left+r.width/2;stick.cy=r.top+r.height/2;stickMove(e)}
   else if(look.id===null){look.id=e.pointerId;look.x=e.clientX;look.y=e.clientY}});
 function stickMove(e){let x=(e.clientX-stick.cx)/52,y=(e.clientY-stick.cy)/52;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}stick.x=m<.12?0:x;stick.y=m<.12?0:y;$('knob').style.transform=`translate(${x*36}px,${y*36}px)`}
@@ -227,14 +244,16 @@ addEventListener('contextmenu',e=>e.preventDefault());
 function clearInput(){keys.clear();mouse=false;ropeBtn=look.id=stick.id=autoP.id=null;stick.x=stick.y=0;$('knob').style.transform='';inp.jump=false}
 function readInput(dt){
   if(isAuto()){
-    if(s.wall){const n=Math.atan2(-s.wall.x,-s.wall.z),d=Math.atan2(Math.sin(heading-n),Math.cos(heading-n));if(Math.abs(d)>1.5708)heading+=0;if(Math.cos(d)<.2)heading+=(d>=0?-1:1)*2.6*dt} // vira para longe da parede
+    if(s.climb)heading=Math.atan2(s.climb.x,s.climb.z);else if(s.wall){const n=Math.atan2(-s.wall.x,-s.wall.z),d=Math.atan2(Math.sin(heading-n),Math.cos(heading-n));if(Math.abs(d)>1.5708)heading+=0;if(Math.cos(d)<.2)heading+=(d>=0?-1:1)*2.6*dt} // vira para longe da parede
     let hx=-Math.sin(heading),hz=-Math.cos(heading);inp.fx=hx;inp.fz=hz;
     if(Math.abs(hx)>.8||Math.abs(hz)>.8){const c=v=>{const r=((v%CELL)+CELL)%CELL-CELL/2;return clamp(-r*.05,-.5,.5)};if(Math.abs(hx)>Math.abs(hz))hz+=c(s.z);else hx+=c(s.x)} // mantém no meio da rua
     const on=autoP.id!==null||!s.ground,m=Math.max(1,Math.hypot(hx,hz));inp.mx=on?hx/m:0;inp.mz=on?hz/m:0;inp.hold=autoP.id!==null;inp.run=8;return}
   let x=stick.x+K('KeyD','ArrowRight')-K('KeyA','ArrowLeft'),y=stick.y+K('KeyS','ArrowDown')-K('KeyW','ArrowUp');const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
-  const c=Math.cos(yaw),q=Math.sin(yaw);inp.mx=x*c+y*q;inp.mz=-x*q+y*c;inp.fx=-q;inp.fz=-c;inp.run=coarse||K('ShiftLeft','ShiftRight')?11:7;inp.hold=mouse||K('KeyE')||ropeBtn!==null}
-const help=()=>{const r=!coarse?[['Andar','W A S D ou setas; Shift corre'],['Olhar','mova o mouse'],['Pular','Espaço, também na parede'],['Cabo de luz','segure o botão do mouse ou E; solte para voar'],['Câmera','V']]
-  :opt.ctl==='auto'?[['Balançar','segure a tela; solte para voar'],['Virar','arraste o dedo enquanto segura']]:[['Andar','joystick à esquerda'],['Olhar','arraste o lado direito'],['Cabo de luz','segure o botão Cabo; solte para voar'],['Pular','botão Pulo, também na parede']];
+  // a direção vale em relação à câmera de quando foi apertada: assim ela pode girar sem entortar o caminho
+  const on=m>.01,an=Math.atan2(x,y),da=Math.abs(Math.atan2(Math.sin(an-moveA),Math.cos(an-moveA)));if(!on||!moveOn||da>.35||lookIdle<.8){moveYaw=yaw;moveA=an}moveOn=on;
+  const c=Math.cos(moveYaw),q=Math.sin(moveYaw);inp.mx=x*c+y*q;inp.mz=-x*q+y*c;inp.fx=-Math.sin(yaw);inp.fz=-Math.cos(yaw);inp.run=coarse||K('ShiftLeft','ShiftRight')?11:7;inp.hold=mouse||K('KeyE')||ropeBtn!==null}
+const help=()=>{const r=!coarse?[['Andar','W A S D ou setas; Shift corre'],['Olhar','mova o mouse'],['Pular','Espaço, também na parede'],['Escalar','ande contra a parede; Espaço solta'],['Cabo de luz','segure o botão do mouse ou E; solte para voar'],['Câmera','V']]
+  :opt.ctl==='auto'?[['Balançar','segure a tela; solte para voar'],['Virar','arraste o dedo enquanto segura'],['Escalar','voe de frente para a parede, sem tocar na tela']]:[['Andar','joystick à esquerda'],['Olhar','arraste o lado direito'],['Cabo de luz','segure o botão Cabo; solte para voar'],['Pular','botão Pulo, também na parede'],['Escalar','ande contra a parede; Pulo solta']];
   $('help').innerHTML=r.map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('')};
 function lock(){if(coarse||document.pointerLockElement===cv||!cv.requestPointerLock)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 let cell='';
@@ -253,14 +272,14 @@ function update(dt){
   clock+=dt;lookIdle+=dt;if(look.id!==null)lookIdle=0;
   if(playing){time=(time+dt/300)%1;readInput(dt);acc+=dt;
     while(acc>=1/120){prev.set(s.x,s.y,s.z);Core.step(s,inp,1/120);simScarf(1/120);acc-=1/120}
-    for(const e of s.events){SND[e]?.();if(e==='lanterna')cell=''}s.events.length=0;
+    for(const e of s.events){SND[e]?.();if(e==='lanterna')cell='';if(e==='ima')spark()}s.events.length=0;
     const d=Core.building(Math.round(s.x/CELL),Math.round(s.z/CELL)).d;if(d!==shown){shown=d;label=3;$('place').textContent=NAMES[d]}
     if(wind){const v=s.ground?0:Math.hypot(s.vx,s.vy,s.vz)/Core.VMAX;wind.g.gain.setTargetAtTime(.012+v*.16,ac.currentTime,.12);wind.f.frequency.setTargetAtTime(260+v*900,ac.currentTime,.12)}}
   label=Math.max(0,label-dt);$('place').style.opacity=playing&&label>0?1:0;
   pos.lerpVectors(prev,tmp.set(s.x,s.y,s.z),playing?acc*120:1);
   const ci=Math.round(s.x/CELL),cj=Math.round(s.z/CELL),k=ci+','+cj;if(k!==cell){cell=k;rebuild(ci,cj);ground.position.set(ci*CELL,0,cj*CELL)}
-  pose();moveCamera(dt);daylight();camera.updateMatrixWorld(true);drawRope();
+  simSparks(dt);pose();moveCamera(dt);daylight();camera.updateMatrixWorld(true);drawRope();
   const a=playing&&!s.rope?Core.pick(s,inp.fx,inp.fz):null,m=$('mark');let show=false;if(a){tmp.set(a.x,a.y,a.z).project(camera);show=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1;if(show)m.style.transform=`translate(${(tmp.x+1)/2*innerWidth}px,${(1-tmp.y)/2*innerHeight}px)`}m.hidden=!show}
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame)}
 apply();requestAnimationFrame(frame);
-window.vagalume={s,inp,opt,update,get playing(){return playing},set time(v){time=v},set yaw(v){yaw=v},set pitch(v){pitch=v},draw:()=>renderer.render(scene,camera),info:()=>renderer.info.render};
+window.vagalume={s,inp,opt,update,get playing(){return playing},set time(v){time=v},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},draw:()=>renderer.render(scene,camera),info:()=>renderer.info.render};

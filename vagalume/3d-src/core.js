@@ -35,7 +35,7 @@ export function clear(p,q,list,pad=0){let best=1;
     if(hit&&t0<best)best=t0}
   return best}
 export function create(){const b=building(0,0);
-  return{x:b.cx,y:b.h+HALF,z:b.cz,vx:0,vy:0,vz:0,ground:true,rope:null,lock:0,wall:null,wallT:0,walk:0,lit:new Set(),events:[]}}
+  return{x:b.cx,y:b.h+HALF,z:b.cz,vx:0,vy:0,vz:0,ground:true,rope:null,lock:0,wall:null,wallT:0,climb:null,push:0,walk:0,lit:new Set(),events:[]}}
 export function pick(s,fx,fz){
   const list=near(s.x,s.z,REACH),c=[];
   for(const b of list)for(const a of b.anchors){
@@ -45,14 +45,28 @@ export function pick(s,fx,fz){
   c.sort((a,b)=>a[0]-b[0]);
   for(const[,a]of c)if(clear(s,a,list)>=.999)return a;
   return null}
+// Escalada com ímãs: anda pela parede, para, sobe no telhado ou solta com um pulo.
+function climb(s,inp,dt){
+  const n=s.climb,b=building(Math.round((s.x-n.x*2)/CELL),Math.round((s.z-n.z*2)/CELL)),sp=3+(inp.run||7)*.35;
+  const into=-(inp.mx*n.x+inp.mz*n.z),tx=-n.z,tz=n.x,side=inp.mx*tx+inp.mz*tz,k=Math.min(1,14*dt);
+  s.vy+=(into*sp-s.vy)*k;const v=s.vx*tx+s.vz*tz,l=v+(side*sp*.8-v)*k;s.vx=tx*l;s.vz=tz*l;
+  s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
+  if(n.x){s.x=b.cx+n.x*(b.hx+RAD);s.z=Math.max(b.cz-b.hz+.2,Math.min(b.cz+b.hz-.2,s.z))}
+  else{s.z=b.cz+n.z*(b.hz+RAD);s.x=Math.max(b.cx-b.hx+.2,Math.min(b.cx+b.hx-.2,s.x))}
+  const w=s.walk;s.walk+=Math.hypot(s.vy,l)*dt/1.1;if(Math.floor(w)!==Math.floor(s.walk))s.events.push('ima');
+  s.wall=n;s.wallT=.18;
+  if(s.y-HALF>=b.h-.05&&s.vy>0){s.climb=s.wall=null;s.wallT=0;s.y=b.h+HALF+.02;s.vy=4;s.vx=-n.x*4;s.vz=-n.z*4}
+  else if(s.y<=HALF&&s.vy<=0){s.y=HALF;s.vy=0;s.climb=s.wall=null;s.wallT=0;s.ground=true}
+}
 export function step(s,inp,dt){
   const{mx,mz}=inp;s.lock=Math.max(0,s.lock-dt);s.wallT=Math.max(0,s.wallT-dt);if(!s.wallT)s.wall=null;
   if(inp.jump){inp.jump=false;
     if(s.ground){s.ground=false;s.vy=11.5;s.lock=.16;s.events.push('pulo')}
-    else if(s.wall&&!s.rope){s.vx+=s.wall.x*11;s.vz+=s.wall.z*11;s.vy=11;s.lock=.2;s.wall=null;s.wallT=0;s.events.push('pulo')}}
+    else if(s.wall&&!s.rope){s.climb=null;s.vx+=s.wall.x*11;s.vz+=s.wall.z*11;s.vy=11;s.lock=.2;s.wall=null;s.wallT=0;s.events.push('pulo')}}
   if(s.rope&&!inp.hold){s.rope=null;s.events.push('solta')}
   if(!s.ground&&inp.hold&&!s.rope&&s.lock<=0){const a=pick(s,inp.fx,inp.fz);
     if(a){s.rope={a,L:Math.hypot(a.x-s.x,a.y-s.y,a.z-s.z)};s.events.push('cabo')}}
+  if(s.climb){climb(s,inp,dt);lanterns(s);return}
   const oldFeet=s.y-HALF;
   if(s.ground){
     const sp=inp.run||7;let ax=mx*sp-s.vx,az=mz*sp-s.vz;const m=Math.hypot(ax,az),k=Math.min(1,60*dt/(m||1));
@@ -79,9 +93,15 @@ export function step(s,inp,dt){
     if(oldFeet>=b.h-.45&&s.vy<=0.01)floor=b.h;
     else{const n={x:0,z:0};if(ox<oz){n.x=Math.sign(dx)||1;s.x+=n.x*ox;const v=s.vx*n.x;if(v<0)s.vx-=v*n.x}
       else{n.z=Math.sign(dz)||1;s.z+=n.z*oz;const v=s.vz*n.z;if(v<0)s.vz-=v*n.z}
-      if(!s.ground){if(!s.wall)s.events.push('parede');s.wall=n;s.wallT=.18}}}
+      const into=-(mx*n.x+mz*n.z);s.push=s.ground&&into>.7?s.push+dt:0;
+      if(!s.ground){if(!s.wall)s.events.push('parede');s.wall=n;s.wallT=.18}
+      if(!s.rope&&s.lock<=0&&(s.ground?s.push>.15:into>.5)){s.climb=s.wall=n;s.ground=false;s.push=0;s.vy=Math.max(-3,Math.min(5,s.vy));s.y+=.02;s.events.push('ima');lanterns(s);return}}
+  }else if(s.wall&&!s.rope&&!s.ground&&feet<b.h&&Math.hypot(s.vx,s.vz)<6&&(s.wall.x?ox>-.08&&oz>0:oz>-.08&&ox>0))s.wallT=.18;
   if(floor!==null){if(s.rope){s.y=Math.max(s.y,floor+HALF);if(s.vy<0)s.vy=0}
     else if(s.vy<=0){if(!s.ground&&s.vy<-6)s.events.push('pouso');s.y=floor+HALF;s.vy=0;s.ground=true;s.wall=null;s.wallT=0}}
   else if(s.ground){s.ground=false}
+  lanterns(s);
+}
+function lanterns(s){
   for(const q of near(s.x,s.z,6)){const l=q.lantern;if(l&&!s.lit.has(q.k)&&Math.hypot(l.x-s.x,l.y-s.y,l.z-s.z)<5){s.lit.add(q.k);s.events.push('lanterna')}}
 }
