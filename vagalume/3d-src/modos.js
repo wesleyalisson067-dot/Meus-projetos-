@@ -1,7 +1,8 @@
 // Regras dos modos, sem tela: Corrida infinita e Fases.
-import {CELL,HALF,building,rnd} from './core.js';
+import {CELL,HALF,building,rnd,bioma} from './core.js';
 export const LUZ_MAX=60,RAIO=7;
 const NOMES=[['Primeira entrega','Roupa no varal','Esquina da padaria','Volta dos Varais'],['Turno da noite','Entre guindastes','Carga frágil','Hora extra'],['Flores frescas','Terraço verde','Chuva de folhas','A última carta']];
+export const AREAS=[['Varais','Guindastes','Jardins Altos'],['Cais Velho','Docas','Farol'],['Vilarejo','Pinheiral','Pico Branco'],['Terra Vermelha','Pontes','Mirante'],['Raízes','Cogumelos','Copas']];
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 function criarFases(){
   const reg=[[],[],[]];
@@ -15,9 +16,10 @@ function criarFases(){
       arcos.push({x:(p[0]+q[0])/2*CELL+22,y:12,z:(p[1]+q[1])/2*CELL+22,ax:DIRS[dir][0]?'x':'z'});p=q}
     const fim=[p[0]+(DIRS[dir][0]>=0?1:0),p[1]+(DIRS[dir][1]>=0?1:0)];
     let L=22;for(let i=1;i<arcos.length;i++)L+=Math.abs(arcos[i].x-arcos[i-1].x)+Math.abs(arcos[i].z-arcos[i-1].z);L+=40+building(...fim).h;
-    out.push({n,d,nome:NOMES[d][k],inicio:[ci,cj],arcos,fim,ouro:Math.round(L/8+8),prata:Math.round(L/5+15)})}
+    out.push({n,d,nome:bioma?`${AREAS[bioma][d]} ${k+1}`:NOMES[d][k],inicio:[ci,cj],arcos,fim,ouro:Math.round(L/8+8),prata:Math.round(L/5+15)})}
   return out}
-export const FASES=criarFases();
+export let FASES=criarFases();
+export const refazFases=()=>{FASES=criarFases()}; // depois de trocar de bioma
 const alvo=([i,j])=>{const b=building(i,j);return{x:b.cx,y:b.h,z:b.cz,cel:[i,j]}};
 export function corrida(seed){const m={tipo:'corrida',seed,inicio:[0,0],entregas:0,pontos:0,cabos:0,mult:1,luz:45,tempo:0,andou:false,fim:null};proxima(m,[0,0]);return m}
 function proxima(m,de){const k=2+Math.min(4,Math.floor(m.entregas/3)),r=e=>rnd(m.seed,m.entregas,300+e);
