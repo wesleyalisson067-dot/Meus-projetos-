@@ -223,25 +223,25 @@ mesh(new T.BoxGeometry(.38,.42,.2),M.g,GH.vagalume,0,.14,.3);mesh(new T.BoxGeome
 const esf=(r,a=16,b=12)=>new T.SphereGeometry(r,a,b),cap=(r,l)=>new T.CapsuleGeometry(r,l,6,14),cil=(a,b,h,n=14)=>new T.CylinderGeometry(a,b,h,n),cx3=(a,b,c)=>new T.BoxGeometry(a,b,c);
 const olho=(g,c,x,y,z,r)=>{mesh(esf(r,10,8),mat(c),g,x,y,z);mesh(esf(r*.55,8,6),M.d,g,x,y,z-r*.62)};
 let helice,asas,mochila,capuz;
-{ // Parafuso: robô redondo com hélice
+{ // Turbina: robô redondo com hélice
   const g=GH.parafuso,o=mat('#f08a2c'),c=mat('#e9e4d6'),a=mat('#7d8794'),l=new T.MeshBasicMaterial({color:'#7df3ff'});
   mesh(esf(.36,22,16),o,g,0,.16).scale.set(1,.92,1);mesh(new T.TorusGeometry(.355,.035,8,26),c,g,0,.12).rotation.x=Math.PI/2;
   mesh(esf(.27,20,14),c,g,0,.62).scale.set(1.12,.86,1);const v=mesh(cx3(.4,.2,.08),M.d,g,0,.62,-.24);v.castShadow=false;for(const x of[-.1,.1])mesh(cx3(.07,.1,.03),l,g,x,.62,-.285);
   for(const x of[-.31,.31])mesh(cil(.07,.07,.07,10),o,g,x,.62).rotation.z=Math.PI/2;mesh(cil(.03,.03,.2,8),a,g,0,.93);mesh(esf(.055,8,6),o,g,0,1.04);
   helice=new T.Group();helice.position.y=1;g.add(helice);for(let i=0;i<3;i++){const p=mesh(cx3(.52,.025,.12),a,helice);p.position.set(Math.cos(i*2.094)*.28,0,-Math.sin(i*2.094)*.28);p.rotation.set(.25,i*2.094,0,'YXZ')}
   mesh(cx3(.26,.26,.12),a,g,0,.2,.35)}
-{ // Maré: capa de chuva, chapéu de aba e bolsa de cartas
+{ // Rajada: capa de chuva, chapéu de aba e bolsa de cartas
   const g=GH.mare,z=mat('#2f6fb5'),z2=mat('#24588f'),p=mat('#b5794f'),b=mat('#f4efe2'),k=mat('#3a2418');
   mesh(cil(.17,.36,.72),z,g,0,.04);mesh(cil(.365,.365,.05),b,g,0,-.3);mesh(esf(.2,18,14),p,g,0,.6);olho(g,'#ffffff',-.075,.62,-.175,.035);olho(g,'#ffffff',.075,.62,-.175,.035);
   mesh(cil(.42,.44,.035,20),z2,g,0,.72,.03);mesh(cil(.17,.23,.2,18),z,g,0,.82);mesh(cil(.235,.235,.05,18),b,g,0,.76);mesh(cap(.055,.3),k,g,.14,.38,.16).rotation.x=.25;
   mesh(cx3(.34,.26,.14),mat('#c98a4b'),g,-.3,-.02,.1).rotation.y=1.2;mesh(cx3(.2,.13,.02),b,g,-.385,.02,.08).rotation.y=1.2;for(let i=0;i<3;i++)mesh(esf(.025,6,5),b,g,0,.26-i*.16,-.21-i*.045)}
-{ // Novela: gata malhada de macacão
+{ // Miniatura: gata malhada de macacão
   const g=GH.novela,pe=mat('#a3978f'),pc=mat('#efe6da'),v=mat('#3f9a5f'),li=mat('#6f645f'),ro=mat('#e0459b');
   mesh(cap(.21,.3),pe,g,0,.12);mesh(cap(.222,.16),v,g,0,.02);mesh(cx3(.24,.2,.06),v,g,0,.24,-.2);for(const x of[-.1,.1])mesh(cx3(.05,.3,.45),v,g,x,.33);
   mesh(esf(.27,20,14),pe,g,0,.62).scale.set(1.08,.92,1);mesh(esf(.12,12,8),pc,g,0,.54,-.2).scale.set(1.15,.75,.8);mesh(esf(.03,8,6),ro,g,0,.58,-.295);olho(g,'#f0d24a',-.11,.66,-.215,.06);olho(g,'#f0d24a',.11,.66,-.215,.06);
   for(const x of[-1,1]){const e=mesh(new T.ConeGeometry(.11,.24,4),pe,g,x*.17,.88);e.rotation.z=-x*.25;const d=mesh(new T.ConeGeometry(.06,.15,4),ro,g,x*.17,.87,-.045);d.rotation.z=-x*.25;mesh(cx3(.05,.02,.3),li,g,x*.1,.865,.02)}
   mesh(esf(.17,14,10),ro,g,0,.14,.32);for(let i=0;i<3;i++)mesh(new T.TorusGeometry(.172,.012,5,18),mat('#ffb3dc'),g,0,.14,.32).rotation.set(i,i*1.2,0)}
-{ // Dobra: túnica lilás, coque com tsuru e asas de papel
+{ // Planadora: túnica lilás, coque com tsuru e asas de papel
   const g=GH.dobra,t=mat('#8a6fc9'),t2=mat('#6a51a8'),p=mat('#e8b892'),k=mat('#221c26'),b=lambert({color:'#fbf8ff',side:T.DoubleSide,flatShading:true}),l=lambert({color:'#cdbcf2',side:T.DoubleSide,flatShading:true});
   mesh(cap(.2,.3),t,g,0,.12);mesh(cil(.215,.31,.3,6),t,g,0,-.12);mesh(cil(.216,.216,.08),t2,g,0,.05);mesh(esf(.2,18,14),p,g,0,.62);mesh(new T.SphereGeometry(.215,18,12,0,Math.PI*2,0,1.45),k,g,0,.65,.03);mesh(esf(.11,12,10),k,g,0,.88,.08);
   for(const x of[-.08,.08]){olho(g,'#ffffff',x,.62,-.175,.032);mesh(new T.TorusGeometry(.06,.01,6,16),mat('#d9a62e'),g,x,.62,-.2)}

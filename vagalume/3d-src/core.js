@@ -95,7 +95,7 @@ export function step(s,inp,dt){
       if(dy<0){const n=(mx*dx+mz*dz)/d;let px=mx-n*dx/d,py=-n*dy/d,pz=mz-n*dz/d;
         const go=(s.vx*mx+s.vz*mz>-1.5?10:3)*(mini?1.4:1);s.vx+=px*go*dt;s.vy+=py*go*dt;s.vz+=pz*go*dt}
       const k=1-.1*dt;s.vx*=k;s.vy*=k;s.vz*=k;
-      if(he==='dobra'){r.L=Math.min(r.L,d);s.vx=-dx/d*27;s.vy=-dy/d*27;s.vz=-dz/d*27; // o cabo da Dobra puxa em linha reta
+      if(he==='dobra'){r.L=Math.min(r.L,d);s.vx=-dx/d*27;s.vy=-dy/d*27;s.vz=-dz/d*27; // o cabo da Planadora puxa em linha reta
         if(d<4){s.rope=null;s.lock=.45;s.vx+=mx*3-s.vx*.45;s.vz+=mz*3-s.vz*.45;s.vy=14;s.events.push('solta')}}
       else{const goal=Math.max(6,r.a.y-HALF-2);if(r.L>goal)r.L=Math.max(goal,r.L-14*dt)}
     }else{const v=s.vx*mx+s.vz*mz;if(v<14){s.vx+=mx*13*dt;s.vz+=mz*13*dt}}
