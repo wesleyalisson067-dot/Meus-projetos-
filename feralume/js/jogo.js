@@ -16,6 +16,7 @@ import { Flora } from './mundo/flora.js';
 import { Pos } from './mundo/pos.js';
 import { Regras } from './rpg/regras.js';
 import { ligarHistoria } from './historia_mundo.js';
+import { Fauna } from './fauna.js';
 
 const FUNDO_MASMORRA = 2500; // a masmorra fica fora do mapa (x=3000): ali o chão é só o das construções
 const respiro = () => new Promise(r => requestAnimationFrame(r));
@@ -141,7 +142,7 @@ async function carregarMundo(J, cfg, ui) {
     const d = p.dados || {};
     const s = new Ser(J, { x: p.x, y: p.y, z: p.z, ry: p.ry, time: 'rei', rota: d.rota, nome: d.nome, d: { arma: d.arma || 'espada' } });
     try {
-      s.pessoa = await Pessoa.criar({ povo: 'humano', seed: 40 + i, roupa: 'soldado', armas: { d: d.arma === 'lanca' ? 'lanca' : 'espada' } }, { q, lod: 1 });
+      s.pessoa = await Pessoa.criar({ povo: 'humano', seed: 40 + i, roupa: 'soldado_rei', armas: d.arma === 'arco' ? { e: 'arco_caca' } : { d: { lanca: 'lanca_guarda', machado: 'machado_lenha' }[d.arma] || 'espada_soldado' } }, { q, lod: 1 });
       cena.add(s.pessoa.g);
     } catch (e) { console.warn('guarda', e); continue; }
     J.inimigos.push(s);
@@ -149,6 +150,7 @@ async function carregarMundo(J, cfg, ui) {
 
   // regras e história (o ouvinte precisa existir antes de começar)
   const historia = J.historia = ligarHistoria(J);
+  const fauna = J.fauna = new Fauna(J); await fauna.carregar().catch(e => console.warn('fauna', e));
   regras.novo({ nome: cfg.nome || 'Forasteiro', povo, cfg });
   regras.missoes.comecar();
   const attr = regras.atributos();
@@ -212,6 +214,7 @@ async function carregarMundo(J, cfg, ui) {
       const p = jogador.pos;
       regras.tick(dt);
       historia.atualizar(dt);
+      fauna.atualizar(dt);
       if ((tPos += dt) > .33) { tPos = 0; regras.missoes.posicao(p.x, p.y, p.z); }
       obras.atualizar(dt, p, ceu);
       const dentro = p.x > FUNDO_MASMORRA;

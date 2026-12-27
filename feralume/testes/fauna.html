@@ -16,5 +16,5 @@ window.cena1 = (lista, o = {}) => { F.forEach(f => f.dispose()); F = lista.map((
 window.rodar = (seg, camPos, alvo) => { const dt = 1 / 30; for (let t = 0; t < seg; t += dt) for (const f of F) { const v = f.op.v || 0, ry = f.g.rotation.y; f.g.position.x += Math.sin(ry) * v * dt; f.g.position.z += Math.cos(ry) * v * dt; f.atualizar(dt, { vel: new THREE.Vector3(Math.sin(ry) * v, 0, Math.cos(ry) * v), chao: () => 0, pastar: f.op.pastar, morto: f.op.morto }); }
   const m = F.reduce((a, f) => a.add(new THREE.Vector3(f.g.position.x, 0, 0)), new THREE.Vector3()).divideScalar(F.length); cam.position.set(camPos[0] + m.x, camPos[1], camPos[2]); cam.lookAt(alvo[0] + m.x, alvo[1], alvo[2]); r.render(cena, cam); return r.info.render.triangles; };
 cena1([['cavalo', -5.5, 0], ['cervo', -2.6, 0], ['urso', .2, 0], ['javali', 3, 0], ['lobo', 5, 0], ['rato', 6.3, 0]]); rodar(1, [0, 3.5, 24], [0, .9, 0]);
-window.pronto = 1;
+window.F = () => F; window.pronto = 1;
 </script>

@@ -123,7 +123,7 @@ export class Ser {
     if (this.vivo) this.pensar(dt); else { this.tempo += dt; this.frear(dt); } const longe = distCam > 70; if (!this.preso && (this.vivo || !this.chao) && (!longe || Math.abs(this.vel.x) + Math.abs(this.vel.z) > .05)) this.fisica(dt);
     const g = this.pessoa?.g || this.fera?.g; if (!g) return; g.position.copy(this.pos); g.rotation.y = this.ry; const s = Math.sin(this.ry), c = Math.cos(this.ry); this.est.vel.set(this.vel.x * c - this.vel.z * s, 0, this.vel.x * s + this.vel.z * c); this.est.chao = this.chao; this.est.arma = this.estado === 'combate' || this.alerta > .7 ? this.d.arma : 'nenhuma'; if (this.estado === 'combate' && this.alvo) this.est.olhar = this.alvo.pos;
     this.est.giro = dang(this.ryA ?? this.ry, this.ry) / Math.max(dt, .001); this.ryA = this.ry;
-    if (this.pessoa) this.pessoa.atualizar(dt, this.est, this.J.fisica, this.J.ceu?.vento); else this.fera.atualizar(dt, { vel: this.est.vel, giro: this.est.giro, chao: this.J._alt, morto: !this.vivo, voando: !!this.voando, olhar: this.est.olhar, dano: this.dFera || 0, camera: this.J.camera }); if (this.dFera) this.dFera = 0;
+    if (this.pessoa) this.pessoa.atualizar(dt, this.est, this.J.fisica, this.J.ceu?.vento); else this.fera.atualizar(dt, { vel: this.vel, giro: this.est.giro, chao: this.J._alt, morto: !this.vivo, voando: !!this.voando, olhar: this.est.olhar, dano: this.dFera || 0, camera: this.J.camera }); if (this.dFera) this.dFera = 0;
   }
 }
 // fichas de ataque: no máximo n atacam o mesmo alvo ao mesmo tempo (usado se combate.js não trouxer o seu)
