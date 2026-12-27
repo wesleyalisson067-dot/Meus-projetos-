@@ -50,9 +50,18 @@ export class Rig {
   pegaPos(s, o, oi) { const h = s === 'l' ? O.hl : O.hr, m = this.mao[s]; rot(o, oi, this.G, h * 4, m.pos[0], m.pos[1], m.pos[2]); for (let c = 0; c < 3; c++)o[oi + c] += this.P[h * 3 + c]; }
   pegaEixo(s, o, oi) { const h = s === 'l' ? O.hl : O.hr, e = this.mao[s].eixo; rot(o, oi, this.G, h * 4, e[0], e[1], e[2]); }
   dedos(s, nome, k) { const m = MAOS[nome] || MAOS.relaxada, d = this.dedo[s]; for (let i = 0; i < 15; i++)d[i] += (m.c[i] - d[i]) * k; this.dedoA[s] += (m.a - this.dedoA[s]) * k; }
+  /* ombro de verdade: acima de ~50 graus a clavícula sobe junto com o braço (um terço do caminho) e a mão fica onde estava.
+     Sem isto o braço erguido dobra só na junta e afunda o deltoide. */
+  _claviculas() {
+    const { G, P, loc } = this; for (const s of ['l', 'r']) {
+      const c = s === 'l' ? O.cl : O.cr, u = c + 1, f = c + 2, h = c + 3, lado = s === 'l' ? 1 : -1, S = O.s3 * 4; rotInv(T, 40, G, S, P[f * 3] - P[u * 3], P[f * 3 + 1] - P[u * 3 + 1], P[f * 3 + 2] - P[u * 3 + 2]); const L = Math.hypot(T[40], T[41], T[42]) || 1, alto = Math.asin(lim(T[41] / L, -1, 1)); // -90 caído, 0 na horizontal
+      rotInv(T, 44, G, S, P[u * 3] - P[c * 3], P[u * 3 + 1] - P[c * 3 + 1], P[u * 3 + 2] - P[c * 3 + 2]); const r = loc, ja = Math.atan2(T[45], Math.hypot(T[44], T[46])) - Math.atan2(r[u * 3 + 1], Math.hypot(r[u * 3], r[u * 3 + 2])); const t = lim((alto + .7) / 2.1, 0, 1), quer = t * t * (3 - 2 * t) * .62 - Math.max(0, ja); if (quer < .01) continue;
+      const hx = P[h * 3], hy = P[h * 3 + 1], hz = P[h * 3 + 2]; rot(T, 40, G, S, 0, 0, lado); eixo(T, 48, T[40], T[41], T[42], quer); mul(G, c * 4, T, 48, G, c * 4); const ex = P[f * 3] - P[u * 3], ey = P[f * 3 + 1] - P[u * 3 + 1], ez = P[f * 3 + 2] - P[u * 3 + 2]; this.refazer(u); P[f * 3] = P[u * 3] + ex; P[f * 3 + 1] = P[u * 3 + 1] + ey; P[f * 3 + 2] = P[u * 3 + 2] + ez; this.refazer(h); this.ik(u, hx, hy, hz);
+    }
+  }
   /* grava nos ossos do Three. cima=true não mexe em quadril e pernas */
   gravar(cima, rosto, vivo = 0) {
-    const { G, P, L, b } = this; for (let i = cima ? 1 : 0; i < NB; i++) { if (cima && i >= O.tl) break; const a = PAI[i]; if (a < 0) L.set(G.subarray(0, 4), 0); else invMul(L, i * 4, G, a * 4, G, i * 4); }
+    const { G, P, L, b } = this; this._claviculas(); for (let i = cima ? 1 : 0; i < NB; i++) { if (cima && i >= O.tl) break; const a = PAI[i]; if (a < 0) L.set(G.subarray(0, 4), 0); else invMul(L, i * 4, G, a * 4, G, i * 4); }
     // distribui a torção do braço e do antebraço
     for (const s of ['l', 'r']) {
       const u = s === 'l' ? O.ul : O.ur, f = u + 1, h = u + 2, du = this.dirB['u' + s], dl = this.dirB['l' + s], E = this.extra;
