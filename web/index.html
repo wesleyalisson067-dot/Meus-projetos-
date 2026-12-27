@@ -835,7 +835,7 @@ function makeGen(seed){
   }
   // acampamento abandonado: uma tenda com baú de viajante em alguns pedaços de floresta e campo (longe do spawn)
   function campAt(cx,cy){
-    if(hash(cx,cy,211)>.2||Math.abs(cx)+Math.abs(cy)<2||ruinAt(cx,cy))return null;
+    if(hash(cx,cy,211)>.07||Math.abs(cx)+Math.abs(cy)<3||ruinAt(cx,cy))return null;
     const x=cx*CHUNK+3+Math.floor(hash(cx,cy,212)*(CHUNK-6)),y=cy*CHUNK+3+Math.floor(hash(cx,cy,213)*(CHUNK-6));
     const i=info(x,y);if(i.terrain!=='land'||!['forest','field'].includes(i.biome)||villageOf(x,y))return null;
     return{x,y};
@@ -2471,7 +2471,7 @@ function footprint(type,ax,ay){const [w,h]=BUILD[type].sz,x0=ax-Math.floor((w-1)
 function rebuildOcc(){R.occ.clear();for(const [k,st] of Object.entries(S.structs)){const [ax,ay]=unkey(k);for(const [x,y] of footprint(st.type,ax,ay))R.occ.set(key(x,y),k)}}
 function structAt(tx,ty){const k=R.occ.get(key(tx,ty));return k?S.structs[k]:null}
 function tileFree(tx,ty,who){
-  if(gen.info(tx,ty).terrain==='water')return false;if(R.res.has(key(tx,ty)))return false;
+  if(gen.info(tx,ty).terrain==='water')return false;{const rr=R.res.get(key(tx,ty));if(rr&&!(rr.kind==='camp_chest'&&who==='p'))return false}
   const vb=R.vocc.get(key(tx,ty));if(vb){const bb=BUILD[vb.type];if(!bb.pass&&!(bb.door&&who==='p'))return false}
   const st=structAt(tx,ty);if(!st)return true;const b=BUILD[st.type];
   if(b.pass)return true;if(b.door&&who==='p')return true;return false;
@@ -3530,6 +3530,25 @@ function resize(){
   const W=innerWidth,H=innerHeight;ip=clamp(Math.round(Math.min(W,H)/440),1,4);
   cv.width=Math.ceil(W/ip);cv.height=Math.ceil(H/ip);VW=cv.width/D;VH=cv.height/D;dark.width=cv.width;dark.height=cv.height;ctx.imageSmoothingEnabled=false;
 }
+// barraca do acampamento abandonado: lona listrada, mastro e uma entrada aberta com o baú lá dentro (dá para entrar por baixo)
+function drawCampTent(r,t){
+  const x=Math.round(r.x),y=Math.round(r.y),g=Math.sin(t*3)*.5+.5;
+  shadow(x,y+8,22);
+  // fundo escuro da barraca, atrás do baú
+  RC(x-11,y-18,22,20,'#3a2412');
+  // baú no fundo, dentro da barraca
+  blit(sprCanvas('s_chest'),x,y+5);
+  // lona: triângulo listrado com a abertura embaixo
+  for(let row=0;row<20;row++){const hw=3+Math.floor(row*.62);const c=row%4<2?'#c9a06a':'#a77a4a';RC(x-hw,y-19+row,hw*2,1,c)}
+  // mastro e pontas
+  RC(x-1,y-22,2,24,'#4a2c12');RC(x-2,y-23,4,2,'#2a1608');
+  // beiradas escuras da lona
+  for(let row=0;row<20;row+=3){const hw=3+Math.floor(row*.62);RC(x-hw,y-19+row,1,1,'#5b3c1e');RC(x+hw-1,y-19+row,1,1,'#5b3c1e')}
+  // abertura da entrada (um arco escuro no meio, onde dá para ver o baú)
+  RC(x-6,y-3,12,2,'#2a1608');RC(x-5,y-2,10,4,'#120a04');
+  // faíscas douradas dentro da barraca, mostrando que tem algo para pegar
+  ctx.globalAlpha=.35+g*.45;for(let i=0;i<3;i++)RC(x-5+((i*5+Math.floor(t*4))%10),y-1-((i*3+Math.floor(t*6))%3),1,1,'#fff59d');ctx.globalAlpha=1;
+}
 const RC=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*D),Math.round(y*D),w*D,h*D)};
 function blit(c,x,y,flip,alpha,ax=.5){ // ancorado no centro-base, coordenadas lógicas
   if(!c)return;const ix=Math.round(x*D),iy=Math.round(y*D);
@@ -3641,6 +3660,7 @@ function drawRes(r,t){
   if(d.shape==='hidden')return;
   if(d.shape==='landmark'){const ta=templeArt();if(ta)blit(ta.c,(r.tx+.5)*TILE,(r.ty+8)*TILE+ta.steps);return}
   if(d.shape==='cavemouth'){const a=dsArt('caverna_entrada',.5);if(a)blit(a,(r.tx+.5)*TILE,(r.ty+1)*TILE);return}
+  if(d.shape==='treasure'&&r.kind==='camp_chest'){drawCampTent(r,t);return}
   if(d.shape==='treasure'){const c=sprCanvas('s_chest'),g=Math.sin(t*3)*.5+.5;shadow(r.x,r.y+5,14);blit(c,r.x,r.y+6);
     ctx.globalAlpha=.35+g*.45;for(let i=0;i<4;i++)RC(r.x-8+((i*7+Math.floor(t*4))%16),r.y-14-((i*5+Math.floor(t*6))%10),1,1,'#fff59d');ctx.globalAlpha=1;return}
   const s=dsPropFor(r)||resSprite(r.kind,r.v||0);if(!s)return;
