@@ -1,7 +1,7 @@
 # Andamento das etapas
 
 O dono autorizou em 27/12/2026 fazer todas as etapas em sequência, sem pedir autorização entre elas, e entregar completo no fim.
-Modelo dos agentes: Opus 5.6, esforço médio, cerca de 4 por vez. Só passar de etapa sem erro crítico na atual e com `ferramentas/fumaca.mjs` passando.
+Modelo dos agentes: Sonnet 5.6, esforço baixo (pedido do dono em 27/12), cerca de 4 por vez. Só passar de etapa sem erro crítico na atual e com `ferramentas/fumaca.mjs` passando.
 Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servidor sem perguntar.
 
 | Etapa | Situação | Conteúdo |
