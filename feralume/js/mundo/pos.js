@@ -8,7 +8,7 @@ export const CAMADA = { inimigo: 10, aliado: 11, objeto: 12 }, COR = { inimigo: 
 /** marca um objeto (e filhos) para brilhar no olho de fera; tipo null tira */
 export function marcar(obj, tipo) { obj.traverse(o => { for (const k in CAMADA) o.layers.disable(CAMADA[k]); if (tipo) o.layers.enable(CAMADA[tipo]); }); }
 const PROF = `uniform sampler2D tP; uniform vec2 uNF; float prof(vec2 u){ float z=texture2D(tP,u).r*2.-1.; return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.y-uNF.x)); }`;
-const COMP = /* glsl */`varying vec2 vUv; uniform sampler2D tC,tB,tAO,tR,tM,tE; uniform vec2 uTx; uniform float uExpo,uBri,uFoco,uAb,uRa,uMs,uT; ${PROF} ${GLSL_TOM}
+const COMP = /* glsl */`varying vec2 vUv; uniform sampler2D tC,tB,tAO,tR,tM,tE; uniform vec2 uTx; uniform float uExpo,uBri,uFoco,uAb,uRa,uMs,uT; uniform vec2 uS; ${PROF} ${GLSL_TOM}
 vec3 foca(vec2 u,vec3 c){
 #ifdef FOCO
  float d=prof(u),k=clamp(abs(d-uFoco)/max(d,.05)*uAb,0.,1.); if(k<.04) return c; vec3 s=c; float w=1.; float r=k*9.; for(int i=0;i<14;i++){ float f=(float(i)+.5)/14.,a=float(i)*2.39996; vec2 q=u+vec2(cos(a),sin(a))*sqrt(f)*r*uTx*1.6; float e=prof(q),m=clamp(abs(e-uFoco)/max(e,.05)*uAb,0.,1.); m=e<d-.3?m:1.; vec3 x=textureLod(tC,q,k*2.6).rgb; x=min(x,vec3(30.)); s+=x*m; w+=m; } return s/w;
@@ -23,6 +23,7 @@ void main(){ vec2 u=vUv; vec3 c=texture2D(tC,u).rgb;
  c=foca(u,c);
  vec3 bl=vec3(0.); for(int k=0;k<4;k++){ float l=3.+float(k); vec2 o=uTx*exp2(l)*.5; bl+=(min(textureLod(tC,u+o*vec2(1.,.4),l).rgb,vec3(20.))+min(textureLod(tC,u+o*vec2(-.4,1.),l).rgb,vec3(20.))+min(textureLod(tC,u+o*vec2(-1.,-.4),l).rgb,vec3(20.))+min(textureLod(tC,u+o*vec2(.4,-1.),l).rgb,vec3(20.)))*.0625; }
  c=mix(c,bl,uBri);
+ if(uRa>0.){ vec2 d=(uS-u)*.55/10.; vec2 v=u+d*ferIGN(gl_FragCoord.xy); vec3 s=vec3(0.); float w=1.; for(int i=0;i<10;i++){ float z=step(.99999,texture2D(tP,v).r)*step(0.,v.x)*step(v.x,1.)*step(0.,v.y)*step(v.y,1.); vec2 k=(v-uS)*vec2(1.6,1.); s+=min(textureLod(tC,v,3.).rgb,vec3(3./uExpo))*z*w*exp(-dot(k,k)*5.); v+=d; w*=.9; } c+=s*.1*uRa; }
  float expo=uExpo;
 #else
  c=foca(u,c); float ao=texture2D(tAO,u).r; float l=dot(c,vec3(.2126,.7152,.0722))*uExpo; c*=mix(vec3(1.),mix(vec3(ao),vec3(ao)*vec3(1.05,1.,.96)+vec3(.0),.5),1.-.65*smoothstep(.25,1.2,l));
@@ -51,7 +52,7 @@ export class Pos {
   _rt(w, h, o = {}) { return new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: HF, minFilter: LN, magFilter: LN, depthBuffer: false, ...o }); }
   _m(fs, u, defines) { return new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, defines: defines || {}, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); }
   _cria(comp) {
-    const { w, h } = this, A = this.alvos = { completo: comp }; const d = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); A.cena = this._rt(w, h, { depthBuffer: true, depthTexture: d, samples: comp ? 4 : 0, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.tx.set(1 / w, 1 / h);
+    const { w, h } = this, A = this.alvos = { completo: comp }; const d = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); A.cena = this._rt(w, h, { depthBuffer: true, depthTexture: d, samples: comp ? this.q.amostras || 4 : 0, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.tx.set(1 / w, 1 / h);
     const base = { tC: { value: A.cena.texture }, tP: { value: d }, uNF: { value: this.nf }, uTx: { value: this.tx } }; this.base = base;
     if (comp) {
       A.ldr = this._rt(w, h, { type: THREE.UnsignedByteType }); A.ao = this._rt(w / 2, h / 2, { type: THREE.UnsignedByteType }); A.ao2 = this._rt(w / 2, h / 2, { type: THREE.UnsignedByteType }); A.ra = this._rt(w / 4, h / 4); A.ra2 = this._rt(w / 4, h / 4); A.ex = [this._rt(1, 1), this._rt(1, 1)];
@@ -60,7 +61,7 @@ export class Pos {
     this.mats ||= this._materiais(); const M = this.mats; for (const k in M) for (const n in base) if (M[k].uniforms?.[n] && k !== 'desce' && k !== 'sobe' && k !== 'fxaa' && k !== 'borraAo' && k !== 'raioB') M[k].uniforms[n].value = base[n].value;
   }
   _materiais() {
-    const b = () => ({ tC: { value: null }, tP: { value: null }, uNF: { value: this.nf }, uTx: { value: this.tx } }), cu = () => ({ ...b(), ...U, tB: { value: null }, tAO: { value: null }, tR: { value: null }, tM: { value: null }, tE: { value: null }, uExpo: { value: 1 }, uBri: { value: 0 }, uFoco: { value: 0 }, uAb: { value: 0 }, uRa: { value: 0 }, uMs: { value: 0 }, uT: { value: 0 } }), c = cu(), l = cu();
+    const b = () => ({ tC: { value: null }, tP: { value: null }, uNF: { value: this.nf }, uTx: { value: this.tx } }), cu = () => ({ ...b(), ...U, tB: { value: null }, tAO: { value: null }, tR: { value: null }, tM: { value: null }, tE: { value: null }, uExpo: { value: 1 }, uBri: { value: 0 }, uFoco: { value: 0 }, uAb: { value: 0 }, uRa: { value: 0 }, uMs: { value: 0 }, uT: { value: 0 }, uS: { value: new Vector2() } }), c = cu(), l = cu();
     return {
       comp: this._m(COMP, c), compF: this._m(COMP, c, { FOCO: 1 }), leve: this._m(COMP, l, { LEVE: 1 }), leveF: this._m(COMP, l, { LEVE: 1, FOCO: 1 }),
       ao: this._m(/* glsl */`varying vec2 vUv; uniform vec4 uPr; uniform vec2 uTx; ${PROF} float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); } vec3 pos(vec2 u){ float z=prof(u); return vec3((u*2.-1.)*uPr.xy*z,-z); }
@@ -93,14 +94,16 @@ void main(){ vec3 p=pos(vUv); if(-p.z>160.){ gl_FragColor=vec4(1.); return; } ve
     r.setRenderTarget(A.cena); r.render(cena, c); r.autoClear = false;
     if (of) { this.mas ||= this._rt(this.w / 2, this.h / 2, { type: THREE.UnsignedByteType }); this._destaques(this.mas, 1); }
     const m = M[(comp ? 'comp' : 'leve') + (fo ? 'F' : '')], u = m.uniforms; u.uExpo.value = E; u.uBri.value = this.brilho; u.uFoco.value = this._fd || 5; u.uAb.value = (this._ab || 1.7) * this._fa; u.uMs.value = of ? this.olhoFera : 0; u.tM.value = this.mas?.texture || null; u.uT.value = this.t;
-    if (!comp) { this._p(m, null); r.autoClear = ac; return; }
+    const ce = this.ceu || cena.userData.ceu; u.uRa.value = 0; let kr = 0, sx = 0, sy = 0; // sol na tela (raios)
+    if (ce && ce.interior < .9 && this.raiosSol) { const v = this._v.copy(ce.dirLuz).multiplyScalar(1000).add(c.position).project(c), fr = c.getWorldDirection(this._v2 ||= new Vector3()).dot(ce.dirLuz); kr = Math.min(1, Math.max(0, (fr - .25) / .4)) * (1 - ce.interior) * this.raiosSol * (ce.usaLua ? .5 : 1); sx = v.x * .5 + .5; sy = v.y * .5 + .5; }
+    if (!comp) { u.uRa.value = kr > .01 ? kr * .75 : 0; u.uS.value.set(sx, sy); this._p(m, null); r.autoClear = ac; return; }
     const v = this._v; // AO
     const q = M.ao.uniforms, ty = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); q.uPr.value.set(ty * c.aspect, ty, 0, 0); this._p(M.ao, A.ao); const b = M.borraAo.uniforms; b.tP.value = A.cena.depthTexture; b.tC.value = A.ao.texture; b.uD.value.set(2 / this.w, 0); this._p(M.borraAo, A.ao2); b.tC.value = A.ao2.texture; b.uD.value.set(0, 2 / this.h); this._p(M.borraAo, A.ao); u.tAO.value = A.ao.texture;
     // brilho
     const D = M.desce.uniforms, S = M.sobe.uniforms, n = A.bd.length; let src = A.cena; for (let i = 0; i < n; i++) { D.tC.value = src.texture; D.uD.value.set(1 / src.width, 1 / src.height); D.uK.value = i ? 0 : E * .6; this._p(M.desce, A.bd[i]); src = A.bd[i]; }
     for (let i = n - 2; i >= 0; i--) { S.tC.value = src.texture; S.tB.value = A.bd[i].texture; S.uD.value.set(1 / src.width, 1 / src.height); this._p(M.sobe, A.bu[i]); src = A.bu[i]; } u.tB.value = src.texture;
     // raios de sol
-    const ce = this.ceu; u.uRa.value = 0; u.tR.value = A.ra.texture; if (ce && ce.interior < .9 && this.raiosSol) { v.copy(ce.dirLuz).multiplyScalar(1000).add(c.position).project(c); const fr = c.getWorldDirection(this._v2 ||= new Vector3()).dot(ce.dirLuz), k = Math.min(1, Math.max(0, (fr - .25) / .4)) * (1 - ce.interior); if (k > .01) { const x = v.x * .5 + .5, y = v.y * .5 + .5; M.raio.uniforms.uS.value.set(x, y); M.raio.uniforms.uLim.value = 3 / E; this._p(M.raio, A.ra2); M.raioB.uniforms.tC.value = A.ra2.texture; M.raioB.uniforms.uS.value.set(x, y); this._p(M.raioB, A.ra); u.uRa.value = k * this.raiosSol * (ce.usaLua ? .1 : .2); } }
+    u.tR.value = A.ra.texture; if (kr > .01) { M.raio.uniforms.uS.value.set(sx, sy); M.raio.uniforms.uLim.value = 3 / E; this._p(M.raio, A.ra2); M.raioB.uniforms.tC.value = A.ra2.texture; M.raioB.uniforms.uS.value.set(sx, sy); this._p(M.raioB, A.ra); u.uRa.value = kr * .28; }
     // olho se adapta
     const e = M.exp.uniforms; e.uE.value = E; e.tB.value = A.ex[0].texture; e.uK.value = this._ini ? 1 - Math.exp(-dt * 1.6) : 1; this._ini = 1; this._p(M.exp, A.ex[1]); A.ex.reverse(); u.tE.value = A.ex[0].texture;
     this._p(m, A.ldr); M.fxaa.uniforms.tC.value = A.ldr.texture; this._p(M.fxaa, null); r.autoClear = ac;

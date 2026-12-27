@@ -51,6 +51,29 @@ export const NPCS = {
   meritkah: n('Merit', 'chacal', 'Aprendiz de escriba', 'chacais', 'anhur', null, 20, 'Orelhas grandes demais para a cabeça, dedos cheios de tinta', 'ansiosa', 'Não errar nenhum nome.', 'Errou um.', ['Shhh, estou no nome sessenta e três. ...Sessenta e dois.']),
   quadro: n('Quadro de Contratos', null, 'Mural de caça', 'valdouro', null, null, 0, 'Tábua com papéis pregados, um por monstro', '', '', '', []),
 };
+// mais conversa solta: cada um conta um pedaço do mundo
+const MAIS = {
+  bento: ['Minha avó dizia que a gente é sopro de bicho. Por isso ninguém fica quieto.', 'Quando isso acabar, eu levo você de barca. De graça. A primeira vez.'],
+  aurelio: ['Valdouro tinha sinos. Treze. Contei todos na última manhã.', 'O rei não era um monstro quando jurei a espada. É isso que me tira o sono.', 'Antes os povos vinham à feira juntos. Agora perguntam quem convidou quem.'],
+  maira: ['Cacei perto da torre do vento. Até os bichos dormem virados pra ela.', 'Leia as pedras das aldeias. Cada povo jura que acordou primeiro. Não discuta.'],
+  teo: ['Achei uma estela atrás da horta. Catorze mãos. Quer dizer, mãos, patas... catorze!', 'Se o lume veio de um sopro, então somos todos a mesma respiração. Não conta pra Greta que eu falei bonito.'],
+  halvor: ['Os bichos de antigamente brilhavam no escuro. Agora só os olhos.', 'Fera não é o contrário de gente. É a mãe.'],
+  sibila: ['Carta é a coisa mais mal guardada deste reino. Ande olhando pro chão.'],
+  lirio: ['No princípio era o frio, e o frio era sem plateia. Gostou? Ainda estou afinando.', 'Toda pedra escrita é uma canção que desistiu da melodia.'],
+  greta: ['No Inverno Sem Fim eu comi na mesa do rei. Sopa rala. Ele serviu com a própria mão. Não me olha assim.'],
+  duda: ['O Téo disse que o dragão soprou a gente. Então eu sou um espirro?'],
+  saelin: ['Lembro das seis torres acesas. O ar tinha gosto de pão. Os jovens acham que invento.'],
+  brogan: ['As torres, foi anão que assentou. Cada povo trouxe uma pedra. Não pergunte quem trouxe o ferro depois.'],
+  haleon: ['Na Rota se diz: o dragão soprou uma vez para todos. Quem pede dois sopros, mente.'],
+  nahari: ['O rio era doce quando a torre soprava sobre ele. Remédio nenhum faz o que o vento fazia.'],
+  anakhet: ['Todo lume devia voltar à fera. O rei intercepta. Imagine o atraso na minha mesa.'],
+  zharel: ['Um contrato é uma corrente educada. Acredite, eu fiz as duas coisas rimarem.'],
+  cassia: ['Bordaram o dragão na bandeira do rei. De boca aberta. Eu bordei a fome nos olhos dele e ninguém notou.'],
+  ulisses: ['Rezo pelos dois meninos toda noite. Pelo pai, noite sim, noite não.'],
+  tomasa: ['Minha mãe via a torre da água acesa lá da rede. Peixe subia sozinho.'],
+  zeca: ['Mapa de todas as cartas perdidas do rei! Todas! Menos as que existem.'],
+};
+for (const id in MAIS) NPCS[id].conversa.push(...MAIS[id]);
 for (const [id, d] of Object.entries(NPCS)) d.id = id;
 // Lugares internos (masmorra e fortaleza). dx,dz,dy = deslocamento sugerido do centro do pai; Construções pode registrar a posição real:
 //   LOCAIS.masm_cela.pos = {x,y,z}

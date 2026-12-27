@@ -32,7 +32,10 @@ export class Tempo {
 }
 // percorre todos os seres vivos que não são do time
 export function cadaHostil(J, time, fn) { const f = L => { if (L) for (const e of L) if (e && e.vivo !== false && e.vida > 0 && e.time !== time) fn(e); }; f(J.inimigos); f(J.feras); f(J.npcs); const j = J.jogador; if (j && j.time !== time && j.vivo) fn(j); }
-const hostil = e => e.time !== 'neutro';
+const hostil = e => e.time !== 'neutro' || !!e.fera; // bicho solto também é alvo (caça)
+// categoria de golpes de um id de arma (mesma regra de ARMAS em gente/armas.js, sem puxar o three.js de lá para os testes)
+export const tipoArma = id => !id ? 'nenhuma' : /^arco/.test(id) ? 'arco' : /^cajado/.test(id) ? 'cajado' : /^adagas|^lamina_oculta/.test(id) ? 'adagas' : /^(duas|espadas_irmas)/.test(id) ? 'duas' : /^(lanca|arpao|foice)/.test(id) ? 'lanca' : /^(machado|maca|martelo|corrente)/.test(id) ? 'machado' : /^escudo/.test(id) ? 'nenhuma' : 'espada';
+const TRAS = new THREE.Vector3(-1, 0, 0); // a ponta da flecha de armas.js aponta para -x
 // alvo assistido: quem está mais na direção pedida e perto. op {alcance, cone, prefere, soCombate}
 export function alvoAssistido(J, de, dx, dz, op = {}) {
   const { alcance = 6, cone = 1.25, prefere = null, neutros = false, altura = 2.4 } = op, a0 = Math.atan2(dx, dz); let m = null, M = 1e9;
@@ -64,7 +67,14 @@ export function mirarBalistica(a, b, v, out, gr = 9.81) { const X = b.x - a.x, Z
 const MAXF = 24;
 export class Combate {
   // n: quantos podem atacar o mesmo alvo juntos (2 normal, 1 fácil, 3 difícil)
-  constructor(J, n = 2) { this.J = J; J.combate = this; this.tempo = new Tempo(); this.n = n; this.fichas = new Map(); this.t = 0; this.ultima = -9; this.flechas = []; for (let i = 0; i < MAXF; i++) this.flechas.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), viva: false, cravada: false, t: 0, o: null }); this.iF = 0; }
+  constructor(J, n = 2) { this.J = J; J.combate = this; this.tempo = new Tempo(); this.n = n; this.fichas = new Map(); this.t = 0; this.ultima = -9; this.flechas = []; for (let i = 0; i < MAXF; i++) this.flechas.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), viva: false, cravada: false, t: 0, o: null, m: null }); this.iF = 0; this.malhaFlecha = null;
+    if (J.cena) import('./gente/armas.js').then(A => A.malhaFlecha()).then(m => this.malhaFlecha = m).catch(e => console.warn('flecha', e.message)); }
+  // a flecha que se vê: voa e fica cravada por 30 s
+  _desenhar(f, dt) {
+    if (f.cravada) { f.t += dt; if (f.t > 30) f.cravada = false; } const ver = f.viva || f.cravada;
+    if (!f.m) { if (!ver || !this.malhaFlecha || !this.J.cena) return; f.m = this.malhaFlecha.clone(); f.m.frustumCulled = false; this.J.cena.add(f.m); }
+    f.m.visible = ver; if (!ver) return; v2.copy(f.v).normalize(); f.m.quaternion.setFromUnitVectors(TRAS, v2); f.m.position.copy(f.p).addScaledVector(v2, f.cravada ? -.64 : -.74);
+  }
   // ---- fila de ataque
   pedirFicha(s, alvo = this.J.jogador) {
     const f = this.fichas.get(s); if (f) { f.t = this.t; return true; } let q = 0; for (const [e, i] of this.fichas) { if (!e.vivo || e.atordoado > .5 || this.t - i.t > 1.2 || (this.t - i.t0 > 7 && !e.atacando)) this.fichas.delete(e); else if (i.alvo === alvo) q += i.peso; }
@@ -84,5 +94,5 @@ export class Combate {
       }
     }
   }
-  atualizar(dt) { this.t += dt; this._flechas(dt); }
+  atualizar(dt) { this.t += dt; this._flechas(dt); if (this.J.cena) for (const f of this.flechas) this._desenhar(f, dt); }
 }

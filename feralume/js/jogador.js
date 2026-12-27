@@ -17,7 +17,7 @@ ANIMAÇÃO
   Escalar, borda, nadar, planar, montar, cair e feno NÃO tocam clipe: saem de est. tocar recebe uma lista [preferido, reservas] e usa o primeiro que existir em Animador.CLIPES. */
 import * as THREE from 'three';
 import * as P from './parkour.js';
-import { Combate, ARMAS_GOLPES, alvoAssistido, golpe, ferir, mirarBalistica, cadaHostil, dang } from './combate.js';
+import { Combate, tipoArma, ARMAS_GOLPES, alvoAssistido, golpe, ferir, mirarBalistica, cadaHostil, dang } from './combate.js';
 const G = P.G, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), suav = t => t * t * (3 - 2 * t), PI = Math.PI;
 const a1 = V(), a2 = V(), a3 = V(), nn = { x: 0, y: 1, z: 0 };
 /* mover: escala (paredes), bordas (agarrar), velMax (disparada), andar, trote, saltoAlt (m), saltoLonge (m/s no vão), raio, altura, vira (1 = humano), quatroPatas, plana, batidas (asas por voo), voa, nada (mult), folegoAgua (s),
@@ -42,7 +42,7 @@ export class Jogador {
     this.J = J; this.pessoa = pessoa; this.time = 'jogador'; if (!J.combate) new Combate(J);
     this.pos = V(op.x ?? 0, op.y ?? 0, op.z ?? 0); this.vel = V(); this.velY = 0; this.ry = op.ry ?? 0; this.vida = this.vidaMax = 100; this.folego = this.folegoMax = 100; this.energia = this.energiaMax = 100; this.oxigenio = 1; this.danoBase = 18;
     this.des = { x: 0, y: 0, z: 0, X: 0, m: 0 }; this.buf = {}; this.seg = {}; this.tSeg = {}; for (const a of ACOES) { this.buf[a] = 0; this.seg[a] = false; this.tSeg[a] = 0; } this.seg.correr = false;
-    this.hab = { planar: false }; this.poderes = []; this.arma = op.arma || 'nenhuma'; this.membros = new P.Membros(); this.discricao = 1; this.manip = null;
+    this.hab = { planar: false }; this.poderes = []; this.arma = op.arma || 'nenhuma'; this.armas = []; this.armaId = null; this._mira = V(); this.membros = new P.Membros(); this.discricao = 1; this.manip = null;
     this.est = { vel: V(), giro: 0, chao: true, agachado: false, escalando: false, pegas: null, nadando: false, mergulhado: false, planando: false, montado: false, mirando: false, tensao: 0, guarda: false, arma: 'nenhuma', olhar: null, ferido: 0, inclinar: 0, ladeira: 0, quatroPatas: false, viga: false, cobertura: 0, velY: 0, carregando: false }; this._esc = { modo: 'parede', x: 0, y: 0, pegas: this.membros };
     this.definirPovo(op.povo || 'humano', op.mover, op.travessia); this.limpar(); if (op.y === undefined && J.fisica) this.pos.y = J.fisica.chao(this.pos.x, this.pos.z).y;
   }
@@ -50,6 +50,14 @@ export class Jogador {
   definirPovo(povo, mover, tr) { // tr = POVOS_JOGO[povo].travessia (js/rpg/povos.js), opcional
     const m = this.mover = { ...(MOVER[povo] || B), ...(mover || {}) }; this.povo = povo; if (tr) { for (const k of ['escala', 'bordas', 'plana', 'quatroPatas', 'montaria', 'galopa', 'enrosca', 'quebraPortao', 'rocha', 'feno', 'nada', 'folegoAgua', 'quedaLeve', 'batidas']) if (tr[k] !== undefined) m[k] = tr[k]; if (tr.alturaQueda) m.alturaQueda = Math.max(m.alturaQueda, tr.alturaQueda); }
     this.raio = m.raio; this.altura = m.altura; this.e = cl(m.altura / 1.8, .75, 1.25); this.maos = 1.95 * this.e; this.rPar = Math.max(.34, m.raio + .04);
+  }
+  // ---------- armas na mão. armas = ids de gente/armas.js que o jogador carrega; a ação 'arma' alterna entre elas e mão vazia
+  equipar(id = null) { if (id && !this.armas.includes(id)) this.armas.push(id); this.armaId = id; this.arma = tipoArma(id); this.tensao = 0; return this.mostrarArmas(); }
+  trocarArma() { if (!this.armas.length) return false; const L = [...this.armas, null]; this.equipar(L[(L.indexOf(this.armaId) + 1) % L.length]); this.tocar(['sacar', 'trocar_arma'], { camada: 'tronco' }); this.som('sacar', .6); return true; }
+  // a da vez vai para a mão certa (arco e escudo na esquerda, par nas duas); as outras ficam na cintura e nas costas
+  mostrarArmas() {
+    const P0 = this.pessoa; if (!P0?.arma) return Promise.resolve(); const id = this.armaId, resto = this.armas.filter(a => a !== id);
+    return this._fila = (this._fila || Promise.resolve()).then(async () => { const A = await import('./gente/armas.js'), f = id && A.ARMAS[id]; await P0.arma(null, 'd'); await P0.arma(null, 'e'); if (f) { if (f.par) { await P0.arma(id, 'd'); await P0.arma(id, 'e'); } else await P0.arma(id, f.mao); } await A.guardar(P0, resto[0], 'd'); await A.guardar(P0, resto[1], 'e'); }).catch(e => console.warn('armas', e.message));
   }
   get vivo() { return this.vida > 0; }
   get F() { return this.J.fisica; }
@@ -96,7 +104,7 @@ export class Jogador {
   // ---------- ESTADO: no chão
   virarPara(a, v, h) { this.ry += cl(dang(this.ry, a), -v * h, v * h); }
   e_chao(h) {
-    const D = this.des, m = this.mover, p = this.pos, F = this.F, v = this.vel; this.noChao = true; this.queda = 0; this.pico = p.y; this.mirando = this.arma === 'arco' && this.seg.bloquear && !this.cadaver; if (this.acoes(h)) return;
+    const D = this.des, m = this.mover, p = this.pos, F = this.F, v = this.vel; this.noChao = true; this.queda = 0; this.pico = p.y; this.mirando = this.arma === 'arco' && !this.cadaver && (this.seg.bloquear || this.tensao > 0 || (this.seg.atacar && !this.alvoColado())); if (this.acoes(h)) return;
     const foco = this.travado || (this.guarda ? this.alvoAssist : null), encara = this.mirando || this.guarda || (this.travado && !this.seg.correr); let vh = Math.hypot(v.x, v.z), corre = this.seg.correr && D.m > .3 && !this.exausto && !this.cadaver && !encara; if (corre && this.agachado) this.agachado = false;
     this.tCorre = corre ? this.tCorre + h : 0; this.quadrupede = m.quatroPatas && corre && (this.tCorre > .3 || this.quadrupede); const vMax = m.quatroPatas && !this.quadrupede ? Math.min(6.6, m.velMax) : m.velMax;
     let al = !D.m ? 0 : corre ? vMax : D.m < .55 ? m.andar : m.trote; if (this.agachado) al = Math.min(al, D.m < .55 ? 1 : 2.2); if (this.guarda) al = Math.min(al, 1.9); if (this.mirando) al = Math.min(al, 1.7); if (this.cadaver) al = Math.min(al, 1.6); if (this.exausto) al = Math.min(al, m.trote * .8); if (this.vida < this.vidaMax * .2) al *= .92; if (corre && vh > m.trote) { this.gastar(h * (m.galopa || m.quatroPatas ? 5 : 7.5)); this.tFolego = .6; }
@@ -299,7 +307,7 @@ export class Jogador {
     if (this.buf.interagir > 0 || this.buf.montar > 0) { const mt = this.buf.montar > 0; this.buf.interagir = this.buf.montar = 0; if (this.interagir(mt)) return this.estado !== 'chao'; } if (this.usou('assobiar')) this.assobiar();
     if (this.usou('travar')) { this.travado = this.travado ? null : alvoAssistido(this.J, this, Math.sin(this.J.camera3?.yaw ?? this.ry), Math.cos(this.J.camera3?.yaw ?? this.ry), { alcance: 18, cone: 1.3, altura: 6 }); }
     if (this.cadaver) { if (this.buf.agachar > 0 || this.buf.atacar > 0) { this.buf.agachar = this.buf.atacar = 0; this.largar(); } return false; }
-    if (this.usou('habilidade') && this.dom()) return true; if (this.usou('esquiva')) { this.esquivar(); return true; } for (let i = 0; i < 4; i++) if (this.buf['poder' + (i + 1)] > 0) { this.buf['poder' + (i + 1)] = 0; if (this.poder(i)) return true; }
+    if (this.usou('arma')) this.trocarArma(); if (this.usou('habilidade') && this.dom()) return true; if (this.usou('esquiva')) { this.esquivar(); return true; } for (let i = 0; i < 4; i++) if (this.buf['poder' + (i + 1)] > 0) { this.buf['poder' + (i + 1)] = 0; if (this.poder(i)) return true; }
     if (this.arma === 'arco' && (this.mirando || !this.alvoColado())) { if (this.seg.atacar && !this.semFlecha) { if (!this.tensao) this.tocar('arco_puxar', { camada: 'tronco' }); this.tensao = Math.min(1, this.tensao + h / .75); this.buf.atacar = 0; if (!this.mirando && this.alvoAssist) this.virarPara(Math.atan2(this.alvoAssist.pos.x - p.x, this.alvoAssist.pos.z - p.z), 9, h); } else if (this.tensao > 0) this.atirar(); }
     else { this.tensao = 0; if (this.janelaContra > 0 && this.contraAlvo?.vida > 0 && this.buf.atacar > 0) { this.buf.atacar = 0; this.contra(this.contraAlvo); return true; } if (this.usou('atacar')) { this.atacar(this.combo); return true; } if (this.usou('pesado')) { if (this.seg.correr && this.velH > 4 && m.investe) return this.investida(); this.carregar(); return true; } }
     if (this.buf.agachar > 0 && !this.emCombate) { const f = this.F.chao(p.x + Math.sin(this.ry) * .7, p.z + Math.cos(this.ry) * .7, p.y, .3).y; if (p.y - f > 1.4 && this.descer(D.m ? D.x : Math.sin(this.ry), D.m ? D.z : Math.cos(this.ry))) return true; if (this.seg.correr && this.velH > 4.2 && !m.galopa) { this.buf.agachar = 0; this.agachado = true; this.rolar(this.ry, .55, 6, false, ['deslizar_chao', 'deslizar']); return true; } if (!this.agachado || this.F.teto(p.x, p.z, p.y + .9) - p.y > this.altura) { this.agachado = !this.agachado; } this.buf.agachar = 0; } return false;
@@ -380,7 +388,7 @@ export class Jogador {
   // ---------- arco
   olhoArco(o) { return o.set(this.pos.x + Math.sin(this.ry) * .35, this.pos.y + this.altura * .82, this.pos.z + Math.cos(this.ry) * .35); }
   atirar() {
-    const k = this.tensao, J = this.J, v = 20 + 38 * k, o = this.olhoArco(a1), al = this.mirando ? null : this.alvoAssist || alvoAssistido(J, this, Math.sin(this.ry), Math.cos(this.ry), { alcance: 32, cone: .5, altura: 14 }); this.tensao = 0; if (k < .18) return; if (this.gastarFlecha && this.gastarFlecha() === false) return void this.som('vazio');
+    const k = this.tensao, J = this.J, v = 20 + 38 * k, o = this.olhoArco(a1), al = this.seg.bloquear ? null : alvoAssistido(J, this, Math.sin(this.ry), Math.cos(this.ry), { alcance: 32, cone: this.mirando ? .14 : .5, altura: 14, prefere: this.alvoAssist }); this.tensao = 0; if (k < .18) return; if (this.gastarFlecha && this.gastarFlecha() === false) return void this.som('vazio');
     if (al) { const D = al.pos.distanceTo(o) / v; a2.set(al.pos.x + (al.vel?.x || 0) * D, al.pos.y + (al.altura || 1.8) * .7, al.pos.z + (al.vel?.z || 0) * D); mirarBalistica(o, a2, v, a3); } else { if (J.camera3) this.pontoMira(a2); else this.frente(a2).multiplyScalar(40).add(o); if (o.distanceTo(a2) < 34) mirarBalistica(o, a2, v, a3); else a3.copy(a2).sub(o).normalize(); const e = (1 - k) * .03; a3.x += (Math.random() - .5) * e; a3.y += (Math.random() - .5) * e; a3.z += (Math.random() - .5) * e; a3.normalize(); }
     this.tocar('arco_soltar', { camada: 'tronco', fade: .03 }); this.som('arco_soltar'); this.barulho(.25); J.camera3?.tremer?.(.06 + k * .08); const dx = a3.x, dz = a3.z, desav = e => e.estado !== 'combate'; J.combate.flecha(o, a3, v, { dono: this, elem: this.elemento, aoAcertar: (e, pt) => { if (!e?.receberDano) return; const cab = pt && pt.y > e.pos.y + (e.altura || 1.8) * .84, l = Math.hypot(dx, dz) || 1, sil = desav(e); ferir(J, this, e, { tipo: 'flecha', forca: .5 + k * .6, critico: cab, silencioso: sil, y: pt?.y, elem: this.elemento, dano: 0, calc: () => { const r = this.dano((.5 + k * 1.1) * (cab ? 2.3 : 1) * (sil ? cab ? 4 : 1.6 : 1), e, { tipo: 'flecha', critico: cab }); return typeof r === 'number' ? { dano: r, critico: cab } : r; } }, dx / l, dz / l); } });
   }
@@ -421,7 +429,8 @@ export class Jogador {
     if (e === 'chao') this.alturaChao = 0; const w = this.cadaver; if (w) { w.pos.set(p.x - s * .12, p.y + this.altura * .72, p.z - c * .12); w.ry = this.ry + PI / 2; }
     let vx = this.vel.x, vz = this.vel.z; if (e === 'manobra' || e === 'escalar' || e === 'borda') vx = vz = 0; E.vel.set(vx * c - vz * s, 0, vx * s + vz * c); E.giro = this.giro; E.chao = this.noChao && e !== 'ar'; E.agachado = this.agachado; E.velY = this.velY; E.inclinar = this.inclinar; E.ladeira = this.lad || 0; E.quatroPatas = this.quadrupede && e !== 'ataque'; E.viga = !!this.vigaAtual && e === 'chao'; E.cobertura = this.cobertura ? this.quinaLado || .5 : 0;
     const X = this._esc; if (e === 'escalar' || e === 'borda') { X.modo = e === 'borda' ? this.pendurado ? 'pendurado' : 'borda' : 'parede'; X.x = this.velX || 0; X.y = this.velV || 0; E.escalando = X; E.pegas = this.membros; } else if (e === 'manobra' && this.parede && this.face) { E.pegas = this.membros; E.escalando = X; } else { E.escalando = false; E.pegas = null; }
-    E.nadando = e === 'nadar'; E.mergulhado = e === 'nadar' && this.mergulhado; E.planando = e === 'planar'; E.montado = e === 'montado'; E.mirando = this.mirando; E.tensao = this.tensao; E.guarda = this.guarda; E.arma = this.arma; E.ferido = cl(1 - this.vida / this.vidaMax); E.carregando = !!w; const al = this.travado || this.alvoAssist; E.olhar = al ? al.pos : J.foco || null;
-    const P0 = this.pessoa; if (P0?.g) { P0.g.position.set(p.x, p.y + this.vis, p.z); P0.g.rotation.y = this.ry; if (P0.anim && P0.anim.estado && P0.anim.estado !== E) Object.assign(P0.anim.estado, E); P0.atualizar?.(dt, E, J.fisica, J.ceu?.vento); }
+    E.nadando = e === 'nadar'; E.mergulhado = e === 'nadar' && this.mergulhado; E.planando = e === 'planar'; E.montado = e === 'montado'; E.mirando = this.mirando; E.tensao = this.tensao; E.guarda = this.guarda; E.arma = this.arma; E.ferido = cl(1 - this.vida / this.vidaMax); E.carregando = !!w; const al = this.travado || this.alvoAssist; E.olhar = this.mirando && J.camera3 ? this.pontoMira(this._mira) : al ? al.pos : J.foco || null;
+    const P0 = this.pessoa; if (P0?.g) { P0.g.position.set(p.x, p.y + this.vis, p.z); P0.g.rotation.y = this.ry; if (P0.anim && P0.anim.estado && P0.anim.estado !== E) Object.assign(P0.anim.estado, E); P0.atualizar?.(dt, E, J.fisica, J.ceu?.vento);
+      const guardada = e === 'escalar' || e === 'borda' || e === 'nadar' || e === 'balancar' || (e === 'manobra' && !!this.parede), M = P0.armas; if (M?.d) M.d.visible = !guardada; if (M?.e) M.e.visible = !guardada; const arco = M?.e?.userData; if (arco?.puxar) { arco.puxar(this.tensao); arco.flecha(this.tensao > 0); } }
   }
 }

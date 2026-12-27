@@ -24,13 +24,13 @@ export const BIOMAS = {
 };
 const CH = Object.keys(Z);
 export class Clima {
-  constructor() { this.tipo = 'limpo'; this.v = { ...Z }; this.de = { ...Z }; this.k = 1; this.seg = 1; this.auto = true; this.prox = 240; this.bio = { vale: 1, nev: 1, mie: 1, cob: 1, brasa: 0 }; this.raios = []; this.tRaio = 4; this.flash = 0; this._s = []; this.bioma = 'campina'; }
+  constructor() { this.tipo = 'limpo'; this.v = { ...Z }; this.de = { ...Z }; this.k = 1; this.seg = 1; this.auto = true; this.prox = 110; this.bio = { vale: 1, nev: 1, mie: 1, cob: 1, brasa: 0 }; this.raios = []; this.tRaio = 4; this.flash = 0; this._s = []; this.bioma = 'campina'; }
   definir(tipo, seg = 12) { if (!CLIMAS[tipo]) return console.warn('clima desconhecido', tipo); for (const c of CH) this.de[c] = this.v[c]; this.tipo = tipo; this.seg = Math.max(.001, seg); this.k = seg <= 0 ? 1 : 0; if (seg <= 0) { Object.assign(this.v, CLIMAS[tipo]); } }
   sortear(b) { const s = (BIOMAS[b] || BIOMAS.campina).sorte; let t = 0; for (const k in s) t += s[k]; t *= Math.random(); for (const k in s) if ((t -= s[k]) <= 0) return k; return 'limpo'; }
   atualizar(dt, bioma) {
     if (bioma && bioma !== this.bioma) { this.bioma = bioma; if (this.auto) { const s = BIOMAS[bioma]?.sorte; if (s && !s[this.tipo]) this.definir(this.sortear(bioma), 25); } }
     const b = BIOMAS[this.bioma] || BIOMAS.campina, f = 1 - Math.exp(-dt * .35), B = this.bio; for (const c in B) B[c] += ((b[c] ?? (c === 'brasa' ? 0 : 1)) - B[c]) * f;
-    if (this.auto && (this.prox -= dt) < 0) { this.prox = 240 + Math.random() * 300; this.definir(this.sortear(this.bioma), 40); }
+    if (this.auto && (this.prox -= dt) < 0) { this.prox = 130 + Math.random() * 130; let n = this.tipo; for (let i = 0; i < 6 && n === this.tipo; i++) n = this.sortear(this.bioma); this.definir(n, 25); }
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.seg); const A = CLIMAS[this.tipo], k = this.k, e = k * k * (3 - 2 * k), tarde = Math.max(0, (k - .45) / .55), cedo = Math.min(1, k / .55); for (const c of CH) { let q = e; if (c === 'chuva' || c === 'neve' || c === 'cinza' || c === 'areia') q = A[c] > this.de[c] ? tarde : cedo; else if (c === 'um' || c === 'ac') continue; this.v[c] = this.de[c] + (A[c] - this.de[c]) * q; } }
     // o chão molha em ~25 s de chuva e seca em ~2 min; neve acumula em ~40 s
     const A = CLIMAS[this.tipo], v = this.v; const alvoU = Math.min(1, Math.max(v.chuva * 1.7, A.um * this.k)); v.um += Math.sign(alvoU - v.um) * Math.min(Math.abs(alvoU - v.um), dt * (alvoU > v.um ? .04 : .008)); v.ac += Math.sign(A.ac * v.neve - v.ac) * Math.min(Math.abs(A.ac * v.neve - v.ac), dt * (A.ac > v.ac ? .025 : .01));

@@ -63,9 +63,9 @@ uniform float uTempo; uniform vec3 uVento;
 #endif
 `;
 export const VOL = `
-uniform highp sampler3D uVolL, uVolD; uniform vec3 uVolMin, uVolInv; uniform float uTempo, uForca; uniform vec3 uAmbMin; uniform float uCel;
-void kVolume(vec3 p, vec3 n, out vec3 luz, out vec3 dir, out float ao, out float ceu){ vec3 q=(p+n*uCel*.62-uVolMin)*uVolInv; vec3 c=clamp(q,vec3(.001),vec3(.999)); vec4 a=texture(uVolL,c),b=texture(uVolD,c); float f=step(.0001,1.-step(.02,dot(abs(c-q),vec3(1.))));
- float tr=1.+.09*sin(uTempo*9.3+p.x*.61+p.z*.37)+.06*sin(uTempo*17.1+p.z*.83)+.05*sin(uTempo*5.1+p.x*.23); luz=a.rgb*a.rgb*6.*f*tr*uForca; dir=(b.rgb*2.-1.); ao=mix(1.,b.a,f); ceu=mix(1.,a.a,f); }
+uniform highp sampler3D kVolL, kVolD; uniform vec3 kVolMin, kVolInv; uniform float kTempo, kForca; uniform vec3 kAmbMin; uniform float kCel;
+void kVolume(vec3 p, vec3 n, out vec3 luz, out vec3 dir, out float ao, out float ceu){ vec3 q=(p+n*kCel*.62-kVolMin)*kVolInv; vec3 c=clamp(q,vec3(.001),vec3(.999)); vec4 a=texture(kVolL,c),b=texture(kVolD,c); float f=step(.0001,1.-step(.02,dot(abs(c-q),vec3(1.))));
+ float tr=1.+.09*sin(kTempo*9.3+p.x*.61+p.z*.37)+.06*sin(kTempo*17.1+p.z*.83)+.05*sin(kTempo*5.1+p.x*.23); luz=a.rgb*a.rgb*6.*f*tr*kForca; dir=(b.rgb*2.-1.); ao=mix(1.,b.a,f); ceu=mix(1.,a.a,f); }
 `;
 const FRAG = `
 precision highp sampler2DArray; uniform sampler2DArray uCor, uNor; uniform sampler2D uRuido; uniform vec4 uEstilo; uniform vec4 uEst2; uniform float uChuva; uniform float uBaseY;
@@ -102,7 +102,7 @@ const CORPO = `
  vec4 tE=texture2D(uEmb,kDado.zw/255.); if(tE.a<.5) discard; col=tC.rgb*1.6*mix(vec3(1.),tE.rgb,1.)*mix(kCor.rgb,vec3(1.),step(.12,distance(tE.rgb,vec3(tE.g)))*.85)*(.75+.4*rB.g); kRug=.94; kMet=0.; col*=1.-.4*fu; mus=0.;
 #endif
 #ifndef PANO
- if(kDado.w>127.){ vec2 w=kP.xz; float t=uTempo; vec4 a=texture2D(uRuido,w*.11+vec2(t*.013,t*.021)),b=texture2D(uRuido,w*.23-vec2(t*.017,-t*.03)),c=texture2D(uRuido,w*.035); nT=normalize(vec3((a.rg+b.gb-1.)*.16,1.)); kRug=mix(.045,.3,smoothstep(.68,.95,c.r*.7+a.b*.35)); kMet=0.; col=mix(vec3(.010,.014,.010),vec3(.026,.030,.013),smoothstep(.55,.85,c.r*.7+a.b*.35))*kCor.rgb*1.3; }
+ if(kDado.w>127.){ vec2 w=kP.xz; float t=kTempo; vec4 a=texture2D(uRuido,w*.11+vec2(t*.013,t*.021)),b=texture2D(uRuido,w*.23-vec2(t*.017,-t*.03)),c=texture2D(uRuido,w*.035); nT=normalize(vec3((a.rg+b.gb-1.)*.16,1.)); kRug=mix(.045,.3,smoothstep(.68,.95,c.r*.7+a.b*.35)); kMet=0.; col=mix(vec3(.010,.014,.010),vec3(.026,.030,.013),smoothstep(.55,.85,c.r*.7+a.b*.35))*kCor.rgb*1.3; }
 #endif
  diffuseColor.rgb=col*mix(.72,1.,kAo);
 `;
@@ -110,12 +110,14 @@ const LUZES = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLig
 const LOCAL = `
  { float dl=clamp(length(kDir),0.,1.); vec3 Lw=dl>.02?kDir/max(dl,.02):vec3(0.,1.,0.); IncidentLight kl; kl.direction=normalize((viewMatrix*vec4(Lw,0.)).xyz); kl.color=kLuz*dl*2.5; kl.visible=true; RE_Direct(kl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); reflectedLight.indirectDiffuse+=kLuz*(1.25-dl*.72)*material.diffuseColor*kAo*.66; }
 `;
-const AMB = ` float kA=kAo*mix(.0,1.,kCeu); irradiance=irradiance*kA+uAmbMin*kAo*PI; iblIrradiance*=kA; radiance*=kA*smoothstep(0.,.3,kCeu+.05); `;
+const AMB = ` float kA=kAo*mix(.0,1.,kCeu); irradiance=irradiance*kA+kAmbMin*kAo*PI; iblIrradiance*=kA; radiance*=kA*smoothstep(0.,.3,kCeu+.05); `;
 let _vazio = null; const volVazio = () => _vazio ||= (() => { const f = (r, g, b, a) => { const t = new THREE.Data3DTexture(new Uint8Array([r, g, b, a]), 1, 1, 1); t.needsUpdate = true; return t; }; return { L: f(0, 0, 0, 255), D: f(128, 128, 128, 255) }; })();
-const ativo = { uVolL: { value: null }, uVolD: { value: null }, uVolMin: { value: new THREE.Vector3() }, uVolInv: { value: new THREE.Vector3() }, uCel: { value: 1 }, uTempo: G.tempo, uForca: G.forca, uAmbMin: G.ambMin };
+// nomes com prefixo k: materiais de gente/feras/flora já declaram uTempo (dava "redefinition")
+const ativo = { kVolL: { value: null }, kVolD: { value: null }, kVolMin: { value: new THREE.Vector3() }, kVolInv: { value: new THREE.Vector3() }, kCel: { value: 1 }, kTempo: G.tempo, kForca: G.forca, kAmbMin: G.ambMin };
 /* faz um material comum (gente, fera, arma) receber a luz de tocha e a escuridão do interior onde está o foco. Encadeia com onBeforeCompile existente. */
 export function iluminarLocal(m) {
-  const v = volVazio(); ativo.uVolL.value ||= v.L; ativo.uVolD.value ||= v.D; const a = m.onBeforeCompile, k = m.customProgramCacheKey?.bind(m);
+  if (m.userData.luzLocal) return m; m.userData.luzLocal = true; // duas vezes redefiniria kVolume
+  const v = volVazio(); ativo.kVolL.value ||= v.L; ativo.kVolD.value ||= v.D; const a = m.onBeforeCompile, k = m.customProgramCacheKey?.bind(m);
   m.onBeforeCompile = (s, r) => { a?.call(m, s, r); Object.assign(s.uniforms, ativo); s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 kPL;\nvoid main() {').replace('#include <fog_vertex>', '#include <fog_vertex>\n kPL=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 kPL; ${VOL}\nvoid main() {`).replace('#include <lights_fragment_begin>', `vec3 kLuz,kDir; float kAo,kCeu; kVolume(kPL,inverseTransformDirection(normal,viewMatrix)*.3,kLuz,kDir,kAo,kCeu); kAo=1.; float kSolK=smoothstep(.02,.22,kCeu);\n${LUZES}\n${LOCAL}`).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n${AMB}`); };
   m.customProgramCacheKey = () => (k ? k() : '') + 'luzlocal'; m.needsUpdate = true; return m;
@@ -138,14 +140,14 @@ export class Kit {
   // material de uma zona. vol = {L,D,min,inv,cel}
   material(est, baseY, vol, pano) {
     const v = vol || { ...volVazio(), min: new THREE.Vector3(), inv: new THREE.Vector3(1e-6, 1e-6, 1e-6), cel: 1 }, m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: pano ? THREE.DoubleSide : THREE.FrontSide }), e = est || {}; if (pano) m.defines.PANO = 1;
-    const U = m.userData.u = { uCor: { value: this.cor }, uNor: { value: this.nor }, uRuido: { value: this.ruido }, uEmb: { value: this.emb }, uVento: G.vento, uEstilo: { value: new THREE.Vector4(e.musgo || 0, e.neve || 0, e.areia || 0, e.fuligem || 0) }, uEst2: { value: new THREE.Vector4(e.umidade || 0, e.desgaste ?? .6, 0, 0) }, uChuva: G.chuva, uBaseY: { value: baseY }, uVolL: { value: v.L }, uVolD: { value: v.D }, uVolMin: { value: v.min }, uVolInv: { value: v.inv }, uCel: { value: v.cel }, uTempo: G.tempo, uForca: G.forca, uAmbMin: G.ambMin };
+    const U = m.userData.u = { uCor: { value: this.cor }, uNor: { value: this.nor }, uRuido: { value: this.ruido }, uEmb: { value: this.emb }, uVento: G.vento, uEstilo: { value: new THREE.Vector4(e.musgo || 0, e.neve || 0, e.areia || 0, e.fuligem || 0) }, uEst2: { value: new THREE.Vector4(e.umidade || 0, e.desgaste ?? .6, 0, 0) }, uChuva: G.chuva, uBaseY: { value: baseY }, kVolL: { value: v.L }, kVolD: { value: v.D }, kVolMin: { value: v.min }, kVolInv: { value: v.inv }, kCel: { value: v.cel }, kTempo: G.tempo, kForca: G.forca, kAmbMin: G.ambMin, uTempo: G.tempo };
     m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = VERT + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  kUv=uv; kDado=aDado; kCor=aCor; kN=mat3(modelMatrix)*objectNormal;
 #ifdef PANO
  { vec3 w0=(modelMatrix*vec4(transformed,1.)).xyz; float k=aCor.a*aCor.a; float f=length(uVento)*.5+.35; float s1=sin(uTempo*2.1+w0.x*1.3+w0.z*1.7-w0.y*1.1),s2=sin(uTempo*3.7+w0.x*3.1-w0.y*2.3); transformed+=objectNormal*k*(.10*s1+.05*s2+.12*min(f,1.5))*min(f,1.6); transformed.y+=k*.03*s2; kN=normalize(kN+vec3(.22*cos(uTempo*2.1+w0.x*3.+w0.z*3.-w0.y*2.1)*k,.0,.16*s2*k)); }
 #endif
  kP=(modelMatrix*vec4(transformed,1.)).xyz;`);
-      s.fragmentShader = FRAG + s.fragmentShader.replace('#include <map_fragment>', CORPO).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(kRug,.06,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=kMet;').replace('#include <normal_fragment_maps>', 'normal=kPert(-vViewPosition,normal,normalize(nT),faceDirection);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifndef PANO\n if(kDado.w>60.&&kDado.w<127.) totalEmissiveRadiance+=kCor.rgb*kCor.rgb*(1.2+3.*tC.g)*(.85+.15*sin(uTempo*2.+kP.x));\n#endif').replace('#include <lights_fragment_begin>', LUZES + LOCAL).replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + AMB); };
+      s.fragmentShader = FRAG + s.fragmentShader.replace('#include <map_fragment>', CORPO).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(kRug,.06,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=kMet;').replace('#include <normal_fragment_maps>', 'normal=kPert(-vViewPosition,normal,normalize(nT),faceDirection);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifndef PANO\n if(kDado.w>60.&&kDado.w<127.) totalEmissiveRadiance+=kCor.rgb*kCor.rgb*(1.2+3.*tC.g)*(.85+.15*sin(kTempo*2.+kP.x));\n#endif').replace('#include <lights_fragment_begin>', LUZES + LOCAL).replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + AMB); };
     m.customProgramCacheKey = () => 'kit1' + (pano ? 'p' : ''); return m;
   }
 }
@@ -349,13 +351,13 @@ export class Obra {
     for (const [id, d] of Object.entries(this.moveis)) { const m = new THREE.Mesh(d.b.geo(), M(d.zona, 0)); m.position.set(d.x, d.y, d.z); m.rotation.y = d.ry; m.castShadow = m.receiveShadow = true; g.add(m); res.tris += m.geometry.index.count / 3; res.moveis[id] = { ...d, b: null, malha: m, k: 0, alvo: 0, y0: d.y, ry0: d.ry }; }
     if (this.chamas.length) { res.fogo = fogo(this.chamas, this.kit); g.add(res.fogo); }
     const tmp = {}; res.luzEm = (x, y, z) => { let m = null, a = 1e9; for (const v of Object.values(res.volumes)) if (v.cel < a && v.ler(x - this.ox, y - this.oy, z - this.oz, tmp)) { a = v.cel; m = v; } return m && m.ler(x - this.ox, y - this.oy, z - this.oz, tmp) ? (tmp.volume = m, tmp) : null; };
-    res.ativar = v => { ativo.uVolL.value = v.L; ativo.uVolD.value = v.D; ativo.uVolMin.value.copy(v.minM); ativo.uVolInv.value.copy(v.inv); ativo.uCel.value = v.cel; };
+    res.ativar = v => { ativo.kVolL.value = v.L; ativo.kVolD.value = v.D; ativo.kVolMin.value.copy(v.minM); ativo.kVolInv.value.copy(v.inv); ativo.kCel.value = v.cel; };
     res.dispose = () => { g.removeFromParent(); g.traverse(o => o.geometry?.dispose()); for (const m of res.mats) m.dispose(); res.fogo?.material.dispose(); for (const v of Object.values(res.volumes)) { v.L.dispose(); v.D.dispose(); } for (const c of this.colisores) this.fisica?.tirar(c); this.colisores.length = 0; };
     this.baldes.clear(); this.oc = null; if (cena) cena.add(g); return res;
   }
 }
 const S_FIB = () => false;
-export function desativarLuzLocal() { const v = volVazio(); ativo.uVolL.value = v.L; ativo.uVolD.value = v.D; ativo.uVolInv.value.set(1e-6, 1e-6, 1e-6); ativo.uVolMin.value.set(0, 0, 0); }
+export function desativarLuzLocal() { const v = volVazio(); ativo.kVolL.value = v.L; ativo.kVolD.value = v.D; ativo.kVolInv.value.set(1e-6, 1e-6, 1e-6); ativo.kVolMin.value.set(0, 0, 0); }
 // ---------- chamas: placas que olham para a câmera, com ruído subindo; + halo falso
 let matFogo = null;
 function fogo(L, kit) {

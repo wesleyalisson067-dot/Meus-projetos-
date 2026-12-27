@@ -80,7 +80,7 @@ class Pelo:
             t=nz(tg[i]); a=nz(np.cross(t,[0,.2,1]) if a is None else a-t*(a@t)); bb=np.cross(t,a); ra=raio(ln[i]) if callable(raio) else raio
             for k in range(lados+1): f=k/lados*6.283; o=a*np.cos(f)+bb*np.sin(f)*.75; V.append((pts[i]+o*ra,nz(o),t,(faixa+.08+.84*k/lados)/8,(.08+.70*((ln[i]*rep)%1.0001)),ln[i]))
         s.C.append(dict(r=r,V=V,n=n,cam=camada,id=s.rng.random(),flex=flex,lados=lados+1))
-    def salva(s,arq,lod1=.42,extra=None):
+    def salva(s,arq,lod1=.34,extra=None):
         C=s.C; s.rng.shuffle(C); vs=[];ca=[];t0=[];t1=[];t2=[]; RA=[];BA=[]
         def poe(c,passo,esc,dest):
             m=c.get('lados',2); o=len(vs); rows=list(range(0,c['n']+1,passo)); 
@@ -118,12 +118,23 @@ def divide(lado=0.,frente=.25,tras=0.): # risca em x=lado, cai para os dois lado
 def varre(v,k=0): return lambda p,t:tang(p,np.array(v,float)+np.array([np.sign(Y(p)[0])*k,0,0]))
 def junta(alvo): return lambda p,t:nz(np.array(alvo)-p)
 faixas_curto=[0,1,2,3]
-def camadas(s,n,comp,pente,larg=.016,var=.25,fx=(1,2,2,3,3),h=(.003,.012),nseg=8,filtro=None,peso=None,compf=None,torce=.25,**k):
+DENS=1.3
+def camadas(s,n,comp,pente,larg=.016,var=.25,fx=(1,2,2,3,3),h=(.003,.012),nseg=8,filtro=None,peso=None,compf=None,torce=.25,mecha=.55,**k):
     for cam,(fr,hh) in enumerate(((.45,h[0]),(.35,(h[0]+h[1])/2),(.20,h[1]))):
-        for r in amostra(0,int(n*fr),s.rng,filtro=filtro,peso=peso):
-            c=comp*(compf(r[0]) if compf else 1)*(1+var*(s.rng.random()*2-1)); 
-            if c<.006: continue
-            pts=s.guia(r,c,pente,n=nseg,h=hh*(.7+.6*s.rng.random()),**k); s.cartao(r,pts,larg*(1.15-.25*cam)*(.8+.4*s.rng.random()),fx[int(s.rng.integers(len(fx)))] if cam<2 else [3,4,4,5][int(s.rng.integers(4))],camada=cam/2,torce=s.rng.normal()*torce)
+        R_=amostra(0,int(n*DENS*fr),s.rng,filtro=filtro,peso=peso)
+        if not R_: continue
+        G=[]
+        for r in R_:
+            c=comp*(compf(r[0]) if compf else 1)*(1+var*(s.rng.random()*2-1))
+            G.append(s.guia(r,c,pente,n=nseg,h=hh*(.7+.6*s.rng.random()),**k) if c>=.006 else None)
+        vivos=[i for i,g in enumerate(G) if g is not None]; chefes=vivos[::9]; Q=np.array([R_[i][0] for i in chefes]) if chefes else None
+        for i in vivos:
+            pts=G[i]; r=R_[i]
+            if mecha and comp>.06:
+                j=chefes[int(((Q-r[0])**2).sum(1).argmin())]; cp=G[j]; L=np.linalg.norm(np.diff(pts,axis=0),axis=1).sum()
+                if j!=i and np.linalg.norm(R_[j][0]-r[0])<.03:
+                    t=np.linspace(0,1,len(pts))[:,None]; w=mecha*min(1,(comp-.06)/.08)*np.clip(t*1.4-.15,0,1); pts=pts*(1-w)+(cp+(pts[0]-cp[0])*.25)*w
+            s.cartao(r,pts,larg*.92*(1.15-.25*cam)*(.8+.4*s.rng.random()),fx[int(s.rng.integers(len(fx)))] if cam<2 else [3,4,4,5][int(s.rng.integers(4))],camada=cam/2,torce=s.rng.normal()*torce)
 lateral=lambda y0,k=1:(lambda p:np.clip((Y(p)[1]-y0)/.045,0,1)**k) # curto dos lados
 H={}
 FR=lambda p,k=.5:1-(1-k)*float(np.clip((Y(p)[2]-.03)/.03,0,1))-.45*float(np.clip((-.03-Y(p)[1])/.03,0,1)) # frente e nuca mais curtas
@@ -227,15 +238,38 @@ def dreads(s):
 def franja_longa(s):
     risca(s,.0,.40,divide(.0,-.1,.5),grav=.6,levanta=.4,ruid=.03,nseg=12)
     camadas(s,520,.40,lambda p,t:(tang(p,[Y(p)[0]*3,-.2,1.]) if Y(p)[2]>.035 and Y(p)[1]>.05 and abs(Y(p)[0])<.045 else divide(0,-.1,.4)(p,t)),larg=.018,var=.16,grav=.6,levanta=.3,ruid=.05,h=(.004,.018),nseg=11,cacho=(.0025,1),compf=lambda p:.30 if Y(p)[2]>.035 and Y(p)[1]>.05 and abs(Y(p)[0])<.045 else 1)
+@pen
+def pajem(s): # corte de pajem: franja reta e pontas viradas para dentro na altura do queixo
+    risca(s,0,.17,divide(.0,.1,.2),grav=.55,levanta=.4,ruid=.03,nseg=11)
+    fr=lambda p:Y(p)[2]>.035 and Y(p)[1]>.04 and abs(Y(p)[0])<.055
+    camadas(s,640,.19,lambda p,t:(tang(p,[Y(p)[0]*.8,-.25,1.]) if fr(p) else nz(divide(0,.0,.15)(p,t)+np.array([0,0,0]) - nz(np.array([p[0],0,p[2]-CEN[2]]))*max(0,t-.6)*1.3)),larg=.018,var=.07,grav=.5,levanta=.5,ruid=.03,h=(.004,.022),nseg=11,compf=lambda p:.42 if fr(p) else 1)
+@pen
+def no_guerreiro(s): # lados raspados, topo puxado num nó alto
+    G=CEN+[0,.092,-.060]; f=lambda p:abs(Y(p)[0])<.056 and Y(p)[1]>.012 or (Y(p)[2]<-.03 and Y(p)[1]>.01 and abs(Y(p)[0])<.065); presa(s,G,330,filtro=f,h=.010)
+    a=np.linspace(0,1,20); C_=np.array([G+np.array([.030*np.cos(t*9.4)*(1-.3*t),.008+.026*np.sin(np.pi*t)+.008*t,.030*np.sin(t*9.4)*(1-.3*t)]) for t in a]); tranca(s,C_,.015,7,raizp(s,G),flex=0); rabo(s,G+[0,.01,-.022],[0,-.2,-1],.13,45,raio=.012,larg=.017)
+@pen
+def trancas_guerra(s): # solto, com várias tranças finas
+    risca(s,.004,.34,divide(.004,.0,.6),grav=.6,levanta=.4,ruid=.05,nseg=12); camadas(s,480,.34,divide(.004,.0,.6),larg=.019,var=.3,grav=.6,levanta=.35,ruid=.1,h=(.004,.018),nseg=12,cacho=(.005,2.0))
+    for l in(1,-1):
+        for z,c_ in((.040,.30),(-.005,.36),(-.050,.33)):
+            G=CEN+[l*.085,.040,z]; q=bv.find_nearest(Vector(G)); G=np.array(q[0])+np.array(q[1])*.016; tranca(s,cai(G,[l*.5,-1,0],c_,.026,lado=l*.12),.0068,13,raizp(s,G),flex=.75)
+@pen
+def rabo_baixo(s): G=CEN+[0,-.055,-.100]; presa(s,G,380,h=.008); rabo(s,G,[0,-.8,-.5],.26,100,raio=.014,cacho=(.005,1.6),grav=.7); FT(s,45,.12)
+@pen
+def camponesa(s): # trança grossa jogada sobre o ombro
+    risca(s,-.02,.15,divide(-.02,-.1,.7),grav=.4,levanta=.35,ruid=.03,nseg=9)
+    G=CEN+[.070,-.065,-.055]; presa(s,G,360,h=.008); L=[G,G+[.016,-.075,.040],G+[.014,-.15,.090],G+[.006,-.23,.120],G+[0,-.31,.128]]; P_=[fora(np.array(q,float),.024)[0] for q in L]; a=np.linspace(0,4,22); tranca(s,np.stack([np.interp(a,np.arange(5),[q[k] for q in P_]) for k in range(3)],1),.021,9,raizp(s,G),flex=.4); FT(s,70,.12)
 # ---------------- barbas (canal 1 da máscara)
 BOCA=E[1]-.067
-def barba(s,n,comp,compf=None,filtro=None,larg=.010,fx=(1,2,3,3,4),h=(.0012,.006),grav=.35,ruid=.25,cacho=(.0015,1.5),nseg=6,frente=.25,levanta=.45,minimo=.35,var=.3):
+def barba(s,n,comp,compf=None,filtro=None,larg=.009,fx=(1,2,2,3,3,4),h=(.0012,.006),grav=.38,ruid=.14,cacho=(.0011,1.3),nseg=6,frente=.22,levanta=.36,minimo=.35,var=.3,penugem=.45):
     def pt(p,t): q=p-E; return nz(np.array([p[0]*5*(1-.6*t),-1.,frente if p[2]>E[2]-.03 else .1]))
     for cam,(fr,hh) in enumerate(((.5,h[0]),(.35,sum(h)/2),(.15,h[1]))):
-        for r in amostra(1,int(n*fr),s.rng,minimo=minimo,filtro=filtro):
+        for r in amostra(1,int(n*1.3*fr),s.rng,minimo=minimo,filtro=filtro):
             c=comp*(compf(r[0]) if compf else 1)*(1+var*(s.rng.random()*2-1))
             if c<.003: continue
             pts=s.guia(r,c,pt,n=nseg,h=hh*(.7+.6*s.rng.random()),grav=grav,levanta=levanta,ruid=ruid,freq=90,cacho=cacho); s.cartao(r,pts,larg*(.8+.4*s.rng.random()),fx[int(s.rng.integers(len(fx)))] if cam<2 else 5,camada=cam/2,torce=s.rng.normal()*.35,flex=min(1,c*8))
+    for r in amostra(1,int(n*penugem),s.rng,minimo=.12,filtro=filtro): # penugem: a barba não termina num degrau
+        pts=s.guia(r,.007+.006*s.rng.random(),pt,n=2,h=.0007+.0012*s.rng.random(),grav=grav,levanta=.3,ruid=.3,freq=90); s.cartao(r,pts,.008,4,camada=.35,flex=0)
 acima=lambda p:p[1]>BOCA+.004 and abs(p[0])<.036
 queixo=lambda p:abs(p[0])<.024 and p[1]<BOCA-.008
 def bigode(s,n=110,comp=.020,sobe=0.,larg=.0045):
@@ -244,9 +278,9 @@ def bigode(s,n=110,comp=.020,sobe=0.,larg=.0045):
 BB={}
 def bar(f): BB[f.__name__]=f; return f
 @bar
-def curta(s): barba(s,1500,.0075,larg=.0085,nseg=2,h=(.0006,.0018),ruid=.55,levanta=.35,var=.5); bigode(s,170,.009)
+def curta(s): barba(s,1500,.0085,larg=.0085,nseg=2,h=(.0006,.0018),ruid=.3,levanta=.3,var=.4,penugem=.3); bigode(s,170,.009)
 @bar
-def cheia(s): barba(s,820,.030,larg=.0095,nseg=5,compf=lambda p:.45+.55*np.clip((BOCA+.02-p[1])/.05,0,1)); bigode(s,190,.016)
+def cheia(s): barba(s,820,.032,larg=.0085,nseg=5,compf=lambda p:.45+.55*np.clip((BOCA+.02-p[1])/.05,0,1)); bigode(s,190,.016)
 @bar
 def longa(s): barba(s,720,.12,larg=.011,var=.4,nseg=8,compf=lambda p:.22+.78*np.clip((BOCA+.005-p[1])/.045,0,1)*np.clip(1.25-abs(p[0])*9,.35,1),grav=.5,cacho=(.004,2.),h=(.002,.012)); bigode(s,130,.032)
 @bar
@@ -262,27 +296,23 @@ def cavanhaque(s): barba(s,330,.030,larg=.008,nseg=5,filtro=queixo,h=(.0015,.006
 def so_bigode(s): bigode(s,190,.038,sobe=.55,larg=.006)
 @bar
 def costeletas(s): barba(s,700,.024,larg=.009,nseg=4,filtro=lambda p:not queixo(p) and p[2]<E[2]+.028 and not acima(p),h=(.0015,.007)); bigode(s,120,.020)
+@bar
+def bifurcada(s): # duas pontas
+    def cf(p): k=np.clip((BOCA+.005-p[1])/.045,0,1); lado=np.clip(abs(p[0])*40,.25,1) if p[1]<BOCA-.02 else 1; return .28+.72*k*lado*np.clip(1.6-abs(p[0])*14,.4,1)
+    barba(s,760,.085,compf=cf,larg=.010,nseg=7,h=(.0018,.010),grav=.45); bigode(s,150,.040)
+    base=amostra(1,300,s.rng,filtro=lambda p:p[1]<BOCA-.02 and p[2]>E[2]-.005)
+    for x in(-.022,.022):
+        r=min(base,key=lambda r:abs(r[0][0]-x)+abs(r[0][1]-(BOCA-.036))); G=r[0]+np.array([0,-.020,.014]); tranca(s,np.array([G+np.array([x*1.1*t,-.085*t,.008*np.sin(t*2)]) for t in np.linspace(0,1,10)]),.0095,5,r,flex=.6)
+@bar
+def pontuda(s): # nobre: bigode virado e cavanhaque em ponta, com faces limpas
+    barba(s,420,.060,filtro=lambda p:abs(p[0])<.028 and p[1]<BOCA-.006,compf=lambda p:max(.2,(1-abs(p[0])*32))*np.clip((BOCA-p[1])/.03,.25,1),larg=.0085,nseg=7,h=(.001,.006),penugem=.2); bigode(s,170,.030,sobe=.8,larg=.0045)
+@bar
+def bigodao(s): # bigode de ferradura, longo, com o queixo por fazer
+    bigode(s,230,.034,larg=.0065)
+    for r in amostra(1,170,s.rng,minimo=.2,filtro=lambda p:BOCA-.008<p[1]<BOCA+.018 and .018<abs(p[0])<.036 and p[2]>E[2]+.005):
+        sg=np.sign(r[0][0]); pts=s.guia(r,.055*(.6+.6*s.rng.random()),lambda p,t:nz(np.array([sg*.12,-1,.12])),n=7,h=.003+.004*s.rng.random(),grav=.6,levanta=.25,ruid=.08); s.cartao(r,pts,.007,1+int(s.rng.integers(4)),camada=s.rng.random(),flex=.3)
 # ---------------- atlas de fios 1024x1024
-def atlas(arq):
-    W=H_=1024; SW=96; im=np.zeros((H_,W,4),np.float32); rng=np.random.default_rng(7); y=np.arange(H_)/(H_-1); x=np.arange(SW)+.5
-    conf=[(95,1.5,.93,.02,1.2),(80,1.5,.80,.10,2.0),(62,1.45,.72,.16,2.6),(42,1.4,.65,.22,3.5),(22,1.3,.60,.30,5),(10,1.2,.55,.35,7),(70,1.25,.92,.05,0),(0,0,0,0,0)]
-    for f,(n,w,fim,var,on) in enumerate(conf):
-        A=np.zeros((H_,SW));V=np.zeros((H_,SW));I=np.zeros((H_,SW));Z=np.full((H_,SW),0.)
-        for k in range(n):
-            x0=6+rng.random()*(SW-12); z=k/n; tip=np.clip(fim+rng.normal()*var*.6+.05,.2,1.02); w0=w*(.75+.5*rng.random()); conv=(SW/2-x0)*(.0 if f<2 else .25)*y**2
-            cx=x0+conv+on*np.sin(y*(3+4*rng.random())+rng.random()*6.3)*(.3+y)+on*.6*np.sin(y*(11+9*rng.random())+rng.random()*6.3)*y
-            if f==6: cx=x0*.72+13+(9+7*rng.random())*np.sin(y*(34+16*rng.random())+rng.random()*6.3)+3*np.sin(y*90+k)
-            cx=np.clip(cx,2.5,SW-2.5); lw=w0*np.clip((tip-y)/(.30*tip),0,1)**.65*np.clip(.55+y*8,0,1); a=np.clip(lw[:,None]*.5+.5-np.abs(x[None]-cx[:,None]),0,1)*(y<tip)[:,None]; br=.45+.55*z+rng.normal()*.10; sh=1-.35*np.clip(np.abs(x[None]-cx[:,None])/(lw[:,None]*.5+.4),0,1)
-            m=a; V=V*(1-m)+m*np.clip(br*sh,0,1); I=I*(1-m)+m*rng.random(); A=np.maximum(A,a)+(1-np.maximum(A,a))*np.minimum(A,a)*.5
-        if f==7: # pelos soltos, 4 ladrilhos de 256 linhas
-            yy,xx=np.mgrid[0:256,0:SW]+.5
-            for q in range(4):
-                for k in range(40):
-                    x0=8+rng.random()*(SW-16); y0=rng.random()*120; L=(110+75*rng.random())*(1-y0/260); cv=rng.normal()*16; u=(yy-y0)/L; cx=x0+cv*u*u+rng.normal()*7*u; cx=np.clip(cx,3,SW-3); lw=1.75*np.clip(1-u,0,1)**.55*np.clip(.5+u*6,0,1); a=np.clip(lw*.5+.5-np.abs(xx-cx),0,1)*((u>0)&(u<1)); sl=slice(q*256,q*256+256); br=.35+.5*rng.random(); V[sl]=V[sl]*(1-a)+a*br; I[sl]=I[sl]*(1-a)+a*rng.random(); A[sl]=np.maximum(A[sl],a)
-        # espalha cor para fora do fio
-        for C_ in(V,I):
-            bl=gaussian_filter(C_*A,(6,3))/(gaussian_filter(A,(6,3))+1e-3); C_[:]=np.where(A>.02,C_/np.maximum(1,1),bl)
-        s_=slice(f*SW,(f+1)*SW); im[:,s_,0]=V;im[:,s_,1]=I;im[:,s_,2]=0;im[:,s_,3]=A
+def olhos_(im,MHS):
     def pelinhos(D,k): # a mancha do MakeHuman vira densidade; os fios são riscados em 4x e reduzidos
         Rn=np.random.default_rng(40+k); D=D/max(D.max(),1e-3); W_,H_=256,100; F=4; A4=Image.new('L',(W_*F,H_*F)); V4=Image.new('L',(W_*F,H_*F),110); dA,dV=ImageDraw.Draw(A4),ImageDraw.Draw(V4)
         for metade in(0,1):
@@ -300,6 +330,28 @@ def atlas(arq):
     for k,n in enumerate((1,2,3,4,5,8,10,12)):
         a=Image.open(f'{MHS}/eyebrows/eyebrow{n:03d}/eyebrow{n:03d}.png').convert('RGBA'); w,h=a.size; a=np.asarray(a.crop((0,int(.27*h),w,int(.90*h))).resize((256,100),Image.LANCZOS),np.float32)/255; L=a[...,:3].mean(-1); im[k*100:k*100+100,768:]=pelinhos(a[...,3],k)
     a=Image.open(f'{MHS}/eyelashes/eyelashes02/eyelashes02.png').convert('RGBA'); a=np.asarray(a.resize((256,224),Image.LANCZOS),np.float32)/255; im[800:,768:,0]=.35; im[800:,768:,1]=.5; im[800:,768:,2]=1; im[800:,768:,3]=a[...,3]*.78
+def atlas(arq):
+    W=H_=1024; SW=96; im=np.zeros((H_,W,4),np.float32); rng=np.random.default_rng(7); y=np.arange(H_)/(H_-1); x=np.arange(SW)+.5
+    conf=[(170,1.45,.95,.04,1.2),(140,1.4,.86,.12,2.0),(108,1.35,.80,.18,2.6),(72,1.3,.72,.24,3.5),(40,1.25,.66,.30,5),(18,1.15,.60,.35,7),(100,1.2,.94,.05,0),(0,0,0,0,0)]
+    for f,(n,w,fim,var,on) in enumerate(conf):
+        A=np.zeros((H_,SW));V=np.zeros((H_,SW));I=np.zeros((H_,SW));Z=np.full((H_,SW),0.)
+        for k in range(n):
+            x0=6+(rng.random() if f==6 else (rng.random()+rng.random())/2 if k%2 else rng.random())*(SW-12); z=k/n; tip=np.clip(fim+rng.normal()*var*.6+.05,.2,1.02); w0=w*(.75+.5*rng.random()); conv=(SW/2-x0)*(.0 if f<2 else .25)*y**2
+            cx=x0+conv+on*np.sin(y*(3+4*rng.random())+rng.random()*6.3)*(.3+y)+on*.6*np.sin(y*(11+9*rng.random())+rng.random()*6.3)*y
+            if f==6: cx=x0*.72+13+(9+7*rng.random())*np.sin(y*(34+16*rng.random())+rng.random()*6.3)+3*np.sin(y*90+k)
+            cx=np.clip(cx,2.5,SW-2.5); lw=w0*np.clip((tip-y)/(.30*tip),0,1)**.65*np.clip(.55+y*8,0,1); a=np.clip(lw[:,None]*.5+.5-np.abs(x[None]-cx[:,None]),0,1)*(y<tip)[:,None]; br=.52+.36*z+rng.normal()*.07+(.14 if rng.random()<.05 else 0); sh=1-.22*np.clip(np.abs(x[None]-cx[:,None])/(lw[:,None]*.5+.4),0,1)
+            m=a; V=V*(1-m)+m*np.clip(br*sh,0,1); I=I*(1-m)+m*rng.random(); A=np.maximum(A,a)+(1-np.maximum(A,a))*np.minimum(A,a)*.6
+        if f==7: # pelos soltos, 4 ladrilhos de 256 linhas
+            yy,xx=np.mgrid[0:256,0:SW]+.5
+            for q in range(4):
+                for k in range(40):
+                    x0=8+rng.random()*(SW-16); y0=rng.random()*120; L=(110+75*rng.random())*(1-y0/260); cv=rng.normal()*16; u=(yy-y0)/L; cx=x0+cv*u*u+rng.normal()*7*u; cx=np.clip(cx,3,SW-3); lw=1.75*np.clip(1-u,0,1)**.55*np.clip(.5+u*6,0,1); a=np.clip(lw*.5+.5-np.abs(xx-cx),0,1)*((u>0)&(u<1)); sl=slice(q*256,q*256+256); br=.35+.5*rng.random(); V[sl]=V[sl]*(1-a)+a*br; I[sl]=I[sl]*(1-a)+a*rng.random(); A[sl]=np.maximum(A[sl],a)
+        # espalha cor para fora do fio
+        for C_ in(V,I):
+            bl=gaussian_filter(C_*A,(6,3))/(gaussian_filter(A,(6,3))+1e-3); C_[:]=np.where(A>.02,C_/np.maximum(1,1),bl)
+        s_=slice(f*SW,(f+1)*SW); im[:,s_,0]=V;im[:,s_,1]=I;im[:,s_,2]=0;im[:,s_,3]=A
+    if MHS=='-': im[:,768:]=np.asarray(Image.open(arq).convert('RGBA'),np.float32)[:,768:]/255
+    else: olhos_(im,MHS)
     Image.fromarray((np.clip(im,0,1)*255).astype(np.uint8)).save(arq,quality=88,alpha_quality=88,method=6,exact=True); print('atlas',os.path.getsize(arq)//1024,'kb')
 if not SO or 'atlas' in SO: atlas(OUT+'fios.webp')
 for k,(n,f) in enumerate(H.items()):

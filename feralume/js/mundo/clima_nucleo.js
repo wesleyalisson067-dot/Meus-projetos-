@@ -17,6 +17,7 @@ export const U = {
   uFerG1: { value: v4() },            // tinta das sombras, contraste (0 = neutro)
   uFerG2: { value: v4() },            // tinta das luzes, saturação (0 = neutro)
   uFerRes: { value: v4(0, 0, 0, 0) }, // resolução do quadro
+  uFerRim: { value: v4() },           // cor da luz de contorno dos personagens (HDR)
 };
 // para outros módulos usarem no próprio onBeforeCompile: s.uniforms.uUmidade = UMIDADE
 export const UMIDADE = { value: 0 }, NEVE = { value: 0 };
@@ -73,7 +74,7 @@ const C = THREE.ShaderChunk, orig = {}; for (const k of ['fog_pars_vertex', 'fog
 const troca = (s, a, b) => { if (!s.includes(a)) console.warn('clima_nucleo: trecho não encontrado no Three', a.slice(0, 50)); return s.replace(a, b); };
 export function aplicarChunks({ cascata = false } = {}) {
   C.fog_pars_vertex = `#ifdef USE_FOG
-	varying float vFogDepth; varying vec3 vFerRel; varying float vFerNuv; uniform vec4 uFerCli, uFerNuv, uFerLuz;
+	varying float vFogDepth; varying vec3 vFerRel; varying float vFerNuv, vFerAtor; uniform vec4 uFerCli, uFerNuv, uFerLuz;
 	float ferHv( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 	float ferRv( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( ferHv( i ), ferHv( i + vec2( 1, 0 ) ), f.x ), mix( ferHv( i + vec2( 0, 1 ) ), ferHv( i + 1.0 ), f.x ), f.y ); }
 #endif`;
@@ -81,13 +82,18 @@ export function aplicarChunks({ cascata = false } = {}) {
 	vFogDepth = - mvPosition.z;
 	vFerRel = ( isOrthographic ? vec3( 0.0 ) : mvPosition.xyz ) * mat3( viewMatrix ); // posição no mundo relativa à câmera
 	vFerNuv = 1.0;
+	#ifdef USE_SKINNING
+	vFerAtor = 1.0; // personagens e feras
+	#else
+	vFerAtor = 0.0;
+	#endif
 	if ( uFerCli.w > 0.0 ) {
 		vec3 ferP = vFerRel + cameraPosition;
 		vec2 ferQ = ( ferP.xz + uFerLuz.xz / max( uFerLuz.y, 0.12 ) * ( uFerNuv.w - ferP.y ) + uFerNuv.xy ) / 620.0;
 		vFerNuv = 1.0 - uFerCli.w * smoothstep( - 0.13, 0.13, ferRv( ferQ ) * 0.68 + ferRv( ferQ * 2.7 + 5.0 ) * 0.32 - 1.0 + uFerNuv.z );
 	}
 #endif`;
-  C.fog_pars_fragment = orig.fog_pars_fragment + '\n#ifdef USE_FOG\n\tvarying vec3 vFerRel; varying float vFerNuv;\n' + GLSL_CEU + '\n#endif\n';
+  C.fog_pars_fragment = orig.fog_pars_fragment + '\n#ifdef USE_FOG\n\tvarying vec3 vFerRel; varying float vFerNuv, vFerAtor; uniform vec4 uFerRim;\n' + GLSL_CEU + '\n#endif\n';
   const nev = `#if defined( USE_FOG ) && ! defined( FER_FEITO )
 	#define FER_FEITO
 	if ( uFerLig.x > 0.5 ) {
@@ -138,6 +144,16 @@ export function aplicarChunks({ cascata = false } = {}) {
 			material.diffuseColor = mix( material.diffuseColor, vec3( 0.80, 0.84, 0.89 ), ferS ); material.specularColor = mix( material.specularColor, vec3( 0.03 ), ferS );
 			material.roughness = mix( material.roughness, 0.78, ferS ); normal = normalize( mix( normal, normalize( nonPerturbedNormal ), ferS * 0.6 ) );
 		}
+	}
+#endif
+`;
+  // contorno de luz em quem tem esqueleto: separa a pessoa do fundo, sem passe extra
+  C.lights_physical_fragment += `
+#if defined( USE_FOG ) && ! defined( SEM_CONTORNO )
+	if ( vFerAtor > 0.5 && uFerLig.x > 0.5 ) {
+		float ferF = 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ); ferF = ferF * ferF * ferF;
+		float ferD = dot( normal, mat3( viewMatrix ) * uFerLuz.xyz ) * 0.5 + 0.5, ferA = dot( normal, viewMatrix[ 1 ].xyz ) * 0.3 + 0.7;
+		totalEmissiveRadiance += uFerRim.rgb * ferF * ferA * ( 0.35 + 0.65 * ferD ) * ( material.diffuseColor * 1.6 + 0.3 );
 	}
 #endif
 `;

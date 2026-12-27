@@ -9,7 +9,7 @@ async function ruido3d(url) {
 }
 export class Nuvens {
   constructor(renderer, q) {
-    this.r = renderer; [this.w, this.h, this.n, this.passos] = TAM[q.nivel] || TAM.media;
+    this.r = renderer; [this.w, this.h, this.n, this.passos] = (q.ultra ? [3072, 768, 64, 56] : TAM[q.nivel]) || TAM.media;
     this.rt = [0, 1, 2].map(() => { const t = new THREE.WebGLRenderTarget(this.w, this.h, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, generateMipmaps: false }); t.scissorTest = true; return t; });
     this.a = 0; this.b = 0; this.c = 1; this.i = 0; this.mis = 1; this.desl = new THREE.Vector3(); this.sem = 0;
     const V = () => new THREE.Vector3();

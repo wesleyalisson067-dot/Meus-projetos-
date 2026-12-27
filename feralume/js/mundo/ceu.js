@@ -16,7 +16,7 @@ const GRAD = {
 };
 /** O líder cria o renderer e chama isto antes de desenhar. */
 export function configurarRenderer(renderer, q = {}) {
-  const alta = q.nivel === 'alta', baixa = q.nivel === 'baixa';
+  const baixa = q.nivel === 'baixa';
   instalar({ cascata: !baixa });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap; // básica = 4 leituras interpoladas (clima_nucleo)
@@ -55,13 +55,14 @@ void main(){ vec3 d=normalize(vD); vec3 c=ferCeu(d);
 export class Ceu {
   constructor({ cena, renderer, camera, q, terreno }) {
     Object.assign(this, { cena, renderer, camera, q, terreno }); this.baixa = q.nivel === 'baixa'; instalar({ cascata: !this.baixa });
-    this._h = 10; this.velocidade = 24 / (50 * 60); this.dia = 6; // dia da lunação (0 nova, 14.7 cheia)
+    this._h = 10; this.velocidade = 24 / (20 * 60); cena.userData.ceu = this; // dia inteiro em 20 min; Pos acha o céu pela cena
+    this.dia = 11; // dia da lunação (0 nova, 14.7 cheia)
     this.estado = new Clima(); this.vento = new Vector3(2, 0, 1); this.noite = 0; this.interior = 0; this._int = 0; this.exposicao = 1; this.ganhoExposicao = 1; this.autoGrad = true; this._raioCb = []; this._raios = []; this.regiao = 'campina';
     this.dirSol = new Vector3(0, 1, 0); this.dirLua = new Vector3(0, 1, 0); this.dirLuz = new Vector3(0, 1, 0); this.corSol = new Color(); this.corAmbiente = new Color(); this.corHorizonte = new Color(); this.corChao = new Color(.16, .15, .11);
     cena.fog = new THREE.FogExp2(0x9fb0c0, .0004); cena.background = null;
     // luzes
     const s = this.sol = new THREE.DirectionalLight(0xffffff, 3); s.name = 'sol'; s.castShadow = true; const meia = this.meia = this.baixa ? q.distSombra * .5 : q.nivel === 'alta' ? 17 : 14; this._sombra(s, q.sombra, meia); cena.add(s, s.target);
-    if (!this.baixa) { const l = this.longe = new THREE.DirectionalLight(0xffffff, 0); l.name = 'sol_longe'; l.castShadow = true; this.meiaL = q.distSombra * 1.15; this._sombra(l, q.sombra > 1600 ? 2048 : 1024, this.meiaL); l.shadow.autoUpdate = false; cena.add(l, l.target); }
+    if (!this.baixa) { const l = this.longe = new THREE.DirectionalLight(0xffffff, 0); l.name = 'sol_longe'; l.castShadow = true; this.meiaL = q.distSombra * 1.15; this._sombra(l, q.ultra ? 4096 : q.sombra > 1600 ? 2048 : 1024, this.meiaL); l.shadow.autoUpdate = false; cena.add(l, l.target); }
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, .2); cena.add(this.hemi);
     // LUT do céu
     this.lut = new THREE.WebGLRenderTarget(LUT_W, LUT_H, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, generateMipmaps: false }); trocarLut(this.lut.texture);
@@ -79,7 +80,7 @@ export class Ceu {
     this.dirs = [[0, 1, 0, .3]]; for (let i = 0; i < 6; i++) for (const [e, w] of [[.5, .4], [.18, .16]]) this.dirs.push([Math.cos(i * 1.047) * Math.sqrt(1 - e * e), e, Math.sin(i * 1.047) * Math.sqrt(1 - e * e), w / 6 * 1.2]); this.dirs = this.dirs.map(d => [new Vector3(d[0], d[1], d[2]), d[3]]);
     this.g1 = new Float32Array(GRAD.campina);
   }
-  _sombra(l, n, m) { const s = l.shadow; s.mapSize.set(n, n); Object.assign(s.camera, { left: -m, right: m, top: m, bottom: -m, near: 1, far: 420 }); s.camera.updateProjectionMatrix(); const tx = 2 * m / n; s.normalBias = Math.max(.012, tx * 1.3); s.bias = -.00012 - tx * .0009; s.radius = 1; }
+  _sombra(l, n, m) { const s = l.shadow; s.mapSize.set(n, n); Object.assign(s.camera, { left: -m, right: m, top: m, bottom: -m, near: 1, far: 420 }); s.camera.updateProjectionMatrix(); const tx = 2 * m / n; s.normalBias = Math.max(.012, tx * 1.3); s.bias = -.00012 - tx * .0009; s.radius = 1.6; }
   async carregar(prog) {
     tabelas(); prog?.(.2); const tl = new THREE.TextureLoader(), p = n => tl.loadAsync(BASE + n + '.webp');
     const [lua, via] = await Promise.all([p('lua'), p('vialactea'), this.nuvens.carregar(BASE + 'nuvem128.webp')]); via.wrapS = THREE.RepeatWrapping; via.generateMipmaps = false; via.minFilter = THREE.LinearFilter; lua.anisotropy = 4; this.uD.tLua.value = lua; this.uD.tVia.value = via; prog?.(.7);
@@ -180,6 +181,8 @@ export class Ceu {
     // ambiente
     this.cena.environmentIntensity = .85 * (1 - it * .93) * (1 + fl * 2.2); const hi = this.hemi, a = this.corAmbiente, am = Math.max(a.r, a.g, a.b, 1e-6); hi.color.setRGB(a.r / am, a.g / am, a.b / am); hi.groundColor.setRGB(this.uD.uChao.value.x / am, this.uD.uChao.value.y / am, this.uD.uChao.value.z / am); hi.intensity = am * Math.PI * .16 * (1 - it) + it * (masm ? .012 : .03) * (masm ? 1 : lim(amb * 1.2 + .25));
     if (it > .5) { hi.color.lerp(t.ci ||= new Color(.75, .82, 1), it); hi.groundColor.lerp(t.cj ||= new Color(.5, .38, .28), it); }
+    // contorno dos personagens: luz de trás na cor do sol/lua, mais um fio de céu (lugar fechado: brasa quente)
+    { const R = U0.uFerRim.value, f = 1 - it, ex = Math.max(.05, this.exposicao); R.set((c.r * .16 + a.r * 1.1) * f + it * .2 / ex, (c.g * .16 + a.g * 1.25) * f + it * .13 / ex, (c.b * .17 + a.b * 1.6) * f + it * .085 / ex, 1); const teto = .42 / ex, M = Math.max(R.x, R.y, R.z); if (M > teto) { R.x *= teto / M; R.y *= teto / M; R.z *= teto / M; } }
     this.uD.uRaio.value.set(0, 1, 0, 0); if (this._fl) { t.v.copy(this._fl.topo).sub(cam.position).normalize(); this.uD.uRaio.value.set(t.v.x, t.v.y, t.v.z, fl * Math.max(.35, amb * 6)); }
     // névoa: manhã e entardecer juntam neblina no vale
     const h = this._h, man = Math.exp(-(((h - 6.4) / 1.3) ** 2)), tar = Math.exp(-(((h - 19) / 1.6) ** 2)); U0.uFerNev.value.set(v.nev * bi.nev, v.vale * bi.vale * (1 + 3.6 * man + .9 * tar + .8 * this.noite), this.nivelVale ?? 16, 1 / v.valeH);

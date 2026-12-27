@@ -8,7 +8,8 @@ const d = (id, npc, nos) => { D[id] = { id, npc, nos }; };
 d('cela', 'bento', {
   a: { t: 'Ei. Ei, fagulha. Respira. Devagar. O primeiro dia depois da Colheita é o pior, dizem. Ninguém confirmou, porque ninguém acordou depois dela.', pp: { minotauro: 'Ei. Ei, grandão. Respira. Devagar, que o teto é baixo. Ninguém acorda depois da Colheita. Mas também ninguém tinha tentado colher um touro.', banshee: 'Ei. Você tá... viva? É educado perguntar isso? Respira, se for o caso. Ninguém acorda depois da Colheita.', centauro: 'Ei. Calma com as patas, que a cela é dividida. Respira. Ninguém acorda depois da Colheita. Você acordou.', celestial: 'Ei. Apaga um pouco, por favor, que meus olhos desacostumaram. Respira. Ninguém acorda depois da Colheita.' }, op: [['Quem é você?', 'quem'], ['O que fizeram comigo?', 'que'], ['Você estava cantando?', 'canto']] },
   quem: { t: 'Bento. Barqueiro. Trinta anos levando gente de uma margem pra outra e fui me afogar no seco.', op: [['O que fizeram comigo?', 'que'], ['Você estava cantando?', 'canto']] },
-  que: { t: 'O rei come lume. A luz da gente. Desce um sujeito com uma lanterna, encosta no peito, e o que sobra varrem de manhã. Encostaram em você ontem. E olha aí: aceso.', op: [['Então eles voltam.', 'volta'], ['Você estava cantando?', 'canto']] },
+  que: { t: 'O rei come lume. A luz da gente. Desce um sujeito com uma lanterna, encosta no peito, e o que sobra varrem de manhã. Encostaram em você ontem. E olha aí: aceso.', op: [['Então eles voltam.', 'volta'], ['Por que um rei comeria gente?', 'porque'], ['Você estava cantando?', 'canto']] },
+  porque: { t: 'Meu pai jurava que ele foi o melhor rei que já pisou nesta terra. Veio o inverno, morreram os dois meninos, e ele desceu na cratera do dragão atrás de um jeito de nunca mais faltar nada. Achou. Só que o jeito tem fome.', vai: 'volta' },
   canto: { t: 'Três notinhas. Era da minha menina. Lia. Levaram pra cá com nove anos, pra servir na cozinha. Dezoito anos atrás. Eu vim atrás dela. Demorei pra ser preso, acredita? Não sou bom nem nisso.', op: [['A gente acha ela.', 'acha', { faz: [marca('prometeu_lia')] }], ['Dezoito anos é muito tempo, Bento.', 'tempo']] },
   acha: { t: '... Não fala isso se não for pra cumprir. Mas obrigado.', vai: 'volta' },
   tempo: { t: 'É. O rio também é comprido. Nunca foi motivo pra não remar.', vai: 'volta' },
@@ -37,7 +38,8 @@ d('refugio_chegada', 'maira', {
 });
 d('refugio_aurelio', 'aurelio', {
   a: { t: 'Senta. Greta, um prato. Cheio, dessa vez. ...Eu conheço cada pedra daquela masmorra. Você é a primeira pessoa que eu vejo voltar dela.', op: [['Como você conhece a masmorra?', 'como'], ['O que é este lugar?', 'lugar'], ['Quero voltar lá e tirar os outros.', 'volta']] },
-  como: { t: 'Servi ao rei. Onze anos. Próxima pergunta.', op: [['O que é este lugar?', 'lugar'], ['Quero voltar lá e tirar os outros.', 'volta']] },
+  como: { t: 'Servi ao rei. Onze anos. Próxima pergunta.', op: [['O que é este lugar?', 'lugar'], ['O que o rei quer com o nosso lume?', 'rei'], ['Quero voltar lá e tirar os outros.', 'volta']] },
+  rei: { t: 'No começo, aquecer o reino. Depois, manter. Hoje não sei se ele lembra. Há uma corrente do trono até o dragão, e a fome do bicho sobe por ela. Ele come para calar. Não cala.', vai: 'volta' },
   lugar: { t: 'O que sobrou. Cento e doze pessoas, contando a criança da Helga que nasceu na terça. A gente se esconde bem. Eu queria que a gente soubesse fazer mais do que isso.', vai: 'volta' },
   volta: { t: 'Sozinho, você morre no portão. Eu já vi. Tem seis torres lá fora, apagadas. E catorze povos que não se falam. E tem um rei que só ganha porque isso não muda. Come. Dorme. Amanhã me diz o que você sabe fazer.', pp: { centauro: 'Sozinho, você morre no portão, por mais rápido que corra. Tem seis torres apagadas lá fora. E catorze povos que não se falam, e os seus são os que estão mais longe de falar. Come. Amanhã me diz o que você sabe fazer.' } },
 });
@@ -53,7 +55,8 @@ d('refugio_poder', 'teo', {
 // ——— CONSELHO, FORTALEZA, FIM
 d('aurelio_plano', 'aurelio', { a: { t: 'O posto da estrada velha cobra passagem de quem foge e vende o nome de quem não paga. Se ele cai, essa colina respira. E a torre do vento, lá pro sul, é a única que o rei nunca guardou direito. Acha que ela tá morta.', op: [['E se não estiver?', 'b'], ['Eu cuido do posto. Do meu jeito.', 'c']] }, b: { t: 'Aí o rei vai olhar pra cá pela primeira vez em anos. E eu vou ter que parar de só esconder gente.' }, c: { t: 'O seu jeito, contanto que você volte. Estou cansado de decorar nome de quem não volta.' } });
 d('vento_depois', 'maira', {
-  a: { t: 'Eu vi daqui. O céu inteiro viu. As galinhas não dormem faz dois dias. ...Meu pai dizia que o moinho girava sozinho quando a torre era acesa. Hoje de manhã ele girou.', op: [['Faltam cinco.', 'b'], ['E o rei?', 'c']] },
+  a: { t: 'Eu vi daqui. O céu inteiro viu. As galinhas não dormem faz dois dias. ...Meu pai dizia que o moinho girava sozinho quando a torre era acesa. Hoje de manhã ele girou.', op: [['Faltam cinco.', 'b'], ['Por que as torres importam tanto?', 't'], ['E o rei?', 'c']] },
+  t: { t: 'Os velhos contam assim: o primeiro bicho soprou, e todo mundo acordou. As torres repartiam o sopro. Sem torre, quem segura a corrente segura o sopro inteiro. Cada uma que você acende é um pedaço a menos no prato dele.', vai: 'e' },
   b: { t: 'Faltam cinco torres e uns treze povos teimosos. Vai na floresta primeiro. Elfo guarda rancor, mas guarda flecha também.', vai: 'e' }, c: { t: 'Mandou dobrar a guarda. Sinal de que doeu.', vai: 'e' },
   e: { t: 'Olha, eu não sou de... Tá. Volta inteiro, ouviu? Inteiro, inteira, como for. Só volta.' },
 });
@@ -83,7 +86,8 @@ d('rei_escolha', 'aldemar', {
   b: { t: 'Diga na cozinha... que guardem um prato. Os meninos chegam tarde.' }, c: { t: 'Isso é mais cruel. ...Obrigado.' },
 });
 d('vorhaz_fala', 'vorhaz_npc', {
-  a: { t: 'TREZENTOS ANOS SENDO A FOME DE OUTRO. VOCÊ TAMBÉM USOU FERRO. ENTÃO SABE O QUE EU VOU FAZER AGORA.', pp: { centauro: 'TREZENTOS ANOS PARADO. VOCÊ, QUE CORRE, SABE O QUE ISSO É. SAI DO CAMINHO OU MORRE NELE.', harpia: 'PEQUENA ASA. TREZENTOS ANOS OLHANDO O CÉU POR UM BURACO. SAI DO CAMINHO.', demonio: 'UMA DAS SUAS ESCREVEU ISTO NO MEU PESCOÇO. SAI DO CAMINHO.', chacal: 'VOCÊ VÊ OS MORTOS. ENTÃO VÊ QUANTOS SÃO MEUS, E QUANTOS SÃO DELE. SAI DO CAMINHO.' }, op: [['Você não queimou o mundo. Foi a corrente.', 'b'], ['Tem gente viva entre você e o céu.', 'c']] },
+  a: { t: 'TREZENTOS ANOS SENDO A FOME DE OUTRO. VOCÊ TAMBÉM USOU FERRO. ENTÃO SABE O QUE EU VOU FAZER AGORA.', pp: { centauro: 'TREZENTOS ANOS PARADO. VOCÊ, QUE CORRE, SABE O QUE ISSO É. SAI DO CAMINHO OU MORRE NELE.', harpia: 'PEQUENA ASA. TREZENTOS ANOS OLHANDO O CÉU POR UM BURACO. SAI DO CAMINHO.', demonio: 'UMA DAS SUAS ESCREVEU ISTO NO MEU PESCOÇO. SAI DO CAMINHO.', chacal: 'VOCÊ VÊ OS MORTOS. ENTÃO VÊ QUANTOS SÃO MEUS, E QUANTOS SÃO DELE. SAI DO CAMINHO.' }, op: [['Você não queimou o mundo. Foi a corrente.', 'b'], ['Você soprou a primeira luz. Lembra?', 'd'], ['Tem gente viva entre você e o céu.', 'c']] },
+  d: { t: 'LEMBRO. FAZIA FRIO E EU ESTAVA SÓ. SOPREI PARA TER COM QUEM. E UM DOS QUE ACORDARAM VOLTOU COM FERRO.' },
   b: { t: 'A CORRENTE NÃO TEM CHEIRO DE CARNE. EU TENHO.' }, c: { t: 'SEMPRE TEM. FOI ASSIM QUE ELE ME PEGOU.' },
 });
 d('vorhaz_escolha', 'vorhaz_npc', {

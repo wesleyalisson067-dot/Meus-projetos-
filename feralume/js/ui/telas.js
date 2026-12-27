@@ -10,15 +10,17 @@ export const DICAS = [
 ];
 let iD = Math.random() * DICAS.length | 0, iA = 0;
 // ---- carregamento
+// emblema original: olho de fera dentro de um elo partido, sob três pontas de coroa
+const EMBLEMA = `<svg class="emb" viewBox="0 0 120 120" aria-hidden="true"><circle class="giro2" cx="60" cy="64" r="46" stroke-dasharray="3 9"/><path d="M87 33a41 41 0 1 1-54 0"/><path class="c" d="M36 28l8-18 8 13 8-20 8 20 8-13 8 18z"/><path class="olho2" d="M26 64c18-24 50-24 68 0-18 24-50 24-68 0z"/><path class="c" d="M60 48c9 9 9 23 0 32-9-9-9-23 0-32z"/></svg>`;
 export class Carregamento {
   constructor(ui) { this.ui = ui; }
   abrir({ arte, nome = '', sub = '' } = {}) {
     if (this.r) return this; const a = arte || ARTES[iA++ % ARTES.length];
-    this.r = el('carrega', `<div class="arte" style="background-image:url(${BASE}arte_${a}.webp)"></div><div class="brasas">${'<i></i>'.repeat(10)}</div><div class="cz">${nome ? titulo(nome, sub) : `<div class="marca">Feralume</div>`}</div><div class="cr"><p class="dic"></p><div class="barra ouro"><i></i></div><small></small></div>`, this.ui.raiz);
-    this.p = this.r.querySelector('.barra i'); this.s = this.r.querySelector('small'); this.d = this.r.querySelector('.dic'); this.k = 0; this.dica(); this.tm = setInterval(() => this.dica(), 6500); this.r.addEventListener('click', () => this.dica()); return this;
+    this.r = el('carrega', `<div class="arte" style="background-image:url(${BASE}arte_${a}.webp)"></div><div class="brasas">${'<i></i>'.repeat(10)}</div><div class="cz">${EMBLEMA}${nome ? titulo(nome, sub) : `<div class="marca">Feralume</div><div class="lema">A Queda do Rei Voraz</div>`}</div><div class="cr"><div class="dicx"><em>Sabia?</em><p class="dic"></p></div><div class="cl2"><small></small><b>0%</b></div><div class="barra ouro"><i></i></div></div>`, this.ui.raiz);
+    this.p = this.r.querySelector('.barra i'); this.s = this.r.querySelector('small'); this.n = this.r.querySelector('.cl2 b'); this.d = this.r.querySelector('.dic'); this.k = 0; this.dica(); this.tm = setInterval(() => this.dica(), 6500); this.r.addEventListener('click', () => this.dica()); return this;
   }
   dica() { this.d.classList.remove('on'); setTimeout(() => { this.d.textContent = DICAS[iD++ % DICAS.length]; this.d.classList.add('on'); }, 260); }
-  progresso(k, tx) { if (!this.r) this.abrir(); this.k = Math.max(this.k, k || 0); this.p.style.transform = `scaleX(${this.k.toFixed(3)})`; if (tx) this.s.textContent = tx; }
+  progresso(k, tx) { if (!this.r) this.abrir(); this.k = Math.max(this.k, k || 0); this.p.style.transform = `scaleX(${this.k.toFixed(3)})`; this.n.textContent = Math.round(this.k * 100) + '%'; if (tx) this.s.textContent = tx; }
   fechar() { if (!this.r) return Promise.resolve(); clearInterval(this.tm); const r = this.r; this.r = null; this.p.style.transform = 'scaleX(1)'; r.classList.add('saindo'); return new Promise(k => setTimeout(() => { r.remove(); k(); }, 900)); }
 }
 // ---- menu principal → 'continuar' | 'novo'

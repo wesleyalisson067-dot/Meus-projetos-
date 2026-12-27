@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>fauna</title>
+<style>body{margin:0;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { Fera } from '../js/feras/fera.js';
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping;
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#9db4c6');
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 300);
+cena.add(new THREE.HemisphereLight('#cfe0ff', '#5a4a30', 1.5)); const sol = new THREE.DirectionalLight('#ffe8c8', 2.6); sol.position.set(6, 10, 7); sol.castShadow = true; Object.assign(sol.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); sol.shadow.mapSize.set(2048, 2048); sol.shadow.normalBias = .03; cena.add(sol);
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: '#66803f' })); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao); cena.add(new THREE.GridHelper(80, 80, '#587036', '#587036'));
+await Fera.carregar();
+let F = [];
+window.cena1 = (lista, o = {}) => { F.forEach(f => f.dispose()); F = lista.map(([id, x, z, opc = {}], i) => { const f = new Fera(id, { seed: i + 3 }); f.op = opc; f.g.position.set(x, 0, z); f.g.rotation.y = opc.ry ?? Math.PI / 2; cena.add(f.g); return f; }); };
+window.rodar = (seg, camPos, alvo) => { const dt = 1 / 30; for (let t = 0; t < seg; t += dt) for (const f of F) { const v = f.op.v || 0, ry = f.g.rotation.y; f.g.position.x += Math.sin(ry) * v * dt; f.g.position.z += Math.cos(ry) * v * dt; f.atualizar(dt, { vel: new THREE.Vector3(Math.sin(ry) * v, 0, Math.cos(ry) * v), chao: () => 0, pastar: f.op.pastar, morto: f.op.morto }); }
+  const m = F.reduce((a, f) => a.add(new THREE.Vector3(f.g.position.x, 0, 0)), new THREE.Vector3()).divideScalar(F.length); cam.position.set(camPos[0] + m.x, camPos[1], camPos[2]); cam.lookAt(alvo[0] + m.x, alvo[1], alvo[2]); r.render(cena, cam); return r.info.render.triangles; };
+cena1([['cavalo', -5.5, 0], ['cervo', -2.6, 0], ['urso', .2, 0], ['javali', 3, 0], ['lobo', 5, 0], ['rato', 6.3, 0]]); rodar(1, [0, 3.5, 24], [0, .9, 0]);
+window.pronto = 1;
+</script>

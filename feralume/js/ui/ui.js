@@ -20,18 +20,19 @@ import { criador } from './criador.js';
 import { livro, ABAS } from './livro.js';
 import { loja, forja } from './loja.js';
 import { Nevoa } from './mapa.js';
+import { MundoHud } from './mundo_hud.js';
 export { OP, mudar, icone };
 
 export class Ui {
   constructor(J = {}) {
     this.J = J; J.ui = this; this.pilha = []; this.op = OP; this.raiz = el('ui', '', document.body); this.raiz.id = 'ui'; aplicar();
     if (!document.querySelector('link[data-ui]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ui = 1; l.href = new URL('./ui.css', import.meta.url).href; this._css = new Promise(k => { l.onload = l.onerror = k; }); document.head.appendChild(l); }
-    this.ponte = new Ponte(this); this.controles = J.controles ||= new Controles(J, this.raiz); this.controles.J = J; this._hud = new Hud(this); this.carga = new T.Carregamento(this); this.nevoa = new Nevoa(this);
+    this.ponte = new Ponte(this); this.controles = J.controles ||= new Controles(J, this.raiz); this.controles.J = J; this._hud = new Hud(this); this.mundo = new MundoHud(this); this.carga = new T.Carregamento(this); this.nevoa = new Nevoa(this);
     el('gire', `<div>${icone('girar')}<b>Vire o celular</b><span>Feralume se joga com a tela deitada.</span></div>`, this.raiz);
     addEventListener('resize', () => { aplicar(); this._hud.medir(); }); aoMudar((k, v) => { aplicar(); this._hud.medir(); J.aoMudarOpcao?.(k, v); if (k === 'toque') this.controles.modoDe(tocavel() ? 'toque' : 'teclado'); });
     addEventListener('keydown', e => this.tecla(e)); document.addEventListener('gesturestart', e => e.preventDefault());
   }
-  async iniciar(dados) { await Promise.all([this._css, this.ponte.carregar(dados)]); try { await Promise.race([document.fonts?.ready, new Promise(k => setTimeout(k, 1500))]); } catch { } this._hud.medir(); return this; }
+  async iniciar(dados) { await Promise.all([this._css, this.ponte.carregar(dados)]); try { await Promise.race([document.fonts?.ready, new Promise(k => setTimeout(k, 1500))]); } catch { } this._hud.medir(); this.mundo.ouvir(); return this; }
   som(n, o) { this.J.som?.tocar?.(n, o); }
   // ---- pilha de telas
   get topo() { return this.pilha[this.pilha.length - 1]; }
@@ -52,10 +53,10 @@ export class Ui {
   // ---- por quadro
   atualizar(dt) {
     const c = this.controles; if (this._jogando && !this.pausado) { for (const a of ['mapa', 'inventario', 'habilidades', 'missoes', 'pausa']) if (c.apertou(a)) { this.atalho(a); break; } }
-    this._hud.atualizar(dt); if (this._jogando && (this._tn = (this._tn || 0) - dt) <= 0) { this._tn = .7; const p = this.J.jogador?.pos; if (p) this.nevoa.revelar(p.x, p.z, 110); }
+    this._hud.atualizar(dt); this.mundo.atualizar(dt); if (this._jogando && (this._tn = (this._tn || 0) - dt) <= 0) { this._tn = .7; const p = this.J.jogador?.pos; if (p) this.nevoa.revelar(p.x, p.z, 110); }
   }
   atalho(a) { if (this.pausado) return; a === 'pausa' ? this.pausa() : this.livro(a); }
-  hud(s) { const v = s !== false && s !== null; if (v !== !!this._jogando) { this._jogando = v; this.mudouPilha(); } if (!v || !s) return; const a = this.J.jogador?.alvoEliminar; if (a && s.contexto && !s.contexto.some(c => c.acao === 'eliminar')) s = { ...s, contexto: [{ acao: 'eliminar', texto: a.tipo === 'cima' ? 'Eliminar do alto' : 'Eliminar' }, ...s.contexto] }; this._hud.estado(s); }
+  hud(s) { const v = s !== false && s !== null; if (v !== !!this._jogando) { this._jogando = v; this.mudouPilha(); } if (!v || !s) return; this.mundo.ouvir(); s = this.mundo.completar(s); const a = this.J.jogador?.alvoEliminar; if (a && s.contexto && !s.contexto.some(c => c.acao === 'eliminar')) s = { ...s, contexto: [{ acao: 'eliminar', texto: a.tipo === 'cima' ? 'Eliminar do alto' : 'Eliminar' }, ...s.contexto] }; this._hud.estado(s); }
   povo(id) { this.controles.povo(id, this.ponte.D.POVOS_JOGO?.[id]); }
   // ---- mundo
   alerta(pos, n, id) { this._hud.alerta(pos, n, id); }
