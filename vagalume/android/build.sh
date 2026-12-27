@@ -7,7 +7,7 @@ BT=$ANDROID_HOME/build-tools/35.0.0; JAR=$ANDROID_HOME/platforms/android-35/andr
 mkdir -p "$T/assets" "$T/classes" "$T/dex"; cp ../3d.html "$T/assets/jogo.html"
 "$BT/aapt2" compile --dir res -o "$T/res.zip"
 "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml -A "$T/assets" -o "$T/base.apk" "$T/res.zip"
-javac -Xlint:-options -source 11 -target 11 -classpath "$JAR" -d "$T/classes" src/*.java
+javac -encoding UTF-8 -Xlint:-options -source 11 -target 11 -classpath "$JAR" -d "$T/classes" src/*.java
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output "$T/dex" $(find "$T/classes" -name '*.class')
 (cd "$T/dex" && zip -q "$T/base.apk" classes.dex)
 "$BT/zipalign" -f -P 16 4 "$T/base.apk" "$T/alinhado.apk"
