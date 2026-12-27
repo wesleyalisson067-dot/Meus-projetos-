@@ -16,6 +16,8 @@ import { Flora } from './mundo/flora.js';
 import { Pos } from './mundo/pos.js';
 import { Regras } from './rpg/regras.js';
 import { ligarHistoria } from './historia_mundo.js';
+import { ligarNarrativa } from './rpg/historia.js';
+import { Detalhes } from './mundo/detalhes.js';
 import { Fauna } from './fauna.js';
 
 const FUNDO_MASMORRA = 2500; // a masmorra fica fora do mapa (x=3000): ali o chão é só o das construções
@@ -49,7 +51,7 @@ export async function iniciar(canvas) {
     ui.fimCarregar?.();
     while (!cfg) {
       const escolha = await ui.menu();
-      if (escolha === 'continuar') { cfg = ler(); if (!cfg) ui.aviso('Ainda não há jogo salvo.'); continue; }
+      if (escolha === 'continuar') { cfg = ler(); if (!cfg) ui.aviso('Ainda não há jogo salvo.'); else J.continuar = true; continue; }
       ui.nevoa?.limpar?.();
       cfg = await ui.criador();
       if (cfg) gravar(cfg);
@@ -127,6 +129,9 @@ async function carregarMundo(J, cfg, ui) {
 
   const flora = J.flora = new Flora({ cena, terreno: chao, q, fisica, renderer });
   await flora.carregar(p => ui.carregar(.85 + p * .03, 'Plantando as florestas'));
+  // pedras, ruínas e acampamentos: se falharem, o jogo abre sem eles
+  let detalhes = J.detalhes = new Detalhes({ cena, terreno: chao, q, fisica });
+  await detalhes.carregar(p => ui.carregar(.87 + p * .01, 'Espalhando ruínas')).catch(e => { console.warn('detalhes', e); detalhes = null; });
   ui.carregar(.88, 'Dando vida ao personagem');
   new Combate(J);
   const povo = cfg.povo || 'humano';
@@ -150,13 +155,12 @@ async function carregarMundo(J, cfg, ui) {
 
   // regras e história (o ouvinte precisa existir antes de começar)
   const historia = J.historia = ligarHistoria(J);
+  let salvarAgora = () => {};
   const fauna = J.fauna = new Fauna(J); await fauna.carregar().catch(e => console.warn('fauna', e));
-  regras.novo({ nome: cfg.nome || 'Forasteiro', povo, cfg });
-  regras.missoes.comecar();
-  const attr = regras.atributos();
-  jogador.vida = jogador.vidaMax = attr.vidaMaxima || 100; jogador.folego = jogador.folegoMax = attr.folegoMaximo || 100; jogador.energia = jogador.energiaMax = attr.energiaMaxima || 100;
-  jogador.mitigar = (d, i) => regras.mitigar(d, i);
-  jogador.arma = 'nenhuma';
+  ligarNarrativa(J); // cenas, dicas, cartas e epílogo (antes de começar a história)
+  historia.comecar(cfg, povo); // jogo novo, ou o salvo quando J.continuar
+  if (detalhes) { detalhes.ligarFlora(flora); detalhes.ligarJogo(J, regras); }
+  salvarAgora = () => historia.salvar();
 
   J.atravessar = atravessar;
   async function atravessar(ponto) {
@@ -183,9 +187,9 @@ async function carregarMundo(J, cfg, ui) {
   jogador.aoMorrer = async () => {
     const r = await ui.morte({ causa: 'Você caiu.' });
     if (r === 'menu') { location.reload(); return; }
-    jogador.renascer?.(); jogador.teleportar(inicio.x, inicio.y, inicio.z, inicio.ry);
+    jogador.renascer?.(); await historia.renascer();
   };
-  J.sairMenu = () => location.reload();
+  J.sairMenu = () => { salvarAgora(); location.reload(); };
   // efeitos de imagem: oclusão nos cantos, brilho e bordas lisas (desligados na qualidade baixa)
   const pos = J.pos = new Pos({ renderer, cena, camera, q });
   addEventListener('resize', () => pos.tamanho());
@@ -224,6 +228,7 @@ async function carregarMundo(J, cfg, ui) {
       if (!dentro) terreno.atualizar(dt, camera, p);
       ceu.atualizar(dt, p, dentro ? 'masmorra' : terreno.bioma(p.x, p.z));
       flora.atualizar(dt, camera, p, ceu.vento);
+      if (!dentro) detalhes?.atualizar(dt, camera, p);
       const saida = !atravessando && obras.pontos.find(o => o.tipo === 'saida' && Math.abs(o.y - p.y) < 3 && Math.hypot(o.x - p.x, o.z - p.z) < (o.dados?.r || 1.6));
       if (saida) { atravessando = true; ui.transicao(() => atravessar(saida)).finally?.(() => setTimeout(() => { atravessando = false; }, 1500)); }
     }
