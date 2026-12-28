@@ -5,10 +5,14 @@ import * as F from './faz.js';
 import { LOCAIS } from './personagens.js';
 const { spawnar, fala, item, marca, rep, hora, clima, segue, npc, objeto, vai, conversa, mata, pega, mexe, liberta, etapa, premio, dica } = F;
 // ——— sítios no mato: deslocamento (m) a partir de um lugar do mapa; a altura quem dá é o terreno
-const L = (id, nome, pai, dx, dz, r = 14) => { LOCAIS[id] = { nome, pai, dx, dz, r, campo: true }; };
-L('horta_velha', 'Horta Velha', 'refugio', 92, 26); L('bosque_cervos', 'Bosque dos Cervos', 'refugio', -112, 78, 20); L('toca_lobos', 'Pedra dos Lobos', 'posto1', 128, 62, 18);
-L('carroca_rute', 'Curva da Carroça', 'valdouro', -60, 205); L('baliza_1', 'Primeira Baliza', 'centauros', 95, 20, 9); L('baliza_2', 'Segunda Baliza', 'centauros', 120, -95, 9); L('baliza_3', 'Terceira Baliza', 'centauros', 5, -120, 9);
-L('gruta_avo', 'Clareira do Avô', 'altar_vento', 105, 75, 18); L('cruz_estrada', 'Cruz da Estrada', 'valdouro', 190, -60); L('encosta_porto', 'Encosta do Mar', 'porto', -60, -170);
+// dy = altura real do terreno menos a do lugar pai (senão o marcador e o 'chegou' ficam no ar ou enterrados)
+const L = (id, nome, pai, dx, dz, r = 14, dy = 0) => { LOCAIS[id] = { nome, pai, dx, dz, dy, r, campo: true }; };
+L('horta_velha', 'Horta Velha', 'refugio', 92, 26, 14, -5); L('bosque_cervos', 'Bosque dos Cervos', 'refugio', -112, 78, 20); L('toca_lobos', 'Pedra dos Lobos', 'posto1', 128, 62, 18, 5);
+L('carroca_rute', 'Curva da Carroça', 'valdouro', -60, 205, 14, -10); L('baliza_1', 'Primeira Baliza', 'centauros', 80, 55, 9, -3); L('baliza_2', 'Segunda Baliza', 'centauros', 120, -95, 9, 2); L('baliza_3', 'Terceira Baliza', 'centauros', 5, -120, 9);
+L('gruta_avo', 'Clareira do Avô', 'altar_vento', 105, 75, 18, -32); L('cruz_estrada', 'Cruz da Estrada', 'valdouro', 190, -60, 14, -3); L('encosta_porto', 'Encosta do Mar', 'porto', -60, -170, 14, 20);
+// fora das paredes: coisa criada no meio de uma construção ainda não erguida ficava presa dentro da pedra
+L('pe_torre', 'Pé da Torre do Vento', 'altar_vento', -12, -10, 4); L('muro_vau', 'Muro do Vau', 'posto2', -26, 20, 5);
+L('curva_vila', 'Depois da Curva', 'altar_luz', -15, 12, 6);
 const D = {}, d = (id, quem, nos) => { D[id] = { id, npc: quem, nos }; };
 export const DIALOGOS_CAMPO = D;
 const S = (id, nome, dador, nivel, lugar, resumo, oferta, etapas, itens = {}, o = {}) => ({ id, tipo: 'secundaria', nome, dador, nivel, nivelMin: Math.max(1, nivel - 4), requer: { feita: ['p04_sobraram'], ...o.requer }, lugar, resumo, oferta, etapas, aoIniciar: o.ini || [], aoConcluir: o.fim || [], recompensa: premio(nivel, o.peso || 0.55, itens) });
@@ -24,7 +28,7 @@ export const CAMPO = [
     etapa('volta', 'Pode trazer', conversa('duda', 'duda_fantasma', 'Contar a Duda', 'refugio')),
   ], { pao_duro: 3, cogumelo_lume: 1 }, { fim: [rep('humano', 5), marca('nico_salvo')] }),
   S('s27_balizas', 'Quatro Patas ou Duas', 'ivra', 9, 'centauros', 'Ivra não acredita em discurso. Acredita em cronômetro.', { texto: 'Três balizas e a volta. Meu recorde é um suspiro. O seu eu vou contar em luas. Quer tentar, ou só veio olhar o pasto?', sim: 'Conta o tempo.', nao: 'Outra hora.', aceita: 'Já estou contando.', recusa: 'O pasto é bonito mesmo.', pp: { centauro: 'Você tem as mesmas patas que eu. Então não tem desculpa. Três balizas e a volta.', harpia: 'Asa vale. Mas tem que tocar o chão em cada baliza. Eu vou olhar.' } }, [
-    etapa('corrida', 'Já estou contando', [vai('baliza_1', 'Passar pela primeira baliza'), vai('baliza_2', 'Passar pela segunda baliza', { ordem: true }), vai('baliza_3', 'Passar pela terceira baliza', { ordem: true }), vai('centauros', 'Voltar ao acampamento', { ordem: true })], { tempo: 105 }),
+    etapa('corrida', 'Já estou contando', [vai('baliza_1', 'Passar pela primeira baliza'), vai('baliza_2', 'Passar pela segunda baliza', { ordem: true }), vai('baliza_3', 'Passar pela terceira baliza', { ordem: true }), vai('centauros', 'Voltar ao acampamento', { ordem: true })], { tempo: 130 }),
     etapa('ivra', 'Ela não sorri. Quase.', conversa('ivra', 'ivra_corrida', 'Ouvir o resultado', 'centauros')),
   ], { pocao_folego: 4 }, { fim: [rep('centauro', 6)] }),
   S('s28_carroca', 'Farinha Contada', 'ruth', 7, 'carroca_rute', 'Uma carroça de farinha, um eixo partido e três homens que ofereceram ajuda depressa demais.', { texto: 'Meu sobrinho quebrou o eixo na curva. Doze sacos. Doze sacos é metade da rua comendo. Já tem gente rondando. Você fica lá até ele trocar a roda?', sim: 'Ninguém encosta na farinha.', nao: 'Chame a guarda.', aceita: 'Conta os sacos na chegada e na saída.', recusa: 'A guarda é que ronda.' }, [
@@ -34,8 +38,8 @@ export const CAMPO = [
     etapa('volta', 'Doze na saída', conversa('ruth', 'ruth_farinha', 'Avisar Rute', 'valdouro')),
   ], { pao_duro: 6, pocao_vida: 1 }, { requer: { feita: ['p05_fumaca'] }, fim: [rep('humano', 6)] }),
   S('s29_tres_pistas', 'Três Versos e um Buraco', 'sibila', 11, 'refugio', 'Um ladrão morto deixou um mapa em verso. Sibila sabe ler mapa. Verso, não.', { texto: 'Meu mestre morreu rindo e me deixou isto: "Onde o vento mora, olhe aos pés da escada." Eu procuro escada há dois anos. Você tem cara de quem gosta de poesia. Sem ofensa.', sim: 'O vento mora numa torre.', nao: 'Não gosto de poesia.', aceita: 'Mora? ...Dois anos. Não conte isso a ninguém. Não vou marcar no mapa, você que é o poeta.', recusa: 'Ninguém gosta. É só o que sobra.' }, [
-    etapa('verso1', '"Onde o vento mora, olhe aos pés da escada"', mexe('verso_vento', 1, 'altar_vento', 'Achar onde o vento mora', { marcador: false }), { aoIniciar: [objeto('verso_vento', 'altar_vento', 'Papel dobrado: "Quem guarda o vau bebe de graça e não olha o próprio muro."')] }),
-    etapa('verso2', '"Quem guarda o vau não olha o próprio muro"', mexe('verso_vau', 1, 'posto2', 'Procurar no muro de quem guarda o vau', { marcador: false }), { aoIniciar: [objeto('verso_vau', 'posto2', 'Papel dobrado: "O lobo dorme na pedra. O ouro dorme no lobo."')] }),
+    etapa('verso1', '"Onde o vento mora, olhe aos pés da escada"', mexe('verso_vento', 1, 'pe_torre', 'Achar onde o vento mora', { marcador: false }), { aoIniciar: [objeto('verso_vento', 'pe_torre', 'Papel dobrado: "Quem guarda o vau bebe de graça e não olha o próprio muro."')] }),
+    etapa('verso2', '"Quem guarda o vau não olha o próprio muro"', mexe('verso_vau', 1, 'muro_vau', 'Procurar no muro de quem guarda o vau', { marcador: false }), { aoIniciar: [objeto('verso_vau', 'muro_vau', 'Papel dobrado: "O lobo dorme na pedra. O ouro dorme no lobo."')] }),
     etapa('bau', '"O lobo dorme na pedra"', [mata('lobo', 3, 'toca_lobos', 'Acordar os lobos da pedra', { marcador: false }), mexe('bau_mestre', 1, 'toca_lobos', 'Cavar debaixo da pedra', { ordem: true, marcador: false })], { aoIniciar: [spawnar('lobo', 'toca_lobos', 3), objeto('bau_mestre', 'toca_lobos', 'Cavar')] }),
     etapa('volta', 'Metade, e o último verso', conversa('sibila', 'sibila_verso', 'Levar o baú a Sibila', 'refugio')),
   ], { bomba_fumaca: 3, essencia_vento: 1 }, { peso: 0.8 }),

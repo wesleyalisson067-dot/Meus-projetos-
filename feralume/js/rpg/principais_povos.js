@@ -70,3 +70,7 @@ export const PRINCIPAIS_POVOS = [
     etapa('torre', 'O fogo antes do rei', torre('altar_fogo', 'Acender a Torre do Fogo'), { aoIniciar: [clima('cinzas')], aoConcluir: [cena('torre_acende')] }),
   ], { aoConcluir: [marca('aliado_minotauro'), marca('aliado_demonio'), rep('minotauro', 25), rep('demonio', 15), tira('contrato_zharel'), SALVA], recompensa: premio(31, 1.8, { chifre_bramor: 1, obsidiana: 4 }) }),
 ];
+// XP extra (só XP, o ouro não muda): sem isto, quem faz só a história para sem nível para abrir a próxima (p09, p11 a p14).
+// As secundárias continuam valendo: o nível recomendado das principais segue acima do mínimo.
+const XP_EXTRA = { p08_malho: 1.5, p09_ovos: 1.3, p13_dois_mares: 1.7, p12_nome_dela: 3.1, p11_balanca: 2.5 };
+for (const m of PRINCIPAIS_POVOS) if (XP_EXTRA[m.id]) m.recompensa.xp = Math.round(m.recompensa.xp * XP_EXTRA[m.id] / 10) * 10;
