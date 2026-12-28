@@ -185,7 +185,7 @@ async function carregarMundo(J, cfg, ui) {
     obras.porta(d.id, !obras.aberta(d.id)); return true;
   };
   jogador.aoMorrer = async () => {
-    const r = await ui.morte({ causa: 'Você caiu.' });
+    const r = await ui.morte({});
     if (r === 'menu') { location.reload(); return; }
     jogador.renascer?.(); await historia.renascer();
   };

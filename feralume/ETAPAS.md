@@ -7,8 +7,8 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 | Etapa | Situação | Conteúdo |
 |---|---|---|
 | 1 Auditoria | concluída | AUDITORIA.md |
-| 2 Fundação | em andamento | salvar/continuar (feito), percurso cela ao campo, memória, combate e itens, cenas, ruínas, povos, créditos |
-| 3 Gameplay | a fazer | movimentação, transições, combate por arma, comportamento dos inimigos, efeitos de golpes |
+| 2 Fundação | concluída (28/12) | salvar/continuar (feito), percurso cela ao campo, memória, combate e itens, cenas, ruínas, povos, créditos |
+| 3 Gameplay | em andamento | movimentação, transições, combate por arma, comportamento dos inimigos, efeitos de golpes |
 | 4 Personagem | a fazer | rosto, roupas, capacetes (joelheira e chapéu soltos), povos, classes, lume ligado às torres |
 | 5 Mundo | a fazer | regiões, relevo, rotina de NPCs e animais, monstros, dia/noite, clima, entardecer estourado, mancha preta |
 | 6 Sistemas de RPG | a fazer | inventário, comparação, coleta, caça, fabricação, cavalo (perna some na sela) |
@@ -17,3 +17,9 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 | 9 Interface e áudio | a fazer | telas, controles ajustáveis, som, música |
 | 10 Otimização e testes | a fazer | qualidade por aparelho, salvamento, partida do início ao fim |
 | 11 Acabamento | a fazer | polimento e preparação para publicar |
+
+## Pendências anotadas
+- Guardas mortos reaparecem ao continuar.
+- Guardas alertados se amontoam no corredor estreito.
+- Parede da cela e pedra de origem: a conversa passa na frente da leitura.
+- detalhes.js: sombra de peças pequenas/pedras pode ser desligada na baixa (-13% triângulos).

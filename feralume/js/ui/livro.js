@@ -15,7 +15,7 @@ function iconeHab(n) { for (const k in n.efeito || {}) for (const [r, i] of IH) 
 const V = {
   // ---- mochila: boneco no centro, slots em volta, grade e ficha
   inventario(ui, c, t) {
-    const P = ui.ponte, B = ui.J.palco; let f = 'tudo', sel = null, slot = null; t.r.classList.toggle('cena', !!B); t.op.cena = !!B;
+    const P = ui.ponte, vivo = !!ui.J.jogando, B = vivo ? null : ui.J.palco; let f = 'tudo', sel = null, slot = null; t.r.classList.toggle('cena', vivo || !!B); t.op.cena = vivo || !!B; // no jogo aparece o personagem de verdade: o palco não é desenhado e só criaria um boneco à toa
     const lista = () => P.mochila().filter(slot ? x => x.slot === slot : FIL.find(k => k[0] === f)[2]).sort((a, b) => (b.eq - a.eq) || Object.keys(NOME_SLOT).indexOf(a.slot) - Object.keys(NOME_SLOT).indexOf(b.slot));
     c.innerHTML = `<div class="corpoi"><div class="sl e"></div><div class="vazio"></div><div class="sl d"></div><div class="fatr"></div></div><div class="mochila"><div class="caca"></div><div class="subs"></div><div class="grade rolar"></div></div><aside class="det rolar"></aside>`; const $ = s => c.querySelector(s), SL = Object.keys(NOME_SLOT);
     const pal = m => { const e = $('.vazio').getBoundingClientRect(); B?.mostrar?.(structuredClone(P.cfg() || {}), { modo: 'inventario', area: 'corpo', quadro: { x: e.x, y: e.y, w: e.width, h: e.height }, mudou: m }); };

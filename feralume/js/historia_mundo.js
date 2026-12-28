@@ -320,7 +320,7 @@ export function ligarHistoria(J) {
   regras.em('equipou', vestir);
   regras.em('nivel', () => ficha(true)); regras.em('poder', d => { if (regras.e?.poderes.includes(d.id)) ficha(); });
   // primeira arma e peça de roupa melhor que a de preso: veste na hora
-  regras.em('item', d => { const I = ITENS[d.id], x = d.item, e = regras.e; if (!J.jogador || !I?.slot || !x?.uid) return; const at = regras.item(e.eq[I.slot]); if (!at || (ITENS[at.id].conjunto === 'prisioneiro' && I.conjunto !== 'prisioneiro')) setTimeout(() => regras.item(x.uid) && regras.equipar(x.uid)); });
+  regras.em('item', d => { const I = ITENS[d.id], x = d.item, e = regras.e; if (!J.jogador || !I?.slot || !x?.uid) return; const at = regras.item(e.eq[I.slot]); if (!at || (ITENS[at.id].conjunto === 'prisioneiro' && I.conjunto !== 'prisioneiro')) setTimeout(() => { const ja = regras.item(e.eq[I.slot]); if (regras.item(x.uid) && (!ja || (ITENS[ja.id].conjunto === 'prisioneiro' && I.conjunto !== 'prisioneiro'))) regras.equipar(x.uid); }); });
   regras.em('usou', d => { const j = J.jogador, u = d.uso; if (!u || !j?.vivo) return; if (d.cura) j.vida = Math.min(j.vidaMax, j.vida + d.cura); if (d.energia) j.energia = Math.min(j.energiaMax, j.energia + d.energia * j.energiaMax); if (u.folego) j.folego = j.folegoMax; });
   function beber() { const j = J.jogador, x = ['pocao_vida', 'pocao_vida_forte', 'carne_assada', 'pao_duro'].map(id => regras.e.inv.find(i => i.id === id)).find(Boolean); if (j.vida >= j.vidaMax) return ui.aviso('Você está inteiro.'); if (!x) return ui.aviso('Nada para beber ou comer.'); regras.usar(x.uid); ui.som?.('ui_confirmar'); }
 

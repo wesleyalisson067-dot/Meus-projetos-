@@ -219,7 +219,7 @@ html[data-modo=toque] .contextos{right:calc(27rem*var(--btn) + var(--d));bottom:
 /* dica e legenda */
 .dica{border:1px solid rgba(233,205,150,.45);border-radius:.8rem}.legenda{border-radius:.8rem;background:rgba(10,8,7,.78)}
 /* mochila e caça */
-.caca{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;flex:none}.caca>span{font:600 1.5rem/1 Letra,serif;color:var(--ouro);margin-right:.2rem}
+.caca{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;flex:none;flex-wrap:wrap}.caca>span{font:600 1.5rem/1 Letra,serif;color:var(--ouro);margin-right:.2rem}
 .caca button{display:flex;align-items:center;gap:.5rem;padding:.35rem 1rem .35rem .6rem;border:1px solid rgba(233,205,150,.3);border-radius:2rem;background:rgba(28,22,16,.85)}.caca button b{color:var(--claro);font-size:1.6rem}.caca button em{font-size:1.25rem!important}.caca .zero{opacity:.45}
 .ic-carne .ic{color:#ea7a68}.ic-couro .ic{color:#d89c62}.ic-osso .ic{color:#eee3c6}.ic-pocao .ic{color:#e9707c}.ic-erva .ic{color:#93c77a}.ic-minerio .ic{color:#a9c0d4}.ic-moeda .ic{color:#eec25c}
 .ic-carne .ic path,.ic-couro .ic path{fill:currentColor;fill-opacity:.28}
