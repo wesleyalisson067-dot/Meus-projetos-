@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>criaturas</title>
+<style>body{margin:0;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { CRIATURAS, carregar, criarCorpo } from '../js/feras/criaturas.js';
+import { relogio } from '../js/feras/monstros/monstro.js';
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping;
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#71808e');
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 300);
+cena.add(new THREE.HemisphereLight('#cfe0ff', '#5a4a30', 1.4)); const sol = new THREE.DirectionalLight('#ffe8c8', 2.4); sol.position.set(6, 10, 7); sol.castShadow = true; Object.assign(sol.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); sol.shadow.normalBias = .03; cena.add(sol);
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: '#6a6248' })); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
+await Promise.all(Object.keys(CRIATURAS).map(carregar));
+const F = Object.keys(CRIATURAS).map((id, i) => { const f = criarCorpo(id, { seed: i + 3 }); f.g.position.x = (i - 1) * 3.3; f.g.rotation.y = 1.1; cena.add(f.g); return f; });
+window.rodar = (seg, o = {}) => { for (let t = 0; t < seg; t += 1 / 30) { relogio(1 / 30); for (const f of F) f.atualizar(1 / 30, { chao: () => 0, ...o }); } cam.position.set(...(o.cam || [0, 3, 17])); cam.lookAt(...(o.alvo || [0, .9, 0])); r.render(cena, cam); };
+window.atacar = (i, n) => F[i].atacar(n);
+window.F = F; rodar(1); window.pronto = 1;
+</script>

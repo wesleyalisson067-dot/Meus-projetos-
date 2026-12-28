@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { Ser } from './ia.js';
 import { Fera } from './feras/fera.js';
-import { ESPECIES } from './feras/especies.js';
+import { TODAS as ESPECIES, CRIATURAS, carregar as carregarCriatura, criarCorpo } from './feras/criaturas.js';
+import { relogio } from './feras/monstros/monstro.js';
 import { Aves } from './feras/aves.js';
 import { criarSela } from './feras/sela.js';
 import { LUGARES } from './mapa.js';
@@ -62,18 +63,19 @@ export class Fauna {
   // primeiro os de caça; o resto chega em segundo plano sem segurar a entrada no jogo
   async carregar() {
     const poe = async ids => { await Fera.carregar(ids); ids.forEach(i => this.ids.add(i)); };
-    await poe(['cervo', 'lobo', 'javali']); this.pronta = true; poe(['cavalo', 'urso', 'rato']).catch(e => console.warn('fauna', e));
+    const bicho = async id => { await carregarCriatura(id); this.ids.add(id); };
+    await poe(['cervo', 'lobo', 'javali']); this.pronta = true; poe(['cavalo', 'urso', 'rato']).then(() => Promise.all(Object.keys(CRIATURAS).map(bicho))).catch(e => console.warn('fauna', e));
     const J = this.J; (J.interacoes ||= []).push(() => { const a = this.acao(); return a && { texto: a.texto, icone: a.icone, nome: a.nome, x: a.s.pos.x, y: a.s.pos.y - .6, z: a.s.pos.z }; });
     J.aoChamarMontaria = f => { f.chamado = true; if (f.dist(J.jogador) > 60) this.trazer(f, 34); };
   }
   // ---------- criar e tirar
   criar(id, x, z, op = {}) {
     const J = this.J, E = ESPECIES[id], y = op.y ?? J.terreno.altura(x, z), filhote = !!op.filhote, escala = (op.escala || sorte(.93, 1.08)) * (filhote ? .58 : 1);
-    let ficha = null, nivel = 1; if (E.rpg && J.regras?.e) try { nivel = J.regras.nivelInimigo(E.rpg, J.terreno.bioma(x, z)); ficha = J.regras.criarInimigo(E.rpg, { nivel, elite: false }); } catch { /* região sem faixa de nível */ }
+    const nova = CRIATURAS[id]; let ficha = null, nivel = 1; if (E.rpg && J.regras?.e) try { nivel = J.regras.nivelInimigo(E.rpg, J.terreno.bioma(x, z)); ficha = J.regras.criarInimigo(E.rpg, { nivel, elite: false }); } catch { /* região sem faixa de nível */ }
     const comp = E.temperamento === 'presa' ? 'presa' : 'fera', k = filhote ? .5 : 1;
     const s = new Bicho(J, { x, y, z, ry: sorte(-3.1, 3.1), time: comp === 'presa' ? 'presa' : 'fera', nome: E.nome, nivel, especie: id,
-      d: { vida: Math.round((ficha?.vida || E.ia.vida) * k), dano: ficha?.dano || E.ia.dano, arma: 'nenhuma', comportamento: comp, visao: E.ia.visao, audicao: E.ia.audicao, covarde: id === 'lobo' || id === 'javali', peso: id === 'urso' ? 2.2 : id === 'cavalo' ? 1.6 : 1, territorio: op.bando?.length ? 7 : 20, vel: { andar: E.ia.andar, correr: E.ia.correr } } });
-    s.fera = new Fera(id, { escala, seed: ++this.seed, tom: um(TONS[id] || ['#ffffff']), femea: op.femea || filhote }); s.raio = s.fera.raio; s.altura = s.fera.altura; s.tMedo = Math.random(); s.fome = sorte(20, 160); s.espera = sorte(0, 6); s.dFauna = 0; s.acum = 0;
+      d: { vida: Math.round((ficha?.vida || E.ia.vida) * (nova && !nova.monstro ? 1.3 : 1) * k), dano: ficha?.dano || E.ia.dano, ...(nova?.hab && { hab: nova.hab }), arma: 'nenhuma', comportamento: comp, visao: E.ia.visao, audicao: E.ia.audicao, covarde: id === 'lobo' || id === 'javali', peso: id === 'urso' || id === 'penedo' ? 2.2 : id === 'cavalo' || id === 'lagarto_lava' ? 1.6 : 1, territorio: op.bando?.length ? 7 : 20, vel: { andar: E.ia.andar, correr: E.ia.correr } } });
+    s.fera = nova ? criarCorpo(id, { escala, seed: ++this.seed, q: J.q }) : new Fera(id, { escala, seed: ++this.seed, tom: um(TONS[id] || ['#ffffff']), femea: op.femea || filhote }); s.raio = s.fera.raio; s.altura = s.fera.altura; s.tMedo = Math.random(); s.fome = sorte(20, 160); s.espera = sorte(0, 6); s.dFauna = 0; s.acum = 0;
     s.bando = op.bando || null; op.bando?.push(s); s.fera.g.position.copy(s.pos); J.cena.add(s.fera.g); J.feras.push(s); this.lista.push(s); return s;
   }
   tirar(s) { const f = this.J.feras, i = f.indexOf(s), j = this.lista.indexOf(s), b = s.bando?.indexOf(s) ?? -1; if (i >= 0) f.splice(i, 1); if (j >= 0) this.lista.splice(j, 1); if (b >= 0) s.bando.splice(b, 1); s.vida = 0; s.fera.dispose(); }
@@ -87,9 +89,9 @@ export class Fauna {
     const J = this.J, P = J.jogador.pos, a = Math.random() * 6.283, r = perto ? sorte(26, 85) : sorte(62, 125), x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; if (!this.serve(x, z)) return false;
     if (!perto && r < 100) { _m.multiplyMatrices(J.camera.projectionMatrix, J.camera.matrixWorldInverse); _f.setFromProjectionMatrix(_m); _e.center.set(x, J.terreno.altura(x, z) + 1, z); _e.radius = 6; if (_f.intersectsSphere(_e)) return false; }
     const reg = J.terreno.bioma(x, z), n = J.ceu?.noite || 0, L = []; let soma = 0; const conta = i => this.lista.filter(s => s.especie === i && s.vivo && !s.domada).length;
-    for (const id of this.ids) { const p = (ESPECIES[id].regioes[reg] || 0) * (1 + ((NOITE[id] || 1) - 1) * n) / (1 + conta(id) * .6); if (p > 0 && !(id === 'urso' && (conta(id) || r < 60)) && !(id === 'lobo' && r < 50)) { L.push([id, p]); soma += p; } }
+    for (const id of this.ids) { const p = (ESPECIES[id].regioes[reg] || 0) * (1 + ((NOITE[id] || 1) - 1) * n) / (1 + conta(id) * .6); if (p > 0 && !(conta(id) >= ESPECIES[id].max) && !(ESPECIES[id].temperamento === 'bravo' && r < 45) && !(id === 'urso' && (conta(id) || r < 60)) && !(id === 'lobo' && r < 50)) { L.push([id, p]); soma += p; } }
     if (!L.length) return false; let q = Math.random() * soma, id = L[0][0]; for (const [i, p] of L) { if ((q -= p) <= 0) { id = i; break; } }
-    const [g0, g1] = ESPECIES[id].grupo, qt = inteiro(g0, g1), bando = []; for (let i = 0; i < qt; i++) { const b = i * 2.4, d = i ? sorte(3, 8) : 0, X = x + Math.cos(b) * d, Z = z + Math.sin(b) * d; if (!i || this.serve(X, Z)) this.criar(id, X, Z, { bando, femea: id === 'cervo' && i > 0, filhote: id !== 'lobo' && i > 1 && Math.random() < .4 }); }
+    const [g0, g1] = ESPECIES[id].grupo, qt = inteiro(g0, g1), bando = []; for (let i = 0; i < qt; i++) { const b = i * 2.4, d = i ? sorte(3, 8) : 0, X = x + Math.cos(b) * d, Z = z + Math.sin(b) * d; if (!i || this.serve(X, Z)) this.criar(id, X, Z, { bando, femea: id === 'cervo' && i > 0, filhote: !CRIATURAS[id] && id !== 'lobo' && i > 1 && Math.random() < .4 }); }
     return true;
   }
   // ratazanas entre os pontos da masmorra
@@ -135,6 +137,6 @@ export class Fauna {
       const d = s.pos.distanceTo(C), n = d < 17 ? 0 : d < 48 ? 1 : 2; if (s.nLod !== n) s.fera.lod(s.nLod = n);
       s.acum += dt; if (d > 60 && !s.montadoPor && (this.quadro + i) % (d > 110 ? 4 : 2)) continue; const h = Math.min(.2, s.acum); s.acum = 0; s.atualizar(h, d);
     }
-    this.quadro = (this.quadro || 0) + 1 | 0; this.aves?.atualizar(dt);
+    this.quadro = (this.quadro || 0) + 1 | 0; relogio(dt); this.aves?.atualizar(dt);
   }
 }

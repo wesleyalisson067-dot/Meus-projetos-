@@ -63,8 +63,8 @@ export async function carregar(ids) { await Promise.all(ids.map(async i => pront
 // ---------- criatura ----------
 export class Monstro {
   static DEF = {}; static carregar = carregar;
-  constructor(id, { q, escala = 1, seed = 1, estagio = 0 } = {}) {
-    const def = Monstro.DEF[id], md = prontos.get(def.modelo || id); if (!md) throw Error('carregue antes: ' + id);
+  constructor(id, { q, escala = 1, seed = 1, estagio } = {}) {
+    const def = Monstro.DEF[id]; estagio ??= def.estagioPadrao || 0; const md = prontos.get(def.modelo || id); if (!md) throw Error('carregue antes: ' + id);
     Object.assign(this, { id, def, md, q, seed, g: new THREE.Group, tipo: def.tipo, nome: def.nome }); this.g.name = 'fera_' + id; let s = (seed * 2654435761) >>> 0 || 1; this.rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
     const O = md.meta.ossos, n = O.length; this.n = n; this.ix = {}; O.forEach((o, i) => this.ix[o[0]] = i); this.pai = O.map(o => o[1] ? this.ix[o[1]] : -1); this.rp = O.map(o => new V3(...o[2])); this.off = O.map((o, i) => this.pai[i] < 0 ? this.rp[i].clone() : this.rp[i].clone().sub(this.rp[this.pai[i]]));
     this.lq = O.map(() => new Q4); this.mq = O.map(() => new Q4); this.mp = O.map(() => new V3); this.ls = new Float32Array(n).fill(1); this.fixo = new Uint8Array(n);
@@ -76,7 +76,7 @@ export class Monstro {
     this.boca = no(def.ossoBoca || 'cabeca', md.meta.boca || [0, 0, 0]); this.sela = def.sela ? no(def.sela[0], def.sela[1]) : null;
     this.P = new Float32Array(NC); this.Pa = new Float32Array(NC); this.t = this.rnd() * 50; this.vel = new V3; this.v = 0; this.giro = 0; this.fase = this.rnd(); this.alt = 0; this.altV = 0; this.pit = 0; this.rol = 0; this.acel = 0; this.olh = { y: 0, x: 0, ay: 0, ax: 0, t: 0 }; this.imp = { y: 0, vy: 0, x: 0, vx: 0, z: 0, vz: 0 }; this.furia = 0; this.furiaAlvo = 0; this.voo = 0; this.tm = -1; this.pisca = 2 + this.rnd() * 3; this.ryA = null; this.dan = 0; this.atq = null; this.nivel = 0; this.batida = 0;
     this.pernas = (def.pernas || []).map((L, i) => this._perna(L, i)); this.cauda = this._cadeia(def.cauda); this.pesc = (def.pescoco || []).map(x => this.ix[x]); this.cab = this.ix[def.cabeca || 'cabeca']; this.col = (def.coluna || []).map(x => this.ix[x]);
-    this.ataques = Object.entries(def.ataques).map(([nome, a]) => ({ nome, alcance: a.alcance, arco: a.arco, tempo: a.tempo, dano: a.dano, tipo: a.tipo, dur: a.dur, ar: !!a.ar, avanco: a.avanco || 0 })); this.estagio(estagio, escala); if (def.iniciar) def.iniciar(this);
+    this.ataques = Object.entries(def.ataques).map(([nome, a]) => ({ nome, alcance: a.alcance, arco: a.arco > 7 ? a.arco * Math.PI / 180 : a.arco, tempo: a.tempo, dano: a.dano, tipo: a.tipo, dur: a.dur, ar: !!a.ar, avanco: a.avanco || 0 })); this.estagio(estagio, escala); if (def.iniciar) def.iniciar(this);
   }
   estagio(n, escala = this.escBase || 1) { // evolução: tamanho, tom, brasa, tamanho de chifres e espinhos
     this.escBase = escala; const E = this.def.estagios, e = E ? E[lim(n, 0, E.length - 1)] : {}; this.nEst = n; this.est = e; this.esc = escala * (e.escala || 1) * (this.def.escala || 1); this.g.scale.setScalar(this.esc); this.raio = this.md.meta.raio * this.esc; this.altura = this.md.meta.altura * this.esc; this.u.uTom.value.set(e.tom || '#ffffff'); if (e.brasa) { this.u.uB1.value.set(e.brasa[0]); this.u.uB2.value.set(e.brasa[1]); } this.brBase = e.brilho ?? 1; this.escOsso = Object.entries(e.ossos || {}).map(([k, x]) => [this.ix[k], x]).filter(x => x[0] !== undefined); this.nomeEstagio = e.nome || this.nome; for (const L of this.pernas) L.ini = 0; return this;
