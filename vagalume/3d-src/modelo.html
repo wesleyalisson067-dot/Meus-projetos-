@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vagalume 3D</title>
+<meta name="vagalume-versao" content="VERSAO">
+<meta name="theme-color" content="#1b2150">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vagalume 3D">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-apple.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#23305c;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff7e0}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#top{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:flex;gap:8px}
+#top button{width:46px;height:46px;border-radius:14px;background:#1b2348b8;display:grid;place-items:center}
+svg{width:22px;height:22px;fill:none;stroke:#fff7e0;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#place{position:fixed;left:20px;top:calc(18px + env(safe-area-inset-top));font-size:26px;font-weight:700;text-shadow:0 2px 6px #1b2348,0 0 2px #1b2348;opacity:0;transition:opacity .5s;pointer-events:none}
+#mark{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px;border:4px solid #ffe17f;border-radius:50%;box-shadow:0 0 0 2px #1b234890,inset 0 0 0 2px #1b234890;pointer-events:none}
+#mark:after{content:"";position:absolute;inset:9px;border-radius:50%;background:#ffe17f}
+#touch{position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:#1b234866;border:3px solid #fff7e066}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff7e0cc}
+.act{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;font-weight:700;display:grid;place-items:center}
+#rope{right:calc(24px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:104px;height:104px;background:#ffd34de0;color:#1b2348;font-size:19px}
+#jump{right:calc(132px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:74px;height:74px;background:#1b2348b8;font-size:16px}
+#poder{position:fixed;right:calc(40px + env(safe-area-inset-right));bottom:calc(148px + env(safe-area-inset-bottom));width:80px;height:80px;background:#4fb3a6e6;color:#10203a;font-size:15px}
+#energia{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:150px;height:10px;margin-left:-75px;border-radius:6px;background:#1b2348c0;overflow:hidden;pointer-events:none}#energia i{display:block;height:100%;background:#6fe0d2;transform-origin:left}
+.par{flex-wrap:nowrap}.par .sec{flex:1;display:grid;gap:2px;text-align:left}.par b{font-size:17px;color:#ffd34d}.par span{font-size:14px;color:#d9dcf0}
+#lher .modo,#lbio .modo{padding:9px 16px;margin-bottom:7px}#lher .modo b,#lbio .modo b{font-size:18px}.modo[aria-pressed=true]{background:#33407f}
+
+#menu{position:fixed;inset:0;display:flex;padding:24px max(24px,7vw);background:linear-gradient(90deg,#161c40ee,#161c4090);overflow:auto}
+#menu>div{max-width:480px;width:100%;margin:auto 0}
+h1{font-size:clamp(40px,9vw,72px);line-height:1;margin:0 0 10px;letter-spacing:-.03em;color:#ffd34d}
+p{font-size:17px;line-height:1.4;margin:0 0 16px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0 0 18px;font-size:15px;line-height:1.35}
+dt{font-weight:700;color:#ffd34d}dd{margin:0}
+.row{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:12px;margin-bottom:9px;font-size:15px}
+.seg{display:flex;background:#0d123680;border-radius:12px;padding:3px}
+.seg button{flex:1;background:none;border-radius:9px;padding:9px 6px;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff7e0;color:#1b2348;font-weight:700}
+input[type=range]{width:100%;accent-color:#ffd34d;height:28px}
+.modo{display:grid;gap:2px;width:100%;text-align:left;background:#0d1236b0;border-radius:16px;padding:13px 18px;margin-bottom:10px;border-left:6px solid #ffd34d}
+.modo:hover,.sec:hover{background:#2a3470}.modo b{font-size:20px}.modo span{font-size:15px;color:#d9dcf0}
+#bcorrida{border-color:#ef6a5b}#bfases{border-color:#4fb3a6}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.sec,.pri{padding:12px 20px;border-radius:14px;font-size:16px;background:#0d1236b0}.pri{background:#ffd34d;color:#1b2348;font-weight:700;font-size:19px}.pri:hover{background:#ffe17f}
+#ios{margin:14px 0 0;font-size:15px}
+#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:14px}
+#grade button{background:#0d1236b0;border-radius:12px;padding:10px 12px;text-align:left;display:grid;gap:3px;font-size:14px}#grade button:hover:enabled{background:#2a3470}#grade button:disabled{opacity:.45;cursor:default}
+.est{color:#ffd34d;letter-spacing:2px;font-size:17px}#res{font-size:19px;line-height:1.5}#res b{font-size:34px;color:#ffd34d;display:block;line-height:1.2}#res .est{font-size:40px}
+#hud{position:fixed;left:calc(18px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));pointer-events:none;font-weight:700;font-size:20px;text-shadow:0 1px 4px #1b2348,0 0 2px #1b2348;font-variant-numeric:tabular-nums}
+#h2{font-size:15px}#bar{width:170px;height:13px;border-radius:7px;background:#1b2348c0;margin:5px 0;overflow:hidden}#bar i{display:block;height:100%;background:#ffd34d;transform-origin:left}#bar.fim i{background:#ff6a55}
+#goal{position:fixed;left:0;top:0;pointer-events:none;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 4px #1b2348,0 0 2px #1b2348}#goal i{display:block;width:24px;height:24px;margin:-12px;background:#ef6a5b;border:3px solid #fff7e0;border-radius:50% 50% 50% 4px;transform:rotate(-45deg)}#goal span{position:absolute;left:0;top:18px;transform:translateX(-50%);white-space:nowrap}
+#aviso{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:28px;font-weight:700;color:#ffe17f;text-shadow:0 2px 8px #1b2348,0 0 3px #1b2348;opacity:0;transition:opacity .3s;pointer-events:none}
+#menu.claro{background:linear-gradient(90deg,#161c40f2 30%,#161c4000 62%)}#menu.claro>div{max-width:min(400px,46vw)}#lher .modo:not([aria-pressed=true]) span{display:none}
+@media(orientation:portrait){#menu.claro{background:linear-gradient(0deg,#161c40f5 45%,#161c4000 66%)}#menu.claro>div{max-width:480px;margin:auto 0 0}#menu.claro h1{font-size:36px}}
+@media(max-height:480px) and (orientation:landscape){#menu{padding-top:14px;padding-bottom:14px}h1{font-size:36px;margin-bottom:4px}p{font-size:15px;margin-bottom:10px}#menu>div{max-width:600px}
+[data-tela=inicio] .modo{padding:8px 16px;margin-bottom:7px}.modo b{font-size:18px}.modo span{font-size:14px}.acoes{margin-top:8px}.sec{padding:9px 16px}#lbio{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#lher .modo{padding:6px 14px;margin-bottom:5px}}
+#lcid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#lcid .modo{margin:0;padding:9px 12px;align-content:start}#lcid .modo b{font-size:17px}#lcid .modo span{font-size:14px;line-height:1.25}
+.par{gap:8px}.par .sec{padding:10px 12px}.par b{font-size:16px;line-height:1.15}
+@media(max-height:480px) and (orientation:landscape){#lcid{grid-template-columns:repeat(3,1fr);gap:6px}#lcid .modo{padding:6px 10px}#lcid .modo b{font-size:16px}#lcid .modo span{font-size:12.5px}.par .sec{padding:5px 12px}[data-tela=inicio] .modo{padding-top:5px;padding-bottom:5px;margin-bottom:5px}[data-tela=inicio] .par{margin-bottom:5px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Jogo Vagalume 3D"></canvas>
+<div id="mark" hidden></div><div id="goal" hidden><i></i><span></span></div><div id="hud" hidden><div id="h1"></div><div id="bar"><i></i></div><div id="h2"></div></div><div id="aviso" role="status"></div><div id="place"></div>
+<div id="touch" hidden><div id="stick"><div id="knob"></div></div><button class="act" id="jump">Pulo</button><button class="act" id="rope">Cabo</button></div>
+<button class="act" id="poder" hidden></button><div id="energia" hidden><i></i></div>
+<div id="top">
+<button id="mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mutep"/></svg></button>
+<button id="pause" aria-label="Pausar" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+<div id="menu"><div>
+<h1 id="title">Vagalume 3D</h1>
+<p id="sub">A cidade é sua. Balance entre os prédios e acenda as lanternas que encontrar.</p>
+<section data-tela="inicio">
+<button class="modo" id="play"><b>Passeio livre</b><span>Sem tempo nem derrota</span></button>
+<button class="modo" id="bcorrida"><b>Corrida infinita</b><span id="rec"></span></button>
+<button class="modo" id="bfases"><b>Fases</b><span id="tot"></span></button>
+<div class="acoes par"><button class="sec" id="bher" data-ir="herois"><b></b><span>Trocar herói</span></button><button class="sec" id="bbio" data-ir="biomas"><b></b><span>Trocar bioma</span></button><button class="sec" id="bcid" data-ir="cidades"><b></b><span>Escolher</span></button></div>
+<div class="acoes"><button class="sec" data-ir="ajustes">Ajustes e controles</button><button class="sec" id="install" hidden>Instalar aplicativo</button></div>
+<p id="ios" hidden>Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
+</section>
+<section data-tela="herois" hidden><div id="lher"></div><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="biomas" hidden><div id="lbio"></div><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="cidades" hidden><div id="lcid"></div><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="fases" hidden><div id="grade"></div><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="ajustes" hidden><div id="opts"></div>
+<div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></div>
+<dl id="help"></dl><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="pausa" hidden><button class="pri" id="cont">Continuar</button>
+<div class="acoes"><button class="sec" id="denovo">Recomeçar</button><button class="sec" data-ir="ajustes">Ajustes</button><button class="sec" data-ir="inicio">Sair para o menu</button></div></section>
+<section data-tela="fim" hidden><div id="res"></div><div class="acoes"><button class="pri" id="prox">Próxima fase</button><button class="pri" id="outra">Jogar de novo</button><button class="sec" data-ir="inicio">Menu</button></div></section>
+</div></div>
+<!--JOGO-->
+</body>
+</html>
