@@ -21,6 +21,9 @@ export const naAgua=(x,z)=>{if(cidade){const i=Math.round(x/CELL),j=Math.round(z
 // d é o estilo; em cada cidade famosa ele vem do bairro mais perto
 function bairro(i,j){let m=null,q=1e9;for(const b of cidade.bairros){const d=(b[1]-i)**2+(b[2]-j)**2;if(d<q){q=d;m=b}}return m}
 export const area=(i,j)=>{if(!cidade)return'';const m=cidade.mapa.get(i+','+j);return m?m.nome:bairro(i,j)[0]};
+// Nos biomas, prédios altos e algumas torres. Nas cidades famosas crescem menos: o monumento mais alto continua sendo o ponto mais alto.
+function altura(i,j,d){const v=rnd(i,j,2)**1.4;if(!cidade){const A=[[40,40],[50,66],[44,48]][d];return Math.round((A[0]+v*A[1])*(rnd(i,j,11)<.07?1.3:1))}
+  const A=cidade.alt[d];cidade.pico??=Math.max(...cidade.marcos.flatMap(m=>m.partes.map(p=>p.h)));return Math.round(Math.min(A[0]*1.15+v*A[1]*1.7,cidade.pico*.9))}
 function base(i,j){
   const k=i+','+j;let b=cache.get(k);if(b)return b;
   const cx=i*CELL,cz=j*CELL,t=terreno(i,j),m=cidade?.mapa.get(k);
@@ -30,7 +33,7 @@ function base(i,j){
     if(m){if(i!==m.i||j!==m.j){b.dono=base(m.i,m.j);b.partes=b.dono.partes}
       else{const o=(m.n-1)/2*CELL;b.mx=cx+o;b.mz=cz+o;b.partes=m.partes.map(p=>({cx:b.mx+p.x,cz:b.mz+p.z,hx:p.hx,hz:p.hz,h:p.h,y0:p.y0}))}}
     cache.set(k,b);return b}
-  const A=cidade?cidade.alt[d]:[[26,26],[32,46],[28,32]][d],h=Math.round(A[0]+rnd(i,j,2)**1.4*A[1]);
+  const h=altura(i,j,d);
   b={i,j,k,d,cx,cz,hx:11.5+rnd(i,j,3)*2.5,hz:11.5+rnd(i,j,4)*2.5,h,y0:0,anchors:null};b.partes=[b];
   if(cache.size>4000)cache.clear();cache.set(k,b);return b}
 export function building(i,j){
@@ -100,7 +103,7 @@ function amarra(s,a,[fx,fz]){let p=a;if(a.nx||a.nz){const f=(a.x-s.x)*fx+(a.z-s.
     const v=Math.hypot(s.vx,s.vy,s.vz),L=s.rope.L,X=(s.x-p.x)/L,Y=(s.y-p.y)/L,Z=(s.z-p.z)/L,q=s.vx*X+s.vy*Y+s.vz*Z;if(v>26){s.events.push('engate');if(q>0){const x=s.vx-q*X,y=s.vy-q*Y,z=s.vz-q*Z,t=Math.hypot(x,y,z);if(t>v*.3){const k=Math.min(1.8,v*.95/t);s.vx=x*k;s.vy=y*k;s.vz=z*k}}}s.engate=0}}
 // Escalada com ímãs: anda pela parede, para, sobe no telhado ou solta com um pulo.
 // Só o Vagalume tem cabo. Nos outros, o botão grande (hold) também é o Poder.
-const TETO=190,usou=s=>{if((s.descanso||0)<=0){s.descanso=.5;s.events.push('poder')}};
+const TETO=240,usou=s=>{if((s.descanso||0)<=0){s.descanso=.5;s.events.push('poder')}};
 // sai do chão ou da parede com um impulso; empurrando contra a parede, sobe rente a ela
 function impulso(s,inp,vy,frente,max){const n=s.climb||s.wall;s.climb=s.wall=null;s.wallT=0;s.giro=null;if(s.ground)s.y+=.03;s.ground=false;s.vy=s.y>TETO?Math.min(6,vy):vy;s.lock=.25;
   if(n){const k=-(inp.mx*n.x+inp.mz*n.z)>.3?2:11;s.vx=n.x*k+(n.x?0:inp.mx*6);s.vz=n.z*k+(n.z?0:inp.mz*6)}
@@ -127,9 +130,9 @@ export function poder(s,inp,dt){
       if(h==='parafuso'){s.climb=null;if(s.ground){s.ground=false;s.vy=5;s.y+=.03}}if(!era)usou(s)}
     else carga(1.5,h==='mare'?3:8);return}
   s.ativo=false}
-export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null;Fios.solta(s)}
+export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.desliza=null;s.pousou=s.tDes=s.preDes=0;s.desA=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null;Fios.solta(s)}
 function climb(s,inp,dt){
-  const n=s.climb,b=n.p,ax=s.x,ay=s.y,az=s.z,H=HALF*s.k,R=RAD*s.k,sp=s.ativo&&s.heroi==='mare'?24:s.bola?13:3+(inp.run||7)*.35;
+  const n=s.climb,b=n.p,ax=s.x,ay=s.y,az=s.z,H=HALF*s.k,R=RAD*s.k,sp=s.ativo&&s.heroi==='mare'?24:s.bola?13:3+(inp.run||7)*.55;
   const into=-(inp.mx*n.x+inp.mz*n.z),tx=-n.z,tz=n.x,side=inp.mx*tx+inp.mz*tz,k=Math.min(1,14*dt);
   s.vy+=(into*sp-s.vy)*k;const v=s.vx*tx+s.vz*tz,l=v+(side*sp*.8-v)*k;s.vx=tx*l;s.vz=tz*l;
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
@@ -159,6 +162,18 @@ function gira(s,inp){const f=inp.mx*inp.fx+inp.mz*inp.fz,l=inp.mz*inp.fx-inp.mx*
 function preso(s){const H=HALF*s.k;if(s.y<H-.005)return true;
   for(const p of building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes)if(Math.abs(s.x-p.cx)<p.hx-.02&&Math.abs(s.z-p.cz)<p.hz-.02&&s.y-H<p.h-.3&&s.y+H>(p.y0||0)+.1)return true;
   return false}
+// Deslizar: no chão, embala e escorrega com pouco atrito. O mesmo botão, no ar, prepara o pouso:
+// apertar no instante certo é um pouso perfeito; já vir segurando, um pouso deslizante.
+const JANELA=.24;
+function deslizar(s,inp,dt){const ap=!!inp.desliza,novo=ap&&!s.desA;s.desA=ap;s.tDes=Math.max(0,(s.tDes||0)-dt);s.pousou=Math.max(0,(s.pousou||0)-dt);s.preDes=novo&&!s.ground?JANELA:Math.max(0,(s.preDes||0)-dt);
+  if(s.desliza&&(s.climb||s.rope||s.puxao||s.tensao||s.wall||s.bola))s.desliza=null;
+  if(novo&&s.ground&&!s.desliza&&!s.tensao&&!s.bola&&!naAgua(s.x,s.z)){const v=Math.hypot(s.vx,s.vz),m=Math.hypot(inp.mx,inp.mz);if(v>4){const x=m>.3?inp.mx/m:s.vx/v,z=m>.3?inp.mz/m:s.vz/v,q=s.tDes>0?v:Math.max(v,Math.min(17,v+7));s.vx=x*q;s.vz=z*q;s.desliza={t:0};s.tDes=1.1;s.events.push('desliza')}}}
+function escorrega(s,inp,dt){const d=s.desliza,v=Math.hypot(s.vx,s.vz);d.t+=dt;if(v<5||d.t>1.8||naAgua(s.x,s.z)||(!inp.desliza&&d.t>.4)){s.desliza=null;s.rola=.35;return}
+  const l=(s.vz*inp.mx-s.vx*inp.mz)/v,a=l*1.9*dt,c=Math.cos(a),q=Math.sin(a),k=Math.max(0,v-(3+v*.12)*dt)/v,x=s.vx,z=s.vz;s.vx=(x*c+z*q)*k;s.vz=(z*c-x*q)*k}
+function pousa(s,inp){const q=-s.vy,v=Math.hypot(s.vx,s.vz),agua=s.y<2&&naAgua(s.x,s.z);if(q<6||s.giro||s.bola||agua)return;
+  if((s.preDes||0)>0||inp.desliza){const certo=s.preDes>0&&q>9,m=Math.hypot(inp.mx,inp.mz),x=v>3?s.vx/v:m>.2?inp.mx/m:0,z=v>3?s.vz/v:m>.2?inp.mz/m:0;if(x||z){const n=Math.min(30,Math.max(v,Math.min(v+q*(certo?.45:.25),certo?28:22)));s.vx=x*n;s.vz=z*n;if(n>5){s.desliza={t:0};s.tDes=1.1}}
+    s.preDes=0;s.events.push(certo?'cravado':'deslizou');return}
+  if(q>25&&v<13){s.pousou=.55;s.events.push('impacto')}}
 export function step(s,inp,dt){
   if(s.vento&&!s.ground&&!s.climb){s.vx+=s.vento.x*dt;s.vz+=s.vento.z*dt}
   if(!cidade)return passo(s,inp,dt);
@@ -172,7 +187,7 @@ function passo(s,inp,dt){
   // apertou Pulo um instante antes de tocar o chão: o pulo sai quando tocar
   const cedo=inp.jump&&!s.ground&&!s.wall&&!s.rope&&!s.duplo&&s.coiote<=0&&s.vy<-2&&s.y-H-piso_(s)<Math.min(2.6,-s.vy*.14);
   if(inp.jump&&!cedo){inp.jump=false;
-    if(s.ground||(s.coiote>0&&!s.wall&&!s.rope)){s.coiote=0;s.ground=false;s.vy=he==='mare'&&s.ativo?18:11.5;s.lock=.16;s.duplo=mini;s.events.push('pulo')}
+    if(s.ground||(s.coiote>0&&!s.wall&&!s.rope)){const longo=s.desliza&&s.desliza.t>.12;s.coiote=0;s.ground=false;s.desliza=null;s.vy=he==='mare'&&s.ativo?18:longo?13.5:11.5;s.lock=.16;s.duplo=mini;s.events.push('pulo');if(longo){const v=Math.hypot(s.vx,s.vz),k=Math.min(1.2,30/(v||1));if(k>1){s.vx*=k;s.vz*=k}s.events.push('longo')}}
     else if(s.wall&&!s.rope){const j=he==='mare'&&s.ativo?1.6:1;s.climb=null;s.vx+=s.wall.x*11*j;s.vz+=s.wall.z*11*j;s.vy=11*j;s.lock=.2;s.wall=null;s.wallT=0;s.events.push('pulo','salto')}
     else if(s.duplo&&!s.rope){s.duplo=false;s.vy=13;s.lock=.12;s.events.push('pulo')}
     else if(!s.rope&&!s.giro&&!s.climb)gira(s,inp)}
@@ -181,8 +196,10 @@ function passo(s,inp,dt){
     const v=Math.hypot(s.vx,s.vy,s.vz);if(v>15&&s.vy>v*.3&&s.vy<v*.88){const k=Math.max(1,Math.min(1.12,VMAX/v));s.vx*=k;s.vy*=k;s.vz*=k;s.events.push('perfeita')}}
   if(he==='vagalume'&&!s.ground&&inp.hold&&!s.rope&&!s.puxao&&s.lock<=0){const f=rumo(s,inp),a=pick(s,...f);if(a)amarra(s,a,f)}
   if(s.climb){s.corre=0;s.correndo=false;climb(s,inp,dt);lanterns(s);return}
+  deslizar(s,inp,dt);
   const oldFeet=s.y-H;s.correT=Math.max(0,(s.correT||0)-dt);if(!s.correT)s.correndo=false;if(s.ground||s.rope)s.corre=0;
-  if(s.ground){
+  if(s.ground&&s.desliza)escorrega(s,inp,dt);
+  else if(s.ground){
     const sp=s.ativo&&he==='mare'?30:naAgua(s.x,s.z)?Math.min(cidade?6:3.5,inp.run||7):inp.run||7;let ax=mx*sp-s.vx,az=mz*sp-s.vz;const m=Math.hypot(ax,az),k=Math.min(1,(s.rola>0&&Math.hypot(s.vx,s.vz)>sp?16:60)*dt/(m||1));
     s.vx+=ax*k;s.vz+=az*k;const w=s.walk;s.walk+=Math.hypot(s.vx,s.vz)*dt/1.5;if(Math.floor(w)!==Math.floor(s.walk))s.events.push('passo');
   }else if(s.puxao)Fios.voa(s,inp,dt);
@@ -221,13 +238,13 @@ function passo(s,inp,dt){
           const v=Math.min(24,Math.max(14,Math.abs(tg)))*Math.sign(tg);s.vx=-n.z*v-n.x*1.5;s.vz=n.x*v-n.z*1.5;s.wall=n;s.wallT=.18;const w=s.walk;s.walk+=Math.abs(v)*dt/1.5;if(Math.floor(w)!==Math.floor(s.walk))s.events.push('passo');continue}
         s.push=s.ground&&into>.7?s.push+dt:0;
         if(!s.ground){if(!s.wall)s.events.push('parede');s.wall=n;s.wallT=.18}
-        if(!s.rope&&!s.puxao&&s.lock<=0&&(s.ground?s.push>.15:into>.5||s.agarra>0)){s.climb=s.wall=n;s.ground=false;s.push=0;s.vy=Math.max(-3,Math.min(5,s.vy));s.y+=.02;s.events.push('ima');lanterns(s);return}}
+        if(!s.rope&&!s.puxao&&s.lock<=0&&(s.ground?s.push>.15:into>.5||s.agarra>0)){s.climb=s.wall=n;s.ground=false;s.push=0;s.vy=Math.max(-3,Math.min(5,s.vy));s.y=Math.max(H,s.y+.02);s.events.push('ima');lanterns(s);return}}
     }else if(s.wall?.p===b&&!s.rope&&!s.ground&&feet<b.h&&Math.hypot(s.vx,s.vz)<6&&(s.wall.x?ox>-.08&&oz>0:oz>-.08&&ox>0))s.wallT=.18}
   if(floor!==null){if(s.rope){s.y=Math.max(s.y,floor+H);if(s.vy<0)s.vy=0}
     else if(s.vy<=0&&s.puxao){s.y=floor+H;s.vy=0} // puxado rente ao chão: desliza, não pousa
-    else if(s.vy<=0){if(!s.ground){s.impacto=-s.vy;if(s.vy<-6)s.events.push('pouso');
+    else if(s.vy<=0){if(!s.ground){s.impacto=-s.vy;if(s.vy<-6)s.events.push('pouso');pousa(s,inp);
       if(s.giro){if(s.giro.t>DUR*.72){s.girou=s.giro.nome;s.events.push('girou')}else{s.vx*=.35;s.vz*=.35;s.events.push('tombo')}s.giro=null}
-      const vh=Math.hypot(s.vx,s.vz);if(vh>13&&s.vy<-9&&vh>.5){s.rola=.5;s.events.push('rola')}}s.y=floor+H;s.vy=0;s.ground=true;s.wall=null;s.wallT=0}}
+      const vh=Math.hypot(s.vx,s.vz);if(vh>13&&s.vy<-9&&!s.desliza&&!s.pousou){s.rola=.5;s.events.push('rola')}}s.y=floor+H;s.vy=0;s.ground=true;s.wall=null;s.wallT=0}}
   else if(s.ground){s.ground=false;s.coiote=.12}
   lanterns(s);
 }

@@ -1,5 +1,5 @@
 // Fantasma da melhor partida das Fases: grava o caminho e o tempo em cada arco, e devolve a posição em qualquer instante.
-const CHAVE='vagalume3d-fantasmas',PASSO=.2,MAX=80,LONGO=600;
+const CHAVE='vagalume3d-fantasmas-2',PASSO=.2,MAX=80,LONGO=600;
 export function abre(ls){let L={};try{const o=JSON.parse(ls.getItem(CHAVE)||'{}');if(o&&typeof o==='object')for(const k in o){const g=o[k];if(/^\d+:\d+$/.test(k)&&g&&g.t>0&&Array.isArray(g.p)&&g.p.length%3===0&&g.p.length>=6&&g.p.every(Number.isFinite)&&Array.isArray(g.a))L[k]=g}}catch(e){}
   return{pega:(b,n)=>L[b+':'+n]||null,
     // só guarda se for melhor que o fantasma atual; se faltar espaço, os mais antigos saem
