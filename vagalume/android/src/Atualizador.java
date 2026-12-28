@@ -14,7 +14,10 @@ import java.util.regex.Pattern;
 
 /** Baixa o jogo publicado. Sem classes do Android, para poder ser testado no computador. */
 final class Atualizador {
-  static final String ENDERECO = "https://wesleyalisson067-dot.github.io/Meus-projetos-/vagalume/3d.html";
+  /** Primeiro o arquivo do ramo principal; se falhar, o site. */
+  static final String[] ENDERECOS = {
+    "https://raw.githubusercontent.com/wesleyalisson067-dot/Meus-projetos-/main/vagalume/3d.html",
+    "https://wesleyalisson067-dot.github.io/Meus-projetos-/vagalume/3d.html" };
   private static final int MAXIMO = 8 << 20;
   private static final Pattern VERSAO = Pattern.compile("<meta name=\"vagalume-versao\" content=\"(\\d{12})\">");
 

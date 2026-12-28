@@ -65,7 +65,7 @@ export function clear(p,q,list,pad=0){let best=1;
     if(hit&&t0<best)best=t0}
   return best}
 export function create(){const b=building(0,0);
-  return{x:b.cx,y:b.h+HALF,z:b.cz,vx:0,vy:0,vz:0,ground:true,rope:null,lock:0,wall:null,wallT:0,climb:null,push:0,heroi:'vagalume',k:1,en:1,ativo:false,duplo:false,antes:false,walk:0,lit:new Set(),events:[]}}
+  return{x:b.cx,y:b.h+HALF,z:b.cz,vx:0,vy:0,vz:0,ground:true,rope:null,lock:0,wall:null,wallT:0,climb:null,push:0,heroi:'vagalume',k:1,en:1,ativo:false,duplo:false,antes:false,giro:null,girou:'',coiote:0,rola:0,walk:0,lit:new Set(),events:[]}}
 export function pick(s,fx,fz){
   const list=near(s.x,s.z,REACH),c=[];
   for(const b of list)for(const a of b.anchors){
@@ -88,7 +88,7 @@ export function poder(s,inp,dt){
   else if(h==='dobra')s.ativo=ap&&!s.ground&&!s.rope&&!s.climb;
   else s.ativo=false;
   if(s.ativo&&!era)s.events.push('poder')}
-export function setHeroi(s,id){s.heroi=id;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=false}
+export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=false}
 function climb(s,inp,dt){
   const n=s.climb,b=n.p,ax=s.x,ay=s.y,az=s.z,H=HALF*s.k,R=RAD*s.k,sp=s.ativo&&s.heroi==='mare'?20:3+(inp.run||7)*.35;
   const into=-(inp.mx*n.x+inp.mz*n.z),tx=-n.z,tz=n.x,side=inp.mx*tx+inp.mz*tz,k=Math.min(1,14*dt);
@@ -109,6 +109,13 @@ function climb(s,inp,dt){
   if(s.y-H>=b.h-.05&&s.vy>0){s.climb=s.wall=null;s.wallT=0;s.y=b.h+H+.02;s.vy=4;s.vx=-n.x*4;s.vz=-n.z*4}
   else if(s.y<=H&&s.vy<=0){s.y=H;s.vy=0;s.climb=s.wall=null;s.wallT=0;s.ground=true}
 }
+// altura do piso logo abaixo dos pés
+export function piso_(s){let f=0;const H=HALF*s.k;for(const b of building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes)if(Math.abs(s.x-b.cx)<b.hx&&Math.abs(s.z-b.cz)<b.hz&&b.h<=s.y-H+.3)f=Math.max(f,b.h);return f}
+// Manobra no ar: a direção do joystick, em relação à câmera, escolhe qual.
+export const DUR=.6;
+function gira(s,inp){const f=inp.mx*inp.fx+inp.mz*inp.fz,l=inp.mz*inp.fx-inp.mx*inp.fz,m=Math.hypot(f,l);
+  s.giro=m<.3?{e:'y',g:1,nome:'Pirueta',t:0}:Math.abs(f)>=Math.abs(l)?{e:'x',g:f>0?-1:1,nome:f>0?'Mortal':'Mortal de costas',t:0}:{e:'z',g:l>0?-1:1,nome:'Parafuso',t:0};
+  if(s.vy<0)s.vy*=.55;s.events.push('manobra')}
 // Os monumentos têm várias caixas: se empurrar de uma leva para dentro de outra, volta para a posição anterior e solta.
 function preso(s){const H=HALF*s.k;if(s.y<H-.005)return true;
   for(const p of building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes)if(Math.abs(s.x-p.cx)<p.hx-.02&&Math.abs(s.z-p.cz)<p.hz-.02&&s.y-H<p.h-.3&&s.y+H>(p.y0||0)+.1)return true;
@@ -120,17 +127,24 @@ export function step(s,inp,dt){
   s.x=x;s.y=y;s.z=z;s.vx=s.vz=0;s.vy=Math.min(0,s.vy);s.climb=s.wall=null;s.wallT=0;s.lock=.2;s.ground=s.y-HALF*s.k<.01}
 function passo(s,inp,dt){
   const{mx,mz}=inp;poder(s,inp,dt);const H=HALF*s.k,R=RAD*s.k,mini=s.k<1,he=s.heroi;s.lock=Math.max(0,s.lock-dt);s.wallT=Math.max(0,s.wallT-dt);if(!s.wallT)s.wall=null;
-  if(inp.jump){inp.jump=false;
-    if(s.ground){s.ground=false;s.vy=11.5;s.lock=.16;s.duplo=mini;s.events.push('pulo')}
-    else if(s.wall&&!s.rope){s.climb=null;s.vx+=s.wall.x*11;s.vz+=s.wall.z*11;s.vy=11;s.lock=.2;s.wall=null;s.wallT=0;s.events.push('pulo')}
-    else if(s.duplo&&!s.rope){s.duplo=false;s.vy=10.5;s.lock=.12;s.events.push('pulo')}}
-  if(s.rope&&!inp.hold){s.rope=null;s.events.push('solta')}
+  s.coiote=Math.max(0,s.coiote-dt);s.rola=Math.max(0,s.rola-dt);
+  if(s.giro){if(s.rope||s.climb||s.wall)s.giro=null;else if((s.giro.t+=dt)>=DUR){s.girou=s.giro.nome;s.giro=null;s.events.push('girou')}}
+  // apertou Pulo um instante antes de tocar o chão: o pulo sai quando tocar
+  const cedo=inp.jump&&!s.ground&&!s.wall&&!s.rope&&!s.duplo&&s.coiote<=0&&s.vy<-2&&s.y-H-piso_(s)<Math.min(2.6,-s.vy*.14);
+  if(inp.jump&&!cedo){inp.jump=false;
+    if(s.ground||(s.coiote>0&&!s.wall&&!s.rope)){s.coiote=0;s.ground=false;s.vy=11.5;s.lock=.16;s.duplo=mini;s.events.push('pulo')}
+    else if(s.wall&&!s.rope){s.climb=null;s.vx+=s.wall.x*11;s.vz+=s.wall.z*11;s.vy=11;s.lock=.2;s.wall=null;s.wallT=0;s.events.push('pulo','salto')}
+    else if(s.duplo&&!s.rope){s.duplo=false;s.vy=10.5;s.lock=.12;s.events.push('pulo')}
+    else if(!s.rope&&!s.giro&&!s.climb)gira(s,inp)}
+  if(s.rope&&!inp.hold){s.rope=null;s.events.push('solta');
+    // soltar na subida, com velocidade, dá um impulso
+    const v=Math.hypot(s.vx,s.vy,s.vz);if(he!=='dobra'&&v>15&&s.vy>v*.3&&s.vy<v*.88){const k=Math.min(1.12,VMAX/v);s.vx*=k;s.vy*=k;s.vz*=k;s.events.push('perfeita')}}
   if(!s.ground&&inp.hold&&!s.rope&&s.lock<=0){const a=pick(s,inp.fx,inp.fz);
     if(a){s.rope={a,L:Math.hypot(a.x-s.x,a.y-s.y,a.z-s.z)};s.events.push('cabo')}}
   if(s.climb){climb(s,inp,dt);lanterns(s);return}
   const oldFeet=s.y-H;
   if(s.ground){
-    const sp=s.ativo&&he==='mare'?30:naAgua(s.x,s.z)?Math.min(cidade?6:3.5,inp.run||7):inp.run||7;let ax=mx*sp-s.vx,az=mz*sp-s.vz;const m=Math.hypot(ax,az),k=Math.min(1,60*dt/(m||1));
+    const sp=s.ativo&&he==='mare'?30:naAgua(s.x,s.z)?Math.min(cidade?6:3.5,inp.run||7):inp.run||7;let ax=mx*sp-s.vx,az=mz*sp-s.vz;const m=Math.hypot(ax,az),k=Math.min(1,(s.rola>0&&Math.hypot(s.vx,s.vz)>sp?16:60)*dt/(m||1));
     s.vx+=ax*k;s.vz+=az*k;const w=s.walk;s.walk+=Math.hypot(s.vx,s.vz)*dt/1.5;if(Math.floor(w)!==Math.floor(s.walk))s.events.push('passo');
   }else{
     s.vy-=G*(mini?.7:1)*dt;if(mini&&!s.rope&&s.vy<-11)s.vy=-11;
@@ -165,8 +179,10 @@ function passo(s,inp,dt){
         if(!s.rope&&s.lock<=0&&(s.ground?s.push>.15:into>.5)){s.climb=s.wall=n;s.ground=false;s.push=0;s.vy=Math.max(-3,Math.min(5,s.vy));s.y+=.02;s.events.push('ima');lanterns(s);return}}
     }else if(s.wall?.p===b&&!s.rope&&!s.ground&&feet<b.h&&Math.hypot(s.vx,s.vz)<6&&(s.wall.x?ox>-.08&&oz>0:oz>-.08&&ox>0))s.wallT=.18}
   if(floor!==null){if(s.rope){s.y=Math.max(s.y,floor+H);if(s.vy<0)s.vy=0}
-    else if(s.vy<=0){if(!s.ground&&s.vy<-6)s.events.push('pouso');s.y=floor+H;s.vy=0;s.ground=true;s.wall=null;s.wallT=0}}
-  else if(s.ground){s.ground=false}
+    else if(s.vy<=0){if(!s.ground){s.impacto=-s.vy;if(s.vy<-6)s.events.push('pouso');
+      if(s.giro){if(s.giro.t>DUR*.72){s.girou=s.giro.nome;s.events.push('girou')}else{s.vx*=.35;s.vz*=.35;s.events.push('tombo')}s.giro=null}
+      const vh=Math.hypot(s.vx,s.vz);if(vh>13&&s.vy<-9&&vh>.5){s.rola=.5;s.events.push('rola')}}s.y=floor+H;s.vy=0;s.ground=true;s.wall=null;s.wallT=0}}
+  else if(s.ground){s.ground=false;s.coiote=.12}
   lanterns(s);
 }
 function lanterns(s){
