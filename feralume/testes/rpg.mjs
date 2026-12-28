@@ -24,7 +24,7 @@ teste('referências de dados', () => {
   for (const [id, i] of Object.entries(D.INIMIGOS)) { if (i.saque) assert.ok(D.SAQUES[i.saque], i.saque); if (i.conjunto) assert.ok(D.CONJUNTOS[i.conjunto], i.conjunto); if (i.arma) it(i.arma); if (i.povo) assert.ok(D.POVOS_JOGO[i.povo]); if (i.especie) assert.ok(D.CRIATURAS[i.especie], i.especie); assert.ok(i.texto, id); for (const f of i.fases || []) if (f.invoca) assert.ok(D.INIMIGOS[f.invoca[0]]); }
   for (const [n, s] of Object.entries(D.SAQUES)) for (const l of s) if (!l[0].startsWith('@')) it(l[0]);
   for (const p of Object.values(D.POPULACAO)) for (const l of [...p.dia, ...p.noite]) assert.ok(D.INIMIGOS[l[0]], l[0]);
-  for (const l of Object.values(D.LOJAS)) { assert.ok(D.NPCS[l.npc], l.npc); assert.ok(lugarExiste(l.lugar)); l.fixo.forEach(it); l.sorteia?.conjuntos.forEach(c => assert.ok(D.CONJUNTOS[c], c)); }
+  for (const l of Object.values(D.LOJAS)) { if (l.npc) assert.ok(D.NPCS[l.npc], l.npc); // balcões sem dono nomeado assert.ok(lugarExiste(l.lugar)); l.fixo.forEach(it); l.sorteia?.conjuntos.forEach(c => assert.ok(D.CONJUNTOS[c], c)); }
   for (const r of Object.values(D.RECEITAS)) { it(r.item); Object.keys(r.mat).forEach(it); }
   for (const c of Object.values(D.CRIATURAS)) { for (const e in c.ramos) assert.ok(D.ELEMENTOS[e]); for (const x of [...c.estagios, ...Object.values(c.ramos)]) assert.ok(D.HAB_FERA[x.habilidade], x.habilidade); }
   for (const n of Object.values(D.NPCS)) { assert.ok(lugarExiste(n.lugar), n.id); if (n.conjunto) assert.ok(D.CONJUNTOS[n.conjunto], n.id); if (n.arma) it(n.arma); for (const p in n.reacao) assert.ok(D.POVOS_JOGO[p], p); }
