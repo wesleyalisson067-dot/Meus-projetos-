@@ -103,7 +103,7 @@ export class Fx {
   constructor({ cena, camera, q = {}, fisica = null, J = null }) {
     Object.assign(this, { cena, camera, q, fisica, _J: J }); this.k = q.particulas ?? 1; const n = Math.round(700 * Math.max(.4, this.k));
     this.luz = new Lote(cena, n, true); this.po = new Lote(cena, n, false); this.riscos = new Riscos(cena, Math.round(220 * Math.max(.5, this.k))); this.formas = new Formas(cena);
-    this.rastros = new Map(); this.acoes = []; this.marcas = []; this.domos = []; this.tPasso = new WeakMap(); this.malha = null; this.pedraGeo = null;
+    this.rastros = new Map(); this.cd = {}; this.duplo = {}; this._lig = null; this.parado = 0; this.acoes = []; this.marcas = []; this.domos = []; this.tPasso = new WeakMap(); this.malha = null; this.pedraGeo = null;
     this.flechas = []; for (let i = 0; i < NF; i++) this.flechas.push({ p: V(), v: V(), viva: false, cravada: false, t: 0, op: null, m: null, tipo: '' }); this.iF = 0;
     import('../gente/armas.js').then(A => A.malhaFlecha()).then(m => this.malha = m).catch(e => console.warn('fx flecha', e.message));
   }
@@ -187,6 +187,34 @@ export class Fx {
     }
   }
 
+  // ---------- ligação com o jogador: recarga dos poderes, segunda chance e passivas contínuas (sem mexer no jogo.js)
+  _ligar(dt) {
+    const J = this.J, j = J.jogador, R = J.regras; if (!j || !R?.e) return; const agora = () => J.combate?.t || 0;
+    if (this._lig !== j) { this._lig = j; R.em?.('torre', d => J.ui?.aviso?.(d.texto));
+      j.podePoder = q => { if (agora() >= (this.cd[q.id] || 0)) return true; J.ui?.aviso?.(`Recarregando: ${Math.ceil(this.cd[q.id] - agora())} s`); return false; }; }
+    if (j.mitigar && j.mitigar !== this._mit) { const base = j.mitigar; this._mit = j.mitigar = (d, i) => { const v = base(d, i); if (v * 1.15 < j.vida || agora() < (this.cd._segunda || 0) || !R.tem('segunda_chance')) return v; this.cd._segunda = agora() + 90; j.vida = j.vidaMax * .3 + 1; J.ui?.aviso?.('Ainda não.'); return 1; }; }
+    // Xamã (Raiz Funda): parado por 2 s, a terra devolve vida
+    this.parado = R.e.classe === 'xama' && j.vivo && j.estado === 'chao' && (j.velH || 0) < .2 ? this.parado + dt : 0; if (this.parado > 2) j.vida = Math.min(j.vidaMax, j.vida + j.vidaMax * .012 * dt);
+  }
+  _recarga(id) { const R = this.J.regras, P = R?.e && R.poder(id); if (!P) return; if (R.tem('poder_duplo') && !this.duplo[id]) { this.duplo[id] = true; return; } this.duplo[id] = false; this.cd[id] = (this.J.combate?.t || 0) + P.recarga; }
+  // para a tela: os 4 botões com a recarga (1 acabou de usar, 0 pronto)
+  hudPoderes() { const j = this.J.jogador, t = this.J.combate?.t || 0; return (j?.poderes || []).map(q => { if (!q) return null; const seg = Math.max(0, (this.cd[q.id] || 0) - t); return { id: q.id, nome: q.nome, recarga: q.recarga ? Math.min(1, seg / q.recarga) : 0, seg: Math.ceil(seg), pode: j.energia >= (q.custo || 0) }; }); }
+  // Lança de Raio: segurar o botão carrega (mais dano e mais larga), soltar dispara
+  _lanca(I, C, de, d, dono, acerta, k) {
+    const o = de.clone(), fim = o.clone().addScaledVector(d, I.alcance), q = (this.J.fisica || this.fisica)?.raio(o, d, I.alcance); if (q) fim.set(q.x, q.y, q.z);
+    this._raio(o, fim, C); this._raio(o, fim, '#ffffff'); if (k > .7) { this._raio(o, fim, C); this.clarao(o, C, 1.6, .2); }
+    const L = o.distanceTo(fim), meio = e => V(e.pos.x, e.pos.y + (e.altura || 1.8) * .55, e.pos.z);
+    cadaHostil(this.J, dono?.time ?? 'jogador', e => { const m = meio(e).sub(o), t = m.dot(d); if (t > 0 && t < L + .5 && m.addScaledVector(d, -t).length() < I.raio * (.3 + .5 * k) + (e.raio || .35)) { this._raio(meio(e), meio(e).add(V(0, 1.2, 0)), C); acerta(e, .65 + .75 * k); } });
+    this.faiscas(fim, d, C, 10 + 20 * k, 7); this.tremer(.2 + .3 * k);
+  }
+  // Salto Quebra-Chão: o corpo sobe em arco e cai no ponto
+  _saltar(dono, ate, fim) {
+    const de = dono.pos.clone(), F = this.J.fisica || this.fisica, T = .5; let t = 0;
+    this.acoes.push(dt => { if (dono.vivo === false) return false; t += dt; const k = Math.min(1, t / T);
+      dono.pos.x = de.x + (ate.x - de.x) * k; dono.pos.z = de.z + (ate.z - de.z) * k; F?.empurrar?.(dono.pos, dono.raio || .35, 1.6, .5); dono.pos.y = de.y + (ate.y - de.y) * k + 12 * k * (1 - k);
+      dono.velY = 0; dono.pico = k < 1 ? dono.pos.y : ate.y; dono.invenc = Math.max(dono.invenc || 0, .15); if (k < 1) return true; dono.pos.y = this.chao(dono.pos.x, dono.pos.z, ate.y); fim(dono.pos.clone()); return false; });
+  }
+
   // ---------- poderes de lume. op {pos, dir, alvo, cor, dono, aoAcertar(ent, fatia)}
   _perto(p, r, dono, fn, max = 12) { let n = 0; cadaHostil(this.J, dono?.time ?? 'jogador', e => { if (n < max && e !== dono && !e.domada && (e.time !== 'neutro' || e.fera) && Math.abs(e.pos.y - p.y) < 3.5 && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < r + (e.raio || .35)) { n++; fn(e); } }); }
   _empurrar(e, x, z, v) { if (!e.vel) return; const l = Math.hypot(x, z) || 1; e.vel.x += x / l * v; e.vel.z += z / l * v; }
@@ -199,7 +227,8 @@ export class Fx {
     const I = PODERES[nome] || { elem: 'luz', raio: 3, alcance: 12 }, C = c || ELEM[I.elem] || ELEM.luz, o = pos.clone(), d = dir.clone().normalize(), R = I.raio || 3;
     const pes = dono?.pos ? dono.pos.clone() : o.clone().setY(o.y - 1.2), h = V(d.x, 0, d.z).normalize();
     const ponto = alvo?.pos ? alvo.pos.clone() : pes.clone().addScaledVector(h, Math.min(I.alcance || 10, 8)); if (!alvo) ponto.y = this.chao(ponto.x, ponto.z, pes.y);
-    const acerta = (e, k = 1) => aoAcertar?.(e, k), meio = e => V(e.pos.x, e.pos.y + (e.altura || 1.8) * .55, e.pos.z);
+    const acerta = (e, k = 1) => aoAcertar?.(e, k), eu = !!dono && dono === this.J.jogador, meio = e => V(e.pos.x, e.pos.y + (e.altura || 1.8) * .55, e.pos.z);
+    if (eu) this._recarga(nome);
     this.clarao(o, C, .8, .18); this.jato(this.luz, o, C, 14, { v: 2.5, s: .09, vida: .35, at: 3 });
     // área que bate várias vezes
     const zona = (centro, r, dur, golpes, visual, cada) => { let prox = .1; this._durar(dur, (t, dt) => { visual?.(centro, t, dt); if (t >= prox) { prox += dur / golpes; this._perto(centro, r, dono, e => { acerta(e, 1 / golpes); cada?.(e); }); } }); };
@@ -207,8 +236,10 @@ export class Fx {
     switch (nome) {
       case 'tornado': { const vel = h.clone().multiplyScalar(3.2), cen = pes.clone().addScaledVector(h, 2);
         zona(cen, R * .6, I.dur, I.golpes, (p, t, dt) => { p.addScaledVector(vel, dt); p.y = this.chao(p.x, p.z, p.y); for (let i = this.qtd(14); i > 0; i--) { const y = rnd(0, 4), a = t * 11 + rnd(0, 6.28), r = .25 + y * .35; this.po.nova(p.x + Math.cos(a) * r, p.y + y, p.z + Math.sin(a) * r, -Math.sin(a) * r * 6, 1, Math.cos(a) * r * 6, .35, .4, .75, cor(i % 3 ? '#cfddd6' : '#8a7a62'), .7); } if (Math.random() < .5) this.jato(this.luz, a3.set(p.x, p.y + rnd(.3, 3), p.z), C, 1, { v: 1, raio: .8, s: .08 }); }, e => this._empurrar(e, cen.x - e.pos.x, cen.z - e.pos.z, 4)); break; }
-      case 'lanca_raio': { const fim = o.clone().addScaledVector(d, I.alcance); const q = (this.J.fisica || this.fisica)?.raio(o, d, I.alcance); if (q) fim.set(q.x, q.y, q.z);
-        this._raio(o, fim, C); this._raio(o, fim, '#ffffff'); const L = o.distanceTo(fim); cadaHostil(this.J, dono?.time ?? 'jogador', e => { const m = meio(e).sub(o), t = m.dot(d); if (t > 0 && t < L + .5 && m.addScaledVector(d, -t).length() < R * .5 + (e.raio || .35)) { this._raio(meio(e), meio(e).add(V(0, 1.2, 0)), C); acerta(e); } }); this.faiscas(fim, d, C, 18, 7); this.tremer(.3); break; }
+      case 'lanca_raio': { const i = eu ? (dono.poderes || []).findIndex(q => (q?.id || q) === nome) : -1, segura = () => i >= 0 && !!dono.seg?.['poder' + (i + 1)];
+        let t = .42; const solta = () => { const k = cl(t / I.carrega), de = o.clone(), dr = d.clone(); if (eu) { de.set(dono.pos.x + Math.sin(dono.ry) * .6, dono.pos.y + (dono.altura || 1.8) * .72, dono.pos.z + Math.cos(dono.ry) * .6); if (alvo?.vida > 0) dr.copy(meio(alvo)).sub(de).normalize(); else dr.set(Math.sin(dono.ry), 0, Math.cos(dono.ry)); } this._lanca(I, C, de, dr, dono, acerta, k); };
+        if (!segura()) { solta(); break; }
+        this.acoes.push(dt => { t += dt; if (dono.vivo === false) return false; if (segura() && t < 2) { const k = cl(t / I.carrega); this.jato(this.luz, a3.set(dono.pos.x + Math.sin(dono.ry) * .6, dono.pos.y + 1.3, dono.pos.z + Math.cos(dono.ry) * .6), C, 1 + 3 * k, { v: .5 + k, raio: .2 * k, s: .06 + .1 * k, vida: .2 }); return true; } solta(); return false; }); break; }
       case 'meteoro': { const p = ponto.clone(), ini = p.clone().add(V(-6, 18, -4)), T = I.atraso; this.telegrafo(p, { raio: R * .8, tempo: T });
         const pedra = this.formas.nova('bola', cor('#ff9a3a'), T, (m, k) => { m.position.lerpVectors(ini, p, k * k); m.scale.setScalar(.55); m.rotation.set(k * 9, k * 7, 0); });
         this._durar(T, () => this.jato(this.luz, pedra.m.position, '#ff6a1a', 5, { v: 1, raio: .3, s: .7, s2: .1, vida: .35 }));
@@ -226,19 +257,25 @@ export class Fx {
         destino.y = this.chao(destino.x, destino.z, e?.pos?.y ?? pes.y);
         if (dono?.pos) { dono.pos.copy(destino); if (e?.pos) dono.ry = Math.atan2(e.pos.x - destino.x, e.pos.z - destino.z); } some(destino.clone().setY(destino.y + 1)); if (e) { acerta(e); this._atordoar(e, .6); } break; }
       case 'correntes': { for (const e of varios(I.max, R)) { acerta(e); this._durar(I.prende, (t) => { if (e.vivo === false) return; this._atordoar(e, .15); e.vel?.set?.(0, e.vel.y, 0); if ((t * 12 | 0) % 2) for (let i = 0; i < 3; i++) { const a = i * 2.1, b = a3.set(e.pos.x + Math.cos(a) * 1.2, e.pos.y + .05, e.pos.z + Math.sin(a) * 1.2); this.riscos.novo(b, a2.set(0, 0, 0), .1, cor(C), 0, 0, meio(e)); if (Math.random() < .3) this.luz.nova(e.pos.x + Math.cos(a) * .6, e.pos.y + rnd(.2, 1), e.pos.z + Math.sin(a) * .6, 0, 0, 0, .25, .12, .03, cor(C), .8); } }); } break; }
-      case 'domo_luz': { const domo = { p: pes.clone(), r: R }; this.domos.push(domo); this.formas.nova('domo', cor(C), I.dur, (m, k) => { m.position.copy(pes); const e = R * Math.min(1, .3 + k * 20); m.scale.setScalar(e); m.material.opacity = .07 * Math.min(1, (1 - k) * 6) * (1 + .2 * Math.sin(k * 60)); });
+      case 'domo_luz': { const domo = { p: pes.clone(), r: R }; this.domos.push(domo); if (eu) this._durar(I.dur, () => { if (Math.hypot(dono.pos.x - domo.p.x, dono.pos.z - domo.p.z) < R) this.J.regras?.proteger('domo', I.protege); }); this.formas.nova('domo', cor(C), I.dur, (m, k) => { m.position.copy(pes); const e = R * Math.min(1, .3 + k * 20); m.scale.setScalar(e); m.material.opacity = .07 * Math.min(1, (1 - k) * 6) * (1 + .2 * Math.sin(k * 60)); });
         this.anel(pes, C, R, .5); this._durar(I.dur, () => { if (Math.random() < .5) { const a = rnd(0, 6.28); this.luz.nova(pes.x + Math.cos(a) * R, pes.y + .1, pes.z + Math.sin(a) * R, 0, .8, 0, 1, .09, .02, cor(C), .9); } }); this._depois(I.dur, () => this.domos.splice(this.domos.indexOf(domo), 1)); break; }
       case 'cura': { if (dono?.vidaMax) dono.vida = Math.min(dono.vidaMax, dono.vida + dono.vidaMax * I.cura); this.anel(pes, C, R, .7); this._durar(1.2, () => this.jato(this.luz, a3.copy(dono?.pos || pes).setY((dono?.pos || pes).y + .3), '#c8ffb0', 2, { v: .2, raio: .5, s: .1, vida: .8, sobe: 1.4 })); break; }
-      case 'grito': { for (let i = 0; i < 3; i++) this._depois(i * .1, () => this.anel(a3.copy(pes).setY(pes.y + .5 + i * .4).clone(), C, R, .5)); this.tremer(.4); this._perto(pes, R, dono, e => { acerta(e); this._atordoar(e, I.atordoa); }); break; }
-      case 'salto_quebra_chao': { const p = ponto; this.anel(p, C, R, .5); this.anel(p, '#8a6c4c', R * .7, .7); this.jato(this.po, p, SOLO.terra, 50, { v: 6, raio: .6, sobe: 2.5, s: .16, s2: .5, a: .8, vida: 1, g: 9 });
+      case 'grito': { for (let i = 0; i < 3; i++) this._depois(i * .1, () => this.anel(a3.copy(pes).setY(pes.y + .5 + i * .4).clone(), C, R, .5)); this.tremer(.4); this._perto(pes, R, dono, e => { acerta(e); this._atordoar(e, I.atordoa); }); if (eu && I.bonus) this.J.regras?.efeito({ id: 'grito', efeito: I.bonus, resta: I.dur }); break; }
+      case 'salto_quebra_chao': { const bate = p => { this.anel(p, C, R, .5); this.anel(p, '#8a6c4c', R * .7, .7); this.jato(this.po, p, SOLO.terra, 50, { v: 6, raio: .6, sobe: 2.5, s: .16, s2: .5, a: .8, vida: 1, g: 9 });
         for (let i = 0; i < 10; i++) { const a = i * .628, r = R * rnd(.35, .8), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, y = this.chao(x, z, p.y); this.formas.nova('pico', cor('#6f6457'), 1.3, (m, k) => { m.position.set(x, y - .05, z); m.rotation.set(Math.sin(a) * .7, 0, -Math.cos(a) * .7); m.scale.set(1.5, .7 * Math.min(1, k * 12) * Math.min(1, (1 - k) * 4) + .001, 1.5); }, { solido: true }); }
-        this.tremer(.7); this._perto(p, R, dono, e => { acerta(e); this._atordoar(e, 1.2); this._empurrar(e, e.pos.x - p.x, e.pos.z - p.z, 5); }); break; }
+        this.tremer(.7); this._perto(p, R, dono, e => { acerta(e); this._atordoar(e, 1.2); this._empurrar(e, e.pos.x - p.x, e.pos.z - p.z, 5); }); };
+        if (!eu) { bate(ponto); break; }
+        const p = ponto.clone(), X = p.x - pes.x, Z = p.z - pes.z, D = Math.hypot(X, Z); if (alvo?.pos && D > 1) p.set(pes.x + X * (1 - 1 / D), p.y, pes.z + Z * (1 - 1 / D));
+        const F = this.J.fisica || this.fisica; if (D > (I.alcance || 12) + 1 || Math.abs(p.y - pes.y) > 2.5 || F?.visao && !F.visao(pes.clone().setY(pes.y + 1), p.clone().setY(p.y + 1))) p.copy(pes); // longe ou atrás de parede: salta no lugar
+        this._saltar(dono, p, bate); break; }
       case 'chuva_flechas': { const p = ponto.clone(); this.telegrafo(p, { raio: R, tempo: .5 }); zona(p, R, I.dur, I.golpes, () => { for (let i = this.qtd(4); i > 0; i--) { const a = rnd(0, 6.28), r = R * Math.sqrt(Math.random()), de = a3.set(p.x + Math.cos(a) * r - 1.5, p.y + 9, p.z + Math.sin(a) * r); this.riscos.novo(de, a2.set(4, -24, 0), .37, cor('#cbb48a'), .045); } if (Math.random() < .4) this.poeira(a3.set(p.x + rnd(-R, R) * .7, p.y, p.z + rnd(-R, R) * .7), 'terra', .2); }); break; }
       case 'corvos': { const p = ponto.clone(); zona(p, R, I.dur, I.golpes, (q, t) => { if (alvo?.vivo !== false && alvo?.pos) q.copy(alvo.pos); for (let i = 0; i < this.qtd(9); i++) { const a = t * (3 + i % 3) + i * 1.7, r = .7 + (i % 4) * .5, x = q.x + Math.cos(a) * r, y = q.y + 1 + Math.sin(t * 5 + i) * .6 + (i % 3) * .3, z = q.z + Math.sin(a) * r; this.po.nova(x, y, z, 0, 0, 0, .07, .42, .36, cor('#120d16'), 1); const s = Math.sin(t * 22 + i) * .18; for (const l of [-1, 1]) this.po.nova(x + Math.cos(a) * .17 * l, y + s, z + Math.sin(a) * .17 * l, 0, 0, 0, .07, .26, .2, cor('#1d1524'), 1); } }); break; }
       case 'raizes': { const p = ponto.clone(), pegos = varios(6, R).filter(e => Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < R + 1); this.anel(p, '#6e8a3a', R, .7); this.jato(this.po, p, '#4a6428', 30, { v: 2.5, raio: R * .6, sobe: 1, s: .12, s2: .2, vida: .9, g: 4 });
         for (let i = 0; i < 14; i++) { const e = pegos[i % (pegos.length || 1)], a = i * 2.4, r = e ? (e.raio || .35) + .15 : R * rnd(.2, .9), x = (e?.pos.x ?? p.x) + Math.cos(a) * r, z = (e?.pos.z ?? p.z) + Math.sin(a) * r, y = this.chao(x, z, p.y); this.formas.nova('pico', cor('#4b3822'), I.prende, (m, k) => { m.position.set(x, y - .05, z); m.rotation.set(-Math.sin(a) * .5, 0, Math.cos(a) * .5); m.scale.set(.6, rnd(1, 1.02) * Math.min(1, k * 16) * Math.min(1, (1 - k) * 6) + .001, .6); }, { solido: true }); }
         for (const e of pegos) { acerta(e); this._durar(I.prende, () => { this._atordoar(e, .15); e.vel?.set?.(0, e.vel.y, 0); }); } break; }
-      case 'marca_cacador': { const e = alvo; if (!e) break; e.marcado = I.dur; e.vulneravel = I.vulneravel; this._durar(I.dur, t => { if (e.vivo === false) return; e.marcado = I.dur - t; if (e.marcado <= 0) e.marcado = e.vulneravel = 0; const y = e.pos.y + (e.altura || 1.8) + .35 + Math.sin(t * 4) * .06; this.luz.nova(e.pos.x, y, e.pos.z, 0, 0, 0, .06, .3, .3, cor('#ff5a30'), .9); }); break; }
+      case 'marca_cacador': { let e = alvo; if (!e) { let md = 1e9; cadaHostil(this.J, dono?.time ?? 'jogador', x => { const X = x.pos.x - pes.x, Z = x.pos.z - pes.z, D = Math.hypot(X, Z); if (D < I.alcance && D < md && (x.time !== 'neutro' || x.fera) && !x.domada && X * h.x + Z * h.z > 0) { md = D; e = x; } }, 1); } if (!e) break; e.marcado = I.dur; e.vulneravel = I.vulneravel;
+        const sinal = new THREE.Mesh(new THREE.OctahedronGeometry(.16), new THREE.MeshBasicMaterial({ color: '#ff5a30', depthTest: false, transparent: true, fog: false })); sinal.renderOrder = 999; this.cena.add(sinal); // visível através da parede
+        this._durar(I.dur, (t, dt) => { e.marcado = e.vivo === false ? 0 : Math.max(0, I.dur - t); sinal.visible = e.marcado > 0; sinal.position.set(e.pos.x, e.pos.y + (e.altura || 1.8) + .4 + Math.sin(t * 4) * .06, e.pos.z); sinal.rotation.y = t * 3; if (t + dt >= I.dur) { this.cena.remove(sinal); sinal.geometry.dispose(); sinal.material.dispose(); e.marcado = e.vulneravel = 0; } }); break; }
       case 'nova_fogo': { this.anel(pes, C, R, .5); this.anel(pes, '#ffd060', R * .75, .4); for (let i = this.qtd(90); i > 0; i--) { const a = rnd(0, 6.28), v = R * rnd(2.2, 3); this.luz.nova(pes.x, pes.y + rnd(.3, 1.1), pes.z, Math.cos(a) * v, rnd(0, 1.5), Math.sin(a) * v, rnd(.3, .55), .42, .08, cor(i % 3 ? C : '#ffc040'), .9, -1, 2.4); }
         this.tremer(.45); this._perto(pes, R, dono, e => { acerta(e); this._empurrar(e, e.pos.x - pes.x, e.pos.z - pes.z, I.empurra * 2); }); break; }
       case 'raio_cadeia': { const vistos = new Set(); let de = o.clone(), e = alvo; if (!e) this._perto(pes, I.alcance, dono, x => e ||= x); if (!e) { this._raio(o, o.clone().addScaledVector(d, 5), C); break; }
@@ -267,7 +304,7 @@ export class Fx {
   }
   atualizar(dt) {
     if (!(dt > 0)) return;
-    this._passos(dt); const L = this.acoes; this.acoes = []; for (const a of L) if (a(dt)) this.acoes.push(a); // ações novas criadas aqui dentro entram na lista nova
+    this._ligar(dt); this._passos(dt); const L = this.acoes; this.acoes = []; for (const a of L) if (a(dt)) this.acoes.push(a); // ações novas criadas aqui dentro entram na lista nova
     this._voar(dt); this.formas.atualizar(dt); for (const r of this.rastros.values()) r.atualizar(dt); this.riscos.atualizar(dt);
     const alt = this.J.renderer?.domElement?.height || 540, esc = alt / (2 * Math.tan((this.camera.fov || 58) * Math.PI / 360)); this.luz.atualizar(dt, esc); this.po.atualizar(dt, esc);
   }

@@ -26,3 +26,4 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 - Etapa 3: luta completa com o jogador no jogo real ainda não testada de ponta a ponta (entrar na etapa 10).
 - Poderes: marca_cacador não aumenta dano; domo só segura flechas; grito sem bônus; lança de raio sem carga; salto quebra-chão não move.
 - Sem clipes próprios de martelo e escudo.
+- Classes: atributos de velocidade/corrida/salto/bloqueio/aparo não aplicados em jogador.js; dom ativo do povo (aoHabilidade) não ligado; passivas do Guardião; várias liberações da árvore marcadas (em breve). Fazer na etapa 6.

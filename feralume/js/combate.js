@@ -66,11 +66,22 @@ export function golpe(J, at, o) {
 // aplica dano com todo o acabamento (regras, sangue, som, pausa, tremor)
 export function ferir(J, at, e, o, dx, dz) {
   let dano = o.dano ?? 12, critico = !!o.critico, rouba = 0; const costas = Math.abs(dang(e.ry || 0, Math.atan2(at.pos.x - e.pos.x, at.pos.z - e.pos.z))) > 2; if (at.time === 'jogador' && o.calc) { const r = o.calc(e, costas); if (typeof r === 'number') dano = r; else if (r) { dano = r.dano ?? dano; critico ||= !!r.critico; rouba = r.roubaVida || 0; } }
+  if (e.marcado > 0) dano = Math.round(dano * (1 + (e.vulneravel || .22))); // Marca do Caçador, Faro de Sangue
+  const classe = at.time === 'jogador' ? J.regras?.e?.classe : null, agora = J.combate?.t || 0;
+  if (classe === 'guerreiro' && o.tipo !== 'magia') dano = Math.round(dano * (1 + .02 * (agora - (at.tSeq ?? -9) < 4 ? Math.min(8, at.seq || 0) : 0)));
   const info = { dano, de: at, dir: { x: dx, z: dz }, tipo: o.tipo || 'corte', forca: o.forca ?? .6, critico, silencioso: !!o.silencioso, elem: o.elem, inaparavel: !!o.inaparavel, quebra: !!o.quebra || (/^martelo/.test(at.armaId || '') && (o.forca ?? .6) >= 1.5), par: o.par }, r = e.receberDano?.(info) || {};
-  const h = o.y ?? e.pos.y + (e.altura || 1.8) * .62, p = v3.set(e.pos.x - dx * (e.raio || .3) * .8, h, e.pos.z - dz * (e.raio || .3) * .8); if (r.esquivou || r.imune) return r; if (rouba && r.dano && at.vivo) at.vida = Math.min(at.vidaMax, at.vida + rouba);
+  const h = o.y ?? e.pos.y + (e.altura || 1.8) * .62, p = v3.set(e.pos.x - dx * (e.raio || .3) * .8, h, e.pos.z - dz * (e.raio || .3) * .8); if (r.esquivou || r.imune) return r; if (classe) passiva(classe, at, info, r, agora); if (rouba && r.dano && at.vivo) at.vida = Math.min(at.vidaMax, at.vida + rouba);
   if (r.bloqueado || r.aparado) { J.combate?.tempo.pausa(.05); J.camera3?.tremer?.(.18); if (at.time === 'jogador') J.fx?.impacto?.(p, info.dir, { tipo: 'metal', forca: info.forca }); }
   else { J.fx?.impacto?.(p, info.dir, { tipo: o.elem && o.elem !== 'fisico' ? 'magia' : 'carne', forca: info.forca, cor: o.cor }); if (info.tipo !== 'magia') J.fx?.sangue?.(p, info.dir, info.forca); if (at.time === 'jogador') { J.combate?.tempo.pausa((o.pausa ?? .05) * (r.morto ? 1.5 : 1)); J.camera3?.tremer?.(.12 + info.forca * .16); J.som?.tocar?.(info.forca > 1 ? 'acerto_pesado' : 'acerto_carne', { pos: p }); } }
   return r;
+}
+// passivas de classe que dependem do acerto
+function passiva(classe, at, info, r, agora) {
+  if (!r.dano || r.bloqueado || r.aparado) { if (classe === 'guerreiro') at.seq = 0; return; }
+  if (classe === 'guerreiro' && info.tipo !== 'magia') { at.seq = agora - (at.tSeq ?? -9) < 4 ? (at.seq || 0) + 1 : 1; at.tSeq = agora; }
+  if (classe === 'mago' && info.tipo !== 'magia' && /^cajado/.test(at.armaId || '')) at.energia = Math.min(at.energiaMax, at.energia + 4);
+  if (classe === 'cacador' && info.tipo === 'flecha' && info.critico) at.folego = Math.min(at.folegoMax, at.folego + 8);
+  if (classe === 'assassino' && r.morto && (info.silencioso || at.estado === 'eliminar')) at.vida = Math.min(at.vidaMax, at.vida + at.vidaMax * .15);
 }
 // tabela inversa para o arco: direção que leva a flecha (velocidade v) de a até b. devolve em out (normalizada)
 export function mirarBalistica(a, b, v, out, gr = 9.81) { const X = b.x - a.x, Z = b.z - a.z, D = Math.hypot(X, Z) || .01, y = b.y - a.y, v2 = v * v, q = v2 * v2 - gr * (gr * D * D + 2 * y * v2), an = q < 0 ? .7 : Math.atan((v2 - Math.sqrt(q)) / (gr * D)); return out.set(X / D * Math.cos(an), Math.sin(an), Z / D * Math.cos(an)); }

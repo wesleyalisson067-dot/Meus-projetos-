@@ -1,6 +1,6 @@
 // TELA — adaptador que as telas (js/ui/ponte.js) usam: `regras.tela`. Só lê e chama Regras; não guarda estado.
 import { ITENS, nomeItem, TIPOS_ARMA } from './itens.js';
-import { CLASSES, HABILIDADES, PODERES, LIBERA, descreverEfeito } from './classes.js';
+import { CLASSES, HABILIDADES, PODERES, LIBERA, LIGADAS, DADIVAS, descreverEfeito } from './classes.js';
 import { INIMIGOS, BESTIARIO_DEGRAUS, DICAS_INIMIGO, SAQUES } from './inimigos.js';
 import { CRIATURAS, ESTAGIOS, EVOLUCAO } from './criaturas.js';
 import { LOJAS, RECEITAS, custoMelhoria, MELHORIA_MAX, MELHORIA_PASSO } from './economia.js';
@@ -26,7 +26,7 @@ export class Tela {
   async salvar() { return this.r.salvar(); }
   resumoJogo() {
     const e = this.e, m = Math.floor(e.stats.tempo / 60), c = e.classe && CLASSES[e.classe].nome;
-    return { nome: e.nome, sub: `${nomePovo(e.povo)}${c ? ', ' + c : ''}, nível ${e.nivel}`, linhas: [['Lugar', LUGARES.find(l => l.id === e.lugar)?.nome || 'Estrada'], ['Tempo de jornada', `${Math.floor(m / 60)} h ${m % 60} min`], ['Lugares conhecidos', `${e.lugares.length} de ${LUGARES.length}`], ['Torres acesas', `${e.torres.length} de 6`], ['Postos tomados', `${e.postos.length} de 6`], ['Povos aliados', String(this.r.aliados().length)], ['Libertos', String(e.stats.libertos)], ['Ouro', String(e.ouro)]] };
+    return { nome: e.nome, sub: `${nomePovo(e.povo)}${c ? ', ' + c : ''}, nível ${e.nivel}`, linhas: [['Lugar', LUGARES.find(l => l.id === e.lugar)?.nome || 'Estrada'], ['Tempo de jornada', `${Math.floor(m / 60)} h ${m % 60} min`], ['Lugares conhecidos', `${e.lugares.length} de ${LUGARES.length}`], ['Torres acesas', `${e.torres.length} de 6`], ['Lume das torres', e.torres.map(t => PODERES[DADIVAS[t.slice(6)].poder].nome).join(', ') || 'Nenhuma torre acesa'], ['Postos tomados', `${e.postos.length} de 6`], ['Povos aliados', String(this.r.aliados().length)], ['Libertos', String(e.stats.libertos)], ['Ouro', String(e.ouro)]] };
   }
   jogador() { const e = this.e; return { nome: e.nome, povo: e.povo, classe: e.classe, nivel: e.nivel, xp: e.xp, xpProx: e.nivel >= NIVEL_MAX ? e.xp || 1 : xpPara(e.nivel), ouro: e.ouro, pontos: e.pontos, pontosAtr: e.pontosAtr, atributos: this.r.atributosBase() }; }
   ver(x, preco) {
@@ -42,10 +42,11 @@ export class Tela {
   ficha(eq) { const a = this.r.atributos(eq); return [['Dano', Math.round(a.danoGolpe), ''], ['Armadura', Math.round(a.armaduraTotal), ''], ['Vida', Math.round(a.vidaMaxima), ''], ['Fôlego', Math.round(a.folegoMaximo), ''], ['Lume', Math.round(a.energiaMaxima), ''], ['Crítico', pct(a.critTotal), '%'], ['Furtividade', pct(a.furtividade), '%']].map(([nome, v, un]) => ({ nome, v, un })); }
   previa(uid) { const x = this.r.item(uid), d = x && ITENS[x.id]; if (!d?.slot) return null; const novo = this.ficha({ ...this.e.eq, [d.slot]: uid }); return this.ficha().map((k, i) => ({ ...k, novo: novo[i].v })); }
   equipar(uid) { return this.r.equipar(uid); } desequipar(s) { return this.r.desequipar(s); } usar(uid) { return this.r.usar(uid); } largar(uid, n) { return this.r.largar(uid, n); }
-  no(h) { const pts = this.e.hab[h.id] || 0, m = this.r.motivoHabilidade(h.id); return { ...h, pontos: pts, pode: !m, motivo: m, efeitos: descreverEfeito(h.efeito, Math.max(1, pts)), podTxt: h.poder ? PODERES[h.poder] : null, libTxt: h.libera ? LIBERA[h.libera] : null }; }
+  no(h) { const pts = this.e.hab[h.id] || 0, m = this.r.motivoHabilidade(h.id); return { ...h, pontos: pts, pode: !m, motivo: m, efeitos: descreverEfeito(h.efeito, Math.max(1, pts)), podTxt: h.poder ? PODERES[h.poder] : null, libTxt: h.libera ? LIBERA[h.libera] + (LIGADAS.has(h.libera) ? '' : ' (em breve)') : null }; }
   arvore() { const e = this.e, C = CLASSES[e.classe], H = Object.values(HABILIDADES), b = this.r.atributosBase(); return { pontos: e.pontos, pontosAtr: e.pontosAtr, classe: C?.nome, ramos: Object.values(C?.ramos || {}), atributos: Object.entries(NOME_ATRIBUTO).map(([id, nome]) => ({ id, nome, v: b[id] })), nos: H.filter(h => h.classe && h.classe === e.classe).map(h => this.no(h)), povo: H.filter(h => h.povo === e.povo).map(h => this.no(h)) }; }
   aprender(id) { return this.r.aprender(id); } subirAtributo(a) { return this.r.subirAtributo(a); }
-  slots() { return this.e.slots.map(p => p && this.r.poder(p)); } porPoder(i, p) { return this.r.porPoder(i, p); } poderesTem() { return this.e.poderes.slice(); }
+  // `dur` do poder é a duração do efeito; o Jogador usa `dur` como tempo da pose, por isso não vai junto
+  slots() { return this.e.slots.map(p => p && { ...this.r.poder(p), dur: undefined }); } porPoder(i, p) { return this.r.porPoder(i, p); } poderesTem() { return this.e.poderes.slice(); }
   recompensa(r) { const t = []; if (r.xp) t.push(`${r.xp} de experiência`); if (r.ouro) t.push(`${r.ouro} de ouro`); for (const [id, n] of Object.entries(r.itens || {})) t.push(ITENS[id].nome + (n > 1 ? ` ×${n}` : '')); if (r.poder) t.push('Poder: ' + PODERES[r.poder].nome); return t.join(', '); }
   missoes() { const M = this.r.missoes; return M.lista().map(({ m, feita }) => ({ id: m.id, nome: m.nome, tipo: TIPO_MISSAO[m.tipo], nivel: m.nivel, lugar: M.lugarAtual(m.id), desc: M.texto(m.resumo), objetivos: M.objetivos(m.id).map(o => ({ texto: o.texto, feito: o.feito, qtd: o.qtd, total: o.total })), recompensa: this.recompensa(m.recompensa || {}), feita, rastreada: this.e.missoes.rastreada === m.id })); }
   rastrear(id) { return this.r.missoes.rastrear(id); }

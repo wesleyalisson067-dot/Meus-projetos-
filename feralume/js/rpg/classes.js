@@ -24,6 +24,8 @@ export const LIBERA = {
   rastro_visivel: 'Pegadas ficam visíveis', ponto_fraco: 'Mostra ponto fraco das feras', ver_mortos: 'Vê e ouve os mortos', faro: 'Segue cheiro por 60 m', fera_ordem: 'Dar ordens à fera (atacar/ficar/distrair)', fera_segunda: 'Segunda fera em campo', montar_feras: 'Montar feras grandes', montar_ataque: 'Atacar montado sem perder fôlego',
   poder_duplo: 'Soltar o mesmo poder duas vezes seguidas', aura_canto: 'Canto que segue enquanto anda', armadilha: 'Armar laço e estaca', veneno_arma: 'Untar arma com veneno', totem: 'Fincar totem', andar_agua: 'Andar sobre a água por 6 s', queda_leve: 'Cair devagar', andar_brasa: 'Pisar em brasa sem dano', tregua: 'Animais comuns não atacam primeiro',
 };
+// mecânicas já ligadas no jogo; as outras aparecem na árvore como "em breve"
+export const LIGADAS = new Set(['poder_duplo', 'segunda_chance']);
 const P = (nome, elem, custo, recarga, mult, raio, alcance, alvo, desc, extra) => ({ nome, elem, custo, recarga, mult, raio, alcance, alvo, desc, ...extra });
 // alvo: 'ponto' (mira no chão), 'dir' (sai do corpo), 'inimigo', 'corpo' (em volta), 'aliado'
 export const PODERES = {
@@ -216,12 +218,12 @@ for (const [povo, lista] of Object.entries(R)) for (const [id, nome, tipo, efeit
   HABILIDADES[id] = { id, povo, nome, ramo: 'povo', tipo, nivel: 1, max: 1, requer: [], efeito, desc, x: 0, y: 0, ...ex };
 // As seis torres dão um poder a qualquer classe e um bônus permanente.
 export const DADIVAS = {
-  vento: { poder: 'tornado', efeito: { corrida: 0.04, res_vento: 0.15 }, corpo: 'Um redemoinho leve nunca sai do seu cabelo.' },
-  raio: { poder: 'raio_cadeia', efeito: { velAtaque: 0.03, res_raio: 0.15 }, corpo: 'Riscos claros sobem pelos antebraços.' },
-  fogo: { poder: 'nova_fogo', efeito: { danoArma: 0.04, res_fogo: 0.15 }, corpo: 'A palma da mão marca de fuligem tudo o que toca.' },
-  agua: { poder: 'onda', efeito: { curaRecebida: 0.08, res_agua: 0.15 }, corpo: 'Seus olhos ficam da cor do fundo.' },
-  sombra: { poder: 'correntes', efeito: { furtividade: 0.06, res_sombra: 0.15 }, corpo: 'A sua sombra chega um passo antes.' },
-  luz: { poder: 'domo_luz', efeito: { regenVida: 0.002, res_luz: 0.15 }, corpo: 'No escuro, dá para ver os ossos das mãos.' },
+  vento: { poder: 'tornado', efeito: { energiaMax: 0.06, corrida: 0.04, res_vento: 0.15 }, texto: 'A torre volta a soprar: o vento é de todos outra vez.', corpo: 'Um redemoinho leve nunca sai do seu cabelo.' },
+  raio: { poder: 'raio_cadeia', efeito: { energiaMax: 0.06, velAtaque: 0.03, res_raio: 0.15 }, texto: 'O pico responde com trovão: o raio desce sem dono.', corpo: 'Riscos claros sobem pelos antebraços.' },
+  fogo: { poder: 'nova_fogo', efeito: { energiaMax: 0.06, danoArma: 0.04, res_fogo: 0.15 }, texto: 'O fogo de antes do rei acorda na pedra.', corpo: 'A palma da mão marca de fuligem tudo o que toca.' },
+  agua: { poder: 'onda', efeito: { energiaMax: 0.06, curaRecebida: 0.08, res_agua: 0.15 }, texto: 'A maré sobe pela torre e o rio volta a ser doce.', corpo: 'Seus olhos ficam da cor do fundo.' },
+  sombra: { poder: 'correntes', efeito: { energiaMax: 0.06, furtividade: 0.06, res_sombra: 0.15 }, texto: 'A sombra volta a abrigar quem foge.', corpo: 'A sua sombra chega um passo antes.' },
+  luz: { poder: 'domo_luz', efeito: { energiaMax: 0.06, regenVida: 0.002, res_luz: 0.15 }, texto: 'Acende uma luz que não cobra nada.', corpo: 'No escuro, dá para ver os ossos das mãos.' },
 };
 // AFINIDADE: usar poderes de um elemento enche a barra; cada estágio muda corpo e aura (Pessoa/Fx leem `visual`).
 export const AFINIDADE = {
