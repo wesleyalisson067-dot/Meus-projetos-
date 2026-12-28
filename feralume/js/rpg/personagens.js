@@ -78,7 +78,7 @@ for (const [id, d] of Object.entries(NPCS)) d.id = id;
 // Lugares internos (masmorra e fortaleza). dx,dz,dy = deslocamento sugerido do centro do pai; Construções pode registrar a posição real:
 //   LOCAIS.masm_cela.pos = {x,y,z}
 export const LOCAIS = { // masmorra: coordenadas locais medidas em js/mundo/construcoes_a.js (somar MASMORRA)
-  masm_cela: { nome: 'Cela do Fundo', pai: 'masmorra', dx: -11.6, dz: 3, r: 3 }, masm_corredor: { nome: 'Corredor das Celas', pai: 'masmorra', dx: 0, dz: -2.4, r: 5 }, masm_grade: { nome: 'Depósito', pai: 'masmorra', dx: 15, dz: -19, r: 4 },
+  masm_cela: { nome: 'Cela do Fundo', pai: 'masmorra', dx: -11.6, dz: 3, r: 3 }, masm_chaves: { nome: 'Mesa das Chaves', pai: 'masmorra', dx: 13.7, dz: -3.4, r: 2 }, masm_corredor: { nome: 'Corredor das Celas', pai: 'masmorra', dx: 0, dz: -2.4, r: 5 }, masm_grade: { nome: 'Depósito', pai: 'masmorra', dx: 15, dz: -19, r: 4 },
   masm_guarda: { nome: 'Sala dos Guardas', pai: 'masmorra', dx: 17, dz: -43, r: 6 }, masm_poco: { nome: 'O Poço', pai: 'masmorra', dx: -14, dz: -41, r: 4 }, masm_esgoto: { nome: 'Esgoto Velho', pai: 'masmorra', dx: -21.5, dz: -12, r: 7 }, masm_cisterna: { nome: 'Cisterna', pai: 'masmorra', dx: -36, dz: 12, r: 9 }, masm_tunel: { nome: 'Túnel Final', pai: 'masmorra', dx: -53, dz: 12, r: 3 },
   fort_patio: { nome: 'Pátio de Armas', pai: 'fortaleza', dx: 0, dz: 70, r: 25 }, fort_celas: { nome: 'Celas da Colheita', pai: 'fortaleza', dx: -45, dz: 10, r: 14 }, fort_torre: { nome: 'Torre da Colheita', pai: 'fortaleza', dx: 50, dz: -20, r: 14 }, fort_salao: { nome: 'Salão do Banquete', pai: 'fortaleza', dx: 0, dz: -30, r: 16 },
 };

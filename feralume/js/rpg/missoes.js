@@ -34,7 +34,9 @@ export const ACOES = {
 };
 const LUG = Object.fromEntries(LUGARES.map(l => [l.id, l]));
 // posição de qualquer lugar (mapa ou interno). LOCAIS[id].pos, se definido por Construções, vale mais.
+export const AQUI = { p: null }; // ponto do evento em andamento (quem põe é historia_mundo.js)
 export function posicaoDe(id) {
+  if (id === 'aqui') return AQUI.p && { ...AQUI.p };
   const L = LUG[id]; if (L) return { x: L.x, y: L.y, z: L.z, r: L.r }; const l = LOCAIS[id]; if (!l) return null; if (l.pos) return { r: l.r, ...l.pos };
   const p = l.pai === 'masmorra' ? MASMORRA : LUG[l.pai]; return { x: p.x + l.dx, y: p.y + (l.dy || 0), z: p.z + l.dz, r: l.r };
 }

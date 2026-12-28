@@ -215,7 +215,7 @@ export function ligarMoradores(J) {
         pensar(m, dt, noite, briga);
         g.position.copy(m.pos);
         let a = m.ry - g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); g.rotation.y += a * Math.min(1, dt * 8);
-        if (tFala <= 0 && !briga && D < 2.6 && Math.abs(P.y - m.pos.y) < 1.5) cumprimentar(m);
+        if (tFala <= 0 && !briga && !J.historia?.falando?.() && !J.cinema?.ativo && !ui._hud?.e.leg.classList.contains('on') && D < 2.6 && Math.abs(P.y - m.pos.y) < 1.5) cumprimentar(m);
         // longe anima a um terço da taxa
         const passo = D < 22 ? 1 : 3; m.acum = (m.acum || 0) + dt;
         if ((quadro + i) % passo) continue;

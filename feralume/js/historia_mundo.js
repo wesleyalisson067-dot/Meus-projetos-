@@ -14,7 +14,7 @@ import { CONJUNTOS } from './gente/roupas_dados.js';
 import { ARMAS } from './gente/armas.js';
 import { LUGARES, REGIOES, MASMORRA } from './mapa.js';
 import { NPCS } from './rpg/personagens.js';
-import { posicaoDe } from './rpg/missoes.js';
+import { posicaoDe, AQUI } from './rpg/missoes.js';
 import { LOCAIS } from './rpg/personagens.js';
 import { INIMIGOS } from './rpg/inimigos.js';
 import { ITENS } from './rpg/itens.js';
@@ -199,7 +199,7 @@ export function ligarHistoria(J) {
   function ondeAcao(lugar) {
     if (lugar !== 'aqui') return posicaoDe(lugar);
     const P = J.jogador.pos;
-    if (evento && !evento.ponto) { const a = J.jogador.ry || 0; evento.ponto = { x: P.x + Math.sin(a) * 30, y: P.y, z: P.z + Math.cos(a) * 30, r: 8 }; }
+    if (evento && !evento.ponto) { const a = J.jogador.ry || 0; const x = P.x + Math.sin(a) * 30, z = P.z + Math.cos(a) * 30; AQUI.p = evento.ponto = { x, y: chaoEm(x, z, P.y), z, r: 8 }; }
     return evento?.ponto || { x: P.x + 8, y: P.y, z: P.z + 8, r: 8 };
   }
   function espalhar(p, i, raio, ceuAberto) {
@@ -212,7 +212,11 @@ export function ligarHistoria(J) {
   }
 
   // ---------- objetos da história ----------
-  function objeto(a) {
+  const erguendo = new Set();
+  async function objeto(a) {
+    // sem o prédio de pé a procura de vaga não vê parede nenhuma e o objeto nasce dentro dele
+    const pai = LUG[a.lugar] ? a.lugar : LOCAIS[a.lugar]?.pai;
+    if (pai && pai !== 'masmorra') { erguendo.add(a.id); await obras.preparar(pai); if (!erguendo.delete(a.id)) return; }
     const p = ondeAcao(a.lugar); if (!p) return;
     const fixo = obras.pontos.find(o => o.dados?.id === a.id); // coisa que já existe no cenário
     const v = fixo || espalhar(p, hash(a.id) % 7, LUG[a.lugar] ? 3.5 : 1.2, LUG[a.lugar] && a.lugar !== 'fortaleza');
@@ -233,7 +237,7 @@ export function ligarHistoria(J) {
       case 'falar': dizer(a.quem, a.texto); break;
       case 'npc': por(a.npc, a.lugar); break;
       case 'acompanhar': segue = a.liga === false ? null : a.npc; break;
-      case 'sumir': tirarNpc(a.alvo); objetos.get(a.alvo)?.g.removeFromParent(); objetos.delete(a.alvo); break;
+      case 'sumir': tirarNpc(a.alvo); erguendo.delete(a.alvo); objetos.get(a.alvo)?.g.removeFromParent(); objetos.delete(a.alvo); break;
       case 'objeto': objeto(a); break;
       case 'spawnar': inimigos(a); break;
       case 'cena': if (!J.cinema) tocarCena(a.cena); break;
@@ -380,7 +384,7 @@ export function ligarHistoria(J) {
     for (const o of pendentes('interagiu')) { const a = obras.pontos.find(p => p.tipo === 'alavanca' && p.dados?.id === alvoDe(o)); if (a?.dados.abre && obras.aberta(a.dados.abre)) regras.emitir('interagiu', { alvo: alvoDe(o), qtd: 1 }); }
     // coisas de objetivo que nenhuma ação criou
     for (const o of pendentes('interagiu', 'libertou', 'pegou')) {
-      const id = alvoDe(o); if (!o.lugar || objetos.has(id) || id === 'prisioneiro' || obras.pontos.some(p => p.dados?.id === id)) continue;
+      const id = alvoDe(o); if (!o.lugar || objetos.has(id) || erguendo.has(id) || id === 'prisioneiro' || obras.pontos.some(p => p.dados?.id === id)) continue;
       const p = posicaoDe(o.lugar); if (!p || D(p) > 90 || Math.abs(p.y - P.y) > 40) continue;
       objeto({ id, lugar: o.lugar, texto: o.texto, qtd: o.total - o.qtd, evento: o.evento, origem: o.missao });
     }
@@ -418,6 +422,7 @@ export function ligarHistoria(J) {
 
   // encontros fora da história
   function encontros(dt) {
+    if (!evento) AQUI.p = null;
     if (evento) {
       evento.t -= dt;
       const longe = evento.ponto && Math.hypot(J.jogador.pos.x - evento.ponto.x, J.jogador.pos.z - evento.ponto.z) > 140;
@@ -433,7 +438,7 @@ export function ligarHistoria(J) {
     tEvento = 150 + Math.random() * 120;
     const P = J.jogador.pos, reg = regiaoEm(P.x, P.z);
     const h = J.ceu?.hora ?? 12, ev = M().eventoMundo(reg, h < 6 || h > 19); if (!ev) return;
-    evento = { id: ev.id, t: ev.expira || 240, ponto: null }; if (!M().iniciar(ev.id)) evento = null;
+    evento = { id: ev.id, t: ev.expira || 240, ponto: null }; if (!M().iniciar(ev.id)) evento = null; else ondeAcao('aqui'); // marcador no mapa e na bússola
   }
 
   // ---------- marcadores no mapa e sinais sobre as cabeças ----------
@@ -472,6 +477,7 @@ export function ligarHistoria(J) {
       for (const s of [...J.inimigos]) if (s.chave && e.marcas['morto_' + s.chave]) tirarSer(s);
       for (const k in e.marcas) if (k.startsWith('solta_')) obras.porta(k.slice(6), true);
       for (const id of e.baus) obras.porta(id, true);
+      for (const id of Object.keys(e.missoes.ativas)) if (M().def(id)?.tipo === 'evento') M().abandonar(id); // encontro de rua não sobrevive ao recarregar
       M().retomar();
       if (e.pos) voltarAo(e.pos);
       ligarJogador();
@@ -485,7 +491,7 @@ export function ligarHistoria(J) {
   async function renascer() {
     for (const s of J.inimigos) if (s.vivo) { s.alvo = null; s.alerta = 0; s.vida = s.vidaMax; s.pos.copy(s.casa); s.mudar('parado'); }
     let lugar = null;
-    if (dentro()) { const o = pendentes('chegou', 'interagiu', 'falou', 'matou', 'libertou')[0]; lugar = o?.lugar === 'masm_cisterna' ? 'masm_esgoto' : o?.lugar?.startsWith('masm_') ? o.lugar : 'masm_cela'; if (lugar === 'masm_tunel' || lugar === 'masm_poco') lugar = 'masm_guarda'; }
+    if (dentro()) { const o = pendentes('chegou', 'interagiu', 'falou', 'matou', 'libertou')[0]; lugar = o?.lugar === 'masm_cisterna' ? 'masm_esgoto' : o?.lugar?.startsWith('masm_') ? o.lugar : 'masm_cela'; if (lugar === 'masm_tunel' || lugar === 'masm_poco') lugar = 'masm_guarda'; if (lugar === 'masm_chaves') lugar = 'masm_corredor'; }
     else lugar = regras.e.lugares.includes('refugio') ? 'refugio' : 'saida';
     // não levanta no meio dos inimigos: tenta o lugar da etapa, o corredor e a cela
     const limpo = l => { const q = posicaoDe(l); return q && !J.inimigos.some(s => s.vivo && Math.hypot(s.pos.x - q.x, s.pos.z - q.z) < 11 && Math.abs(s.pos.y - q.y) < 4); };
@@ -495,6 +501,7 @@ export function ligarHistoria(J) {
 
   return {
     npcs, objetos, comecar, renascer, salvar, criarInimigo,
+    falando: () => conversando || falas.length > 0 || tFala > 0,
     // devolve true se havia alguém ou algo da história ao alcance
     interagir() {
       if (conversando) return true;

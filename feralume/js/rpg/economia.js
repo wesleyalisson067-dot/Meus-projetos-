@@ -4,6 +4,8 @@ const L = (nome, npc, lugar, povo, fala, fixo, sorteia, compra = 0.4) => ({ nome
 const BASICO = ['pao_duro', 'carne_assada', 'pocao_vida', 'pocao_lume', 'pocao_folego', 'flecha', 'faca_arremesso'];
 export const LOJAS = {
   refugio: L('Despensa do Refúgio', 'greta', 'refugio', 'humano', 'Olhar é de graça. Encostar já é meio caminho.', [...BASICO, 'isca_carne', 'isca_raiz', 'licor_esquecer'], { conjuntos: ['mateiro', 'miliciano', 'erudito', 'andarilho'], armas: 3, n: 6 }),
+  taverna: L('Balcão da Taverna', null, 'valdouro', 'humano', 'Senta, bebe, paga.', ['pao_duro', 'carne_assada', 'ensopado', 'pocao_folego', 'pocao_vida'], null),
+  mercado: L('Feira de Valdouro', null, 'valdouro', 'humano', 'Tem de tudo um pouco.', [...BASICO, 'sal', 'pano', 'couro', 'madeira', 'erva_amarga'], null),
   alfaiate: L('Tesoura da Cássia', 'cassia', 'valdouro', 'humano', 'Braço pra cima. Vamos ver o tamanho do estrago.', ['pano', 'couro', 'seda'], { conjuntos: ['andarilho', 'sombra', 'erudito', 'miliciano', 'soldado_rei', 'corsario'], armas: 0, n: 9 }),
   ferreiro: L('Ferro-Frio', 'otavio', 'valdouro', 'humano', 'Pega. Pesa. Decide.', ['ferro', 'aco', 'flecha', 'faca_arremesso', 'oleo_fogo', 'bomba_brasa'], { conjuntos: ['miliciano', 'soldado_rei'], armas: 7, n: 3 }),
   porto: L('Três Âncoras', 'janaina', 'porto', 'humano', 'Caiu da carroça. Do navio. Tanto faz.', [...BASICO, 'bomba_fumaca', 'sal', 'oleo_fogo'], { conjuntos: ['corsario', 'bandido', 'sombra'], armas: 4, n: 6 }, 0.45),

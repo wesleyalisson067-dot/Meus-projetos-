@@ -116,7 +116,7 @@ export class Fx {
       lote.nova(p.x + rnd(-raio, raio), p.y + rnd(-raio, raio) * .3, p.z + rnd(-raio, raio), x, y + sobe, z, vida * rnd(.6, 1.2), s * rnd(.7, 1.3), s2, C, a, g, at);
     }
   }
-  faiscas(p, dir, c, n, v = 6) { const C = cor(c); for (let i = this.qtd(n); i > 0; i--) { a1.set(rnd(-1, 1), rnd(-.4, 1), rnd(-1, 1)).normalize().multiplyScalar(v * rnd(.4, 1)); if (dir) a1.addScaledVector(dir, -v * .35); this.riscos.novo(p, a1, rnd(.12, .34), C, .035, 12); } }
+  faiscas(p, dir, c, n, v = 6) { const C = cor(c); for (let i = this.qtd(n); i > 0; i--) { a1.set(rnd(-1, 1), rnd(-.4, 1), rnd(-1, 1)).normalize().multiplyScalar(v * rnd(.4, 1)); if (dir) { a1.x -= dir.x * v * .35; a1.y -= (dir.y || 0) * v * .35; a1.z -= dir.z * v * .35; } /* o golpe manda dir {x,z}, sem y */ this.riscos.novo(p, a1, rnd(.12, .34), C, .035, 12); } }
   clarao(p, c, tam, vida = .1) { this.luz.nova(p.x, p.y, p.z, 0, 0, 0, vida, tam, tam * 1.4, cor(c), .9); }
   anel(p, c, r, vida = .45) { this.formas.nova('anel', cor(c), vida, (m, k) => { m.position.set(p.x, p.y + .08, p.z); const e = .2 + r * (1 - (1 - k) ** 3); m.scale.set(e, 1, e); m.material.opacity = (1 - k) * .8; }); }
   chao(x, z, y) { return this.J.fisica?.chao?.(x, z, y + 1.5, .5).y ?? this.fisica?.chao?.(x, z, y + 1.5, .5).y ?? y; }

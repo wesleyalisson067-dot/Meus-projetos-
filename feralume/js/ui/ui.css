@@ -197,7 +197,7 @@ html:not([data-modo=toque]) .obj{right:calc(19rem + var(--d));top:calc(1.6rem + 
 .ctx .ic{width:3.8rem;height:3.8rem;padding:.7rem;border-radius:50%;background:#e0b56c;color:#241708;filter:none}
 .ctx.pri{border-color:#ffd58c;animation:surge .22s,chama 1.6s ease-in-out .22s infinite alternate}.ctx.mortal{border-color:var(--perigo)}.ctx.mortal .ic{background:#e2604a;color:#2a0803}
 @keyframes surge{from{opacity:0;transform:scale(.8)}}@keyframes chama{to{box-shadow:0 .4rem 1.4rem rgba(0,0,0,.6),0 0 1.6rem rgba(255,201,110,.65)}}
-html[data-modo=toque] .contextos{right:calc(27rem*var(--btn) + var(--d));bottom:calc(10rem + var(--b))}
+html[data-modo=toque] .contextos{right:calc(12rem*var(--btn) + var(--d));bottom:calc(23rem*var(--btn) + var(--b))} /* acima dos botões, para não cobrir as pernas do personagem */
 .rotulo,.nome{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .2s}.rotulo.on,.nome.on{opacity:1}
 .rotulo b,.rotulo span{position:absolute;transform:translateX(-50%);white-space:nowrap;left:0}
 .rotulo b{bottom:2.2rem;font:600 1.7rem/1 Letra,serif;color:#fff3d8;padding:.45rem 1.2rem;background:rgba(14,11,9,.85);border:1px solid #e0b56c;border-radius:2rem}
@@ -270,3 +270,6 @@ html[data-modo=toque] .b-travar,html[data-modo=toque] .b-arma,html[data-modo=toq
 @media(prefers-reduced-motion:reduce){.t-menu .mm{animation:none}}
 html:not([data-modo=toque]) .obj{right:calc(1.8rem + var(--d));top:calc(19.5rem + var(--t))}
 html:not([data-modo=toque]) .contextos{bottom:26%}
+
+/* tela estreita: o anúncio do meio encosta no objetivo, que sai de cena enquanto ele aparece */
+@media(max-width:760px){:has(>.selo.on:not(.espera))>.obj,:has(>.selo.on:not(.espera))>.obj.on{opacity:0}}

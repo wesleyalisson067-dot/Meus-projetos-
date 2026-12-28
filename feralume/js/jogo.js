@@ -51,12 +51,16 @@ export async function iniciar(canvas) {
     ui.atualizar(dt); palco.desenhar(dt); requestAnimationFrame(lacoPalco);
   };
   requestAnimationFrame(lacoPalco);
-  if (op.has('direto')) cfg = { povo: op.get('povo') || 'humano', roupa: 'prisioneiro' };
-  else {
+  // jogo salvo: a ficha do menu ou, se ela sumiu, a que foi junto no save
+  const salvo = () => ler() || (regras.carregar() ? regras.e.cfg : null);
+  if (op.has('direto')) { // ?direto continua o que houver; ?direto&novo (ou &povo=) começa do zero
+    if (!op.has('novo') && !op.has('povo') && regras.vagas().some(Boolean)) { cfg = salvo(); J.continuar = !!cfg; }
+    if (!cfg) { cfg = { povo: op.get('povo') || 'humano', roupa: 'prisioneiro' }; gravar(cfg); }
+  } else {
     ui.fimCarregar?.();
     while (!cfg) {
       const escolha = await ui.menu();
-      if (escolha === 'continuar') { cfg = ler(); if (!cfg) ui.aviso('Ainda não há jogo salvo.'); else J.continuar = true; continue; }
+      if (escolha === 'continuar') { cfg = salvo(); if (!cfg) ui.aviso('Ainda não há jogo salvo.'); else J.continuar = true; continue; }
       ui.nevoa?.limpar?.();
       cfg = await ui.criador();
       if (cfg) gravar(cfg);
@@ -140,7 +144,8 @@ async function carregarMundo(J, cfg, ui) {
   ui.carregar(.88, 'Dando vida ao personagem');
   new Combate(J);
   const povo = cfg.povo || 'humano';
-  const pessoa = await Pessoa.criar(structuredClone(cfg), { q, lod: 0, heroi: true }); cena.add(pessoa.g);
+  // o jogo começa na cela: veste trapos; o que estiver equipado no save entra depois (historia_mundo.js)
+  const pessoa = await Pessoa.criar({ ...structuredClone(cfg), roupa: 'prisioneiro' }, { q, lod: 0, heroi: true }); cena.add(pessoa.g);
   const inicio = obras.pontos.find(p => p.tipo === 'spawn' && p.dados?.id === 'inicio') || { x: 0, y: 0, z: 0, ry: 0 };
   const jogador = J.jogador = new Jogador(J, pessoa, { povo, x: inicio.x, y: inicio.y, z: inicio.z, ry: inicio.ry });
   const visao = new CameraJogador(J);
