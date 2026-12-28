@@ -11,7 +11,7 @@ import * as Fios from './fios.js';
 import * as Fant from './fantasma.js';
 import {cria as criaFios} from './fio-luz.js';
 import * as Perfil from './perfil.js';
-import * as Prog from './progresso.js';
+import * as Prog from './progresso.js';import * as Secretas from './secretas.js';
 import {cria as criaMusica} from './musica.js';
 import * as Des from './desafios.js';
 import {cria as criaEfeitos} from './efeitos.js';
@@ -86,7 +86,7 @@ const ground=new T.Mesh(new T.PlaneGeometry(1000,1000),groundMat);ground.rotatio
 const buildMat=lambert();
 buildMat.onBeforeCompile=q=>{Object.assign(q.uniforms,U);
  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aB;varying vec3 vL,vNn,vW;varying vec4 vB;')
-  .replace('#include <project_vertex>','#include <project_vertex>\nvec3 sc=vec3(instanceMatrix[0][0],instanceMatrix[1][1],instanceMatrix[2][2]);vL=vec3(position.x*sc.x,(position.y+.5)*sc.y,position.z*sc.z);vNn=normal;vB=aB;vW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;');
+  .replace('#include <project_vertex>','#include <project_vertex>\nvec3 sc=vec3(instanceMatrix[0][0],instanceMatrix[1][1],instanceMatrix[2][2]);vec3 iC=vec3(instanceMatrix[3]);iC.xz-=floor(iC.xz/44.+.5)*44.;vL=position*sc+iC;vNn=normal;vB=aB;vW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;');
  q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
  varying vec3 vL,vNn,vW;varying vec4 vB;uniform float uNight,uDetail,uBio,uCid,uMan;uniform vec4 uTel;uniform vec3 uAw;uniform vec3 uTop,uLow,uSun;
  float vN2(vec2 p);
@@ -255,12 +255,27 @@ function montaCidade(){marcosG.clear();const c=CD();U.uCid.value=c?opt.bio-4:0;U
   for(let j=0;j<64;j++)for(let i=0;i<64;i++)mapaTex.image.data[j*64+i]=Core.terreno(i-32,j-32);mapaTex.needsUpdate=true;
   col.set(c.tel[0]);U.uTel.value.set(col.r,col.g,col.b,c.tel[1]);U.uAw.value.set(c.aw);if(c.calc){col.set(c.calc[0]);U.uCalc.value.set(col.r,col.g,col.b,c.calc[1])}else U.uCalc.value.set(0,0,0,0);
   for(const m of c.marcos){let g=marcoGeo.get(m);if(!g){g=mergeGeometries(m.pecas.filter(p=>p.v!==0).map(pecaGeo));marcoGeo.set(m,g)}const o=(m.n-1)/2*CELL,q=new T.Mesh(g,marcoMat);q.position.set(m.i*CELL+o,0,m.j*CELL+o);q.castShadow=q.receiveShadow=true;marcosG.add(q)}}
+// Andares vazados: pilares, teto e uma faixa de luz que mostra o caminho. Salas secretas: só uma lanterna dourada na porta.
+const BIO_VAO=['#d9c7a2','#5a4236','#c9d6e6','#a9673f','#5b4227'];
+function desenhaVao(q,far,cor,dark){const{box,placa,lamp}=P,{cx,cz,hx,hz,vao:v}=q,t=v.y+v.g,cd=CD(),pc=cd?cor:BIO_VAO[EST_()]||cor;if(far>5)return;
+  for(const p of q.partes.slice(2))if(!p.fina&&!(q.sala&&EST_()<3))box.add(p.cx,(p.y0+p.h)/2,p.cz,p.hx*2,p.h-p.y0,p.hz*2,pc);
+  box.add(cx,v.y+.03,cz,hx*2-.1,.06,hz*2-.1,q.sala?'#8a5a3a':'#8f887c');
+  if(!q.sala){const c=v.tipo==='atalho'?'#7ff0dc':'#ffd58a';for(const e of[-1,1]){placa.add(cx+e*(hx-.3),t-.12,cz,.35,.12,hz*1.3,c);placa.add(cx,t-.12,cz+e*(hz-.3),hx*1.3,.12,.35,c)}
+    if(far<=3)for(const a of[-1,1])for(const c of[-1,1]){box.add(cx+a*(hx-3),v.y+.25,cz+c*(hz-6.6),1.2,.5,3.6,'#a07a4a')}return}
+  const S=q.sala,{dx,dz}=S,X=(a,l)=>dx?dx*a:l,Z=(a,l)=>dx?l:dz*a,A=dx?hx:hz,B=(a,l,y,sa,sy,sl,c,o=box)=>o.add(cx+X(a,l),v.y+y,cz+Z(a,l),dx?sa:sl,sy,dx?sl:sa,c);
+  lamp.add(cx+X(A+.35,3),v.y+3.2,cz+Z(A+.35,3),.7,.9,.7,'#ffcf5a');lampGlow.add(cx+X(A+.35,3),v.y+3.2,cz+Z(A+.35,3));if(far>2)return;
+  for(const e of[-1,1])B(-2.1,e*3.97,v.g/2,A*2-4.3,v.g,.1,'#7a6a58');B(-A+4.03,0,v.g/2,.1,v.g,8,'#7a6a58');
+  B(-1,0,v.g-.1,A*1.4,.1,.5,'#ffe2a0',placa);B(0,0,.1,A*1.5,.05,3.4,'#8c2f3a'); // luz e tapete
+  for(let k=0;k<4;k++)for(const e of[-1,1]){const a=-A+6+k*4;B(a,e*3.6,2,2.6,4,.7,'#5a3a24');for(let y=0;y<3;y++)B(a,e*3.2,1+y*1.2,2.2,.7,.3,['#c9543f','#3f7fa8','#d9b04a','#4f8a5a'][(k+y+(e>0?1:0))%4])}
+  B(-A+5.2,0,.55,1.6,1.1,1.6,'#6b4a35');B(-A+5.2,0,1.15,1.9,.12,1.9,'#d9b04a')}
 function rebuild(ci,cj){
   sombras.begin();const det=opt.vis==='detalhado',{b,box,cyl,cone,ball,lamp}=P;for(const k in P)P[k].begin();lampGlow.n=litGlow.n=0;
   for(let i=ci-RINGS;i<=ci+RINGS;i++)for(let j=cj-RINGS;j<=cj+RINGS;j++){
     const q=Core.building(i,j),{cx,cz,hx,hz,h,d}=q,far=Math.max(Math.abs(i-ci),Math.abs(j-cj)),R=k=>rnd(i,j,k),bio=EST_(),cd=CD(),dark=['#33405f','#39434d','#4a3a30','#6b3f26','#4d3a22'][bio],pal=cd?cd.pal[d]:(PALB[bio]||PAL)[d];
     if(q.aberto){terrenoAberto(q,far,det,R,cd,dark);continue}
-    const n=b.add(cx,h/2,cz,hx*2,h,hz*2,pal[Math.floor(R(20)*pal.length)]);aB.setXYZW(n,d,hx,hz,h);
+    const tinta0=pal[Math.floor(R(20)*pal.length)],bloco=(y0,y1,p=q)=>{const n=b.add(p.cx,(y0+y1)/2,p.cz,p.hx*2,y1-y0,p.hz*2,tinta0);if(n>=0)aB.setXYZW(n,d,hx,hz,h)};
+    if(q.vao){const v=q.vao,t=v.y+v.g;bloco(0,v.y);bloco(t,h);if(q.sala&&bio<3)for(const p of q.partes.slice(2))if(!p.fina)bloco(p.y0,p.h,p);desenhaVao(q,far,tinta0,dark)}else bloco(0,h);
+    if(far<=5)for(const p of q.pontes){const x=p.cz===cz,L=(x?p.hx:p.hz)*2;box.add(p.cx,p.h-.35,p.cz,x?L:p.hx*2,.7,x?p.hz*2:L,dark);for(const e of[-1,1]){box.add(p.cx+(x?0:e*1.75),p.h+.9,p.cz+(x?e*1.75:0),x?L:.1,.12,x?.1:L,'#c9b98f');for(const k of[-.4,0,.4])box.add(p.cx+(x?k*L:e*1.75),p.h+.45,p.cz+(x?e*1.75:k*L),.12,.9,.12,dark)}}
     const aba=cd?(cd.mansarda?'#5d6676':'#d8d2c4'):['#fff3d8','#59636b','#f3f8ff'][bio];if(bio<3)for(const e of[-1,1]){box.add(cx+e*hx,h+.25,cz,.7,1,hz*2+.7,aba);box.add(cx,h+.25,cz+e*hz,hx*2+.7,1,.7,aba)}
     if(q.mast){const m=q.mast;cyl.add(m.x,h+7,m.z,.32,14,.32,dark);cyl.add(m.x,h+11.5,m.z,.18,2.6,.18,dark,0,0,Math.PI/2);lamp.add(m.x,h+14,m.z,.8,.8,.8,'#ffd34d');lampGlow.add(m.x,h+14,m.z)}
     if(q.crane){const k=q.crane,ry=k.dx?0:Math.PI/2,Y='#e9a227';for(const a of[-.8,.8])for(const e of[-.8,.8])box.add(cx+a,h+8.5,cz+e,.25,17,.25,Y);
@@ -528,7 +543,7 @@ function readInput(dt){inp.poder=mouse2||K('KeyQ')||pegou&&!comCabo();pegou=fals
   // a direção vale em relação à câmera de quando foi apertada: assim ela pode girar sem entortar o caminho
   const on=m>.01,an=Math.atan2(x,y),da=Math.abs(Math.atan2(Math.sin(an-moveA),Math.cos(an-moveA)));if(!on||!moveOn||da>.35||lookIdle<.8){moveYaw=yaw;moveA=an}moveOn=on;
   const c=Math.cos(moveYaw),q=Math.sin(moveYaw);inp.mx=x*c+y*q;inp.mz=-x*q+y*c;inp.fx=-Math.sin(yaw);inp.fz=-Math.cos(yaw);inp.run=coarse||pad.on||K('ShiftLeft','ShiftRight')?11:7;inp.hold=mouse||K('KeyE')||(opt.fio==='tocar'&&comCabo()?presa:ropeBtn!==null||!!pad.b[7]||!!pad.b[5])}
-const help=()=>{const{botao:p,txt:como,poder}=heroi(),cb=!poder;const fios=c=>cb?[['Puxão',`${c}: um toque puxa até o losango`],['Lançamento',`no chão ou na parede, segure ${c==='botão Puxão'?'Puxão':'a mesma tecla'}, espere esticar e solte`],['Mergulho',`segure ${coarse?'Pulo':'Espaço'} no ar; solte e lance o cabo`],['Corrida na parede','passe rápido e de lado, encostando nela']]:[];const r=!coarse?[['Andar','W A S D ou setas; Shift corre'],['Olhar','mova o mouse'],['Pular','Espaço, também na parede'],['Manobra','Espaço no ar; a direção escolhe qual'],['Escalar','ande contra a parede; Espaço solta'],cb?['Cabo de luz','segure o botão do mouse ou E; prende no prédio do seu caminho. Solte para voar']:[p,`botão do mouse, E ou Q. ${como}`],...fios('Q, F ou botão direito'),['Deslizar e pousar','C ou X: correndo, desliza; pule durante o deslize para ir longe. No ar, aperte pouco antes do chão para um pouso perfeito'],['Câmera','V']]
+const help=()=>{const{botao:p,txt:como,poder}=heroi(),cb=!poder;const fios=c=>cb?[['Puxão',`${c}: um toque puxa até o losango; quanto mais longe, mais rápido`],['Lançamento',`no chão ou na parede, segure ${c==='botão Puxão'?'Puxão':'a mesma tecla'}, espere esticar e solte`],['Mergulho',`segure ${coarse?'Pulo':'Espaço'} no ar; solte e lance o cabo`],['Corrida na parede','passe rápido e de lado, encostando nela']]:[];const r=!coarse?[['Andar','W A S D ou setas; Shift corre'],['Olhar','mova o mouse'],['Pular','Espaço, também na parede'],['Manobra','Espaço no ar; a direção escolhe qual'],['Escalar','ande contra a parede; Espaço solta'],cb?['Cabo de luz','segure o botão do mouse ou E; prende no prédio do seu caminho. Solte para voar']:[p,`botão do mouse, E ou Q. ${como}`],...fios('Q, F ou botão direito'),['Deslizar e pousar','C ou X: correndo, desliza; pule durante o deslize para ir longe. No ar, aperte pouco antes do chão para um pouso perfeito'],['Câmera','V']]
   :opt.ctl==='auto'?[...(cb?[['Balançar','segure a tela; solte para voar'],['Manobra','solte na subida']]:[[p,`segure a tela. ${como}`]]),['Virar','arraste o dedo enquanto segura'],['Escalar','voe de frente para a parede, sem tocar na tela']]:[['Andar','joystick à esquerda'],['Olhar','arraste o lado direito'],cb?['Cabo de luz','segure o botão Cabo; prende no prédio do seu caminho. Solte para voar']:[p,`segure o botão ${p}. ${como}`],['Pular','botão Pulo, também na parede'],['Manobra','Pulo no ar; o joystick escolhe qual'],['Escalar','ande contra a parede; Pulo solta'],['Deslizar e pousar','botão Deslizar: correndo, desliza; pule durante o deslize para ir longe. No ar, toque pouco antes do chão para um pouso perfeito'],...fios('botão Puxão')];
   r.push(['Controle Bluetooth',`alavancas andam e olham; A pula; gatilho direito: ${cb?'cabo':p}${cb?'; esquerdo ou X: puxão':''}; B: deslizar; Start pausa`]);$('help').innerHTML=r.map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('')};
 function lock(){if(coarse||document.pointerLockElement===cv||!cv.requestPointerLock)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -577,14 +592,21 @@ function desenhaSegredos(dt){const L=achados(),on=!modo;let d=1e9;segs.forEach((
   const p=playing&&on&&d<90;$('seg').hidden=!(playing&&on&&(p||label>0));$('seg').textContent=p?`Brilho dourado a ${Math.round(d)} m`:`Vaga-lumes dourados: ${L.length} de 5`;
   if(!playing||!on)return;segPip-=dt;if(p&&segPip<=0){segPip=.35+d/45;tone('sine',1568,1568,.12,.02)}
   const k=Prog.achou(segs,L,s);if(k>=0){L.push(k);fila.push({t:'segredo',txt:`${L.length} de 5 em ${nomeMapa(opt.bio)}`});marca('segredos');xp(40);estoura(20,'#ffd24a',7);SND.lanterna()}}
-const resumo=i=>{const e=progs[i].estrelas.reduce((a,b)=>a+b,0),g=(perfil.seg[i]||[]).length;return e||g?`\n${e} estrelas, ${g} de 5 dourados`:''};
+const resumo=i=>{const e=progs[i].estrelas.reduce((a,b)=>a+b,0),g=(perfil.seg[i]||[]).length,x=(perfil.sec[i]||[]).length;return e||g||x?`\n${e} estrelas, ${g} de 5 dourados, ${x} de ${Secretas.POR_MAPA} secretas`:''};
+// Áreas secretas: no Passeio livre, um sussurro avisa que há uma porta por perto; entrar conta uma vez só.
+const visitadas=()=>perfil.sec[opt.bio]||(perfil.sec[opt.bio]=[]),chave=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#8fe8ff',blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));chave.visible=false;scene.add(chave);let secPip=0;
+function desenhaSecretas(dt){const L=visitadas(),on=playing&&!modo;let m=null,d=1e9;if(on)secs.forEach((q,i)=>{if(L.includes(i))return;const e=Math.hypot(q.x-s.x,q.y-s.y,q.z-s.z);if(e<d){d=e;m=q}});
+  chave.visible=!!m&&d<70;if(!m||d>=70)return;chave.position.set(m.x,m.y+Math.sin(clock*2)*.2,m.z);chave.scale.setScalar(4+Math.sin(clock*3)*.6);
+  if($('seg').hidden||label>0){$('seg').hidden=false;$('seg').textContent=`Porta escondida por perto: ${L.length} de ${Secretas.POR_MAPA} achadas`}
+  if((secPip-=dt)<=0){secPip=.8+d/40;tone('triangle',392,587,.3,.02)}
+  const k=Secretas.achou(secs,L,s);if(k>=0){L.push(k);fila.push({t:'secreta',nome:secs[k].nome,txt:`Área secreta ${L.length} de ${Secretas.POR_MAPA} em ${nomeMapa(opt.bio)}`});marca('secretas');xp(80);estoura(26,'#8fe8ff',7);[392,494,587,784].forEach((f,i)=>tone('triangle',f,f,.4,.1,i*.12));vibra([20,40,30]);salvaPerfil()}}
 function carta(nome,txt,cor,on,fn){const b=document.createElement('button');b.className='modo';b.style.borderColor=cor;b.setAttribute('aria-pressed',String(on));const a=document.createElement('b'),c=document.createElement('span');a.textContent=nome+(on?'  ✓':'');c.textContent=txt;b.append(a,c);b.onclick=fn;return b}
 const abre=()=>CIDADES[opt.bio-5]&&!liberado(CIDADES[opt.bio-5])?0:opt.bio,liberado=x=>(x.nv||1)<=Prog.nivel(perfil.xp).n;
 function vesteHeroi(id){const t=Prog.TRAJES[perfil.traje[id]||0]||Prog.TRAJES[0];for(const k in CORES[id])veste(M[k].color.set(CORES[id][k]),t);if(id==='vagalume'){veste(M.t.color.set('#2f7f86'),t);veste(M.g.color.set('#3f8f7d'),t)}
   GH[id].traverse(o=>{const m=o.material;if(!m||!m.color||Object.values(M).includes(m)||m.isMeshBasicMaterial)return;if(!corBase.has(m))corBase.set(m,m.color.getHex());const h=corBase.get(m);m.color.setHex(h);if(!FIXAS.has(h.toString(16).padStart(6,'0')))veste(m.color,t)});
   const r=Prog.RASTROS.find(x=>x.id===perfil.rastro)||Prog.RASTROS[0];FX.cor(r.id==='heroi'?HEROIS.find(h=>h.id===id).corda[1]:r.cor||'#ffffff');FX.iris=r.id==='iris'}
 function trocaHeroi(id){opt.heroi=id;save();Core.setHeroi(s,id);for(const h of HEROIS)GH[h.id].visible=h.id===id;imas.forEach(m=>m.visible=id==='vagalume');vesteHeroi(id);FIO.limpa();sparks.material.color.set(id==='mare'?'#7fd0ff':'#ffffff');help()}
-function trocaBioma(n){opt.bio=n;save();Core.setBioma(n);Modos.refazFases();prog=progs[n];segs=Prog.segredos();U.uBio.value=EST_();const e=EST_();P.b.m.geometry=GB[e];andando.forEach((p,i)=>p.m.geometry=i&&CD()?.onibus?onibus:GT[e][i]);montaCidade();fogB=[[110,330],[90,300],[45,220],[110,340],[40,215]][n]||[140,430];climaJa=true;aneis.forEach(a=>a.visible=false);
+function trocaBioma(n){opt.bio=n;save();Core.setBioma(n);Modos.refazFases();prog=progs[n];secs=Secretas.refaz();segs=Prog.segredos();U.uBio.value=EST_();const e=EST_();P.b.m.geometry=GB[e];andando.forEach((p,i)=>p.m.geometry=i&&CD()?.onibus?onibus:GT[e][i]);montaCidade();fogB=[[110,330],[90,300],[45,220],[110,340],[40,215]][n]||[140,430];climaJa=true;aneis.forEach(a=>a.visible=false);
   const b=Core.building(0,0);Object.assign(s,{x:b.cx,y:b.h+HALF*s.k,z:b.cz,vx:0,vy:0,vz:0,ground:true,rope:null,climb:null,wall:null,lit:lits[n]});prev.set(s.x,s.y,s.z);sc.forEach((a,k)=>{a.p.set(s.x,s.y+.4,s.z+k*.14);a.o.copy(a.p)});cell='';shown=-1}
 function volta(){if(playing){pause();return 1}if(tela==='ajustes'){mostra(anterior);return 1}if(tela!=='inicio'){mostra('inicio');return 1}return 0}
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>b.dataset.ir==='volta'?volta():mostra(b.dataset.ir));
@@ -598,11 +620,11 @@ function jogar(tipo,n=0,dia=false){const so=tipo==='desafio'?Des.LISTA[n].so:nul
 let conta_=null;const contaAte=(el,ate,f)=>{conta_={el,ate,f,t:0};el.textContent=f(0)};
 function animaResultado(dt){if(!conta_)return;const c=conta_;c.t=Math.min(1,c.t+dt/1.1);const k=1-Math.pow(1-c.t,3),a=Math.floor(c.t*12);c.el.textContent=c.f(c.ate*k);if(a!==c.a&&c.t<1){c.a=a;tone('sine',500+a*45,500+a*45,.05,.04)}if(c.t>=1)conta_=null}
 const nf=n=>Math.round(n).toLocaleString('pt-BR');
-let xpRodada=0,fila=[],toastT=0,segs=[],metros=0;
-const MANO_STAT={'Raspão':'raspoes','Rasante':'rasantes','Mergulho':'mergulhos'},achados=()=>perfil.seg[opt.bio]||(perfil.seg[opt.bio]=[]);
+let xpRodada=0,fila=[],toastT=0,segs=[],secs=[],metros=0;
+const MANO_STAT={'Raspão':'raspoes','Rasante':'rasantes','Mergulho':'mergulhos','Atalho':'atalhos'},achados=()=>perfil.seg[opt.bio]||(perfil.seg[opt.bio]=[]);
 function marca(stat,q=1){fila.push(...Prog.conta(perfil,stat,q))}
 function xp(n){const a=[];Prog.ganha(perfil,n,a);fila.push(...a)}
-function mostraToast(dt){if(toastT>0){toastT-=dt;if(toastT<=.25)$('toast').classList.remove('vem');return}if(!fila.length)return;let e=fila.shift();if(e.t==='nivel'){const n=fila.filter(x=>x.t==='nivel');if(n.length){fila=fila.filter(x=>x.t!=='nivel');e={t:'nivel',n:n.at(-1).n,premios:[e,...n].flatMap(x=>x.premios)}}}$('toast').classList.toggle('menu',!playing);const T={conquista:['Conquista: '+e.nome,e.txt],missao:['Missão completa',e.txt],todas:['Missões do dia completas','Bônus de 100 XP'],nivel:['Nível '+e.n,e.premios?.length?'Liberado: '+e.premios.join(', '):'Continue assim'],segredo:['Vaga-lume dourado!',e.txt]}[e.t];
+function mostraToast(dt){if(toastT>0){toastT-=dt;if(toastT<=.25)$('toast').classList.remove('vem');return}if(!fila.length)return;let e=fila.shift();if(e.t==='nivel'){const n=fila.filter(x=>x.t==='nivel');if(n.length){fila=fila.filter(x=>x.t!=='nivel');e={t:'nivel',n:n.at(-1).n,premios:[e,...n].flatMap(x=>x.premios)}}}$('toast').classList.toggle('menu',!playing);const T={conquista:['Conquista: '+e.nome,e.txt],missao:['Missão completa',e.txt],todas:['Missões do dia completas','Bônus de 100 XP'],nivel:['Nível '+e.n,e.premios?.length?'Liberado: '+e.premios.join(', '):'Continue assim'],segredo:['Vaga-lume dourado!',e.txt],secreta:[e.nome,e.txt]}[e.t];
   $('tt').textContent=T[0];$('ts').textContent=T[1];$('toast').dataset.t=e.t;$('toast').classList.add('vem');toastT=2.9;[0,2,4,5].forEach((k,i)=>tone('triangle',nota(k+(e.t==='nivel'?3:0)),nota(k+(e.t==='nivel'?3:0)),.4,.08,i*.09));vibra([15,40,25]);salvaPerfil()}
 function mostraAula(){const d=$('dica'),on=!!aula&&!aula.fim&&playing;d.hidden=!on;if(on){$('dt').textContent=aula.L[aula.i].t;$('dn').textContent=`${aula.i+1} de ${aula.L.length}`}}
 function fimAula(ok){aula=null;perfil.aula=true;salvaPerfil();mostraAula();aviso(ok?'Você já sabe tudo. Boa viagem!':'Tutorial pulado. Está nos Ajustes.')}
@@ -681,7 +703,7 @@ function update(dt){
   if(playing&&s.desliza){const q=SP[spI++%SP.length];q.p.set(s.x+(Math.random()-.5)*.5,s.y-HALF*s.k+.08,s.z+(Math.random()-.5)*.5);q.v.set(-s.vx*.1+(Math.random()-.5)*2,Math.random()*2.4+.6,-s.vz*.1+(Math.random()-.5)*2);q.t=.3}
   if(playing&&s.ativo&&opt.heroi==='mare')for(let i=0;i<2;i++){const q=SP[spI++%SP.length];q.p.set(s.x+(Math.random()-.5)*.5,s.y-HALF+.15,s.z+(Math.random()-.5)*.5);q.v.set(-s.vx*.15+(Math.random()-.5)*2,Math.random()*3+1,-s.vz*.15+(Math.random()-.5)*2);q.t=.45}
   if(metros>=50){marca('metros',50);metros-=50}if(s.y>perfil.stats.altura+5&&!s.ground&&playing)marca('altura',Math.floor(s.y));
-  mostraToast(dt);desenhaSegredos(dt);
+  mostraToast(dt);desenhaSegredos(dt);desenhaSecretas(dt);
   label=Math.max(0,label-dt);$('place').style.opacity=playing&&!modo&&label>0?1:0;
   pos.lerpVectors(prev,tmp.set(s.x,s.y,s.z),playing?acc*120:1);
   const ci=Math.round(s.x/CELL),cj=Math.round(s.z/CELL),k=ci+','+cj;if(k!==cell){cell=k;rebuild(ci,cj);ground.position.set(ci*CELL,0,cj*CELL)}
@@ -700,4 +722,4 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;update(dt
  if(opt.fps==='sim'){fT+=dt;if(++fN>=30){$('fps').textContent=Math.round(fN/fT)+' fps';fN=fT=0}}
  requestAnimationFrame(frame)}
 Prog.migra(perfil,progs,fila);if(!liberado(heroi()))opt.heroi='vagalume';trocaHeroi(opt.heroi);trocaBioma(abre());apply();mostra('inicio');requestAnimationFrame(frame);
-window.vagalume={s,som:()=>[ac,master,trilha],cine(k){cineT=k},get segs(){return segs},get mano(){return mano},get perfil(){return perfil},get aula(){return aula},cheio:()=>Object.entries(P).filter(([k,p])=>p.n>=p.cap).map(([k])=>k),camera,pause,back:()=>performance.now()-pad.foi<400||navigator.getGamepads&&[...navigator.getGamepads()].some(g=>g?.buttons[1]?.pressed)?1:volta(),jogar,trocaHeroi,trocaBioma,mostra,get prog(){return prog},get modo(){return modo},get tela(){return tela},get nivel(){return nivel},gente:()=>Vida.pessoas(s.x,s.z,vidaT,60,4),set adapta(v){adapta=v;nivel=0;resize()},inp,opt,update,get playing(){return playing},get started(){return started},set time(v){time=v},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},draw:()=>renderer.render(scene,camera),info:()=>renderer.info.render};
+window.vagalume={s,som:()=>[ac,master,trilha],cine(k){cineT=k},get segs(){return segs},get secs(){return secs},vaos(t){for(let r=0;r<14;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const b=Core.building(i,j);if(b.vao?.tipo===t)return{x:b.cx,y:b.vao.y,z:b.cz}}},get mano(){return mano},get perfil(){return perfil},get aula(){return aula},cheio:()=>Object.entries(P).filter(([k,p])=>p.n>=p.cap).map(([k])=>k),camera,pause,back:()=>performance.now()-pad.foi<400||navigator.getGamepads&&[...navigator.getGamepads()].some(g=>g?.buttons[1]?.pressed)?1:volta(),jogar,trocaHeroi,trocaBioma,mostra,get prog(){return prog},get modo(){return modo},get tela(){return tela},get nivel(){return nivel},gente:()=>Vida.pessoas(s.x,s.z,vidaT,60,4),set adapta(v){adapta=v;nivel=0;resize()},inp,opt,update,get playing(){return playing},get started(){return started},set time(v){time=v},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},draw:()=>renderer.render(scene,camera),info:()=>renderer.info.render};

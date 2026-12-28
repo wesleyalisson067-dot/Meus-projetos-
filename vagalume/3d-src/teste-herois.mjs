@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import * as C from './core.js';import * as M from './modos.js';import * as V from './vida.js';import {HEROIS} from './herois.js';import {piloto} from './piloto.mjs';
 const DT=1/120,ok=n=>console.log('ok -',n),I=o=>({mx:0,mz:0,fx:0,fz:-1,run:11,hold:false,jump:false,poder:false,...o});
 const novo=(h,o={})=>{const s=C.create();C.setHeroi(s,h);Object.assign(s,o);return s},anda=(s,q,n)=>{for(let k=0;k<n;k++)C.step(s,q,DT);return s};
-const dentro=s=>{const b=C.building(Math.round(s.x/44),Math.round(s.z/44)),r=C.RAD*s.k-.02;return Math.abs(s.x-b.cx)<b.hx+r&&Math.abs(s.z-b.cz)<b.hz+r&&s.y-C.HALF*s.k<b.h-.5};
+const dentro=s=>{const b=C.building(Math.round(s.x/44),Math.round(s.z/44)),r=C.RAD*s.k-.02;return b.partes.some(p=>Math.abs(s.x-p.cx)<p.hx+r&&Math.abs(s.z-p.cz)<p.hz+r&&s.y-C.HALF*s.k<p.h-.5&&s.y+C.HALF*s.k>(p.y0||0)+.15)};
 const rua={x:22,z:22,y:C.HALF};
 {const s=anda(novo('parafuso',rua),I({poder:true}),240);assert(s.y>12);for(let k=0;k<1000&&s.en>0;k++)C.step(s,I({poder:true}),DT);assert.equal(s.en,0);anda(s,I({poder:true}),90);assert(!s.ativo);anda(s,I(),1600);assert(s.ground);assert.equal(s.en,1);ok('Turbina voa, a bateria acaba e recarrega')}
 {const a=anda(novo('vagalume',rua),I({mz:-1}),240),b=anda(novo('mare',rua),I({mz:-1,poder:true}),240);assert((22-b.z)>(22-a.z)*2.3);ok('Rajada corre mais que o dobro');

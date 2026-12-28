@@ -39,3 +39,10 @@ Pedido: dois documentos do dono do jogo. O primeiro detalha os fios do Vagalume;
 - Biomas: prédios de 40 a 150 m (antes 26 a 78). Cidades famosas crescem menos e param em 90% do monumento mais alto.
 - Acompanham a altura: escalada mais rápida, puxão até 68 m, teto de voo 240 m, "Nas alturas" a 130 m, conquista "Nas nuvens" a 170 m, mais luz por entrega na Corrida.
 - Fantasmas da 2.5 recomeçam: o caminho gravado passaria por dentro dos prédios novos. Estrelas, tempos e conquistas ficam.
+
+## 2.7: áreas secretas, rotas alternativas e puxão proporcional
+
+- `core.js` continua sendo a única verdade: um prédio pode ter um vão (`vao`), e desenho, colisão, câmera e mira usam as mesmas `partes`.
+- Atalhos: nas curvas das fases, o prédio de dentro tem um andar aberto dos quatro lados. Cerca de 10% dos prédios altos também têm. Passarelas ligam prédios vizinhos.
+- Quatro salas secretas por mapa (60 ao todo), com uma porta só. Contam uma vez, valem 80 XP e quatro conquistas novas.
+- Puxão: velocidade = 0,62 x distância até o ponto. 10 m saem a 6 m/s e 68 m a 42 m/s. No ar, quem já vem mais rápido não é freado.

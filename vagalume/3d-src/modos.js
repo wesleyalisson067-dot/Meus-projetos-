@@ -1,5 +1,5 @@
 // Regras dos modos, sem tela: Corrida infinita e Fases.
-import {CELL,HALF,building,rnd,bioma,cidade,rua,area} from './core.js';
+import {CELL,HALF,obra,building,rnd,bioma,cidade,rua,area} from './core.js';
 import {bate} from './desafios.js';
 export const LUZ_MAX=60,RAIO=7;
 const NOMES=[['Primeira entrega','Roupa no varal','Esquina da padaria','Volta dos Varais'],['Turno da noite','Entre guindastes','Carga frágil','Hora extra'],['Flores frescas','Terraço verde','Chuva de folhas','A última carta']];
@@ -35,13 +35,17 @@ function criarFases(){
     let L=22;for(let i=1;i<arcos.length;i++)L+=Math.abs(arcos[i].x-arcos[i-1].x)+Math.abs(arcos[i].z-arcos[i-1].z);L+=40+building(...fim).h;
     out.push({n,d,nome:bioma?`${AREAS[bioma][d]} ${k+1}`:NOMES[d][k],inicio:[ci,cj],arcos,fim,ouro:Math.round(L/8+8),prata:Math.round(L/5+15)})}
   return out}
-export let FASES=criarFases();
-export const refazFases=()=>{FASES=criarFases()}; // depois de trocar de bioma
+// Cada fase ganha até dois atalhos: na curva, o prédio de dentro tem um andar vazado na altura dos arcos.
+function atalhos(F){obra(0,0,{tipo:'macico'});for(const f of F){obra(...f.inicio,{tipo:'macico'});obra(...f.fim,{tipo:'macico'})}
+  for(const f of F){f.atalhos=[];for(let k=1;k<f.arcos.length&&f.atalhos.length<2;k++){const a=f.arcos[k-1],b=f.arcos[k];if(a.ax===b.ax||!Number.isInteger(a.x/CELL)&&!Number.isInteger(b.x/CELL))continue;const x=Number.isInteger(a.x/CELL)?a.x:b.x,z=Number.isInteger(a.z/CELL)?a.z:b.z,i=x/CELL,j=z/CELL;if(!Number.isInteger(i)||!Number.isInteger(j))continue;const q=building(i,j);
+      if(q.vao?.tipo==='atalho'||obra(i,j,{tipo:'atalho',y:7,g:10}))f.atalhos.push([i,j])}}return F}
+export let FASES=atalhos(criarFases());
+export const refazFases=()=>{FASES=atalhos(criarFases())}; // depois de trocar de bioma
 const alvo=([i,j])=>{const b=building(i,j),m=b.marco;if(m)return{x:(m.i+(m.n-1)/2)*CELL+m.pouso[0],y:m.pouso[1],z:(m.j+(m.n-1)/2)*CELL+m.pouso[2],cel:[i,j]};return{x:b.cx,y:b.h,z:b.cz,cel:[i,j]}};
 export function corrida(seed){const m={tipo:'corrida',seed,inicio:[0,0],entregas:0,pontos:0,cabos:0,mult:1,luz:45,tempo:0,andou:false,fim:null};proxima(m,[0,0]);return m}
 function proxima(m,de){m.de=de;const k=2+Math.min(4,Math.floor(m.entregas/3)),r=e=>rnd(m.seed,m.entregas,300+e);let i,j;
   // só telhados e monumentos: nada de entregar no mar ou no meio do parque
-  for(let t=0;t<200;t+=4){const a=Math.floor(r(t)*(k+1));i=de[0]+a*(r(t+1)<.5?-1:1);j=de[1]+(k-a)*(r(t+2)<.5?-1:1);const b=building(i,j);if(!b.aberto||(b.marco&&!b.marco.longe))break}
+  for(let t=0;t<200;t+=4){const a=Math.floor(r(t)*(k+1));i=de[0]+a*(r(t+1)<.5?-1:1);j=de[1]+(k-a)*(r(t+2)<.5?-1:1);const b=building(i,j);if((!b.aberto&&!b.vao)||(b.marco&&!b.marco.longe))break}
   m.alvo=alvo([i,j]);m.dist=k*CELL;m.ganho=m.dist/Math.min(12,6+m.entregas*.3)+7}
 export function fase(n){const f=FASES[n];return{tipo:'fase',n,f,inicio:f.inicio,passo:0,tempo:0,andou:false,fim:null,alvo:f.arcos[0]}}
 export const estrelas=(f,t)=>t<=f.ouro?3:t<=f.prata?2:1;

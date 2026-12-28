@@ -1,7 +1,8 @@
 // Fios do Vagalume além do balanço: puxão, lançamento com tensão, mergulho. Só regras, sem desenho.
 import {REACH,VMAX,near,clear,face} from './core.js';
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const PUXA=68,VPUXAO=38,TENSAO=1.1,VMERGULHO=54;
+// A velocidade do puxão é proporcional à distância até o ponto escolhido: 10 m saem a 6 m/s, 68 m a 42 m/s.
+export const PUXA=68,VPUXA_M=.62,TENSAO=1.1,VMERGULHO=54;
 // Direção escolhida: câmera e joystick juntos, um pouco acima do horizonte.
 function mirada(s,inp){let x=inp.fx+inp.mx*1.2,z=inp.fz+inp.mz*1.2,l=Math.hypot(x,z);if(l<.15){x=inp.fx;z=inp.fz;l=Math.hypot(x,z)||1}const y=(inp.fy||0)+.3,m=Math.hypot(1,y);return[x/l/m,y/m,z/l/m]}
 // Alvo do puxão: beiradas de telhado primeiro, depois paredes, dentro de um cone em volta da direção.
@@ -18,7 +19,7 @@ export function apoios(s,inp){const[ax,,az]=mirada(s,inp),list=near(s.x,s.z,REAC
       for(const a of[...P,...b.anchors]){const dx=a.x-s.x,dy=a.y-s.y,dz=a.z-s.z,d=Math.hypot(dx,dy,dz);if(d<3||d>REACH||dy<1)continue;const c=Math.abs(d-20)+(1-(dx*x+dz*z)/d)*18;if(c<q&&clear(s,a,list)>=.999){q=c;m=a}}}
     if(m)r.push(m)}
   return r.length?[r[0],r[1]||r[0]]:null}
-function comeca(s,inp){const a=alvo(s,inp);if(!a){s.events.push('nada');return}s.rope=null;s.giro=null;s.mergulho=false;s.climb=s.wall=null;s.wallT=0;if(s.ground){s.y+=.05;s.vy=Math.max(s.vy,5)}s.ground=false;s.puxao={a,t:0,perto:1e9,preso:0};s.events.push('puxa')}
+function comeca(s,inp){s.climb0=!!s.climb;const a=alvo(s,inp);if(!a){s.events.push('nada');return}s.rope=null;s.giro=null;s.mergulho=false;s.climb=s.wall=null;s.wallT=0;const chao=s.ground||s.climb0;if(s.ground)s.y+=.05;s.ground=false;const D=Math.hypot(a.x-s.x,a.y-s.y,a.z-s.z)||1,ar=chao?0:Math.max(0,(s.vx*(a.x-s.x)+s.vy*(a.y-s.y)+s.vz*(a.z-s.z))/D);s.puxao={a,t:0,perto:1e9,preso:0,D,v:Math.min(VMAX,Math.max(D*VPUXA_M,ar))};s.events.push('puxa')}
 function lanca(s,inp){const q=s.tensao.q,n=s.climb;s.tensao=null;let x=inp.mx,z=inp.mz,l=Math.hypot(x,z);if(l<.2){x=inp.fx;z=inp.fz;l=Math.hypot(x,z)||1}x/=l;z/=l;
   if(n){const k=x*n.x+z*n.z;if(k<.3){x+=n.x*(.3-k);z+=n.z*(.3-k)}}
   const e=lim(.95+((inp.fy||0)+.12)*.9,.45,1.35),v=16+26*q;s.climb=s.wall=null;s.wallT=0;s.ground=false;s.y+=.05;s.vx=x*v*Math.cos(e);s.vz=z*v*Math.cos(e);s.vy=v*Math.sin(e);s.lock=.2;s.events.push('lanca')}
@@ -39,9 +40,9 @@ export function botoes(s,inp,dt){
   if(s.mergulho&&!m){s.engate=.7;if(livre&&s.vy<-12){const v=Math.hypot(s.vx,s.vz),l=Math.hypot(inp.mx,inp.mz),x=l>.2?inp.mx/l:v>1?s.vx/v:inp.fx,z=l>.2?inp.mz/l:v>1?s.vz/v:inp.fz,g=-s.vy*.35;s.vx+=x*g;s.vz+=z*g;s.vy*=.6;s.events.push('saida')}} // sair do mergulho troca queda por velocidade
   s.mergulho=m;s.lim=m?VMERGULHO:Math.max(VMAX,(s.lim||VMAX)-9*dt)}
 // Voo do puxão. Joystick desvia para os lados e regula a velocidade.
-export function voa(s,inp,dt){const p=s.puxao,a=p.a,X=a.x+a.nx*.75-s.x,Y=a.y+(a.borda?2:0)-s.y,Z=a.z+a.nz*.75-s.z,d=Math.hypot(X,Y,Z)||1,h=Math.hypot(X,Z)||1,f=(inp.mx*X+inp.mz*Z)/h,l=(inp.mz*X-inp.mx*Z)/h*9*Math.min(1,d/16),sp=Math.min(VPUXAO,18+p.t*60)*(1+.2*f);
+export function voa(s,inp,dt){const p=s.puxao,a=p.a,X=a.x+a.nx*.75-s.x,Y=a.y+(a.borda?2:0)-s.y,Z=a.z+a.nz*.75-s.z,d=Math.hypot(X,Y,Z)||1,h=Math.hypot(X,Z)||1,f=(inp.mx*X+inp.mz*Z)/h,l=(inp.mz*X-inp.mx*Z)/h*9*Math.min(1,d/16),sp=Math.min(VMAX,p.v*(1+.2*f));
   p.t+=dt;p.preso=d<p.perto-.01?0:p.preso+dt;p.perto=Math.min(p.perto,d);
   if(d<1+sp*dt*1.5||(d<3&&p.preso>.03)){s.puxao=null;s.events.push('chegou');if(a.borda){s.vx=-a.nx*8+inp.mx*5;s.vz=-a.nz*8+inp.mz*5;s.vy=6.5;s.lock=.15}else{s.agarra=.4;s.vx=-a.nx*9;s.vz=-a.nz*9;s.vy=3}return}
-  if(p.t>3.2||p.preso>.3){s.puxao=null;s.agarra=.25;s.events.push('solta');return}
-  const k=Math.min(1,14*dt);s.vx+=(X/d*sp-Z/h*l-s.vx)*k;s.vy+=(Y/d*sp-s.vy)*k;s.vz+=(Z/d*sp+X/h*l-s.vz)*k}
+  if(p.t>4||p.preso>.3){s.puxao=null;s.agarra=.25;s.events.push('solta');return}
+  const k=p.t<=dt*1.5?1:Math.min(1,14*dt);s.vx+=(X/d*sp-Z/h*l-s.vx)*k;s.vy+=(Y/d*sp-s.vy)*k;s.vz+=(Z/d*sp+X/h*l-s.vz)*k}
 export function cai(s,inp,dt){s.vy-=(s.vy>0?34:15)*dt;const l=Math.hypot(inp.mx,inp.mz);if(l>.1){s.vx+=inp.mx*20*dt;s.vz+=inp.mz*20*dt;const q=Math.min(1,2.4*dt)*(s.vz*inp.mx-s.vx*inp.mz)/l;s.vz-=q*inp.mx/l;s.vx+=q*inp.mz/l}const v=Math.hypot(s.vx,s.vz);if(v>28){s.vx*=28/v;s.vz*=28/v}}
