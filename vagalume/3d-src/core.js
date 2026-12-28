@@ -1,6 +1,7 @@
 // Núcleo sem tela. Metros; y para cima; rua em y=0. Um prédio por quarteirão.
 import {PEQUENA} from './herois.js';
 import {CIDADES} from './cidades.js';
+import * as Fios from './fios.js';
 export const CELL=44,HALF=.9,RAD=.5,REACH=52,G=25,VMAX=42;const SEED=9187;
 export function rnd(i,j,k){let h=Math.imul(i|0,374761393)^Math.imul(j|0,668265263)^Math.imul(k+SEED+sem,2147483629);
   h=Math.imul(h^(h>>>13),1274126177);h=Math.imul(h^(h>>>16),2246822519);return((h^(h>>>14))>>>0)/4294967296}
@@ -69,6 +70,11 @@ export function create(){const b=building(0,0);
 // Para onde o herói está indo: o joystick manda, a velocidade ajuda; parado, vale a câmera.
 export function rumo(s,inp){const v=Math.hypot(s.vx,s.vz),m=Math.hypot(inp.mx,inp.mz),k=v>1?Math.min(.8,v/18)/v:0;let x=inp.mx+s.vx*k,z=inp.mz+s.vz*k;
   if(m<.1&&v<3){x=inp.fx;z=inp.fz}const l=Math.hypot(x,z);return l>.05?[x/l,z/l,v]:[inp.fx,inp.fz,v]}
+// Ponto da parede de p mais perto de (X,Z), com a direção para fora. Se o lugar cai dentro do prédio, usa a face virada para o herói.
+export function face(s,p,X,Z){const ex=p.hx+.06,ez=p.hz+.06;let x=Math.max(p.cx-ex,Math.min(p.cx+ex,X)),z=Math.max(p.cz-ez,Math.min(p.cz+ez,Z)),nx=0,nz=0;
+  if(x===X&&z===Z){const a=Math.abs(s.x-p.cx)-p.hx,b=Math.abs(s.z-p.cz)-p.hz;if(a<=0&&b<=0)return null;if(a>b){nx=Math.sign(s.x-p.cx);x=p.cx+nx*ex}else{nz=Math.sign(s.z-p.cz);z=p.cz+nz*ez}}
+  else if(Math.abs(X-x)>=Math.abs(Z-z))nx=Math.sign(X-x);else nz=Math.sign(Z-z);
+  return{x,z,nx,nz}}
 // O cabo prende em qualquer ponto das paredes. Para cada bloco perto, testa o ponto da parede mais
 // próximo de quatro lugares ideais à frente; quanto mais rápido, mais adiante. Postes e fios também valem.
 export function pick(s,fx,fz,v=0){
@@ -80,12 +86,7 @@ export function pick(s,fx,fz,v=0){
     for(const a of b.anchors)soma(a,9);
     for(const p of b.partes){if(p.h<s.y+3||p.hx+p.hz<2)continue;
       for(const[tf,ty]of[[F,21],[F*.7,14],[F,31],[F*1.5,17]]){
-        const X=s.x+fx*tf,Z=s.z+fz*tf,ex=p.hx+.06,ez=p.hz+.06,y=Math.max((p.y0||0)+.5,Math.min(p.h-.3,s.y+ty));
-        let x=Math.max(p.cx-ex,Math.min(p.cx+ex,X)),z=Math.max(p.cz-ez,Math.min(p.cz+ez,Z)),nx=0,nz=0;
-        if(x===X&&z===Z){ // o lugar ideal caiu dentro do prédio: usa a face virada para o herói
-          const fxa=Math.abs(s.x-p.cx)-p.hx,fza=Math.abs(s.z-p.cz)-p.hz;if(fxa<=0&&fza<=0)continue;
-          if(fxa>fza){nx=Math.sign(s.x-p.cx);x=p.cx+nx*ex}else{nz=Math.sign(s.z-p.cz);z=p.cz+nz*ez}}
-        else if(Math.abs(X-x)>=Math.abs(Z-z))nx=Math.sign(X-x);else nz=Math.sign(Z-z);
+        const y=Math.max((p.y0||0)+.5,Math.min(p.h-.3,s.y+ty)),q=face(s,p,s.x+fx*tf,s.z+fz*tf);if(!q)continue;const{x,z,nx,nz}=q;
         soma({x,y,z,nx,nz,kind:'parede'},Math.max(0,-(nx*fx+nz*fz)-.4)*14)}}}
   c.sort((a,b)=>a[0]-b[0]);
   for(const[,a]of c)if(clear(s,a,list)>=.999)return a;
@@ -95,7 +96,8 @@ export const mira=(s,inp)=>s.heroi==='vagalume'?pick(s,...rumo(s,inp)):null;
 // Seguindo uma rua, esse ponto puxa de leve para o meio dela.
 function amarra(s,a,[fx,fz]){let p=a;if(a.nx||a.nz){const f=(a.x-s.x)*fx+(a.z-s.z)*fz;p={x:s.x+fx*f,y:a.y,z:s.z+fz*f};
     const meio=v=>{const c=Math.round((v-22)/CELL)*CELL+22;return Math.abs(c-v)<14?c:v};if(Math.abs(fx)>.85)p.z=meio(s.z)+(p.z-s.z)*.5;else if(Math.abs(fz)>.85)p.x=meio(s.x)+(p.x-s.x)*.5}
-  const l=(a.z-s.z)*fx-(a.x-s.x)*fz;s.lado=Math.abs(l)<2?0:Math.sign(l);s.rope={a,p,L:Math.hypot(p.x-s.x,p.y-s.y,p.z-s.z)};s.events.push('cabo')}
+  const l=(a.z-s.z)*fx-(a.x-s.x)*fz;s.lado=Math.abs(l)<2?0:Math.sign(l);s.rope={a,p,L:Math.hypot(p.x-s.x,p.y-s.y,p.z-s.z),n:0,tapa:0};s.events.push('cabo');if(s.engate>0){ // vindo do mergulho: a queda vira balanço, sem perder velocidade
+    const v=Math.hypot(s.vx,s.vy,s.vz),L=s.rope.L,X=(s.x-p.x)/L,Y=(s.y-p.y)/L,Z=(s.z-p.z)/L,q=s.vx*X+s.vy*Y+s.vz*Z;if(v>26){s.events.push('engate');if(q>0){const x=s.vx-q*X,y=s.vy-q*Y,z=s.vz-q*Z,t=Math.hypot(x,y,z);if(t>v*.3){const k=Math.min(1.8,v*.95/t);s.vx=x*k;s.vy=y*k;s.vz=z*k}}}s.engate=0}}
 // Escalada com ímãs: anda pela parede, para, sobe no telhado ou solta com um pulo.
 // Só o Vagalume tem cabo. Nos outros, o botão grande (hold) também é o Poder.
 const TETO=190,usou=s=>{if((s.descanso||0)<=0){s.descanso=.5;s.events.push('poder')}};
@@ -125,7 +127,7 @@ export function poder(s,inp,dt){
       if(h==='parafuso'){s.climb=null;if(s.ground){s.ground=false;s.vy=5;s.y+=.03}}if(!era)usou(s)}
     else carga(1.5,h==='mare'?3:8);return}
   s.ativo=false}
-export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null}
+export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null;Fios.solta(s)}
 function climb(s,inp,dt){
   const n=s.climb,b=n.p,ax=s.x,ay=s.y,az=s.z,H=HALF*s.k,R=RAD*s.k,sp=s.ativo&&s.heroi==='mare'?24:s.bola?13:3+(inp.run||7)*.35;
   const into=-(inp.mx*n.x+inp.mz*n.z),tx=-n.z,tz=n.x,side=inp.mx*tx+inp.mz*tz,k=Math.min(1,14*dt);
@@ -164,7 +166,7 @@ export function step(s,inp,dt){
   if(s.k>k){s.k=k;s.ativo=at} // sem espaço para crescer
   s.x=x;s.y=y;s.z=z;s.vx=s.vz=0;s.vy=Math.min(0,s.vy);s.climb=s.wall=null;s.wallT=0;s.lock=.2;s.ground=s.y-HALF*s.k<.01}
 function passo(s,inp,dt){
-  const{mx,mz}=inp;poder(s,inp,dt);const H=HALF*s.k,R=RAD*s.k,mini=s.k<1,he=s.heroi;s.lock=Math.max(0,s.lock-dt);s.wallT=Math.max(0,s.wallT-dt);if(!s.wallT)s.wall=null;
+  poder(s,inp,dt);if(s.heroi==='vagalume')Fios.botoes(s,inp,dt);if(s.tensao)inp={...inp,mx:0,mz:0,jump:false,hold:false};const{mx,mz}=inp;const H=HALF*s.k,R=RAD*s.k,mini=s.k<1,he=s.heroi;s.lock=Math.max(0,s.lock-dt);s.wallT=Math.max(0,s.wallT-dt);if(!s.wallT)s.wall=null;
   s.coiote=Math.max(0,s.coiote-dt);s.rola=Math.max(0,s.rola-dt);
   if(s.giro){if(s.rope||s.climb||s.wall)s.giro=null;else if((s.giro.t+=dt)>=DUR){s.girou=s.giro.nome;s.giro=null;s.events.push('girou')}}
   // apertou Pulo um instante antes de tocar o chão: o pulo sai quando tocar
@@ -176,15 +178,16 @@ function passo(s,inp,dt){
     else if(!s.rope&&!s.giro&&!s.climb)gira(s,inp)}
   if(s.rope&&!inp.hold){s.rope=null;s.events.push('solta');
     // soltar na subida, com velocidade, dá um impulso
-    const v=Math.hypot(s.vx,s.vy,s.vz);if(v>15&&s.vy>v*.3&&s.vy<v*.88){const k=Math.min(1.12,VMAX/v);s.vx*=k;s.vy*=k;s.vz*=k;s.events.push('perfeita')}}
-  if(he==='vagalume'&&!s.ground&&inp.hold&&!s.rope&&s.lock<=0){const f=rumo(s,inp),a=pick(s,...f);if(a)amarra(s,a,f)}
-  if(s.climb){climb(s,inp,dt);lanterns(s);return}
-  const oldFeet=s.y-H;
+    const v=Math.hypot(s.vx,s.vy,s.vz);if(v>15&&s.vy>v*.3&&s.vy<v*.88){const k=Math.max(1,Math.min(1.12,VMAX/v));s.vx*=k;s.vy*=k;s.vz*=k;s.events.push('perfeita')}}
+  if(he==='vagalume'&&!s.ground&&inp.hold&&!s.rope&&!s.puxao&&s.lock<=0){const f=rumo(s,inp),a=pick(s,...f);if(a)amarra(s,a,f)}
+  if(s.climb){s.corre=0;s.correndo=false;climb(s,inp,dt);lanterns(s);return}
+  const oldFeet=s.y-H;s.correT=Math.max(0,(s.correT||0)-dt);if(!s.correT)s.correndo=false;if(s.ground||s.rope)s.corre=0;
   if(s.ground){
     const sp=s.ativo&&he==='mare'?30:naAgua(s.x,s.z)?Math.min(cidade?6:3.5,inp.run||7):inp.run||7;let ax=mx*sp-s.vx,az=mz*sp-s.vz;const m=Math.hypot(ax,az),k=Math.min(1,(s.rola>0&&Math.hypot(s.vx,s.vz)>sp?16:60)*dt/(m||1));
     s.vx+=ax*k;s.vz+=az*k;const w=s.walk;s.walk+=Math.hypot(s.vx,s.vz)*dt/1.5;if(Math.floor(w)!==Math.floor(s.walk))s.events.push('passo');
-  }else{
-    s.vy-=G*(mini?.7:1)*dt;if(mini&&!s.bola&&s.vy<-11)s.vy=-11;
+  }else if(s.puxao)Fios.voa(s,inp,dt);
+  else{
+    s.vy-=G*(mini?.7:1)*(s.correndo?0:1)*dt;if(s.mergulho)Fios.cai(s,inp,dt);if(mini&&!s.bola&&s.vy<-11)s.vy=-11;
     if(s.rope){const r=s.rope,o=r.p||r.a,dx=s.x-o.x,dy=s.y-o.y,dz=s.z-o.z,d=Math.hypot(dx,dy,dz)||1;
       if(dy<0){const n=(mx*dx+mz*dz)/d;let px=mx-n*dx/d,py=-n*dy/d,pz=mz-n*dz/d;
         const go=(s.vx*mx+s.vz*mz>-1.5?10:3);s.vx+=px*go*dt;s.vy+=py*go*dt;s.vz+=pz*go*dt}
@@ -193,10 +196,11 @@ function passo(s,inp,dt){
       const goal=Math.max(6,o.y-HALF-2);if(r.L>goal)r.L=Math.max(goal,r.L-14*dt)
     }else{const v=s.vx*mx+s.vz*mz;const solto=s.bola||he==='mola',ac=(solto?24:he==='vagalume'?13:17)*dt;if(v<(solto?19:14)){s.vx+=mx*ac;s.vz+=mz*ac} // sem cabo, vira melhor no ar
       if(solto&&(mx||mz)){const l=s.vz*mx-s.vx*mz,q=Math.min(1,1.5*dt)*l;s.vz-=q*mx;s.vx+=q*mz}}
-    const v=Math.hypot(s.vx,s.vy,s.vz);if(v>VMAX){const k=VMAX/v;s.vx*=k;s.vy*=k;s.vz*=k}
+    const v=Math.hypot(s.vx,s.vy,s.vz);const lim=s.lim||VMAX;if(v>lim){const k=lim/v;s.vx*=k;s.vy*=k;s.vz*=k}
+    if(s.rope&&++s.rope.n%6===0){s.rope.tapa=clear(s,s.rope.a,near(s.x,s.z,REACH))<.97?s.rope.tapa+1:0;if(s.rope.tapa>3){s.rope=null;s.lock=.12;s.events.push('partiu')}} // algo sólido entrou no meio do fio
     if(s.ativo&&he==='parafuso'){s.vy+=((s.y>TETO?0:12)-s.vy)*Math.min(1,14*dt);const q=Math.min(1,2.2*dt);s.vx+=(mx*22-s.vx)*q;s.vz+=(mz*22-s.vz)*q}
     if(s.ativo&&he==='dobra'&&s.vy<-2.6){s.vy+=(-2-s.vy)*Math.min(1,26*dt);const q=Math.min(1,1.3*dt),fx=mx||mz?mx:0,fz=mx||mz?mz:0;s.vx+=(fx*24-s.vx)*q;s.vz+=(fz*24-s.vz)*q}
-    if(s.wall&&!s.rope&&s.vy<-4)s.vy+=(-4-s.vy)*Math.min(1,30*dt);
+    if(s.wall&&!s.rope&&!s.puxao&&s.vy<-4)s.vy+=(-4-s.vy)*Math.min(1,30*dt);
   }
   s.x+=s.vx*dt;s.z+=s.vz*dt;if(!s.ground)s.y+=s.vy*dt;
   if(s.rope){const r=s.rope,o=r.p||r.a,dx=s.x-o.x,dy=s.y-o.y,dz=s.z-o.z,d=Math.hypot(dx,dy,dz);
@@ -211,11 +215,16 @@ function passo(s,inp,dt){
       else if(b.y0&&oldFeet+2*H<=b.y0+.4&&s.vy>=0&&!s.ground){s.y=b.y0-H-.01;s.vy=0} // bateu a cabeça
       else{const n={x:0,z:0,p:b};if(ox<oz){n.x=Math.sign(dx)||1;s.x+=n.x*ox;const v=s.vx*n.x;if(v<0)s.vx-=v*n.x}
         else{n.z=Math.sign(dz)||1;s.z+=n.z*oz;const v=s.vz*n.z;if(v<0)s.vz-=v*n.z}
-        const into=-(mx*n.x+mz*n.z);s.push=s.ground&&into>.7?s.push+dt:0;
+        const into=-(mx*n.x+mz*n.z),tg=s.vx*-n.z+s.vz*n.x,it=(mx*-n.z+mz*n.x)*Math.sign(tg);
+        // rápido e quase de lado: corre pela parede por pouco mais de um segundo
+        if(!s.ground&&!s.rope&&!s.puxao&&!s.mergulho&&!s.bola&&!s.ativo&&Math.abs(tg)>8&&it>.6&&into<.75&&(s.corre||0)<1.3&&s.vy>-16&&s.y-H>1&&s.y-H<b.h-1){s.corre=(s.corre||0)+dt;if(s.corre>.3&&s.corre-dt<=.3)s.events.push('correu');s.correndo=true;s.correT=.06;s.vy+=(3-s.corre*4.5-s.vy)*Math.min(1,9*dt);
+          const v=Math.min(24,Math.max(14,Math.abs(tg)))*Math.sign(tg);s.vx=-n.z*v-n.x*1.5;s.vz=n.x*v-n.z*1.5;s.wall=n;s.wallT=.18;const w=s.walk;s.walk+=Math.abs(v)*dt/1.5;if(Math.floor(w)!==Math.floor(s.walk))s.events.push('passo');continue}
+        s.push=s.ground&&into>.7?s.push+dt:0;
         if(!s.ground){if(!s.wall)s.events.push('parede');s.wall=n;s.wallT=.18}
-        if(!s.rope&&s.lock<=0&&(s.ground?s.push>.15:into>.5)){s.climb=s.wall=n;s.ground=false;s.push=0;s.vy=Math.max(-3,Math.min(5,s.vy));s.y+=.02;s.events.push('ima');lanterns(s);return}}
+        if(!s.rope&&!s.puxao&&s.lock<=0&&(s.ground?s.push>.15:into>.5||s.agarra>0)){s.climb=s.wall=n;s.ground=false;s.push=0;s.vy=Math.max(-3,Math.min(5,s.vy));s.y+=.02;s.events.push('ima');lanterns(s);return}}
     }else if(s.wall?.p===b&&!s.rope&&!s.ground&&feet<b.h&&Math.hypot(s.vx,s.vz)<6&&(s.wall.x?ox>-.08&&oz>0:oz>-.08&&ox>0))s.wallT=.18}
   if(floor!==null){if(s.rope){s.y=Math.max(s.y,floor+H);if(s.vy<0)s.vy=0}
+    else if(s.vy<=0&&s.puxao){s.y=floor+H;s.vy=0} // puxado rente ao chão: desliza, não pousa
     else if(s.vy<=0){if(!s.ground){s.impacto=-s.vy;if(s.vy<-6)s.events.push('pouso');
       if(s.giro){if(s.giro.t>DUR*.72){s.girou=s.giro.nome;s.events.push('girou')}else{s.vx*=.35;s.vz*=.35;s.events.push('tombo')}s.giro=null}
       const vh=Math.hypot(s.vx,s.vz);if(vh>13&&s.vy<-9&&vh>.5){s.rola=.5;s.events.push('rola')}}s.y=floor+H;s.vy=0;s.ground=true;s.wall=null;s.wallT=0}}

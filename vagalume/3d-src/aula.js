@@ -7,6 +7,9 @@ export function passos({toque,auto,heroi}){const L=[],b=toque?heroi.botao:'o bot
   else if(auto)L.push({t:'Segure a tela para correr e balançar',ok:(c)=>c.n('cabo')>=1},{t:'Arraste o dedo para virar e balance mais duas vezes',ok:c=>c.n('cabo')>=3},{t:'Solte a tela na subida: isso dá impulso e uma manobra',ok:c=>c.n('perfeita')>=1||c.n('solta')>=8});
   else L.push(anda,pula,{t:`Pule do telhado e, no ar, segure ${toque?'Cabo':b}. Ele prende no prédio do seu caminho`,ok:c=>c.n('cabo')>=1},
     {t:'Solte quando estiver subindo: uma soltura perfeita dá impulso',ok:c=>c.n('perfeita')>=1||c.n('solta')>=8},gira,
+    {t:`Um toque em ${toque?'Puxão':'Q'} leva você até o losango verde`,ok:c=>c.n('chegou')>=1},
+    {t:`No chão, segure ${toque?'Puxão':'Q'} para esticar os fios. Solte para se lançar`,ok:c=>c.n('lanca')>=1},
+    {t:`Bem alto, segure ${toque?'Pulo':'Espaço'} para mergulhar. Solte e lance o cabo`,ok:c=>c.n('saida')>=1||c.n('engate')>=1},
     {t:'Varie as manobras para multiplicar o combo. Faça mais duas',ok:c=>c.n('girou')>=3});
   L.push({t:'Encoste numa parede e continue andando para escalar',ok:c=>c.n('ima')>=3});
   return L}
