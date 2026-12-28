@@ -1,6 +1,6 @@
 // Manobras, combos e pontos por habilidade. Sem tela, para poder ser testado.
 import {CELL,HALF,RAD,building} from './core.js';
-export const VALOR={'Cabo':10,'Troca rápida':20,'Salto da parede':25,'Lanterna':30,'Soltura perfeita':40,'Rolamento':30,'Raspão':50,'Rasante':60,'Mergulho':80,'Nas alturas':80,'Pirueta':50,'Mortal':60,'Mortal de costas':70,'Parafuso':65};
+export const VALOR={'Cabo':10,'Impulso':10,'Troca rápida':20,'Salto da parede':25,'Lanterna':30,'Soltura perfeita':40,'Rolamento':30,'Raspão':50,'Rasante':60,'Mergulho':80,'Nas alturas':80,'Pirueta':50,'Mortal':60,'Mortal de costas':70,'Parafuso':65};
 export const TEMPO=3.2,MULT_MAX=10;
 export const novo=()=>({pts:0,mult:1,n:0,t:0,usos:{},tipos:0,topo:0,soltou:9,perto:0,baixo:0,alto:false,q:0,total:0,melhor:0,feitas:{},giros:0});
 const zera=c=>{c.pts=0;c.mult=1;c.n=0;c.t=0;c.usos={};c.tipos=0};
@@ -16,7 +16,7 @@ export function parede(s){let m=99;for(const b of building(Math.round(s.x/CELL),
 export function tick(c,s,ev,dt){const out=[],v=Math.hypot(s.vx,s.vy,s.vz),ar=!s.ground&&!s.climb;
   c.soltou+=dt;
   for(const e of ev){
-    if(e==='cabo'){soma(c,'Cabo',out);if(c.soltou<.55)soma(c,'Troca rápida',out);if(c.topo-s.y>28)soma(c,'Mergulho',out);c.topo=s.y}
+    if(e==='cabo'||e==='poder'){soma(c,e==='cabo'?'Cabo':'Impulso',out);if(e==='cabo'&&c.soltou<.55)soma(c,'Troca rápida',out);if(c.topo-s.y>28)soma(c,'Mergulho',out);c.topo=s.y}
     else if(e==='solta')c.soltou=0;
     else if(e==='perfeita')soma(c,'Soltura perfeita',out);
     else if(e==='salto')soma(c,'Salto da parede',out);
