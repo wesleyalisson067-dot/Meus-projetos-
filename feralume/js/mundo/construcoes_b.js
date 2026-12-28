@@ -1,3 +1,4 @@
+import { registrarTronco } from './troncos.js';
 // Construções B: lugares habitados. registrar(ctx) põe ctx.lugares[id] = async ctx => ({grupo, pontos, atualizar}).
 // Cada lugar nasce como silhueta + colisores; a malha completa é erguida num obreiro quando o jogador chega perto e some ao longe.
 import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -18,6 +19,7 @@ export class LugarB {
   async iniciar() {
     const { L, ctx } = this, t = ctx.terreno, y0 = t?.altura ? t.altura(L.x, L.z) : L.y; this.y0 = Number.isFinite(y0) ? y0 : L.y; this.grupo.position.set(L.x, this.y0, L.z); this.amb.uY0.value = this.y0; this.grupo.updateMatrixWorld(true);
     this.props = await propsDados(); this.h = t?.altura ? alturas(L, this.y0, (x, z) => t.altura(x, z)) : null; const O = await levantar(this.arg('dados'));
+    for (const [x, y, z, r, h] of O.troncos || []) registrarTronco(x + L.x, y + this.y0, z + L.z, r, h); // a câmera não entra na casca
     if (ctx.fisica) for (const [t, x, y, z, ...r] of O.cols) { const o = r[r.length - 1]; ctx.fisica[t](x + L.x, y + this.y0, z + L.z, ...r.slice(0, -1), { ...o, dados: { lugar: L.id, ...(o.dados || {}) } }); }
     for (const p of O.pontos) { const loja = p.tipo === 'loja' && LOJA_DE[L.id + ':' + p.dados.tipo]; this.pontos.push({ ...p, dados: loja ? { ...p.dados, id: loja } : p.dados, x: p.x + L.x, y: p.y + this.y0, z: p.z + L.z }); } this.nCols = O.cols.length;
     const b = O.S, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(b.P.slice(0, b.n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.N.slice(0, b.n * 4), 4, true)); g.setAttribute('color', new THREE.BufferAttribute(b.C.slice(0, b.n * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(b.I.slice(0, b.i), 1)); g.computeBoundingSphere();

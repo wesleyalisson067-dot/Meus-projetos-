@@ -110,11 +110,20 @@ export function unir(corpo, L, { lod = 0, gema = true } = {}) {
       const i = a + k, v = pc.rv[r]; for (let d = 0; d < 3; d++) { p[i * 3 + d] = P[v * 3 + d]; q[i * 4 + d] = Math.round(N[v * 3 + d] * 127); } uv[i * 2] = pc.uv[r * 2]; uv[i * 2 + 1] = pc.uv[r * 2 + 1];
       for (let d = 0; d < 4; d++) { si[i * 4 + d] = pc.si[v * 4 + d]; sw[i * 4 + d] = pc.sw[v * 4 + d]; }
       const cam = pc.mt[r * 3], can = pc.mt[r * 3 + 1], [x, y] = mem[cam * 16 + can] ||= pal(cam, can).map(z => z.map(enc)); c1.set(x, i * 4); c1[i * 4 + 3] = cam; c2.set(y, i * 4); c2[i * 4 + 3] = it.slot === 'pes' ? Math.max(120, pc.ao[v]) : pc.ao[v]; const y_ = P[v * 3 + 1] / alt;
+      if (pc._id === 'mascara_ferro') { const [c, l] = riscoMascara(P, v, corpo); for (let d = 0; d < 3; d++) { c1[i * 4 + d] = l ? Math.min(255, c1[i * 4 + d] * c) : c1[i * 4 + d] * c; c2[i * 4 + d] = c2[i * 4 + d] * c; } }
       de[i * 4] = Math.min(255, pc.gs[v] * (it.gasto ?? 1)); de[i * 4 + 1] = pc.mt[r * 3 + 2]; de[i * 4 + 2] = 255 * Math.min(1, (it.suj ?? .3) * (.35 + Math.max(0, 1 - y_ * 2.2) * 1.1)); de[i * 4 + 3] = can === 7 && gema ? 26 : can === 2 || can === 5 ? 255 : 100;
     });
     for (const t of tri) ix[o++] = a + mp[t];
   }
   const g = new THREE.BufferGeometry(), at = (n, x, k, z) => g.setAttribute(n, new THREE.BufferAttribute(x, k, z)); at('position', p, 3); at('normal', q, 4, true); at('uv', uv, 2); at('skinIndex', si, 4); at('skinWeight', sw, 4, true); at('cor', c1, 4, true); at('cor2', c2, 4, true); at('det', de, 4, true); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); return g;
+}
+// a máscara do inquisidor é uma chapa lisa: pinta fendas dos olhos, respiros na boca e a crista do nariz para ler como rosto de ferro
+function riscoMascara(P, v, corpo) {
+  const e = corpo.junta('eye_l'), x = P[v * 3], y = P[v * 3 + 1], ax = Math.abs(x), dy = y - e.y, k = corpo.alt / 1.8 || 1;
+  if (Math.abs(dy) < .0062 * k && ax > .016 * k && ax < .046 * k) return [.04, false];
+  if (Math.abs(dy + .07 * k) < .0045 * k && ax < .026 * k) return [.25, false];
+  if ((ax < .0075 * k && dy < .05 * k && dy > -.048 * k) || (dy > .011 * k && dy < .022 * k && ax < .06 * k)) return [1.35, true];
+  return [1, false];
 }
 // ---------- vestir
 const povoDe = p => p.cfg?.povo || p.povo || 'humano';

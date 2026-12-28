@@ -3,6 +3,7 @@
 // Extras: dialogo(a,b) / fimDialogo(), finalizar(vitima,seg), tremer(k), olharPara(pos,seg), alvoMira(out) (ponto do mundo sob a mira), opcoes{sens,inverterY,semTremor,autoSegue,ombro:±1}.
 import * as THREE from 'three';
 import { dang } from './combate.js';
+import { livreDeTroncos, foraDeTroncos } from './mundo/troncos.js';
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, am = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 // dist, ombro (lado), alt (altura do pivô como fração do corpo), fov
 const M = {
@@ -53,9 +54,9 @@ export class CameraJogador {
     if (F && Math.abs(omb) > .03) { const s = Math.sign(omb); d0.x = rx * s; d0.y = 0; d0.z = rz * s; const h = F.raio({ x: px, y: py, z: pz }, d0, Math.abs(omb) + .22, true); if (h) omb = s * Math.max(0, h.dist - .22); } const ox = px + rx * omb, oz = pz + rz * omb;
     // colisão: raio central decide na hora; bigodes laterais só avisam (aproximam aos poucos, antes de tapar)
     let livre = dist, suave = dist; if (F) { const O = { x: ox, y: py, z: oz }, cast = (a, b, L) => { const Y = yaw + a, P = pit + b, q = Math.cos(P); d0.x = -Math.sin(Y) * q; d0.y = -Math.sin(P); d0.z = -Math.cos(Y) * q; return F.raio(O, d0, L); }, h = cast(0, 0, dist + .25); if (h) livre = Math.max(.35, h.dist - .25); for (const [a, b] of [[.2, 0], [-.2, 0], [0, -.14], [.42, 0], [-.42, 0]]) { const q = cast(a, b, dist + .1); if (q) suave = Math.min(suave, Math.max(q.dist, dist * .62)); } }
-    const al2 = Math.min(livre, suave); this.dist = this.novo ? al2 : livre < this.dist - .02 ? am(this.dist, livre, 24, dt) : am(this.dist, al2, al2 < this.dist ? 3.2 : 2.4, dt); if (this.dist > livre + .15) this.dist = livre + .15; const L = this.dist;
+    d0.x = -fx; d0.y = -fy; d0.z = -fz; livre = Math.max(.35, livreDeTroncos({ x: ox, y: py, z: oz }, d0, livre)); const al2 = Math.min(livre, suave); this.dist = this.novo ? al2 : livre < this.dist - .02 ? am(this.dist, livre, 24, dt) : am(this.dist, al2, al2 < this.dist ? 3.2 : 2.4, dt); if (this.dist > livre + .15) this.dist = livre + .15; const L = this.dist;
     this.pos.set(ox - fx * L, py - fy * L, oz - fz * L); const t = J.terreno || F?.t; if (t) { const y = t.altura(this.pos.x, this.pos.z) + .28; if (this.pos.y < y) this.pos.y = y; }
-    this.dir.set(fx, fy, fz); this.novo = false; this.perto = L < .9; if (j.pessoa?.g) j.pessoa.g.visible = L > .55; // encostado numa parede ou tronco: some o corpo em vez de tapar a tela
+    foraDeTroncos(this.pos); this.dir.set(fx, fy, fz); this.novo = false; this.perto = L < .9; if (j.pessoa?.g) j.pessoa.g.visible = L > .55; // encostado numa parede ou tronco: some o corpo em vez de tapar a tela
     if (!C) return; C.position.copy(this.pos); C.up.set(0, 1, 0); w.copy(this.pos).add(this.dir); C.lookAt(w); this.trauma = Math.max(0, this.trauma - dt * 1.9); const s = this.trauma * this.trauma; if (s > 1e-4) { const n = (q, f) => Math.sin(this.t * f + q) * .6 + Math.sin(this.t * f * 1.73 + q * 2.1) * .4; C.rotateY(n(1, 31) * s * .035); C.rotateX(n(5, 37) * s * .03); C.rotateZ(n(9, 23) * s * .02); }
     if (Math.abs(C.fov - (this.fov = am(this.fov ?? fov, fov, 4, dt))) > .02) { C.fov = this.fov; C.updateProjectionMatrix(); }
   }

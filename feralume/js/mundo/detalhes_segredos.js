@@ -47,6 +47,13 @@ export function segredos(d) {
     d._em(S, 'fogueira', 0, 0, 0, { e: 1.1, afunda: .12, cor: [.35, .33, .32] }); // fria: ninguém volta há muito
     d._em(S, 'banco_tronco', 1.8, .4, 1.9); d._em(S, 'barril', 3, -1, 1, { rz: 1.5, y: d.terreno.altura(S.x, S.z) + .25 }); d._em(S, 'caixote', 2.6, 1.8, 2, { rx: .5 });
     d._em(S, 'vaso', 1.1, -1.4, 0, { e: 1.5, rz: 1.5 }); d._em(S, 'cesto', -1.4, 1.9, 1, { e: 1.5 }); d._em(S, 'cranio', -2.2, 2.6, 3, { e: .55, afunda: .06 }); d._em(S, 'estandarte', 4, 2.4, .6, { rz: .45 });
+    // o que sobrou da fuga: carroça tombada, segunda barraca caída, lenha espalhada, machado largado e mato tomando conta
+    d._em(S, 'carroca_quebrada', -4.6, 3.6, 2.3, { afunda: .12 }); d._em(S, 'barraca', 3.4, 4.4, 3.7, { afunda: .75, rz: -.42, cor: [.42, .36, .28] });
+    d._em(S, 'lenha', -1.9, -.4, .4, { afunda: .08 }); d._em(S, 'lenha', 1.2, 2.9, 2.2, { afunda: .12 }); d._em(S, 'toco', -2.6, -3.6, 1, { e: .75 });
+    d._em(S, 'machado', -2.6, -3.6, 1, { y: d.terreno.altura(S.x, S.z) + .45, rz: 2.5, e: 1.1, semColisor: true });
+    for (const [lx, lz, g, e] of [[-.9, -3, 1.4, 1.1], [4.4, .6, 4, .9], [-4.2, .8, 2.6, 1]]) d._em(S, 'caixote', lx, lz, g, { e, rz: g * .4, afunda: .2, cor: [.6, .55, .48] });
+    for (const [lx, lz, g] of [[-3.6, -2.4, 0], [2.4, -4.6, 2], [-5, -.6, 4], [1, 4.8, 1]]) d._em(S, 'raizes', lx, lz, g, { e: .7, afunda: .12 });
+    for (let i = 0; i < 7; i++) d._em(S, 'escombros', Math.cos(i * 2.3) * (2.2 + i * .35), Math.sin(i * 2.3) * (2.2 + i * .35), i, { e: .45, afunda: .12 });
     const a = k * 2.4 + 1, t = achar(d, p[0] + Math.cos(a) * 75, p[1] + Math.sin(a) * 75, 3, 1.2); if (!t) return;
     const T = sitio(d, 'tesouro_' + reg, 'tesouro', 'Marca de pedras', t, 4, k);
     for (let i = 0; i < 6; i++) d._em(T, 'rocha_d', Math.cos(i * 1.047) * 1.6, Math.sin(i * 1.047) * 1.6, i, { e: .42, afunda: .05 });

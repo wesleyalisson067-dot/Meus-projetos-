@@ -118,7 +118,7 @@ export class Ceu {
     E.multiplyScalar(1 / sw); // radiância média do hemisfério
     const mu = Math.max(0, S.y), ml = Math.max(0, L.y), totR = this.corSol.r * (mu + .06) + cL.r * ml + E.r * Math.PI, totG = this.corSol.g * (mu + .06) + cL.g * ml + E.g * Math.PI, totB = this.corSol.b * (mu + .06) + cL.b * ml + E.b * Math.PI;
     // céu coberto: luz difusa que atravessa a nuvem (22%), quase cinza
-    const tl = totR * .2126 + totG * .7152 + totB * .0722, esc = 1 - .45 * v.raio, n = this.mLut.uniforms.uNub.value, kN = .25 / Math.PI * esc; n.set((totR * .35 + tl * .65) * kN * .93, (totG * .35 + tl * .65) * kN * .985, (totB * .35 + tl * .65) * kN * 1.09, v.nub);
+    const tl = totR * .2126 + totG * .7152 + totB * .0722, esc = 1 - .66 * v.raio, n = this.mLut.uniforms.uNub.value, kN = .25 / Math.PI * esc; n.set((totR * .35 + tl * .65) * kN * .93, (totG * .35 + tl * .65) * kN * .985, (totB * .35 + tl * .65) * kN * 1.09, v.nub);
     const po = this.mLut.uniforms.uPo.value, kP = .62 / Math.PI; po.set(totR * kP * v.pr, totG * kP * v.pg, totB * kP * v.pb, v.po);
     amb.copy(E); amb.lerp(this._t2 ||= new Color(), 0); const mix3 = (c, w, a) => { c.r += (w.x - c.r) * a; c.g += (w.y - c.g) * a; c.b += (w.z - c.b) * a; }; mix3(amb, n, v.nub); mix3(amb, po, v.po); mix3(hz, n, v.nub); mix3(hz, po, v.po);
     // luz direta que chega ao chão
@@ -153,8 +153,8 @@ export class Ceu {
     const a = Math.round(foco.dot(t.x) / tx) * tx, b = Math.round(foco.dot(t.y) / tx) * tx, c = foco.dot(t.z); luz.target.position.set(0, 0, 0).addScaledVector(t.x, a).addScaledVector(t.y, b).addScaledVector(t.z, c); luz.position.copy(luz.target.position).addScaledVector(dir, 200); luz.updateMatrixWorld(); luz.target.updateMatrixWorld();
   }
   _raio(foco) {
-    const a = Math.random() * 6.283, d = 260 + Math.random() ** 1.5 * 1900, x = foco.x + Math.cos(a) * d, z = foco.z + Math.sin(a) * d, y = this._alt(x, z), p = new Vector3(x, y, z), topo = new Vector3(x + (Math.random() - .5) * 300, y + 620, z + (Math.random() - .5) * 300);
-    this.part.raio(topo, p, this.camera); this._fl = { t: 0, dur: .42 + Math.random() * .35, f: lim(1.25 - d / 2400, .25, 1), s: Math.random() * 10, topo }; this._raioCb.forEach(f => f({ pos: p, distancia: d, atraso: d / 340, forca: this._fl.f }));
+    const ol = this.camera.getWorldDirection(this._ol ||= new Vector3()), a = Math.random() < .7 ? Math.atan2(ol.z, ol.x) + (Math.random() - .5) * 1.1 : Math.random() * 6.283, d = 220 + Math.random() ** 1.5 * 1300, x = foco.x + Math.cos(a) * d, z = foco.z + Math.sin(a) * d, y = this._alt(x, z), p = new Vector3(x, y, z), topo = new Vector3(x + (Math.random() - .5) * 300, y + 620, z + (Math.random() - .5) * 300);
+    this.part.raio(topo, p, this.camera); this._fl = { t: 0, dur: .65 + Math.random() * .4, f: lim(1.25 - d / 2400, .4, 1), s: Math.random() * 10, topo }; this._raioCb.forEach(f => f({ pos: p, distancia: d, atraso: d / 340, forca: this._fl.f }));
   }
   /** força um raio agora (testes, poderes) */
   raioAgora(foco) { this._raio(foco || this.camera.position); }
@@ -172,7 +172,7 @@ export class Ceu {
     this.uD.uSolD.value.copy(this.dirSol); this.uD.uLuaD.value.copy(this.dirLua); this.uD.uPx.value = this.camera.fov * RAD / (this.renderer.domElement.height || 800); this.domo.visible = !masm;
     if (forc || it < .98) this._passoAmbiente(forc);
     // raios
-    const F = this._fl; let fl = 0; if (v.raio > .3 && it < .9 && (C.tRaio -= dt) < 0) { C.tRaio = 3.5 + Math.random() * 11; this._raio(foco); }
+    const F = this._fl; let fl = 0; if (v.raio > .3 && it < .9 && (C.tRaio -= dt) < 0) { C.tRaio = 2.5 + Math.random() * 7; this._raio(foco); }
     if (this._fl) { const f = this._fl; f.t += dt; const k = f.t / f.dur; if (k >= 1) { this._fl = null; this.part.rm.visible = false; } else { fl = f.f * Math.pow(1 - k, 1.6) * (.45 + .55 * Math.abs(Math.sin(f.t * 34 + f.s))) * (k < .08 ? k / .08 * .5 + .5 : 1); this.part.rm.visible = it < .5; this.part.rm.material.uniforms.k.value = Math.min(1, fl * 1.5) * (this.noite > .3 ? .5 : 1); } }
     this.flash = fl;
     // luz direta (direção em degraus de 0,2° para a sombra não arrastar)

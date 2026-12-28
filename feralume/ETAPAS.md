@@ -16,7 +16,7 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 | 8 Cidades | concluída (28/12) | vilas dos povos, moradores, comércio, interiores |
 | 9 Interface e áudio | concluída (28/12) | telas, controles ajustáveis, som, música |
 | 10 Otimização e testes | concluída (28/12) | qualidade por aparelho, salvamento, partida do início ao fim |
-| 11 Acabamento | em andamento | polimento e preparação para publicar |
+| 11 Acabamento | concluída (28/12) | polimento e preparação para publicar |
 
 ## Pendências anotadas
 - Guardas alertados se amontoam no corredor estreito.

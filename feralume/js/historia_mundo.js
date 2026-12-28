@@ -121,6 +121,7 @@ export function ligarHistoria(J) {
       if (id === 'quadro') { const g = mural(); n.pessoa = { g, atualizar() { }, dispose: () => cena.remove(g) }; }
       else if (d.povo === 'dragao') { // o próprio Vorhaz, deitado na cratera: fala-se com ele de longe
         const f = await corpoDeFera('vorhaz', 5), parado = new THREE.Vector3(); n.extra = 11;
+      f.estagio?.(0, 9); n.extra = 45; // o dragão da história é do tamanho de um morro
         n.pessoa = { g: f.g, atualizar: dt => f.atualizar(dt, { vel: parado, giro: 0, chao: J._alt, morto: false, voando: false, camera: J.camera }), dispose: () => { f.g.removeFromParent(); f.dispose?.(); } };
       } else if (d.povo) n.pessoa = await Pessoa.criar({ povo: d.povo, seed: semente++, roupa: d.conjunto, corpo: { idade: Math.min(.9, Math.max(0, ((d.idade || 25) - 20) / 55)) } }, { q, lod: 1 });
       else { const g = marcaObjeto(); n.pessoa = { g, atualizar() { }, dispose: () => cena.remove(g) }; }

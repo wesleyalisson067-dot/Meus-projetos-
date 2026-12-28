@@ -27,6 +27,8 @@ varying vec4 vFio; varying vec3 vTan; uniform vec3 uPelo1,uPelo2,uMecha,uSobr,uB
  if(uFx.z>.001){ivec2 q=ivec2(gl_FragCoord.xy)&3;float b=float((q.x^q.y)*4+q.y*2+(q.x&1))/16.;if(fract(b*.77+.03)<uFx.z*.94)discard;} if(uFx.y>.001&&vFio.y*.6+vFio.x*.4<uFx.y*1.05)discard;
  if(tx.b<.5&&vFio.w<.5&&vYr>uElmo)discard;
  if(tx.b>.5) diffuseColor.a=min(1.,diffuseColor.a*(vFio.z>.5?.95:.72))*min(uFina,1.); else diffuseColor.a=smoothstep(.06,.72,diffuseColor.a)*(vFio.w>.5?mix(.95,uFina==1.?.40:0.,uRala):1.); tx.r=mix(.5,tx.r,smoothstep(.15,.85,tx.a));
+ // de perto a fita cheia parece palha: abre frestas entre mechas finas e afina os fios (some com a distância)
+ if(tx.b<.5&&vFio.w<.5){float perto=1.-smoothstep(.3,1.8,mip); float fr=fract(sin(floor(vMapUv.x*380.+sin(vMapUv.y*23.)*1.6)*91.7)*4375.5); diffuseColor.a*=mix(1.,smoothstep(.22,.55,fr),perto*smoothstep(.02,.3,vFio.x)*.92);}
  vec3 cor; gVar=tx.r; 
  if(tx.b>.5){ cor=vFio.z>.5?uSobr:vec3(.012,.009,.008); cor*=.72+.55*tx.r; gOcl=.85; }
  else { vec3 c1=vFio.w>.5?uBarbaCor*.62:uPelo1,c2=vFio.w>.5?uBarbaCor*1.25:uPelo2; float bb=step(.5,vFio.w); float k=clamp(tx.r*.75+(vFio.y-.5)*mix(.55,.12,bb)+(tx.g-.5)*mix(.5,.8,bb)+(vFio.x-.35)*mix(.40,.12,bb),0.,1.); cor=mix(c1,c2,k); cor=mix(cor,uMecha,uMechaK*step(.72,fract(vFio.y*7.3))*smoothstep(.02,.3,vFio.x)*(vFio.w>.5?0.:1.)); float g=smoothstep(1.-uGrisalho,1.12-uGrisalho*.82,.55*tx.g+.45*vFio.y+.12)*step(.01,uGrisalho); cor=mix(cor,vec3(.46,.45,.43)*(.7+.5*tx.r),g*.9); cor*=mix(1.,.45,uMolhado); gOcl=mix(.30,1.,smoothstep(0.,1.,vFio.z*.75+smoothstep(0.,.5,vFio.x)*.35)); gOcl*=.55+.6*tx.r; gOcl=mix(gOcl,.55+.35*tx.r,bb*uRala); }
