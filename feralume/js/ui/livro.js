@@ -3,7 +3,7 @@ import { Tela, esc, icone, botao, titulo, barra, raridade, gemas, num, cl } from
 import { ICONE_SLOT, NOME_SLOT } from './ponte.js';
 import { vistaMapa } from './mapa.js';
 import { CACA } from './mundo_hud.js';
-export const ABAS = [['inventario', 'Mochila', 'inventario'], ['habilidades', 'Habilidades', 'habilidades'], ['mapa', 'Mapa', 'mapa'], ['missoes', 'Missões', 'missoes'], ['bestiario', 'Bestiário', 'bestiario']];
+export const ABAS = [['inventario', 'Mochila', 'inventario'], ['habilidades', 'Habilidades', 'habilidades'], ['mapa', 'Mapa', 'mapa'], ['missoes', 'Diário', 'missoes'], ['bestiario', 'Bestiário', 'bestiario']];
 const n1 = v => (Math.round(v * 10) / 10).toLocaleString('pt-BR');
 export const celula = (x, on) => `<button class="cel ic-${x.icone} ${on ? 'on' : ''} ${x.eq ? 'eq' : ''}" data-a="item:${x.uid}" style="--c:${raridade(x.raridade)[1]}" aria-label="${esc(x.nome)}">${icone(x.icone)}${x.qtd > 1 ? `<b>${x.qtd}</b>` : ''}${x.melhoria ? `<em>+${x.melhoria}</em>` : ''}${x.contra && !x.naoServe && x.contra.dif > .05 ? '<i class="melhor">▲</i>' : ''}${x.historia ? '<i class="estrela">★</i>' : ''}</button>`;
 export function fichaItem(x, p) { // cabeçalho de item + comparação com o que está vestido

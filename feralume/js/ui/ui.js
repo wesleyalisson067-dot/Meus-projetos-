@@ -21,13 +21,14 @@ import { livro, ABAS } from './livro.js';
 import { loja, forja } from './loja.js';
 import { Nevoa } from './mapa.js';
 import { MundoHud } from './mundo_hud.js';
+import { ajustar, aplicarLayout } from './ajuste.js';
 export { OP, mudar, icone };
 
 export class Ui {
   constructor(J = {}) {
     this.J = J; J.ui = this; this.pilha = []; this.op = OP; this.raiz = el('ui', '', document.body); this.raiz.id = 'ui'; aplicar();
     if (!document.querySelector('link[data-ui]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ui = 1; l.href = new URL('./ui.css', import.meta.url).href; this._css = new Promise(k => { l.onload = l.onerror = k; }); document.head.appendChild(l); }
-    this.ponte = new Ponte(this); this.controles = J.controles ||= new Controles(J, this.raiz); this.controles.J = J; this._hud = new Hud(this); this.mundo = new MundoHud(this); this.carga = new T.Carregamento(this); this.nevoa = new Nevoa(this);
+    this.ponte = new Ponte(this); this.controles = J.controles ||= new Controles(J, this.raiz); this.controles.J = J; aplicarLayout(this.controles); this._hud = new Hud(this); this.mundo = new MundoHud(this); this.carga = new T.Carregamento(this); this.nevoa = new Nevoa(this);
     el('gire', `<div>${icone('girar')}<b>Vire o celular</b><span>Feralume se joga com a tela deitada.</span></div>`, this.raiz);
     addEventListener('resize', () => { aplicar(); this._hud.medir(); }); aoMudar((k, v) => { aplicar(); this._hud.medir(); J.aoMudarOpcao?.(k, v); if (k === 'toque') this.controles.modoDe(tocavel() ? 'toque' : 'teclado'); });
     addEventListener('keydown', e => this.tecla(e)); document.addEventListener('gesturestart', e => e.preventDefault());
@@ -81,6 +82,7 @@ export class Ui {
   classe() { return T.classe(this); }
   pausa() { return this.topo ? Promise.resolve() : T.pausa(this); }
   opcoes(a) { return T.opcoes(this, a); }
+  ajustarControles() { return ajustar(this); }
   creditos() { return T.creditos(this); }
   morte(o) { return T.morte(this, o); }
   dialogo(no) { return T.dialogo(this, no); }

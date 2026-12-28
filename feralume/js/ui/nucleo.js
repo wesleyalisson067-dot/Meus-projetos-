@@ -8,7 +8,7 @@ export const num = n => Math.round(n || 0).toLocaleString('pt-BR');
 export function el(cls, html = '', pai, tag = 'div') { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; pai?.appendChild(e); return e; }
 export const tocavel = () => OP.toque === 'sim' || (OP.toque !== 'nao' && (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window));
 // ---- opções
-export const PADRAO = { grafico: 'auto', sensibilidade: .5, sensToque: .5, inverterY: false, volume: .8, musica: .6, efeitos: .9, vozes: .9, legendas: true, legendaTam: 1, escala: 1, daltonismo: 'nenhum', vibracao: true, numerosDano: true, tremor: 1, assistencia: true, toque: 'auto', botoes: 1, opacidade: .85, bussola: true, dificuldade: 'aventura', teclas: {} };
+export const PADRAO = { grafico: 'auto', sensibilidade: .5, sensToque: .5, inverterY: false, volume: .8, musica: .6, efeitos: .9, vozes: .9, legendas: true, legendaTam: 1, escala: 1, daltonismo: 'nenhum', vibracao: true, numerosDano: true, tremor: 1, assistencia: true, toque: 'auto', botoes: 1, opacidade: .85, bussola: true, dificuldade: 'aventura', teclas: {}, layout: {} };
 const CH = 'feralume_opcoes';
 export const OP = { ...PADRAO };
 const ouvintes = new Set();
