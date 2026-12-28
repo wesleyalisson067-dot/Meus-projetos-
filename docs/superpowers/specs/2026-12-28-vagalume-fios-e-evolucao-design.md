@@ -66,3 +66,14 @@ Somente o Vagalume utiliza cabos, fios ou ganchos. Nenhum outro herói ganha ess
 - Correntes de ar em cerca de 11% dos cruzamentos, até 130 m: sobem de graça e carregam a bateria. A Planadora já sobe nelas ao planar.
 - Helipontos 22 a 30 m acima de alguns telhados, com lanterna. Todos os heróis conseguem escalar o pilar.
 - Próximas: Planadora, Rajada, Miniatura e provas exclusivas.
+
+## 2.9: base gráfica e Cidade como piloto
+
+Pedido: aproximar o visual do realismo atual de jogos de mundo aberto, sem trocar a engine, sem remover nada e sem perder o Android. A Cidade (mapa 0) é o piloto; as formas das outras cidades e dos biomas vêm depois da resposta de quem joga.
+
+- **Materiais** (`grafico.js`, `materiais.js`): 16 fotos CC0 embutidas no `3d.html` (cor, relevo e aspereza), em duas texturas em camadas. Luz física, reflexo do céu e da silhueta dos prédios calculado na conta, névoa da cor do céu, ACES.
+- **Níveis**: Baixo (luz simples, 256 px, sem sombra), Médio (relevo, reflexo, sombra perto; padrão), Alto (quartos atrás das janelas, brilho, sombra maior), Ultra (1024 px, oclusão de ambiente, raios de sol, borrão de velocidade). Simples virou Médio e Detalhado virou Alto. Com Nitidez em Auto, abaixo de 40 quadros o jogo diminui a resolução e depois o nível.
+- **Economia**: desenho do perto para o longe, só o que está perto entra no mapa de sombra, detalhe por distância, alcance por nível (7, 9, 12 e 15 quarteirões).
+- **Formas sólidas** (`core.js`, `formar`): degraus, pódio, beco, L e pátio; `b.topo` é o telhado mais alto. Praças, parques e viaduto na linha `VIA`. Começo e fim das fases continuam em prédio inteiro.
+- **Detalhes** (`urbano.js`, `objetos.js`): cornijas, sacadas, escadas de incêndio, telhados, letreiros inventados, semáforos, carros, árvores com folhas. São só visuais; sacadas e escadas não seguram o herói.
+- **Limites**: avenidas mudam na pintura, não na largura; sem reflexo de objetos próximos; custo medido no processador, não em celular.

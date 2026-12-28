@@ -11,16 +11,18 @@ const cache=new Map();
 export let bioma=0,cidade=null;let sem=0;
 export function setBioma(n){bioma=n;cidade=CIDADES[n-5]||null;sem=n*7919;cache.clear();obras.clear()}
 // Obras: o que uma fase ou uma área secreta pede para um prédio. 'macico' (sem abertura), 'atalho' (andar vazado) ou 'sala'.
-const obras=new Map();export function obra(i,j,o){const k=i+','+j,a=obras.get(k);if(a)return false;const b=base(i,j);if(b.aberto||(o.tipo!=='macico'&&b.h<o.y+o.g+8))return false;obras.set(k,o);cache.clear();return true}
+const obras=new Map();export function obra(i,j,o){const k=i+','+j,a=obras.get(k);if(a)return false;const b=base(i,j);if(b.aberto&&!cidade&&o.tipo==='macico'){obras.set(k,o);cache.clear();return true}if(b.aberto||(o.tipo!=='macico'&&b.h<o.y+o.g+8))return false;obras.set(k,o);cache.clear();return true}
 export const temObra=(i,j)=>obras.has(i+','+j);
 // Metal: passarelas, helipontos e os contêineres do Porto. A Turbina gruda e recarrega mais rápido neles.
 export const ehMetal=p=>!!p&&(p.fina||p.metal||bioma===1);
 // Correntes de ar que sobem em alguns cruzamentos, até 130 m. Só ajudam quem voa ou plana.
 export const CORR_R=7,CORR_H=130;
-export const temCorrente=(i,j)=>((i===1&&j===1)||rnd(i,j,18)<.11)&&rua(i*CELL+22,j*CELL+22);
+export const temCorrente=(i,j)=>!(bioma===0&&!cidade&&j===VIA)&&((i===1&&j===1)||rnd(i,j,18)<.11)&&rua(i*CELL+22,j*CELL+22);
 export function corrente(x,z,y=0){if(y>CORR_H)return false;const i=Math.round((x-22)/CELL),j=Math.round((z-22)/CELL);return Math.hypot(x-i*CELL-22,z-j*CELL-22)<CORR_R&&temCorrente(i,j)}
 export const LIM=31; // fora do mapa, o terreno da borda continua
-export function terreno(i,j){if(!cidade)return 0;i=Math.max(-LIM,Math.min(LIM,i));j=Math.max(-LIM,Math.min(LIM,j));const m=cidade.mapa.get(i+','+j);return m?m.ter:cidade.ter(i,j)}
+// Na Cidade, o viaduto segue uma rua inteira a 9 m do chão, e alguns quarteirões viram praça.
+export const VIA=3,VIA_Y=9;
+export function terreno(i,j){if(!cidade)return bioma===0&&(i||j)&&Math.max(Math.abs(i),Math.abs(j))<LIM&&rnd(i,j,30)<.065&&!obras.has(i+','+j)?(rnd(i,j,33)<.55?3:5):0;i=Math.max(-LIM,Math.min(LIM,i));j=Math.max(-LIM,Math.min(LIM,j));const m=cidade.mapa.get(i+','+j);return m?m.ter:cidade.ter(i,j)}
 const igual=(t,n)=>t===n||((t===2||t===8)&&(n===2||n===8));
 // Há rua neste ponto? No mar e dentro dos blocos grandes não há. O chão desenhado usa a mesma regra.
 export function rua(x,z){const i=Math.round(x/CELL),j=Math.round(z/CELL),dx=x-i*CELL,dz=z-j*CELL,ax=Math.abs(dx)>17,az=Math.abs(dz)>17;if(!ax&&!az)return false;
@@ -40,12 +42,27 @@ function base(i,j){
   const d=cidade?bairro(i,j)[3]:Math.floor(rnd(Math.floor((i+2)/5),Math.floor((j+2)/5),1)*3);
   if(m||t){ // monumento, água, praia, parque ou praça: sem prédio comum
     b={i,j,k,d,cx,cz,hx:0,hz:0,h:0,t,aberto:true,marco:m||null,partes:[],anchors:null};
+    if(!cidade&&t===5)b.partes=[{cx,cz,hx:2.4,hz:2.4,y0:0,h:1}]; // chafariz
     if(m){if(i!==m.i||j!==m.j){b.dono=base(m.i,m.j);b.partes=b.dono.partes}
       else{const o=(m.n-1)/2*CELL;b.mx=cx+o;b.mz=cz+o;b.partes=m.partes.map(p=>({cx:b.mx+p.x,cz:b.mz+p.z,hx:p.hx,hz:p.hz,h:p.h,y0:p.y0}))}}
     cache.set(k,b);return b}
   const h=altura(i,j,d);
-  b={i,j,k,d,cx,cz,hx:11.5+rnd(i,j,3)*2.5,hz:11.5+rnd(i,j,4)*2.5,h,y0:0,anchors:null};b.partes=[b];vazar(b);
+  b={i,j,k,d,cx,cz,hx:11.5+rnd(i,j,3)*2.5,hz:11.5+rnd(i,j,4)*2.5,h,y0:0,anchors:null};b.partes=[b];b.topo=b;vazar(b);if(bioma===0&&!cidade&&!b.vao&&(i||j)&&!obras.has(k))formar(b);
   if(cache.size>4000)cache.clear();cache.set(k,b);return b}
+// Formas da Cidade: torre em degraus, torre sobre pódio, dois blocos com um beco no meio, L com pracinha e U com pátio.
+// Tudo é sólido de verdade. b.topo é o telhado mais alto, onde ficam lanternas, mastros e entregas.
+export const ANDAR=n=>Math.round((7.2+3.8*n)*10)/10; // alturas que terminam certinho em cima de uma fileira de janelas
+function formar(b){const{i,j,d,cx,cz,hx,hz,h}=b,r=rnd(i,j,31),e=rnd(i,j,32),sx=rnd(i,j,34)<.5?-1:1,sz=rnd(i,j,35)<.5?-1:1,L=[],n=a=>ANDAR(Math.max(2,Math.round((h*a-7.2)/3.8)));
+  const bl=(x,z,a,c,y0,H)=>{const p={cx:cx+x,cz:cz+z,hx:a,hz:c,y0,h:H};L.push(p);return p};
+  const f=[[.3,.3,.5,.72,.8],[.42,.7,.82,.82,.88],[.12,.24,.44,.66,.86]][d],q=r<f[0]?'degrau':r<f[1]?'podio':r<f[2]?'beco':r<f[3]?'ele':r<f[4]?'patio':null;if(!q)return;
+  if(q==='degrau'){if(h<48)return;const a=n(.42+e*.2);bl(0,0,hx,hz,0,a);if(h>72){const c=n(.76+e*.1);bl(0,0,hx-2.4,hz-2.4,a,c);b.topo=bl(0,0,hx-4.6,hz-4.6,c,h)}else b.topo=bl(0,0,hx-2.8,hz-2.8,a,h)}
+  if(q==='podio'){const w=7.4+e*1.2;bl(0,0,hx,hz,0,ANDAR(2));b.topo=bl(sx*(hx-w-1),sz*(hz-w-1),w,w,ANDAR(2),h)}
+  if(q==='beco'){const g=2.3,l=n(.62+e*.2),v=e<.5,m=((v?hx:hz)-g)/2;for(const k of[-1,1]){const p=v?bl(k*(g+m),0,m,hz,0,k===sx?h:l):bl(0,k*(g+m),hx,m,0,k===sx?h:l);if(k===sx)b.topo=p}}
+  if(q==='ele'){const w=hz*.55,l=n(.5+e*.22),u=hx*.56;b.topo=bl(0,-sz*(hz-w),hx,w,0,h);bl(sx*(hx-u),sz*w,u,hz-w,0,l)}
+  if(q==='patio'){const w=4.4,l=n(.6+e*.2);b.topo=bl(0,-sz*(hz-w),hx,w,0,h);for(const k of[-1,1])bl(k*(hx-w+.4),sz*w,w-.4,hz-w,0,k===sx?l:n(.42))}
+  b.forma=q;b.partes=L}
+// Até onde vai a parede na linha do meio, nesta altura e nesta direção. Sem parede ali, devolve null.
+const borda=(b,ax,e,y,f=.3)=>{let m=null;for(const p of b.partes){if(p.fina||p.metal||p.via||y<(p.y0||0)||y>p.h-1)continue;const[c,h,o,l]=ax==='x'?[p.cx,p.hx,p.cz-b.cz,p.hz]:[p.cz,p.hz,p.cx-b.cx,p.hx];if(Math.abs(o)>l-f)continue;const v=c+e*h;if(m===null||v*e>m*e)m=v}return m};
 // Andar vazado: base, quatro pilares nos cantos e o resto do prédio em cima, aberto dos quatro lados. Sala: um corredor com uma entrada só.
 function vazar(b){const{i,j,cx,cz,hx,hz,h}=b;let o=obras.get(b.k);if(!o&&(i||j)&&h>=52&&rnd(i,j,12)<.1)o={tipo:'andar',y:h>70&&rnd(i,j,13)<.5?44:28,g:9};if(!o||o.tipo==='macico')return;
   const y=o.y,t=y+o.g,cx_=(x,z,a,c,y0,H)=>({cx:cx+x,cz:cz+z,hx:a,hz:c,y0,h:H});b.vao=o;b.partes=[cx_(0,0,hx,hz,0,y),cx_(0,0,hx,hz,t,h)];
@@ -55,12 +72,12 @@ function vazar(b){const{i,j,cx,cz,hx,hz,h}=b;let o=obras.get(b.k);if(!o&&(i||j)&
   else{for(const a of[-1,1])b.partes.push(cx_(a*(hx+l)/2,0,(hx-l)/2,hz,y,t));b.partes.push(cx_(0,-dz*(hz-f/2),l,f/2,y,t))}
   b.sala={x:cx-dx*(hx-f-2.5),y:y+1.3,z:cz-dz*(hz-f-2.5),dx,dz,ex:cx+dx*hx,ez:cz+dz*hz,y0:y,g:o.g}}
 // Passarela entre dois prédios vizinhos. Quando um deles tem andar vazado, ela sai na altura desse andar.
-function ponte(i,j,ax){const a=base(i,j),b=ax==='x'?base(i+1,j):base(i,j+1);if(a.aberto||b.aberto)return 0;const andar=q=>q.vao?.tipo==='andar'?q.vao.y:0,v=andar(a)||andar(b),r=rnd(i,j,ax==='x'?14:15);if(r>(v?.6:.05))return 0;
-  const y=v||(rnd(i,j,16)<.5?28:44);return Math.min(a.h,b.h)>y+8?y:0}
+function ponte(i,j,ax){const a=base(i,j),b=ax==='x'?base(i+1,j):base(i,j+1);if(a.aberto||b.aberto||(ax==='z'&&j===VIA&&bioma===0&&!cidade))return 0;const andar=q=>q.vao?.tipo==='andar'?q.vao.y:0,v=andar(a)||andar(b),r=rnd(i,j,ax==='x'?14:15);if(r>(v?.6:.05))return 0;
+  const y=v||(rnd(i,j,16)<.5?28:44);if(Math.min(a.h,b.h)<=y+8)return 0;if((a.forma||b.forma)&&[[a,1],[b,-1]].some(([q,e])=>q.forma&&(borda(q,ax,e,y+6,2)===null||borda(q,ax,e,y+6,2)!==borda(q,ax,e,y-1,2))))return 0;return y}
 export function building(i,j){
   const b=base(i,j);if(b.anchors)return b;
   const A=b.anchors=[],{cx,cz,hx,hz,h}=b;
-  b.strands=[];
+  b.strands=[];const via=bioma===0&&!cidade&&(j===VIA||j===VIA+1);if(via){const e=j===VIA?1:-1;b.partes=[...b.partes,{cx,cz:cz+e*19.4,hx:22,hz:2.6,y0:VIA_Y-1,h:VIA_Y,via:true},...[-11,11].map(x=>({cx:cx+x,cz:cz+e*17.6,hx:.6,hz:.6,y0:0,h:VIA_Y-1,via:true}))]}
   if(b.aberto){
     if(b.marco){if(!b.dono)for(const p of b.partes)if(p.h>14&&p.hx+p.hz>2.4)for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:p.cx+sx*(p.hx+.7),y:p.h,z:p.cz+sz*(p.hz+.7),kind:'canto'})}
     else if(b.t!==2){const o=b.t===6||b.t===7?11:15.4;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
@@ -68,19 +85,19 @@ export function building(i,j){
     return b}
   for(const[o,ax]of[[base(i+1,j),'x'],[base(i,j+1),'z']])
     if(!o.aberto)for(let y=20;y<Math.min(h,o.h)-4;y+=16){if([b,o].some(q=>q.vao&&y>q.vao.y-1&&y<q.vao.y+q.vao.g+1))continue;const a={x:cx+(ax==='x'?CELL/2:0),y,z:cz+(ax==='z'?CELL/2:0),kind:'luz'};
-      A.push(a);b.strands.push({ax,a,p:ax==='x'?cx+hx:cz+hz,q:ax==='x'?o.cx-o.hx:o.cz-o.hz})}
-  b.pontes=[];for(const[e,ax,y]of[[1,'x',ponte(i,j,'x')],[-1,'x',ponte(i-1,j,'x')],[1,'z',ponte(i,j,'z')],[-1,'z',ponte(i,j-1,'z')]])if(y){const m=ax==='x'?hx:hz,c=e*(m+CELL/2)/2,l=(CELL/2-m)/2;
+      const p=borda(b,ax,1,y),q=borda(o,ax,-1,y);if(p===null||q===null)continue;A.push(a);b.strands.push({ax,a,p,q})}
+  b.pontes=[];for(const[e,ax,y]of[[1,'x',ponte(i,j,'x')],[-1,'x',ponte(i-1,j,'x')],[1,'z',ponte(i,j,'z')],[-1,'z',ponte(i,j-1,'z')]])if(y){const m=Math.abs(borda(b,ax,e,y-1,1.9)-(ax==='x'?cx:cz)),c=e*(m+CELL/2)/2,l=(CELL/2-m)/2;
     const p=ax==='x'?{cx:cx+c,cz,hx:l,hz:1.9,y0:y-.7,h:y}:{cx,cz:cz+c,hx:1.9,hz:l,y0:y-.7,h:y};p.fina=true;b.partes.push(p);b.pontes.push(p)}
-  for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:cx+sx*(hx+.7),y:h,z:cz+sz*(hz+.7),kind:'canto'});
+  const T=b.topo;for(const p of b.forma?b.partes:[b])if(!p.fina&&!p.via&&p.h>14)for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:p.cx+sx*(p.hx+.7),y:p.h,z:p.cz+sz*(p.hz+.7),kind:'canto'});
   const sx=rnd(i,j,5)<.5?-1:1,sz=rnd(i,j,6)<.5?-1:1;
-  if((bioma===1&&rnd(i,j,7)<.55)||(bioma===0&&b.d===1&&rnd(i,j,7)<.45)){const r=Math.floor(rnd(i,j,8)*4),dx=[1,-1,0,0][r],dz=[0,0,1,-1][r];
+  if((bioma===1&&rnd(i,j,7)<.55)||(bioma===0&&b.d===1&&rnd(i,j,7)<(b.forma?.2:.45)&&T.cx===cx&&T.cz===cz)){const r=Math.floor(rnd(i,j,8)*4),dx=[1,-1,0,0][r],dz=[0,0,1,-1][r];
     b.crane={dx,dz};A.push({x:cx+dx*22,y:h+15,z:cz+dz*22,kind:'guindaste'})}
-  else{b.mast={x:cx+sx*(hx-2),z:cz+sz*(hz-2)};
+  else{b.mast={x:T.cx+sx*(T.hx-2),z:T.cz+sz*(T.hz-2)};
     const t=h+22+Math.round(rnd(i,j,19)*8); // heliponto: plataforma de metal bem acima do telhado, sobre um pilar que todos podem escalar
-    if(h>=60&&(i||j)&&rnd(i,j,17)<.2&&obras.get(b.k)?.tipo!=='macico'&&(!cidade||t+3<cidade.pico)){const x=cx-sx*(hx-5),z=cz-sz*(hz-5);b.heli={x,z,h:t};b.partes.push({cx:x,cz:z,hx:1.2,hz:1.2,y0:h,h:t-1,metal:true},{cx:x,cz:z,hx:4.5,hz:4.5,y0:t-1,h:t,metal:true})}
+    if(h>=60&&(i||j)&&T.hx>=9.4&&T.hz>=9.4&&rnd(i,j,17)<.2&&obras.get(b.k)?.tipo!=='macico'&&(!cidade||t+3<cidade.pico)){const x=T.cx-sx*(T.hx-5),z=T.cz-sz*(T.hz-5);b.heli={x,z,h:t};b.partes.push({cx:x,cz:z,hx:1.2,hz:1.2,y0:h,h:t-1,metal:true},{cx:x,cz:z,hx:4.5,hz:4.5,y0:t-1,h:t,metal:true})}
     A.push({x:b.mast.x,y:h+14,z:b.mast.z,kind:'mastro'})}
-  if((bioma===0&&rnd(i,j,9)<.4)||(cidade?.tanque&&rnd(i,j,9)<cidade.tanque))b.tank={x:cx-sx*5,z:cz+sz*4};
-  if(b.heli)b.lantern={x:b.heli.x,y:b.heli.h+2,z:b.heli.z};else if(rnd(i,j,10)<.6)b.lantern={x:cx+sx*(hx-1.5),y:h+2,z:cz-sz*(hz-1.5)};
+  if((bioma===0&&rnd(i,j,9)<.4)||(cidade?.tanque&&rnd(i,j,9)<cidade.tanque))b.tank={x:T.cx-sx*Math.min(5,T.hx-2.6),z:T.cz+sz*Math.min(4,T.hz-2.6)};
+  if(b.heli)b.lantern={x:b.heli.x,y:b.heli.h+2,z:b.heli.z};else if(rnd(i,j,10)<.6)b.lantern={x:T.cx+sx*(T.hx-1.5),y:h+2,z:T.cz-sz*(T.hz-1.5)};
   return b}
 export function near(x,z,r){const a=[];const add=b=>{if(b.dono)b=building(b.dono.i,b.dono.j);if(!b.marco||!a.includes(b))a.push(b)};for(let i=Math.round((x-r)/CELL);i<=Math.round((x+r)/CELL);i++)
   for(let j=Math.round((z-r)/CELL);j<=Math.round((z+r)/CELL);j++)add(building(i,j));return a}

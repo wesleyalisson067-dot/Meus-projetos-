@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';import * as C from './core.js';
 const DT=1/120,ok=n=>console.log('ok -',n),I=o=>({mx:0,mz:0,fx:0,fz:-1,hold:false,jump:false,...o});
-const inside=s=>{const b=C.building(Math.round(s.x/C.CELL),Math.round(s.z/C.CELL));return Math.abs(s.x-b.cx)<b.hx+C.RAD-.02&&Math.abs(s.z-b.cz)<b.hz+C.RAD-.02&&s.y-C.HALF<b.h-.5};
+const inside=s=>{const b=C.building(Math.round(s.x/C.CELL),Math.round(s.z/C.CELL));return b.partes.some(p=>Math.abs(s.x-p.cx)<p.hx+C.RAD-.02&&Math.abs(s.z-p.cz)<p.hz+C.RAD-.02&&s.y-C.HALF<p.h-.5&&s.y+C.HALF>p.y0+.1)};
 for(let i=-60;i<60;i++)for(let j=-9;j<9;j++)for(const[ox,oz]of[[22,0],[22,22],[0,22],[15,9],[-15,-15],[22,11]])for(const[fx,fz]of[[1,0],[-1,0],[0,1],[0,-1]])
-  assert(C.pick({x:i*44+ox,y:.9,z:j*44+oz},fx,fz));ok('sempre há ponto ao alcance da rua');
-for(let i=-20;i<20;i++)for(let j=-20;j<20;j++){const b=C.building(i,j),s=C.create();s.x=b.cx;s.z=b.cz;s.y=b.h+.9;const q=I({hold:true,jump:true});let g=false;for(let k=0;k<90&&!g;k++){C.step(s,q,DT);g=!!s.rope}assert(g,'telhado '+b.k)}ok('dá para lançar o cabo de qualquer telhado');
+  assert(j===C.VIA&&oz===22||C.pick({x:i*44+ox,y:.9,z:j*44+oz},fx,fz));ok('sempre há ponto ao alcance da rua');
+for(let i=-20;i<20;i++)for(let j=-20;j<20;j++){const b=C.building(i,j);if(b.aberto)continue;const s=C.create();s.x=b.topo.cx;s.z=b.topo.cz;s.y=b.h+.9;const q=I({hold:true,jump:true});let g=false;for(let k=0;k<90&&!g;k++){C.step(s,q,DT);g=!!s.rope}assert(g,'telhado '+b.k)}ok('dá para lançar o cabo de qualquer telhado');
 {const s=C.create(),y=s.y;for(let k=0;k<600;k++)C.step(s,I(),DT);assert(s.ground&&s.y===y);ok('fica parado no telhado');
  const q=I({mx:1,fx:1,fz:0});for(let k=0;k<1500;k++){if(s.x>17)q.mx=0;C.step(s,q,DT);assert(!inside(s))}assert(s.ground&&s.y===C.HALF);ok('cai na rua sem perder')}
 {const b=C.building(0,0),s=C.create();s.ground=false;s.x=b.hx+1;s.y=20;s.vx=-10;const q=I();for(let k=0;k<120;k++)C.step(s,q,DT);
