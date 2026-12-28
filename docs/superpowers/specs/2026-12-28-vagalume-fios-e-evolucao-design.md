@@ -50,3 +50,19 @@ Pedido: dois documentos do dono do jogo. O primeiro detalha os fios do Vagalume;
 ## Regra definitiva: cabos
 
 Somente o Vagalume utiliza cabos, fios ou ganchos. Nenhum outro herói ganha essas mecânicas, nem em expansões futuras. `teste-herois.mjs` aperta todos os botões com cada herói e falha se outro usar fio.
+
+## 2.8: Turbina, especialista em voo
+
+`turbina.js` cuida só dela e usa a bateria que já existia (`s.en`).
+
+| Habilidade | Como | Bateria |
+|---|---|---|
+| Turbo | botão Turbo (F, controle X ou gatilho esquerdo) com direção: 38 m/s | 4 s de carga cheia |
+| Voo parado | o mesmo botão, sem direção | cerca de 16 s |
+| Mergulho propulsado | segurar Deslizar no ar | nada |
+| Retomada | Voar logo depois do mergulho | 6% |
+| Pouso magnético | cair perto de metal: passarelas, helipontos, contêineres do Porto | recarrega 3x mais rápido |
+
+- Correntes de ar em cerca de 11% dos cruzamentos, até 130 m: sobem de graça e carregam a bateria. A Planadora já sobe nelas ao planar.
+- Helipontos 22 a 30 m acima de alguns telhados, com lanterna. Todos os heróis conseguem escalar o pilar.
+- Próximas: Planadora, Rajada, Miniatura e provas exclusivas.

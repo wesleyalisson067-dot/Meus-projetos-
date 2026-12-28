@@ -2,7 +2,7 @@
 // Os `id` são os nomes antigos: ficam assim porque a escolha salva no aparelho usa o id.
 export const HEROIS=[
  {id:'vagalume',nome:'Vagalume',papel:'Entregador noturno',txt:'O único com cabo de luz: balança, puxa até o telhado e estica para se lançar.',poder:null,botao:'',corda:['#fff3b8','#ffc640']},
- {id:'parafuso',nome:'Turbina',papel:'Robô de manutenção',txt:'Voa rápido com a hélice. A bateria recarrega quando pousa.',poder:'voar',botao:'Voar',corda:['#d9fbff','#39c6d6']},
+ {id:'parafuso',nome:'Turbina',papel:'Robô de manutenção',txt:'Domina o céu: voa, dispara o turbo, para no ar e mergulha. A bateria recarrega no chão, no metal e nas correntes de ar.',poder:'voar',botao:'Voar',extra:'Turbo',corda:['#d9fbff','#39c6d6']},
  {id:'mare',nome:'Rajada',papel:'Carteira do porto',txt:'Dispara com galochas a jato: corre no chão, na água e nas paredes, e salta longe.',poder:'correr',botao:'Correr',corda:['#ead7a8','#c79a55']},
  {id:'novela',nome:'Miniatura',papel:'Gata acrobata',txt:'Um toque encolhe: pulo duplo e queda leve. Segurando, vira bola e quica cada vez mais alto.',poder:'encolher',botao:'Encolher',corda:['#ffb3dc','#e0459b']},
  {id:'dobra',nome:'Planadora',papel:'Inventora de origami',txt:'Cada toque é um golpe de ar para cima. Segurando, plana com asas de papel.',poder:'planar',botao:'Planar',corda:['#ffffff','#b79cf0']},

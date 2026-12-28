@@ -4,7 +4,9 @@ export function passos({toque,auto,heroi}){const L=[],b=toque?heroi.botao:'o bot
   gira={t:`No ar, ${toque?'toque em Pulo':'aperte Espaço'} para uma manobra. A direção muda qual sai`,ok:c=>c.n('girou')>=1};
   const chao={t:`Corra e ${toque?'toque em Deslizar':'aperte C'}. Pule no meio do deslize para ir longe`,ok:c=>c.n('desliza')>=1};
   if(heroi.poder){const[p1,p2]=PODER[heroi.id];if(!auto)L.push(anda,pula,chao);
-    L.push({t:`Segure ${auto?'a tela':b} para ${p1}`,ok:c=>c.n('poder')>=1},{t:p2,ok:c=>c.n('poder')>=(heroi.id==='mare'||heroi.id==='parafuso'?1:2)},auto?{t:'Arraste o dedo enquanto segura para virar',ok:c=>c.andou>40}:gira)}
+    const tb=toque?'Turbo':'F',dz=toque?'Deslizar':'C',vo=toque?'Voar':'E';
+    L.push({t:`Segure ${auto?'a tela':b} para ${p1}`,ok:c=>c.n('poder')>=1},{t:p2,ok:c=>c.n('poder')>=(heroi.id==='mare'||heroi.id==='parafuso'?1:2)},auto?{t:'Arraste o dedo enquanto segura para virar',ok:c=>c.andou>40}:gira);
+    if(heroi.id==='parafuso')L.push({t:`No ar, segure ${tb}${auto?'':toque?' com o joystick inclinado':' andando para a frente'} para acelerar`,ok:c=>c.n('turbo')>=1},...(auto?[]:[{t:`Agora segure ${tb} sem ${toque?'mexer no joystick':'andar'} para ficar parado no ar`,ok:c=>c.n('parou')>=1},{t:`Bem alto, segure ${dz} para mergulhar. Solte e segure ${vo} para voltar a subir`,ok:c=>c.n('retomada')>=1}]))}
   else if(auto)L.push({t:'Segure a tela para correr e balançar',ok:(c)=>c.n('cabo')>=1},{t:'Arraste o dedo para virar e balance mais duas vezes',ok:c=>c.n('cabo')>=3},{t:'Solte a tela na subida: isso dá impulso e uma manobra',ok:c=>c.n('perfeita')>=1||c.n('solta')>=8});
   else L.push(anda,pula,chao,{t:`Pule do telhado e, no ar, segure ${toque?'Cabo':b}. Ele prende no prédio do seu caminho`,ok:c=>c.n('cabo')>=1},
     {t:'Solte quando estiver subindo: uma soltura perfeita dá impulso',ok:c=>c.n('perfeita')>=1||c.n('solta')>=8},gira,

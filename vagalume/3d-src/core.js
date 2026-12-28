@@ -2,6 +2,7 @@
 import {PEQUENA} from './herois.js';
 import {CIDADES} from './cidades.js';
 import * as Fios from './fios.js';
+import * as Turbina from './turbina.js';
 export const CELL=44,HALF=.9,RAD=.5,REACH=52,G=25,VMAX=42;const SEED=9187;
 export function rnd(i,j,k){let h=Math.imul(i|0,374761393)^Math.imul(j|0,668265263)^Math.imul(k+SEED+sem,2147483629);
   h=Math.imul(h^(h>>>13),1274126177);h=Math.imul(h^(h>>>16),2246822519);return((h^(h>>>14))>>>0)/4294967296}
@@ -12,6 +13,12 @@ export function setBioma(n){bioma=n;cidade=CIDADES[n-5]||null;sem=n*7919;cache.c
 // Obras: o que uma fase ou uma área secreta pede para um prédio. 'macico' (sem abertura), 'atalho' (andar vazado) ou 'sala'.
 const obras=new Map();export function obra(i,j,o){const k=i+','+j,a=obras.get(k);if(a)return false;const b=base(i,j);if(b.aberto||(o.tipo!=='macico'&&b.h<o.y+o.g+8))return false;obras.set(k,o);cache.clear();return true}
 export const temObra=(i,j)=>obras.has(i+','+j);
+// Metal: passarelas, helipontos e os contêineres do Porto. A Turbina gruda e recarrega mais rápido neles.
+export const ehMetal=p=>!!p&&(p.fina||p.metal||bioma===1);
+// Correntes de ar que sobem em alguns cruzamentos, até 130 m. Só ajudam quem voa ou plana.
+export const CORR_R=7,CORR_H=130;
+export const temCorrente=(i,j)=>((i===1&&j===1)||rnd(i,j,18)<.11)&&rua(i*CELL+22,j*CELL+22);
+export function corrente(x,z,y=0){if(y>CORR_H)return false;const i=Math.round((x-22)/CELL),j=Math.round((z-22)/CELL);return Math.hypot(x-i*CELL-22,z-j*CELL-22)<CORR_R&&temCorrente(i,j)}
 export const LIM=31; // fora do mapa, o terreno da borda continua
 export function terreno(i,j){if(!cidade)return 0;i=Math.max(-LIM,Math.min(LIM,i));j=Math.max(-LIM,Math.min(LIM,j));const m=cidade.mapa.get(i+','+j);return m?m.ter:cidade.ter(i,j)}
 const igual=(t,n)=>t===n||((t===2||t===8)&&(n===2||n===8));
@@ -68,9 +75,12 @@ export function building(i,j){
   const sx=rnd(i,j,5)<.5?-1:1,sz=rnd(i,j,6)<.5?-1:1;
   if((bioma===1&&rnd(i,j,7)<.55)||(bioma===0&&b.d===1&&rnd(i,j,7)<.45)){const r=Math.floor(rnd(i,j,8)*4),dx=[1,-1,0,0][r],dz=[0,0,1,-1][r];
     b.crane={dx,dz};A.push({x:cx+dx*22,y:h+15,z:cz+dz*22,kind:'guindaste'})}
-  else{b.mast={x:cx+sx*(hx-2),z:cz+sz*(hz-2)};A.push({x:b.mast.x,y:h+14,z:b.mast.z,kind:'mastro'})}
+  else{b.mast={x:cx+sx*(hx-2),z:cz+sz*(hz-2)};
+    const t=h+22+Math.round(rnd(i,j,19)*8); // heliponto: plataforma de metal bem acima do telhado, sobre um pilar que todos podem escalar
+    if(h>=60&&(i||j)&&rnd(i,j,17)<.2&&obras.get(b.k)?.tipo!=='macico'&&(!cidade||t+3<cidade.pico)){const x=cx-sx*(hx-5),z=cz-sz*(hz-5);b.heli={x,z,h:t};b.partes.push({cx:x,cz:z,hx:1.2,hz:1.2,y0:h,h:t-1,metal:true},{cx:x,cz:z,hx:4.5,hz:4.5,y0:t-1,h:t,metal:true})}
+    A.push({x:b.mast.x,y:h+14,z:b.mast.z,kind:'mastro'})}
   if((bioma===0&&rnd(i,j,9)<.4)||(cidade?.tanque&&rnd(i,j,9)<cidade.tanque))b.tank={x:cx-sx*5,z:cz+sz*4};
-  if(rnd(i,j,10)<.6)b.lantern={x:cx+sx*(hx-1.5),y:h+2,z:cz-sz*(hz-1.5)};
+  if(b.heli)b.lantern={x:b.heli.x,y:b.heli.h+2,z:b.heli.z};else if(rnd(i,j,10)<.6)b.lantern={x:cx+sx*(hx-1.5),y:h+2,z:cz-sz*(hz-1.5)};
   return b}
 export function near(x,z,r){const a=[];const add=b=>{if(b.dono)b=building(b.dono.i,b.dono.j);if(!b.marco||!a.includes(b))a.push(b)};for(let i=Math.round((x-r)/CELL);i<=Math.round((x+r)/CELL);i++)
   for(let j=Math.round((z-r)/CELL);j<=Math.round((z+r)/CELL);j++)add(building(i,j));return a}
@@ -142,11 +152,11 @@ export function poder(s,inp,dt){
   if(h==='parafuso'||h==='mare'){
     const quer=ap&&(h!=='mare'||base),pode=era?s.en>0:s.en>(s.seco?.35:.12);s.ativo=!!quer&&pode;if(s.en<=0)s.seco=true;else if(s.en>.35)s.seco=false; // esgotou: espera carregar um pouco
     
-    if(s.ativo){s.en=s.livre?1:Math.max(0,s.en-dt/10); // no Passeio livre a energia não acaba
+    if(s.ativo){s.en=s.livre||(s.corrente&&h==='parafuso')?Math.min(1,s.en+(s.livre?1:dt/4)):Math.max(0,s.en-dt/10); // no Passeio livre a energia não acaba
       if(h==='parafuso'){s.climb=null;if(s.ground){s.ground=false;s.vy=5;s.y+=.03}}if(!era)usou(s)}
-    else carga(1.5,h==='mare'?3:8);return}
+    else if(h==='parafuso'&&s.corrente)s.en=Math.min(1,s.en+dt/3);else if(!Turbina.gastando(s))carga(s.metal?.5:1.5,h==='mare'?3:8);return}
   s.ativo=false}
-export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.desliza=null;s.pousou=s.tDes=s.preDes=0;s.desA=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null;Fios.solta(s)}
+export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.desliza=null;s.pousou=s.tDes=s.preDes=0;s.desA=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null;Fios.solta(s);Turbina.zera(s);s.corrente=false}
 function climb(s,inp,dt){
   const n=s.climb,b=n.p,ax=s.x,ay=s.y,az=s.z,H=HALF*s.k,R=RAD*s.k,sp=s.ativo&&s.heroi==='mare'?24:s.bola?13:3+(inp.run||7)*.55;
   const into=-(inp.mx*n.x+inp.mz*n.z),tx=-n.z,tz=n.x,side=inp.mx*tx+inp.mz*tz,k=Math.min(1,14*dt);
@@ -190,6 +200,7 @@ function deslizar(s,inp,dt){const ap=!!inp.desliza,novo=ap&&!s.desA;s.desA=ap;s.
 function escorrega(s,inp,dt){const d=s.desliza,v=Math.hypot(s.vx,s.vz);d.t+=dt;if(v<5||d.t>1.8||naAgua(s.x,s.z)||(!inp.desliza&&d.t>.4)){s.desliza=null;s.rola=.35;return}
   const l=(s.vz*inp.mx-s.vx*inp.mz)/v,a=l*1.9*dt,c=Math.cos(a),q=Math.sin(a),k=Math.max(0,v-(3+v*.12)*dt)/v,x=s.vx,z=s.vz;s.vx=(x*c+z*q)*k;s.vz=(z*c-x*q)*k}
 function pousa(s,inp){const q=-s.vy,v=Math.hypot(s.vx,s.vz),agua=s.y<2&&naAgua(s.x,s.z);if(q<6||s.giro||s.bola||agua)return;
+  if(s.heroi==='parafuso'&&!inp.desliza&&!(s.preDes>0)&&q>9){s.ground=true;const m=Turbina.emMetal(s);s.ground=false;if(m){s.vx*=.15;s.vz*=.15;s.pousou=.4;s.events.push('imanta');return}}
   if((s.preDes||0)>0||inp.desliza){const certo=s.preDes>0&&q>9,m=Math.hypot(inp.mx,inp.mz),x=v>3?s.vx/v:m>.2?inp.mx/m:0,z=v>3?s.vz/v:m>.2?inp.mz/m:0;if(x||z){const n=Math.min(30,Math.max(v,Math.min(v+q*(certo?.45:.25),certo?28:22)));s.vx=x*n;s.vz=z*n;if(n>5){s.desliza={t:0};s.tDes=1.1}}
     s.preDes=0;s.events.push(certo?'cravado':'deslizou');return}
   if(q>25&&v<13){s.pousou=.55;s.events.push('impacto')}}
@@ -200,8 +211,8 @@ export function step(s,inp,dt){
   if(s.k>k){s.k=k;s.ativo=at} // sem espaço para crescer
   s.x=x;s.y=y;s.z=z;s.vx=s.vz=0;s.vy=Math.min(0,s.vy);s.climb=s.wall=null;s.wallT=0;s.lock=.2;s.ground=s.y-HALF*s.k<.01}
 function passo(s,inp,dt){
-  poder(s,inp,dt);if(s.heroi==='vagalume')Fios.botoes(s,inp,dt);if(s.tensao)inp={...inp,mx:0,mz:0,jump:false,hold:false};const{mx,mz}=inp;const H=HALF*s.k,R=RAD*s.k,mini=s.k<1,he=s.heroi;s.lock=Math.max(0,s.lock-dt);s.wallT=Math.max(0,s.wallT-dt);if(!s.wallT)s.wall=null;
-  s.coiote=Math.max(0,s.coiote-dt);s.rola=Math.max(0,s.rola-dt);
+  poder(s,inp,dt);if(s.heroi==='vagalume')Fios.botoes(s,inp,dt);else if(s.heroi==='parafuso'||s.heroi==='dobra'){const c=!s.ground&&!s.climb&&corrente(s.x,s.z,s.y);if(c&&!s.corrente)s.events.push('corrente');s.corrente=c;if(s.heroi==='parafuso')Turbina.botoes(s,inp,dt)}if(s.tensao)inp={...inp,mx:0,mz:0,jump:false,hold:false};const{mx,mz}=inp;const H=HALF*s.k,R=RAD*s.k,mini=s.k<1,he=s.heroi;s.lock=Math.max(0,s.lock-dt);s.wallT=Math.max(0,s.wallT-dt);if(!s.wallT)s.wall=null;
+  s.coiote=Math.max(0,s.coiote-dt);s.rola=Math.max(0,s.rola-dt);if(he==='parafuso')s.metal=(s.ground||!!s.climb)&&Turbina.emMetal(s);
   if(s.giro){if(s.rope||s.climb||s.wall)s.giro=null;else if((s.giro.t+=dt)>=DUR){s.girou=s.giro.nome;s.giro=null;s.events.push('girou')}}
   // apertou Pulo um instante antes de tocar o chão: o pulo sai quando tocar
   const cedo=inp.jump&&!s.ground&&!s.wall&&!s.rope&&!s.duplo&&s.coiote<=0&&s.vy<-2&&s.y-H-piso_(s)<Math.min(2.6,-s.vy*.14);
@@ -234,7 +245,8 @@ function passo(s,inp,dt){
       if(solto&&(mx||mz)){const l=s.vz*mx-s.vx*mz,q=Math.min(1,1.5*dt)*l;s.vz-=q*mx;s.vx+=q*mz}}
     const v=Math.hypot(s.vx,s.vy,s.vz);const lim=s.lim||VMAX;if(v>lim){const k=lim/v;s.vx*=k;s.vy*=k;s.vz*=k}
     if(s.rope&&++s.rope.n%6===0){s.rope.tapa=clear(s,s.rope.a,near(s.x,s.z,REACH))<.97?s.rope.tapa+1:0;if(s.rope.tapa>3){s.rope=null;s.lock=.12;s.events.push('partiu')}} // algo sólido entrou no meio do fio
-    if(s.ativo&&he==='parafuso'){s.vy+=((s.y>TETO?0:12)-s.vy)*Math.min(1,14*dt);const q=Math.min(1,2.2*dt);s.vx+=(mx*22-s.vx)*q;s.vz+=(mz*22-s.vz)*q}
+    if(he==='parafuso')Turbina.voa(s,inp,dt,TETO);
+    if(s.ativo&&he==='dobra'&&s.corrente&&s.y<TETO)s.vy+=G*dt+(9-s.vy)*Math.min(1,3*dt);
     if(s.ativo&&he==='dobra'&&s.vy<-2.6){s.vy+=(-2-s.vy)*Math.min(1,26*dt);const q=Math.min(1,1.3*dt),fx=mx||mz?mx:0,fz=mx||mz?mz:0;s.vx+=(fx*24-s.vx)*q;s.vz+=(fz*24-s.vz)*q}
     if(s.wall&&!s.rope&&!s.puxao&&s.vy<-4)s.vy+=(-4-s.vy)*Math.min(1,30*dt);
   }
