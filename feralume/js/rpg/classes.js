@@ -25,7 +25,7 @@ export const LIBERA = {
   poder_duplo: 'Soltar o mesmo poder duas vezes seguidas', aura_canto: 'Canto que segue enquanto anda', armadilha: 'Armar laço e estaca', veneno_arma: 'Untar arma com veneno', totem: 'Fincar totem', andar_agua: 'Andar sobre a água por 6 s', queda_leve: 'Cair devagar', andar_brasa: 'Pisar em brasa sem dano', tregua: 'Animais comuns não atacam primeiro',
 };
 // mecânicas já ligadas no jogo; as outras aparecem na árvore como "em breve"
-export const LIGADAS = new Set(['poder_duplo', 'segunda_chance']);
+export const LIGADAS = new Set(['poder_duplo', 'segunda_chance', 'rastro_visivel', 'montar_ataque']);
 const P = (nome, elem, custo, recarga, mult, raio, alcance, alvo, desc, extra) => ({ nome, elem, custo, recarga, mult, raio, alcance, alvo, desc, ...extra });
 // alvo: 'ponto' (mira no chão), 'dir' (sai do corpo), 'inimigo', 'corpo' (em volta), 'aliado'
 export const PODERES = {
