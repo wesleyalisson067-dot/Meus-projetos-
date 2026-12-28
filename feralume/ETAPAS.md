@@ -8,8 +8,8 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 |---|---|---|
 | 1 Auditoria | concluída | AUDITORIA.md |
 | 2 Fundação | concluída (28/12) | salvar/continuar (feito), percurso cela ao campo, memória, combate e itens, cenas, ruínas, povos, créditos |
-| 3 Gameplay | em andamento | movimentação, transições, combate por arma, comportamento dos inimigos, efeitos de golpes |
-| 4 Personagem | a fazer | rosto, roupas, capacetes (joelheira e chapéu soltos), povos, classes, lume ligado às torres |
+| 3 Gameplay | concluída (28/12) | movimentação, transições, combate por arma, comportamento dos inimigos, efeitos de golpes |
+| 4 Personagem | em andamento | rosto, roupas, capacetes (joelheira e chapéu soltos), povos, classes, lume ligado às torres |
 | 5 Mundo | a fazer | regiões, relevo, rotina de NPCs e animais, monstros, dia/noite, clima, entardecer estourado, mancha preta |
 | 6 Sistemas de RPG | a fazer | inventário, comparação, coleta, caça, fabricação, cavalo (perna some na sela) |
 | 7 Missões | a fazer | principais, secundárias, contratos, cenas, seis torres, escolhas |
@@ -23,3 +23,6 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 - Guardas alertados se amontoam no corredor estreito.
 - Parede da cela e pedra de origem: a conversa passa na frente da leitura.
 - detalhes.js: sombra de peças pequenas/pedras pode ser desligada na baixa (-13% triângulos).
+- Etapa 3: luta completa com o jogador no jogo real ainda não testada de ponta a ponta (entrar na etapa 10).
+- Poderes: marca_cacador não aumenta dano; domo só segura flechas; grito sem bônus; lança de raio sem carga; salto quebra-chão não move.
+- Sem clipes próprios de martelo e escudo.

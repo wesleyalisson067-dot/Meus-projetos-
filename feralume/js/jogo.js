@@ -19,6 +19,7 @@ import { ligarHistoria } from './historia_mundo.js';
 import { ligarNarrativa } from './rpg/historia.js';
 import { Detalhes } from './mundo/detalhes.js';
 import { Fauna } from './fauna.js';
+import { Fx } from './fx/fx.js';
 
 const FUNDO_MASMORRA = 2500; // a masmorra fica fora do mapa (x=3000): ali o chão é só o das construções
 const respiro = () => new Promise(r => requestAnimationFrame(r));
@@ -139,6 +140,7 @@ async function carregarMundo(J, cfg, ui) {
   const inicio = obras.pontos.find(p => p.tipo === 'spawn' && p.dados?.id === 'inicio') || { x: 0, y: 0, z: 0, ry: 0 };
   const jogador = J.jogador = new Jogador(J, pessoa, { povo, x: inicio.x, y: inicio.y, z: inicio.z, ry: inicio.ry });
   const visao = new CameraJogador(J);
+  J.fx = new Fx({ cena, camera, q, fisica, J });
   ui.povo?.(povo);
 
   // guardas da masmorra
@@ -214,6 +216,7 @@ async function carregarMundo(J, cfg, ui) {
         if (dist < 60) s.atualizar(dt, dist);
       }
       J.combate.atualizar(dt);
+      J.fx.atualizar(dt);
       visao.atualizar(dtReal, c);
       const p = jogador.pos;
       regras.tick(dt);
