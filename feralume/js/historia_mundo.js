@@ -168,6 +168,7 @@ export function ligarHistoria(J) {
       } else {
         const roupa = CONJUNTOS[I.conjunto] ? I.conjunto : 'soldado_rei', A = ARMAS[I.arma] || (bicho ? null : I.arma && ARMAS.espada_soldado), id = A && (ARMAS[I.arma] ? I.arma : 'espada_soldado');
         const base = { povo: I.povo || 'humano', seed: semente++, roupa, armas: A ? A.par ? { d: id, e: id } : { [A.mao || 'd']: id } : {} };
+        if (I.escudo && !A?.par && ARMAS.escudo_redondo) base.armas.e ||= 'escudo_redondo';
         s.pessoa = await Pessoa.criar(base, { q, lod: 1 }).catch(() => Pessoa.criar({ povo: 'humano', seed: base.seed, roupa: 'soldado_rei', armas: { d: 'espada_soldado' } }, { q, lod: 1 }));
         cena.add(s.pessoa.g);
       }
