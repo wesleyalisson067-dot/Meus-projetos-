@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import * as F from './fantasma.js';
+const ok=n=>console.log('ok -',n),ls=(lim=1e9)=>{const d={};return{d,getItem:k=>d[k]??null,setItem(k,v){if(v.length>lim)throw Error('cheio');d[k]=v}}};
+const faz=(t,h='mare')=>{const g=F.grava(h);for(let k=0;k<=t*120;k++){const u=k/120;F.anota(g,{x:u*20-300,y:5+Math.sin(u)*4,z:-u*7},u)}g.a.push(3.123,6);return F.fecha(g,t)};
+{const g=faz(40),p=F.toca(g);for(const t of[0,1.13,17.77,39.9]){const[x,y,z]=p.em(t);assert(Math.hypot(x-(t*20-300),y-5-Math.sin(t)*4,z+t*7)<.35)}assert.deepEqual(p.em(999),p.em(40.2));ok('o fantasma repete o caminho com erro menor que 35 cm')}
+{const l=ls(),a=F.abre(l);assert(a.guarda(2,3,faz(40)));assert(!a.guarda(2,3,faz(41)));assert(a.guarda(2,3,faz(39)));assert.equal(F.abre(l).pega(2,3).t,39);assert.equal(F.abre(l).pega(2,4),null);assert(JSON.stringify(faz(90)).length<7000);ok('só um tempo melhor troca o fantasma, e ele fica salvo')}
+{for(const v of['{','null','[]','{"0:1":{"t":3}}','{"0:1":{"t":3,"p":[1,2,"x"],"a":[]}}'])assert.equal(F.abre({getItem:()=>v,setItem(){}}).pega(0,1),null);const l=ls(9000),a=F.abre(l);for(let n=0;n<9;n++)assert(a.guarda(0,n,faz(40)));assert(a.pega(0,8)&&!a.pega(0,0));ok('dados estragados são ignorados e a falta de espaço apaga os antigos')}
