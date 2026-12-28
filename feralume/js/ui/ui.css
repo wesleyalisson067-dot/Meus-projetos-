@@ -239,3 +239,10 @@ html[data-modo=toque] .contextos{right:calc(27rem*var(--btn) + var(--d));bottom:
 .cl2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.4rem}.cl2 small{margin:0!important;font-size:1.35rem!important;color:var(--claro)!important}.cl2 b{font:600 2.2rem/1 Letra,serif;color:#f4cd85}
 .cr .barra{height:.9rem!important;border-radius:1rem;box-shadow:0 0 0 1px rgba(233,205,150,.55)!important;background:rgba(10,8,6,.7)!important}.cr .barra i{background:linear-gradient(#ffe2a4,#d99b45 55%,#8a5a22)}
 @media(prefers-reduced-motion:reduce){.emb .giro2,.nome i,.ctx.pri{animation:none!important}}
+
+/* inventário: grupos, comparação e itens com história */
+.grade h5{grid-column:1/-1;margin:.5rem 0 0;font:600 1.2rem/1 Letra,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--fraco)}
+.cel .melhor,.cel .estrela{position:absolute;font:700 1rem/1 sans-serif;font-style:normal;text-shadow:0 0 3px #000}
+.cel .melhor{top:.2rem;left:.3rem;color:#8fd07a}.cel .estrela{bottom:.2rem;left:.3rem;color:#f0c060}
+.contra{display:flex;justify-content:space-between;gap:.8rem;margin:.8rem 0 0;padding:.5rem .7rem;border:1px solid rgba(207,197,178,.18);border-radius:.4rem}.contra em{color:var(--claro);font-style:normal}.contra b{white-space:nowrap}.contra .sobe{color:#8fd07a}.contra .cai{color:#e08468}
+.hist{margin:.9rem 0 0;padding:.6rem .8rem;border-left:3px solid var(--c);background:linear-gradient(90deg,rgba(215,154,74,.14),transparent)}.hist b{font:600 1.5rem/1.2 Letra,serif;color:var(--c)}.hist p{margin:.3rem 0 0;font-style:italic}

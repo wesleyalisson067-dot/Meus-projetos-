@@ -1,9 +1,9 @@
 // TELA — adaptador que as telas (js/ui/ponte.js) usam: `regras.tela`. Só lê e chama Regras; não guarda estado.
-import { ITENS, nomeItem, TIPOS_ARMA } from './itens.js';
+import { ITENS, IDENTIDADE, nomeItem, TIPOS_ARMA } from './itens.js';
 import { CLASSES, HABILIDADES, PODERES, LIBERA, LIGADAS, DADIVAS, descreverEfeito } from './classes.js';
 import { INIMIGOS, BESTIARIO_DEGRAUS, DICAS_INIMIGO, SAQUES } from './inimigos.js';
 import { CRIATURAS, ESTAGIOS, EVOLUCAO } from './criaturas.js';
-import { LOJAS, RECEITAS, custoMelhoria, MELHORIA_MAX, MELHORIA_PASSO } from './economia.js';
+import { LOJAS, RECEITAS, DE_ACAMPAMENTO, custoMelhoria, MELHORIA_MAX, MELHORIA_PASSO } from './economia.js';
 import { ELEMENTOS, RARIDADES, xpPara, NIVEL_MAX } from './nucleo.js';
 import { NPCS } from './personagens.js';
 import { nomePovo, faixaRep } from './povos.js';
@@ -13,7 +13,7 @@ export const NOME_ATRIBUTO = { forca: 'Força', destreza: 'Destreza', vigor: 'Vi
 const ICONE_SLOT = { cabeca: 'cabeca', torso: 'torso', maos: 'maos', pernas: 'pernas', pes: 'pes', costas: 'costas', cinto: 'cinto' }, ICONE_ARMA = { espada: 'espada', duas: 'guerreiro', lanca: 'lanca', arco: 'arco', cajado: 'cajado', machado: 'machado', adagas: 'adagas', escudo: 'escudo' };
 function iconeItem(d) {
   if (!d) return 'saco'; const s = (d.id + ' ' + d.nome).toLowerCase(); if (d.tipo === 'arma') return /ma[cç]a|corrente|clava|martelo/.test(s) ? 'clava' : ICONE_ARMA[d.arma] || 'espada'; if (d.tipo === 'roupa') return d.slot === 'cabeca' && /capuz|coifa|v[eé]u/.test(s) ? 'capuz' : ICONE_SLOT[d.slot] || 'traje'; if (d.tipo === 'amuleto') return /anel/.test(s) ? 'anel' : 'colar';
-  for (const [r, i] of [[/essencia_(\w+)/, 0], [/po[cç][aã]o|frasco|\bch[aá]\b|licor|ant[ií]doto|[oó]leo|veneno/, 'pocao'], [/bomba|pote|bola/, 'nova_fogo'], [/flecha/, 'flecha'], [/faca/, 'assassino'], [/carne|p[aã]o|ra[cç][aã]o|isca/, 'carne'], [/couro|escama|pele/, 'couro'], [/osso|presa|garra|dente/, 'osso'], [/ferro|a[cç]o|cobre|obsidiana|sal|pedra|cinza/, 'minerio'], [/erva|raiz|flor|cogumelo|casca/, 'erva'], [/chave/, 'chave'], [/\bcarta|lista|p[aá]gina|contrato|letra/, 'pergaminho'], [/madeira/, 'ferramenta'], [/pena/, 'voar'], [/cora[cç]|lasca|ovo/, 'gema'], [/pano|seda|manto/, 'costas']]) { const m = s.match(r); if (m) return i || m[1]; } return d.tipo === 'missao' ? 'pergaminho' : 'saco';
+  for (const [r, i] of [[/essencia_(\w+)/, 0], [/po[cç][aã]o|frasco|\bch[aá]\b|licor|ant[ií]doto|[oó]leo|veneno/, 'pocao'], [/bomba|pote|bola/, 'nova_fogo'], [/flecha/, 'flecha'], [/faca/, 'assassino'], [/carne|ensopado|p[aã]o|ra[cç][aã]o|isca/, 'carne'], [/couro|escama|pele/, 'couro'], [/osso|presa|garra|dente/, 'osso'], [/ferro|a[cç]o|cobre|obsidiana|sal|pedra|cinza/, 'minerio'], [/erva|raiz|flor|cogumelo|casca/, 'erva'], [/chave/, 'chave'], [/\bcarta|lista|p[aá]gina|contrato|letra/, 'pergaminho'], [/madeira/, 'ferramenta'], [/pena/, 'voar'], [/cora[cç]|lasca|ovo/, 'gema'], [/pano|seda|manto/, 'costas']]) { const m = s.match(r); if (m) return i || m[1]; } return d.tipo === 'missao' ? 'pergaminho' : 'saco';
 }
 const pct = v => Math.round(v * 1000) / 10;
 const TIPO_MISSAO = { principal: 'principal', povo: 'povo', secundaria: 'lateral', contrato: 'contrato' };
@@ -35,7 +35,11 @@ export class Tela {
     if (d.tipo === 'roupa') { linhas.push(`Armadura ${Math.round(r.valorItem(x))}`); const c = r.CONJUNTOS[d.conjunto]; const n = r.pecasConjunto(d.conjunto); for (const k of [3, 5]) { const t = descreverEfeito(c.bonus[k]); if (t.length) linhas.push(`${n >= k ? '●' : '○'} ${k} peças: ${t.join(', ')}`); } }
     if (d.efeito) linhas.push(...descreverEfeito(d.efeito)); for (const a of x.afixos || []) linhas.push(...descreverEfeito({ [a.stat]: a.valor }));
     if (d.uso) { const u = d.uso; if (u.cura) linhas.push(`Cura ${pct(u.cura)}% da vida`); if (u.energia) linhas.push(`Devolve ${pct(u.energia)}% do lume`); if (u.folego) linhas.push('Enche o fôlego'); if (u.doma) linhas.push(`Ajuda a domar (${u.tipo})`); }
-    const slot = d.slot; return { ...x, def: d, icone: iconeItem(d), nome: d.empilha ? d.nome : nomeItem(x), tipo: d.tipo, slot, desc: d.desc, preco: preco ?? r.precoVenda(x), venda: r.precoVenda(x), eq: Object.values(this.e.eq).includes(x.uid), usavel: !!d.uso && !d.uso.municao && !d.uso.doma && !d.uso.arremesso, naoServe: r.naoServe(d) || undefined, linhas, corRaridade: RARIDADES[x.raridade]?.cor };
+    const slot = d.slot;
+    // comparação direta com o que está vestido no mesmo lugar (dano da arma ou armadura da peça)
+    let contra;
+    if (slot && (d.tipo === 'arma' || d.tipo === 'roupa')) { const a = this.r.item(this.e.eq[slot]); if (a?.uid !== x.uid) { const antes = a ? r.valorItem(a) : 0, agora = r.valorItem(x); contra = { nome: a ? nomeItem(a) : 'nada', rot: d.tipo === 'arma' ? 'Dano' : 'Armadura', antes, agora, dif: agora - antes }; } }
+    return { contra, id_item: x.id, historia: IDENTIDADE[x.id], ...x, def: d, icone: iconeItem(d), nome: d.empilha ? d.nome : nomeItem(x), tipo: d.tipo, slot, desc: d.desc, preco: preco ?? r.precoVenda(x), venda: r.precoVenda(x), eq: Object.values(this.e.eq).includes(x.uid), usavel: !!d.uso && !d.uso.municao && !d.uso.doma && !d.uso.arremesso, naoServe: r.naoServe(d) || undefined, linhas, corRaridade: RARIDADES[x.raridade]?.cor };
   }
   mochila() { return this.e.inv.map(x => this.ver(x)); }
   equipado() { return Object.fromEntries(Object.entries(this.e.eq).map(([s, u]) => [s, this.ver(this.r.item(u))])); }
@@ -64,9 +68,9 @@ export class Tela {
   loja(id) { const L = LOJAS[id]; if (!L) return null; const est = this.r.estoque(id); return { nome: L.nome, dono: NPCS[L.npc]?.nome, fala: L.fala, rep: faixaRep(this.e.rep[L.povo] || 0).nome, itens: est.map(x => ({ ...this.ver(x, this.r.precoCompra(id, x)), eq: false, estoque: x.qtd })) }; }
   comprar(id, x) { return this.r.comprar(id, x.uid); } vender(uid, id) { return this.r.vender(uid, 1, id); }
   mat(m) { return Object.entries(m).map(([id, n]) => ({ id, nome: ITENS[id].nome, icone: iconeItem(ITENS[id]), tem: this.r.conta(id), precisa: n })); }
-  receitas() { return Object.values(RECEITAS).filter(r => !r.exige || this.e.marcas[r.exige]).map(r => { const d = ITENS[r.item], materiais = this.mat(r.mat), x = { uid: 'r_' + r.id, id: r.item, qtd: r.qtd, raridade: d.raridade, nivel: this.r.nivelForja(d), melhoria: 0, afixos: [] }; return { ...this.ver(x), rid: r.id, materiais, ouro: r.ouro, nivelMin: r.nivel, pode: !this.r.motivoForja(r.id), motivo: this.r.motivoForja(r.id) }; }); }
+  receitas(onde) { return Object.values(RECEITAS).filter(r => (!r.exige || this.e.marcas[r.exige]) && (onde !== 'acampamento' || DE_ACAMPAMENTO.has(r.id))).map(r => { const d = ITENS[r.item], materiais = this.mat(r.mat), x = { uid: 'r_' + r.id, id: r.item, qtd: r.qtd, raridade: d.raridade, nivel: this.r.nivelForja(d), melhoria: 0, afixos: [] }; return { ...this.ver(x), rid: r.id, materiais, ouro: r.ouro, nivelMin: r.nivel, pode: !this.r.motivoForja(r.id), motivo: this.r.motivoForja(r.id) }; }); }
   forjar(rid) { return this.r.forjar(rid); }
-  melhorias() { return this.e.inv.filter(x => ['arma', 'roupa'].includes(ITENS[x.id].tipo)).map(x => { const c = custoMelhoria(ITENS[x.id], x), k = this.r.custoForja(c.ouro), base = this.r.valorItem({ ...x, melhoria: 0 }), max = x.melhoria >= MELHORIA_MAX, materiais = max ? [] : this.mat(c.mat); return { ...this.ver(x), materiais, ouro: k, pode: !max && this.e.ouro >= k && materiais.every(m => m.tem >= m.precisa), antes: +(base * (1 + MELHORIA_PASSO * x.melhoria)).toFixed(1), depois: +(base * (1 + MELHORIA_PASSO * Math.min(MELHORIA_MAX, x.melhoria + 1))).toFixed(1) }; }); }
+  melhorias(onde) { return this.e.inv.filter(x => ['arma', 'roupa'].includes(ITENS[x.id].tipo) && (onde !== 'acampamento' || Object.keys(custoMelhoria(ITENS[x.id], x).mat).every(m => /^couro/.test(m)))).map(x => { const c = custoMelhoria(ITENS[x.id], x), k = this.r.custoForja(c.ouro), base = this.r.valorItem({ ...x, melhoria: 0 }), max = x.melhoria >= MELHORIA_MAX, materiais = max ? [] : this.mat(c.mat); return { ...this.ver(x), materiais, ouro: k, pode: !max && this.e.ouro >= k && materiais.every(m => m.tem >= m.precisa), antes: +(base * (1 + MELHORIA_PASSO * x.melhoria)).toFixed(1), depois: +(base * (1 + MELHORIA_PASSO * Math.min(MELHORIA_MAX, x.melhoria + 1))).toFixed(1) }; }); }
   melhorar(uid) { return this.r.melhorar(uid); }
   descoberto(id) { return this.e.lugares.includes(id); }
 }

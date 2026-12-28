@@ -125,6 +125,7 @@ amuleto('terra_oru', 'Punhado de Oru', 23, 'epico', { danoArma: 0.06, critDano: 
 const cons = (id, nome, nivel, uso, preco, desc, extra) => ITENS[id] = { id, nome, tipo: 'consumivel', visual: id, raridade: 'comum', nivel, empilha: true, uso, preco, desc, ...extra };
 cons('pao_duro', 'Pão Duro', 1, { cura: 0.12, dur: 6 }, 4, 'Bata na mesa antes. Por causa dos bichos.');
 cons('carne_assada', 'Carne Assada', 1, { cura: 0.22, dur: 6 }, 9, 'De quê? De fogueira.');
+cons('ensopado', 'Ensopado de Caça', 1, { cura: 0.35, regenFolego: 0.3, dur: 60 }, 14, 'Carne, erva e sal numa panela só. Aquece até a alma cansada.');
 cons('pocao_vida', 'Frasco Vermelho', 1, { cura: 0.4 }, 22, 'Gosto de ferrugem com mel. Funciona na hora.');
 cons('pocao_vida_forte', 'Frasco Vermelho-Escuro', 18, { cura: 0.7 }, 70, 'A Nahari pede para não perguntar o que é o grumo.');
 cons('pocao_lume', 'Frasco de Lume', 1, { energia: 0.5 }, 24, 'Vaga-lumes consentidos, garante o rótulo.');
@@ -177,6 +178,24 @@ mis('carta_amor', 'Carta Molhada', 'A tinta correu, mas dá para ver que era bon
 mis('barril_vinho', 'Barril de Vinho Bom', 'Pesado. Todo mundo quer ajudar.');
 mis('trofeu', 'Prova de Caça', 'O quadro de contratos paga por isso.');
 
+// ITENS COM HISTÓRIA: título e origem aparecem na ficha; ao ganhar pela primeira vez há anúncio (js/mundo/coleta.js).
+export const IDENTIDADE = {
+  corrente_quebrada: { titulo: 'A primeira arma', historia: 'Você a arrancou da própria parede. Cada elo tem um risco para cada dia contado na cela.' },
+  apito_bento: { titulo: 'O apito do pai', historia: 'Bento tocava três notas para chamar a filha do pasto. Os bichos ainda respondem.' },
+  martelo_korrun: { titulo: 'Presente de Korrun', historia: 'Um anão só grava o nome inteiro no cabo quando confia a própria vida a quem leva.' },
+  espada_oru: { titulo: 'A espada da arena', historia: 'Quarenta lutas em Oru, trinta e uma que valeram a pena.' },
+  adagas_lia: { titulo: 'Herança de uma criança', historia: 'Lia disse que não precisa mais delas, desde que alguém as use direito.' },
+  maca_ermida: { titulo: 'O sino que calou', historia: 'Tocava para quem se perdia na névoa. Agora chama de outro jeito.' },
+  espada_ultimo_elo: { titulo: 'Lâmina do fim do reinado', historia: 'Forjada da corrente que prendia o dragão. Brogan chorou no último golpe de martelo.' },
+  arco_primeira_luz: { titulo: 'A grade que virou arco', historia: 'O ferro da sua cela, curvado. A flecha sai e não volta atrás.' },
+  cajado_seis_torres: { titulo: 'As seis vozes', historia: 'Uma lasca de cada torre. Quando todas concordam, o céu escuta.' },
+  lanca_vorhaz: { titulo: 'O dente do dragão', historia: 'Vorhaz o deixou cair antes de partir. Não se toma: se recebe.' },
+  lagrima_nivea: { titulo: 'O luto que não seca', historia: 'Nívea chorou uma vez pela irmã. Guardou a lágrima para quem voltar vivo.' },
+  plaqueta_vazia: { titulo: 'O nome em branco', historia: 'Os escribas de Anhur gravam o fim de cada vida. A sua ainda espera.' },
+  selo_real: { titulo: 'A boca do rei', historia: 'Quem tem o selo manda abrir portões. Quem o vê tem medo.' },
+  manto_erian: { titulo: 'O nome rasgado', historia: 'Faltam três letras no bordado. Sylvaren não esquece.' },
+  chave_masmorra: { titulo: 'A saída', historia: 'Fria e pesada. A primeira coisa que foi sua em muito tempo.' },
+};
 export const danoArma = (def, nivel) => def.dano * esc(nivel);
 export const armaduraItem = (def, nivel) => def.armadura * esc(nivel);
 // afixos sorteáveis: stat -> valor por ponto de raridade

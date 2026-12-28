@@ -93,6 +93,6 @@ export class Ui {
   missoes() { return livro(this, 'missoes'); }
   bestiario() { return livro(this, 'bestiario'); }
   loja(id) { return loja(this, id); }
-  forja() { return forja(this); }
+  forja(onde) { return forja(this, onde); }
 }
 void Tela;

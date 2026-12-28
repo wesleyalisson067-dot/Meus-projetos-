@@ -16,9 +16,10 @@ export function loja(ui, id) {
     vender: { som: 'moedas', lista: P => P.mochila().filter(x => !x.eq && x.tipo !== 'missao'), lado: x => (x.qtd > 1 ? '' : '') + preco(venda(x)), faz: (P, x) => P.vender(x.uid, id), ficha: x => fichaItem(x) + `<div class="linha2">${botao('faz', `Vender por ${num(venda(x))}`, { cls: 'ouro' })}</div>` },
   });
 }
-export function forja(ui) {
-  return base(ui, 'forja', 'Forja', '', [['melhorar', 'Melhorar'], ['criar', 'Criar']], {
-    melhorar: { som: 'forja', lista: P => P.melhorias(), lado: x => `<span class="preco">+${x.melhoria || 0}</span>`, faz: (P, x) => P.melhorar(x.uid), ficha: (x, o) => fichaItem(x) + `<table class="cmp"><tr><td>${x.tipo === 'arma' ? 'Dano' : 'Armadura'}</td><td>${num(x.antes)}</td><td>${icone('seta')}</td><td class="sobe">${num(x.depois)} <i></i></td></tr></table><h4>Precisa de</h4>${mats(x.materiais, x.ouro, o)}<div class="linha2">${botao('faz', `Melhorar para +${(x.melhoria || 0) + 1}`, { cls: 'ouro', off: !x.pode })}</div>` },
-    criar: { som: 'forja', lista: P => P.receitas(), lado: x => x.pode ? `<span class="preco">Pronto</span>` : `<span class="preco falta">Falta material</span>`, faz: (P, x) => P.forjar(x.rid ?? x.id), ficha: (x, o) => fichaItem(x) + `<h4>Precisa de</h4>${mats(x.materiais, x.ouro, o)}<div class="linha2">${botao('faz', 'Forjar', { cls: 'ouro', off: !x.pode })}</div>` },
+export function forja(ui, onde) {
+  const camp = onde === 'acampamento';
+  return base(ui, 'forja', camp ? 'Acampamento' : 'Forja', camp ? 'Cozinhar, curtir e remendar. Armas pedem uma forja.' : '', [['melhorar', 'Melhorar'], ['criar', 'Criar']], {
+    melhorar: { som: 'forja', lista: P => P.melhorias(onde), lado: x => `<span class="preco">+${x.melhoria || 0}</span>`, faz: (P, x) => P.melhorar(x.uid), ficha: (x, o) => fichaItem(x) + `<table class="cmp"><tr><td>${x.tipo === 'arma' ? 'Dano' : 'Armadura'}</td><td>${x.antes.toLocaleString('pt-BR')}</td><td>${icone('seta')}</td><td class="sobe">${x.depois.toLocaleString('pt-BR')} <i></i></td></tr></table><h4>Precisa de</h4>${mats(x.materiais, x.ouro, o)}<div class="linha2">${botao('faz', `Melhorar para +${(x.melhoria || 0) + 1}`, { cls: 'ouro', off: !x.pode })}</div>` },
+    criar: { som: 'forja', lista: P => P.receitas(onde), lado: x => x.pode ? `<span class="preco">Pronto</span>` : `<span class="preco falta">Falta material</span>`, faz: (P, x) => P.forjar(x.rid ?? x.id), ficha: (x, o) => fichaItem(x) + `<h4>Precisa de</h4>${mats(x.materiais, x.ouro, o)}<div class="linha2">${botao('faz', 'Forjar', { cls: 'ouro', off: !x.pode })}</div>` },
   });
 }

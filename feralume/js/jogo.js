@@ -19,6 +19,7 @@ import { ligarHistoria } from './historia_mundo.js';
 import { ligarNarrativa } from './rpg/historia.js';
 import { Detalhes } from './mundo/detalhes.js';
 import { Fauna } from './fauna.js';
+import { ligarColeta } from './mundo/coleta.js';
 import { Fx } from './fx/fx.js';
 
 const FUNDO_MASMORRA = 2500; // a masmorra fica fora do mapa (x=3000): ali o chão é só o das construções
@@ -162,6 +163,7 @@ async function carregarMundo(J, cfg, ui) {
   ligarNarrativa(J); // cenas, dicas, cartas e epílogo (antes de começar a história)
   historia.comecar(cfg, povo); // jogo novo, ou o salvo quando J.continuar
   if (detalhes) { detalhes.ligarFlora(flora); detalhes.ligarJogo(J, regras); }
+  const coleta = ligarColeta(J);
   salvarAgora = () => historia.salvar();
 
   J.atravessar = atravessar;
@@ -222,6 +224,7 @@ async function carregarMundo(J, cfg, ui) {
       regras.tick(dt);
       historia.atualizar(dt);
       fauna.atualizar(dt);
+      coleta.atualizar(dt, p);
       if ((tPos += dt) > .33) { tPos = 0; regras.missoes.posicao(p.x, p.y, p.z); }
       obras.atualizar(dt, p, ceu);
       const dentro = p.x > FUNDO_MASMORRA;
