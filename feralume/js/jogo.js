@@ -229,7 +229,7 @@ async function carregarMundo(J, cfg, ui) {
       ceu.atualizar(dt, p, dentro ? 'masmorra' : terreno.bioma(p.x, p.z));
       flora.atualizar(dt, camera, p, ceu.vento);
       if (!dentro) detalhes?.atualizar(dt, camera, p);
-      const saida = !atravessando && obras.pontos.find(o => o.tipo === 'saida' && Math.abs(o.y - p.y) < 3 && Math.hypot(o.x - p.x, o.z - p.z) < (o.dados?.r || 1.6));
+      const saida = !atravessando && obras.pontos.find(o => o.tipo === 'saida' && !o.dados?.fechado && Math.abs(o.y - p.y) < 3 && Math.hypot(o.x - p.x, o.z - p.z) < (o.dados?.r || 1.6));
       if (saida) { atravessando = true; ui.transicao(() => atravessar(saida)).finally?.(() => setTimeout(() => { atravessando = false; }, 1500)); }
     }
     else if (J.cinema?.ativo) { visao.atualizar(dtReal, c); obras.atualizar(0, jogador.pos, ceu); ceu.atualizar(0, jogador.pos, jogador.pos.x > FUNDO_MASMORRA ? 'masmorra' : terreno.bioma(jogador.pos.x, jogador.pos.z)); } // a cena mostra o mundo parado

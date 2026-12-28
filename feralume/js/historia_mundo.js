@@ -270,6 +270,13 @@ export function ligarHistoria(J) {
       const p = perto(pts.filter(x => x.dados?.id === alvoDe(o) && !['porta', 'alavanca'].includes(x.tipo)), 2.6);
       if (p) return { em: p, texto: o.texto, fazer: () => { regras.emitir(o.evento, { alvo: alvoDe(o), qtd: 1 }); ui.aviso(o.texto); ui.som?.('ui_confirmar'); } };
     }
+    // a grade final só desce depois da despedida: puxar antes deixava sair com "Água Suja" parada para sempre (ratos, Ossário, Bento)
+    const grade = perto(pts.filter(x => x.tipo === 'alavanca' && x.dados?.id === 'alavanca_final'), 2.4);
+    if (grade && M().ativa('p03_agua_suja') && !obras.aberta('porta_final')) {
+      const bento = npcs.get('bento');
+      if (bento && pendentes('falou').some(o => o.dialogo === 'grade_bento')) return { em: grade, icone: 'npc', texto: 'Falar com Bento', fazer: () => conversar(bento) };
+      return { em: grade, icone: 'cadeado', texto: 'Alavanca emperrada', fazer: () => ui.aviso('Emperrada. Ainda falta alguma coisa lá atrás.') };
+    }
     const porta = perto(pts.filter(x => x.tipo === 'porta'), 2.4);
     if (porta) {
       const d = porta.dados, preso = d.id.startsWith('cela_') && obras.pontos.some(x => x.tipo === 'prisao' && x.dados?.porta === d.id);
