@@ -27,8 +27,15 @@ Pedido: dois documentos do dono do jogo. O primeiro detalha os fios do Vagalume;
 
 ## Próximas etapas propostas
 
-1. Deslizamento e aterrissagem especial.
+1. Deslizamento e aterrissagem especial. **Feito na 2.6**, com prédios mais altos.
 2. Áreas secretas e rotas alternativas nos mapas.
 3. Modo fotografia.
 4. Animações desbloqueáveis.
 5. Replay, reaproveitando a gravação do fantasma.
+
+## 2.6: chão, pousos e altura
+
+- Um botão Deslizar para todos os heróis. No chão, correndo: desliza (pular no meio dá salto longo). No ar: apertar até 0,24 s antes de tocar é pouso perfeito; já vir segurando é pouso deslizante. Queda alta sem botão é pouso de impacto, só visual e pontos: nenhuma queda castiga.
+- Biomas: prédios de 40 a 150 m (antes 26 a 78). Cidades famosas crescem menos e param em 90% do monumento mais alto.
+- Acompanham a altura: escalada mais rápida, puxão até 68 m, teto de voo 240 m, "Nas alturas" a 130 m, conquista "Nas nuvens" a 170 m, mais luz por entrega na Corrida.
+- Fantasmas da 2.5 recomeçam: o caminho gravado passaria por dentro dos prédios novos. Estrelas, tempos e conquistas ficam.

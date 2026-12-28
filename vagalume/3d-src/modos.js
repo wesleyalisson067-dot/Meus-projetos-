@@ -42,7 +42,7 @@ export function corrida(seed){const m={tipo:'corrida',seed,inicio:[0,0],entregas
 function proxima(m,de){m.de=de;const k=2+Math.min(4,Math.floor(m.entregas/3)),r=e=>rnd(m.seed,m.entregas,300+e);let i,j;
   // só telhados e monumentos: nada de entregar no mar ou no meio do parque
   for(let t=0;t<200;t+=4){const a=Math.floor(r(t)*(k+1));i=de[0]+a*(r(t+1)<.5?-1:1);j=de[1]+(k-a)*(r(t+2)<.5?-1:1);const b=building(i,j);if(!b.aberto||(b.marco&&!b.marco.longe))break}
-  m.alvo=alvo([i,j]);m.dist=k*CELL;m.ganho=m.dist/Math.min(12,6+m.entregas*.3)+5}
+  m.alvo=alvo([i,j]);m.dist=k*CELL;m.ganho=m.dist/Math.min(12,6+m.entregas*.3)+7}
 export function fase(n){const f=FASES[n];return{tipo:'fase',n,f,inicio:f.inicio,passo:0,tempo:0,andou:false,fim:null,alvo:f.arcos[0]}}
 export const estrelas=(f,t)=>t<=f.ouro?3:t<=f.prata?2:1;
 // Avança as regras; devolve o que aconteceu: 'arco', 'entrega', 'vitoria' ou 'derrota'.
