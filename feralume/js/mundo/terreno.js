@@ -40,6 +40,7 @@ export class Terreno {
     const [D, B, mk] = await Promise.all([um(fetch(BASE + 'dados.json').then(r => r.json())), um(binario(BASE + 'relevo.bin')), um(pixels(BASE + 'mascaras.webp', NS, NS * 3))]); this.dados = D; this.hm = D.hm; this.hs = D.hs;
     this.H = desfaz(B, 0, NG); let o = 2 * NG * NG; const qn = this.QN = desfaz(B, o, NS); o += 2 * NS * NS; this.RG = B.slice(o, o + 7 * 16384); o += 7 * 16384;
     const es = this.EST = new Uint8Array(NG * NG); for (let i = 0; i < NG * NG / 2; i++) { const v = B[o + i]; es[2 * i] = (v & 15) * 17; es[2 * i + 1] = (v >> 4) * 17; } await respiro();
+    this._relevo(); await respiro();
     // detalhe fino: o mesmo ladrilho vai para a malha e para altura()
     const d1 = ruidoLadrilho(DET, 32, 3, 3), d2 = ruidoLadrilho(DET, 12, 8, 4, true); this.D = new Float32Array(DET * DET); for (let i = 0; i < this.D.length; i++) this.D[i] = (d1[i] * .9 + d2[i] * .75) * AMP / 255;
     this.n1 = ruidoLadrilho(DET, 4, 21, 5); this.n2 = ruidoLadrilho(DET, 8, 22, 4); await respiro(); this._materiais(mk); await respiro(); this._piramide();
@@ -101,6 +102,28 @@ export class Terreno {
     }
     // platôs lisos: o piso dos lugares fica exatamente no y do mapa
     for (const l of LUGARES) { const R = l.r + 14; for (let j = Math.floor((l.z - R + MEIO) / 2); j <= (l.z + R + MEIO) / 2; j++) for (let i = Math.floor((l.x - R + MEIO) / 2); i <= (l.x + R + MEIO) / 2; i++) { const d = Math.hypot(i * 2 - MEIO - l.x, j * 2 - MEIO - l.z); if (d < R) A[j * NG + i] *= pas(l.r + 2, R, d); } }
+  }
+  // relevo próprio por região, somado à grade antes de tudo (malha, altura() e sombra enxergam o mesmo):
+  // dunas em cristas no deserto, cristas de rocha partida nas brasas. Some perto de lugares, estradas e água.
+  _relevo() {
+    const C = 512, H = this.H, R = this.RG, E = this.EST, QN = this.QN, MD = new Float32Array(C * C), MB = new Float32Array(C * C), w = this._w;
+    for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+      const x = i * 8 - MEIO, z = j * 8 - MEIO; this.pesos(x, z, w); const de = pas(.35, .8, w[4]), br = pas(.35, .8, w[3]); if (!(de + br)) continue;
+      let ok = 1; for (const l of LUGARES) { const d = Math.hypot(x - l.x, z - l.z); if (d < l.r * 2 + 40) ok *= pas(l.r * 1.6 + 8, l.r * 2 + 40, d); }
+      for (let b = -2; b <= 2 && ok; b++) for (let a = -2; a <= 2; a++) { const I = Math.min(NS - 1, Math.max(0, i * 2 + a * 3)), J = Math.min(NS - 1, Math.max(0, j * 2 + b * 3)); if (QN[J * NS + I] || E[J * 2 * NG + I * 2] > 40) { ok *= Math.abs(a) + Math.abs(b) < 2 ? 0 : .8; } }
+      MD[j * C + i] = de * ok; MB[j * C + i] = br * ok;
+    }
+    for (const M of [MD, MB]) for (let k = 0; k < 2; k++) { const o = M.slice(); for (let j = 1; j < C - 1; j++) for (let i = 1; i < C - 1; i++) { const c = j * C + i; M[c] = (o[c] * 4 + (o[c - 1] + o[c + 1] + o[c - C] + o[c + C]) * 2 + o[c - C - 1] + o[c - C + 1] + o[c + C - 1] + o[c + C + 1]) / 16; } }
+    const h2 = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+    const rv = (x, z) => { const i = Math.floor(x), j = Math.floor(z); let u = x - i, v = z - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (h2(i, j) * (1 - u) + h2(i + 1, j) * u) * (1 - v) + (h2(i, j + 1) * (1 - u) + h2(i + 1, j + 1) * u) * v; };
+    const bi = (M, i, j) => { const x = i / 4, z = j / 4, a = x | 0, b = z | 0, u = x - a, v = z - b, c = b * C + a, c1 = a < C - 1 ? 1 : 0, c2 = b < C - 1 ? C : 0; return (M[c] * (1 - u) + M[c + c1] * u) * (1 - v) + (M[c + c2] * (1 - u) + M[c + c2 + c1] * u) * v; };
+    for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) {
+      const c = (j >> 2) * C + (i >> 2); if (!(MD[c] + MB[c] > .001)) continue;
+      const x = i * 2 - MEIO, z = j * 2 - MEIO; let d = 0; const de = bi(MD, i, j), br = bi(MB, i, j);
+      if (de > .001) { let t = (x * .83 + z * .56) / 46 + rv(x / 70, z / 70) * 1.7; t -= Math.floor(t); const s = t < .72 ? pas(0, .72, t) : 1 - pas(.72, 1, t); d += de * s * (1.2 + 5.5 * rv(x / 150 + 9, z / 150)); }
+      if (br > .001) { const a = 1 - Math.abs(2 * rv(x / 38, z / 38) - 1), b = 1 - Math.abs(2 * rv(x / 13 + 31, z / 13) - 1); d += br * (a * a * a * 6 + b * b * 1.3 - 1.6) * (.4 + rv(x / 120, z / 120 + 7)); }
+      const k = j * NG + i; H[k] = Math.max(0, Math.min(65535, H[k] + d / this.hs));
+    }
   }
   _piramide() { // mínimo e máximo por bloco de 8 m, para recorte e LOD
     let n = 512, a = new Float32Array(n * n), b = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let lo = 1e9, hi = -1e9; for (let v = 0; v < 5; v++) for (let u = 0; u < 5; u++) { const h = this.H[Math.min(2047, j * 4 + v) * NG + Math.min(2047, i * 4 + u)]; if (h < lo) lo = h; if (h > hi) hi = h; } a[j * n + i] = lo * this.hs + this.hm - 2; b[j * n + i] = hi * this.hs + this.hm + 2; }

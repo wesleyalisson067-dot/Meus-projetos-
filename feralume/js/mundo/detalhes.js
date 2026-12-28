@@ -7,6 +7,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { LUGARES } from '../mapa.js';
 import { pecas, GLB, materiais } from './detalhes_pecas.js';
+import { segredos, ligarSegredos } from './detalhes_segredos.js';
+import { Vida } from './detalhes_vida.js';
 
 const PROPS = new URL('../../assets/mundo/construcoes_b/props/', import.meta.url).href;
 const BL = 128; // lado do bloco de desenho (m)
@@ -50,9 +52,9 @@ export class Detalhes {
     }));
     const passo = () => new Promise(r => setTimeout(r));
     this._marcos(); this._sitios(); prog(.8); await passo();
-    this._estradas(); prog(.88); await passo();
+    this._estradas(); segredos(this); prog(.88); await passo();
     this._natureza(); prog(.94); await passo();
-    this._malhas(); this._chamas(); this.pronto = true; prog(1); return this;
+    this._malhas(); this._chamas(); this.vida = new Vida(this); this.pronto = true; prog(1); return this;
   }
   async _glb(gl, nome, o) {
     const g = (await gl.loadAsync(PROPS + nome + '.glb')).scene; g.updateMatrixWorld(true); const partes = [];
@@ -295,7 +297,7 @@ export class Detalhes {
     const tot = new Map(); for (const b of this.blocos.values()) for (const it of b.it) tot.set(it.P, (tot.get(it.P) || 0) + 1);
     const branco = new Float32Array([1, 1, 1]);
     for (const [P, n] of tot) {
-      P.n = 0; P.malhas = P.partes.map(p => { const m = new THREE.InstancedMesh(p.geo, p.mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) m.instanceColor.array.set(branco, i * 3); m.count = 0; m.visible = false; m.frustumCulled = false; m.castShadow = P.classe !== 'pequeno'; m.receiveShadow = true; this.g.add(m); return m; });
+      P.n = 0; P.malhas = P.partes.map(p => { const m = new THREE.InstancedMesh(p.geo, p.mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) m.instanceColor.array.set(branco, i * 3); m.count = 0; m.visible = false; m.frustumCulled = false; m.castShadow = P.classe !== 'pequeno' && (this.q.nivel !== 'baixa' || P.classe === 'gigante' || P.classe === 'estrutura' || Math.max(P.tam.x, P.tam.y, P.tam.z) > 2.5); m.receiveShadow = true; this.g.add(m); return m; });
     }
     this.usados = [...tot.keys()];
     for (const b of this.blocos.values()) { b.r = Math.hypot(BL * .5 + 20, BL * .5 + 20, (b.y1 - b.y0) / 2); b.cy = (b.y0 + b.y1) / 2; }
@@ -339,7 +341,7 @@ float a=smoothstep(0.,.35,(1.-p.y)*(1.-x*x)-r*.55+.12)*smoothstep(0.,.08,p.y);ve
   }
   atualizar(dt, camera, foco) {
     if (!this.pronto) return; const f = foco || camera.position, dentro = f.x > 2300 || f.y < -100; this.g.visible = !dentro; if (dentro) return;
-    this._queimar(dt); this.t += dt; this.uT.value = this.t % 600; camera.updateMatrixWorld(); camera.getWorldDirection(this._d);
+    this._queimar(dt); this.vida?.atualizar(dt, camera, f, this._jogo?.ceu?.noite || 0); this.t += dt; this.uT.value = this.t % 600; camera.updateMatrixWorld(); camera.getWorldDirection(this._d);
     if (this._cp.distanceToSquared(camera.position) > 9 || this._d.dot(this._cd) < .995) { this._cp.copy(camera.position); this._cd.copy(this._d); this._monta(camera); }
     for (let i = 0; i < this.luzes.length; i++) { const l = this.luzes[i], a = this._perto?.[i]; if (a && a[0] < 60) { l.position.set(a[1].x, a[1].y + .7, a[1].z); l.intensity = 14 * (.85 + .1 * Math.sin(this.t * 11 + i) + .08 * Math.sin(this.t * 23)); } else l.intensity = 0; }
   }
@@ -353,10 +355,11 @@ float a=smoothstep(0.,.35,(1.-p.y)*(1.-x*x)-r*.55+.12)*smoothstep(0.,.08,p.y);ve
     const perto = () => { const b = this.bauPerto(J.jogador.pos, 1.9); return b && !regras.e.baus.includes(b.id) ? b : null; };
     (J.interacoes ||= []).push(() => { const b = J.jogador.vivo && perto(); return b ? { texto: 'Abrir o baú', nome: '', x: b.x, y: b.y, z: b.z } : null; });
     // entra por dentro de historia.interagir: jogo.js redefine jogador.aoInteragir depois desta chamada, e chama a história primeiro
-    const abrir = () => { const b = J.jogador.vivo && perto(); if (!b) return false; b.aberto = true; regras.abrirBau(b.id, 'bau_comum', regras.e.nivel); return true; };
+    const abrir = () => { const b = J.jogador.vivo && perto(); if (!b) return false; b.aberto = true; regras.abrirBau(b.id, b.tabela || 'bau_comum', regras.e.nivel); return true; };
     const H = J.historia, antes = H.interagir;
     H.interagir = () => antes() || abrir();
     this._jogo = J; this._tq = 0;
+    ligarSegredos(this, J, regras);
   }
   _queimar(dt) {
     const j = this._jogo?.jogador; if (!j?.vivo || (this._tq -= dt) > 0) return; const p = j.pos;

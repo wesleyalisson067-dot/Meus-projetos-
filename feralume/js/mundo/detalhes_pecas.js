@@ -44,7 +44,8 @@ export async function materiais(q = {}) {
   const osso = liso({ color: '#d9cba8', roughness: .8 }, 'pano'), basalto = liso({ color: '#4b4650', roughness: .62, flatShading: true }, 'pedra');
   const obsidiana = liso({ color: '#2c2038', roughness: .14, metalness: .45, flatShading: true }, 'pano');
   const brasa = new THREE.MeshStandardMaterial({ color: '#3a0d02', emissive: '#ff5a10', emissiveIntensity: 2.1, roughness: .4, vertexColors: true, flatShading: true });
-  return { pedra, rocha, madeira, viga, pano, ferro, runa, osso, basalto, obsidiana, brasa, cobrir };
+  const lume = new THREE.MeshStandardMaterial({ color: '#0d3446', emissive: '#35c8e8', emissiveIntensity: 1.3, roughness: .25, vertexColors: true, flatShading: true }); // cristal de lume: cavernas e passagens
+  return { pedra, rocha, madeira, viga, pano, ferro, runa, osso, basalto, obsidiana, brasa, lume, cobrir };
 }
 
 // ---------- construtor ----------
@@ -188,8 +189,9 @@ function _desertoEBrasas(R, lasca) {
   const basalto = (raio, alto) => { const P = new Peca(), d = .62; for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { const x = (i + (j & 1) * .5) * d, z = j * d * .87, r = Math.hypot(x, z); if (r > raio || al() < .1) continue; const h = Math.max(.3, alto * (1 - .75 * r / raio) * v(.65, 1.15)); P.add('basalto', new THREE.CylinderGeometry(.34, .35, h, 6), x, h / 2 - .1, z, v(-.03, .03), 0, v(-.03, .03)); } P.caixa(0, 0, 0, raio * 1.1, alto * .7, raio * 1.1); P.caixa(0, 0, 0, raio * 1.8, alto * .25, raio * 1.8); return P; };
   R.basalto = basalto(2.6, 4.6).fim('estrutura'); R.basalto_baixo = basalto(1.6, 1.7).fim('medio');
   P = new Peca(); { P.add('obsidiana', new THREE.ConeGeometry(.55, 3.8, 5), 0, 1.75, 0, .08, v(0, 3), -.07, [1, 1, 1]); for (let i = 0; i < 7; i++) { const a = i * .9 + v(-.2, .2), d = v(.45, 1.1), h = v(.8, 2.3); P.add('obsidiana', new THREE.ConeGeometry(h * .14, h, 4 + (i & 1)), Math.cos(a) * d, h * .42, Math.sin(a) * d, Math.sin(a) * .45, v(0, 3), -Math.cos(a) * .45, [1, 1, 1]); } P.caixa(0, 0, 0, 1.2, 2.6, 1.2); } R.obsidiana = P.fim('medio');
-  const cristal = (r, h, x, z, rx = 0, rz = 0) => { const g = new THREE.OctahedronGeometry(1); g.scale(r, h, r); P.add('brasa', g, x, h * .7, z, rx, v(0, 3), rz, [1, 1, 1]); };
+  const cristal = (r, h, x, z, rx = 0, rz = 0, mat = 'brasa') => { const g = new THREE.OctahedronGeometry(1); g.scale(r, h, r); P.add(mat, g, x, h * .7, z, rx, v(0, 3), rz, [1, 1, 1]); };
   P = new Peca(); cristal(.2, .85, 0, 0); for (let i = 0; i < 5; i++) { const a = i * 1.26, h = v(.25, .55); cristal(h * .25, h, Math.cos(a) * .45, Math.sin(a) * .45, Math.sin(a) * .6, -Math.cos(a) * .6); } for (let i = 0; i < 6; i++) P.pedra(Math.cos(i) * .65, -.05, Math.sin(i) * .65, v(.3, .6), v(.15, .35), v(.3, .6), v(0, 3), v(-.3, .3), v(-.3, .3), 'basalto'); P.caixa(0, 0, 0, .8, 1, .8); R.cristais = P.fim('medio');
+  P = new Peca(); cristal(.2, .85, 0, 0, 0, 0, 'lume'); for (let i = 0; i < 4; i++) { const a = i * 1.6, h = .25 + .08 * i; cristal(h * .25, h, Math.cos(a) * .42, Math.sin(a) * .42, Math.sin(a) * .6, -Math.cos(a) * .6, 'lume'); } R.cristal_lume = P.fim('medio');
   // boca de fogo: poça de lava com crosta e anel de pedras
   P = new Peca(); { const g = new THREE.CircleGeometry(1.65, 14); g.rotateX(-Math.PI / 2); P.add('brasa', g, 0, .14, 0, 0, 0, 0, [1, 1, 1]); for (let i = 0; i < 9; i++) { const a = v(0, 6.3), d = v(.2, 1.4); P.pedra(Math.cos(a) * d, .05, Math.sin(a) * d, v(.25, .7), .14, v(.2, .55), v(0, 3), 0, 0, 'basalto'); } for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; P.pedra(Math.cos(a) * 1.95, -.15, Math.sin(a) * 1.95, v(.6, .95), v(.45, .95), v(.55, .8), -a + Math.PI / 2, v(-.25, .25), v(-.25, .25), 'basalto'); } P.caixa(0, 0, 0, 3.4, .5, 3.4); } R.cratera = P.fim('medio');
 }

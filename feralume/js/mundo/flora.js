@@ -14,8 +14,8 @@ const ARV = {
   campina: { d: n => .012 + .56 * pas(.50, .64, n), e: [['carvalho1', 3, .7, 1.2], ['carvalho2', 3, .6, 1.2], ['betula', 3, .6, 1.15], ['abeto2', .35, .45, 1]], ny: .84 },
   floresta: { d: n => .33 + .24 * pas(.4, .7, n), e: [['antiga1', 1.1, .75, 1.1], ['antiga2', 1.1, .75, 1.15], ['carvalho1', 1.6, .8, 1.25], ['carvalho2', 1.4, .6, 1.1], ['betula', 1, .7, 1.15], ['abeto1', 1.3, .7, 1.4], ['abeto2', .7, .3, .9]], ny: .76 },
   picos: { d: (n, h) => (.05 + .5 * pas(.42, .62, n)) * (1 - pas(270, 390, h)), e: [['abeto1', 5, .55, 1.2], ['abeto2', 5, .35, 1.2], ['seca', .5, .6, 1]], ny: .74 },
-  brasas: { d: n => .045 + .22 * pas(.45, .66, n), e: [['queimada1', 5, .7, 1.2], ['queimada2', 4, .6, 1.3]], ny: .8 },
-  deserto: { d: n => .008 + .07 * pas(.48, .7, n), e: [['quiver1', 3, .7, 1.2], ['quiver2', 3, .6, 1.2], ['cacto', 4, .6, 1.2]], ny: .86 },
+  brasas: { d: n => .07 + .3 * pas(.45, .66, n), e: [['queimada1', 5, .7, 1.2], ['queimada2', 4, .6, 1.3]], ny: .8 },
+  deserto: { d: n => .012 + .13 * pas(.46, .68, n), e: [['quiver1', 3, .7, 1.2], ['quiver2', 3, .6, 1.2], ['cacto', 4, .6, 1.2]], ny: .86 },
   pantano: { d: n => .07 + .27 * pas(.4, .62, n), e: [['pantano1', 5, .7, 1.2], ['pantano2', 5, .75, 1.3], ['seca', 1.2, .6, 1.05]], ny: .8 },
   costa: { d: n => .018 + .36 * pas(.48, .64, n), e: [['pinho', 6, .7, 1.25], ['carvalho2', .5, .5, .8]], ny: .8 },
 };
@@ -24,8 +24,9 @@ const SUB = {
   campina: [['rocha_musgo2_0', .003, .3, 1.1, 0], ['rocha_musgo2_1', .003, .3, 1.2, 0], ['tronco', .0012, .6, 1.1, 1], ['toco', .0008, .7, 1.1, 1], ['arbusto', .034, .5, 1.15, 1], ['moita', .030, .5, 1.1, 1], ['samambaia0', .02, .6, 1.1, 1], ['folhagem', .05, .7, 1.3, 0], ['urtiga', .03, .7, 1.1, 1]],
   floresta: [['raiz', .004, .5, .85, 0], ['tronco', .007, .7, 1.4, 0], ['toco', .006, .7, 1.4, 0], ['rocha_musgo1_0', .005, .3, 1.3, 0], ['rocha_musgo1_1', .005, .3, 1.3, 0], ['rocha_musgo1_2', .005, .3, 1.2, 0], ['arbusto', .022, .5, 1, 0], ['moita', .028, .5, 1.05, 0], ['samambaia0', .26, .6, 1.5, 0], ['samambaia1', .24, .6, 1.5, 0], ['folhagem', .10, .8, 1.5, 0], ['urtiga', .05, .7, 1.2, 0]],
   picos: [['rocha_musgo2_2', .006, .4, 1.3, 0], ['rocha_musgo2_0', .006, .4, 1.4, 0], ['arbusto_seco', .022, .5, 1, 0], ['toco', .003, .6, 1, 1], ['tronco', .003, .6, 1.1, 1], ['moita', .012, .4, .8, 1]],
-  brasas: [['rocha_fragua_0', .010, .2, .9, 0], ['tronco', .003, .5, 1, 1], ['toco', .003, .6, 1, 1], ['arbusto_seco', .035, .5, 1.1, 0]],
-  deserto: [['rocha_deserto_0', .005, .2, .9, 0], ['arbusto_seco', .026, .5, 1.1, 1], ['arbusto_cinza', .014, .5, 1.1, 1]],
+  brasas: [['rocha_fragua_0', .022, .2, 1, 0], ['tronco', .008, .5, 1, 1], ['toco', .009, .6, 1.1, 1], ['arbusto_seco', .075, .5, 1.2, 0]],
+  deserto: [['rocha_deserto_0', .012, .2, 1, 0], ['tronco', .0015, .4, .8, 0], ['arbusto_seco', .055, .5, 1.2, 1], ['arbusto_cinza', .032, .5, 1.1, 1]],
+  oasis: [['samambaia1', .1, .6, 1.2, 0], ['folhagem', .18, .8, 1.4, 0], ['moita', .08, .5, 1, 0], ['arbusto', .05, .5, 1, 0]],
   pantano: [['tronco', .007, .6, 1.2, 0], ['raiz', .004, .5, .8, 0], ['toco', .003, .7, 1.2, 0], ['rocha_musgo1_0', .003, .4, 1, 0], ['samambaia0', .08, .7, 1.3, 0], ['samambaia1', .05, .7, 1.2, 0], ['folhagem', .08, .8, 1.5, 0], ['moita', .03, .6, 1.1, 0]],
   costa: [['rocha_costa_0', .004, .2, .8, 0], ['tronco', .001, .5, 1, 1], ['arbusto', .026, .5, 1.05, 1], ['arbusto_cinza', .024, .5, 1, 1], ['moita', .022, .5, 1, 1], ['folhagem', .03, .7, 1.2, 0]],
 };
@@ -49,7 +50,7 @@ export class Flora {
     const J = this.J = await (await fetch(BASE + 'flora.json')).json(); let f = 0; const T = J.camadas.length + 3, um = () => prog(++f / T); await carregarMalhas(J); um();
     const tam = await carregarTexturas(J, this.q, um, this.renderer); this.id = {}; J.mods.forEach((m, i) => { this.id[m.n] = i; }); this.nA = J.arvores;
     material.ex = { uLad: { value: Array.from({ length: 24 }, (_, i) => J.mods[i]?.imp || 1) } }; this.mat = material('malha', tam); this.mProf = profundidade(tam); this.mImp = material('imp', tam); this.mCap = material('capim', tam);
-    this.lotes = J.mods.map((m, i) => { const arv = i < this.nA, r = m.lods.map((l, k) => new Lote(this, l, this.mat, !arv && k === 0 && !/regia|lotus|folhagem/.test(m.n))); if (arv) { r.s = new Lote(this, m.lods[1], this.mat, true); r.s.m.receiveShadow = false; const M = r.s.m; M.onBeforeRender = () => { M.geometry.instanceCount = 0; }; M.onBeforeShadow = () => { M.geometry.instanceCount = r.s.n; }; } return r; });
+    const baixa = this.q.nivel === 'baixa'; this.lotes = J.mods.map((m, i) => { const arv = i < this.nA, r = m.lods.map((l, k) => new Lote(this, l, this.mat, !arv && !baixa && k === 0 && !/regia|lotus|folhagem/.test(m.n))); if (arv) { r.s = new Lote(this, m.lods[1], this.mat, true); r.s.m.receiveShadow = false; const M = r.s.m; M.onBeforeRender = () => { M.geometry.instanceCount = 0; }; M.onBeforeShadow = () => { M.geometry.instanceCount = r.s.n; }; } return r; });
     const quad = { monta: b => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-.5, 0, 0, .5, 0, 0, -.5, 1, 0, .5, 1, 0]), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3)); g.setIndex([0, 1, 2, 1, 3, 2]); instancia(g, b); return g; } };
     this.imp = new Lote(this, quad, this.mImp, false); this.imp.cabe(3000); this._capim(); prog(1);
     // as texturas não ficam mais na memória: se o celular derrubar o contexto gráfico, recarregar (o jogo é salvo)
@@ -64,16 +65,17 @@ export class Flora {
   _base(x, z, r) { const t = this.terreno; let a = 1e9, b = -1e9; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const h = t.altura(x + i * r, z + j * r); if (h < a) a = h; if (h > b) b = h; } this._desn = b - a; return a; } // chão mais baixo em volta: nada flutua em barranco
   // bosques coloridos: 1 dourado, 2 ferrugem, 3 florido (vai somado ao musgo em 'tom': tipo * 2)
   _tinta(reg, tipo, x, z, k) { if (!/carvalho|betula/.test(tipo) || reg !== 'campina' && reg !== 'floresta') return 0; const n = ruido(x, z, 150, 77), g = reg === 'campina' ? .60 : .64; if (n > g) return k < .16 ? 0 : tipo === 'betula' || k < .62 ? 1 : 2; if (n < 1 - g - .02) return k < .72 && tipo !== 'carvalho1' ? 3 : 0; return k > .965 ? 1 : 0; }
+  _oasis(x, z) { return ruido(x, z, 120, 88) > .73; } // bolsões verdes no deserto
   _neve(reg, y) { return reg === 'picos' ? pas(130, 215, y) : pas(230, 300, y) * .8; }
   _gera(b) { // árvores e pedras grandes do bloco
     const t = this.terreno, n = this._n, i0 = b.i * 10, j0 = b.j * 10; let arv = [];
     for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) {
       const a = i0 + i, c = j0 + j, r = h1(a, c, 1), x = (a + .1 + .8 * h1(a, c, 2)) * 6, z = (c + .1 + .8 * h1(a, c, 3)) * 6; if (Math.abs(x) > 1985 || Math.abs(z) > 1985) continue; const reg = this._regiao(x, z, h1(a, c, 4)), A = ARV[reg], bo = ruido(x, z, 95, 5); let ped = false, ch = A.d(bo, 0); 
-      if (reg === 'deserto' && t.umidade?.(x, z) > .45) ch += .16; if (r > ch * .999) { if (r < 1 - PEDRA[reg][1]) continue; ped = true; }
-      const y = t.altura(x, z); if (!ped && r > A.d(bo, y) + (reg === 'deserto' ? .16 : 0)) continue; if (t.estrada(x, z) > .06 || this._ocupado(x, z, 1.12)) continue; const ag = t.agua(x, z); if (ag > y && !(reg === 'pantano' && ag - y < .5) || t.lava?.(x, z)) continue; t.normal(x, z, n); if (n.y < (ped ? .7 : A.ny)) continue; const mt = t.material?.(x, z); if (!ped && (/rocha|basalto|arenito/.test(mt) && h1(a, c, 8) > .12 || mt === 'areia' && reg !== 'deserto' && h1(a, c, 8) > .1)) continue;
+      const oa = reg === 'deserto' && (t.umidade?.(x, z) > .45 || this._oasis(x, z)); if (oa) ch += .2; if (r > ch * .999) { if (r < 1 - PEDRA[reg][1]) continue; ped = true; }
+      const y = t.altura(x, z); if (!ped && r > A.d(bo, y) + (oa ? .2 : 0)) continue; if (t.estrada(x, z) > .06 || this._ocupado(x, z, 1.12)) continue; const ag = t.agua(x, z); if (ag > y && !(reg === 'pantano' && ag - y < .5) || t.lava?.(x, z)) continue; t.normal(x, z, n); if (n.y < (ped ? .7 : A.ny)) continue; const mt = t.material?.(x, z); if (!ped && (/rocha|basalto|arenito/.test(mt) && h1(a, c, 8) > .12 || mt === 'areia' && reg !== 'deserto' && h1(a, c, 8) > .1)) continue;
       const yaw = h1(a, c, 6) * 6.283, k = h1(a, c, 7), rn = h1(a, c, 9), ne = this._neve(reg, y);
       if (ped) { const e = 1.3 + 2.4 * k * k, yb = this._base(x, z, e * .8); if (this._desn > e * 1.5) continue; this._poe(b, PEDRA[reg][0], x, Math.min(y - .22 * e, yb + .1 * e), z, e, yaw, 0, rn, ne * .9, 0); continue; }
-      let E = A.e, s = 0, o; if (reg === 'deserto' && t.umidade?.(x, z) > .45) E = [['palmeira', 1, .75, 1.25]]; else if (reg === 'costa' && y < 7 && h1(a, c, 10) < .3) E = [['palmeira', 1, .7, 1.2]]; const bet = pas(.45, .6, ruido(x, z, 60, 12)); for (o of E) s += o[0] === 'betula' ? o[1] * (.1 + 2 * bet) : o[1]; s *= h1(a, c, 11); for (o of E) { s -= o[0] === 'betula' ? o[1] * (.1 + 2 * bet) : o[1]; if (s <= 0) break; }
+      let E = A.e, s = 0, o; if (oa) E = [['palmeira', 1, .75, 1.25]]; else if (reg === 'costa' && y < 7 && h1(a, c, 10) < .3) E = [['palmeira', 1, .7, 1.2]]; const bet = pas(.45, .6, ruido(x, z, 60, 12)); for (o of E) s += o[0] === 'betula' ? o[1] * (.1 + 2 * bet) : o[1]; s *= h1(a, c, 11); for (o of E) { s -= o[0] === 'betula' ? o[1] * (.1 + 2 * bet) : o[1]; if (s <= 0) break; }
       if (o[0].startsWith('antiga')) { if (a % 3 || c % 3) o = ['carvalho1', 1, .8, 1.3]; } const e = o[2] + (o[3] - o[2]) * k; arv.push([x, z]);
       this._poe(b, o[0], x, Math.min(y, this._base(x, z, (RAIO[o[0]] || .3) * e * 1.25)) - .1, z, e, yaw, (reg === 'floresta' ? .6 + .35 * rn : reg === 'pantano' ? .5 : rn * .45) + 2 * this._tinta(reg, o[0], x, z, h1(a, c, 13)), rn, ne, /cacto|quiver/.test(o[0]) ? .15 : 1);
     }
@@ -84,7 +86,7 @@ export class Flora {
     for (let j = 0; j < 20; j++) for (let i = 0; i < 20; i++) {
       const a = i0 + i, c = j0 + j, x = (a + h1(a, c, 21)) * 3, z = (c + h1(a, c, 22)) * 3; if (Math.abs(x) > 1985 || Math.abs(z) > 1985) continue; const reg = this._regiao(x, z, h1(a, c, 23)); let r = h1(a, c, 24); const bo = ruido(x, z, 95, 5), man = pas(.35, .7, ruido(x, z, 17, 30)), k = h1(a, c, 25), yaw = h1(a, c, 26) * 6.283, rn = h1(a, c, 27); let y;
       const ag = t.agua(x, z); if (ag > -1e3) { y = t.altura(x, z); const pr = ag - y; if (pr > -.3 && (reg === 'pantano' || reg === 'campina' || reg === 'floresta')) { const ju = ruido(x, z, 22, 40); if (pr < .55 && ju > .52 && r < .75) { this._poe(b, 'junco', x, y - .05, z, .7 + .55 * k, yaw, 0, rn, 0, 1); if (k > .4) this._poe(b, 'junco', x + 1.1, t.altura(x + 1.1, z + .6) - .05, z + .6, .6 + .5 * rn, yaw + 1, 0, k, 0, 1); } else if (reg === 'pantano' && pr > .12 && ju < .47 && r < .6) { const f = (t.corrente?.(x, z, this._co ||= {}), 1); this._poe(b, k > .72 ? 'lotus' : 'regia', x, ag + .015, z, .45 + .75 * rn, yaw, 0, k, 0, 0); if (rn > .4) this._poe(b, 'regia', x + 1.2 * rn, ag + .012, z - .9 * k, .35 + .4 * k, yaw + 2, 0, rn, 0, 0); } } if (pr > 0) continue; }
-      let S_ = null; for (const o of SUB[reg]) { r -= o[1] * (o[4] ? .4 + 2.2 * pas(.5, .65, bo) : 1) * (/samam|folha|urt|arb|moi/.test(o[0]) ? (.25 + 1.6 * man) * this.kSub : 1); if (r <= 0) { S_ = o; break; } } if (!S_ || t.estrada(x, z) > .15 || this._ocupado(x, z, .98)) continue;
+      let S_ = null; for (const o of SUB[reg === 'deserto' && this._oasis(x, z) ? 'oasis' : reg]) { r -= o[1] * (o[4] ? .4 + 2.2 * pas(.5, .65, bo) : 1) * (/samam|folha|urt|arb|moi/.test(o[0]) ? (.25 + 1.6 * man) * this.kSub : 1); if (r <= 0) { S_ = o; break; } } if (!S_ || t.estrada(x, z) > .15 || this._ocupado(x, z, .98)) continue;
       y ??= t.altura(x, z); if (t.lava?.(x, z)) continue; t.normal(x, z, n); const ro = S_[0].startsWith('rocha'); if (n.y < (ro ? .62 : .78)) continue; const mt = t.material?.(x, z); if (!ro && /rocha|basalto|arenito|neve/.test(mt) && k > .15) continue; const e = S_[2] + (S_[3] - S_[2]) * k * (ro ? k : 1);
       if (ro || /tronco|toco|raiz/.test(S_[0])) { const yb = this._base(x, z, (ro ? .8 : S_[0] === 'tronco' ? 1.3 : .5) * e); if (this._desn > (ro ? 1.3 : .7) * e) continue; y = ro ? Math.min(y, yb + .25 * e) : S_[0] === 'tronco' ? y : yb; }
       this._poe(b, S_[0], x, y - (ro ? .16 * e : /tronco/.test(S_[0]) ? .1 : .04), z, e, yaw, 0, rn, this._neve(reg, y) * .9, 1);
@@ -121,6 +123,7 @@ export class Flora {
     else if (reg === 'deserto') { la = r < .75 ? 4 : 3; h *= .8; d *= .3 + 1.4 * pas(.5, .7, m2); fl = .05; ft = r < .5 ? 0 : 14; }
     else if (reg === 'pantano') { la = r < .45 ? 5 : 2; h = la === 5 ? 1.1 + .7 * m1 : h; d = Math.max(d, .5); fl = .07; ft = [15, 13, 10, 9][Math.floor(r * 3.99)]; }
     else { const ar = mt === 'areia'; la = ar || r < .35 ? 4 : r < .8 ? 0 : 3; h = ar ? 1.25 : h; if (ar) d = .75 * pas(.45, .62, m1) * pas(1.2, 2.6, y); fl = ar ? .02 : .12; ft = r < .5 ? 2 : 6; }
+    if (reg === 'deserto' && this._oasis(x, z)) { la = 0; h = 1.1 + .4 * m1; d = .8; fl = .2; ft = r < .5 ? 0 : 6; } else if (reg === 'deserto' || reg === 'brasas') d = Math.max(d, .38 * pas(.56, .72, m2));
     d *= 1 - pas(.08, .45, es); if (es > .05) h *= .6; v[o] = Math.min(255, d * 255); v[o + 1] = Math.min(255, h * 100); v[o + 2] = la + ft * 8; v[o + 3] = Math.min(255, fl * 255);
   }
   _mapaCapim(cx, cz) { // atualiza só as células novas em volta
