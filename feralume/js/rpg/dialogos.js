@@ -74,7 +74,7 @@ d('bento_cela', 'bento', {
   c: { t: 'A cantiga tem uma última estrofe. Eu nunca lembro. "A barca é tua, o rio também..." Se alguém souber o resto, ela acorda. Eu sei que acorda.' },
 });
 d('lia_escolha', 'ferrolho', {
-  a: { t: 'Acaba logo. Eu nunca... perdi um preso. Por que você tá com cara de pena? PARA com essa cara.', op: [['Cantar a cantiga inteira: "...e o nome dela é o teu, meu bem."', 'canta', { se: { item: 'letra_cancao' }, mostra: true, motivo: 'Falta a última estrofe da cantiga', faz: [marca('lia_destino', 'salva'), tira('letra_cancao'), item('adagas_lia')] }], ['Soprar o apito do Bento.', 'apito', { se: { item: 'apito_bento', marcas: { prometeu_lia: true } }, faz: [marca('lia_destino', 'salva'), item('adagas_lia')] }], ['Terminar a luta.', 'mata', { faz: [marca('lia_destino', 'morta'), item('adagas_lia')] }]] },
+  a: { t: 'Acaba logo. Eu nunca... perdi um preso. Por que você tá com cara de pena? PARA com essa cara.', op: [['Cantar a cantiga inteira: "...e o nome dela é o teu, meu bem."', 'canta', { se: { item: 'letra_cancao' }, mostra: true, motivo: 'Falta a última estrofe da cantiga', faz: [marca('lia_destino', 'salva'), tira('letra_cancao'), item('adagas_lia')] }], ['Soprar o apito do Bento.', 'apito', { se: { item: 'apito_bento', marcas: { prometeu_lia: true } }, faz: [marca('lia_destino', 'salva'), item('adagas_lia')] }], ['Terminar a luta.', 'mata', { faz: [marca('lia_destino', 'morta'), { acao: 'sumir', alvo: 'ferrolho' }, item('adagas_lia')] }]] },
   canta: { t: '"A barca é tua, o rio também, e o nome dela..." O nome dela. Tinha um nome pintado. Era azul. Era o MEU. ...Pai?', faz: [cena('lia_lembra')] }, apito: { t: 'Três... Não. Mais uma vez. Faz mais uma vez. ...Tinha um homem. Ele fazia isso quando a neblina fechava. Pra eu saber de que lado era casa.', faz: [cena('lia_lembra')] }, mata: { t: 'Conta... fechada. ...Quem é que tá assobiando?', faz: [cena('lia_morre')] },
 });
 d('rei_banquete', 'aldemar', {
@@ -82,7 +82,7 @@ d('rei_banquete', 'aldemar', {
   b: { t: 'Quarenta? Eu alimentei uma cidade com menos. Eu fui um BOM rei. Ninguém nunca lembra que eu fui um bom rei.' }, c: { t: '...De quem são esses nomes? Eu conheço esses... Tira isso da boca. TIRA DA BOCA!' }, e: { t: 'Lutar. Sim. Abre o apetite.' },
 });
 d('rei_escolha', 'aldemar', {
-  a: { t: 'Ainda estou com fome. Que coisa. Nem morrendo passa. ...Você vai fazer ou vai ficar olhando?', op: [['Acabou, Aldemar. Descansa.', 'b', { faz: [marca('rei_destino', 'morto'), cena('rei_morto')] }], ['Você vai viver. E vai ouvir cada nome.', 'c', { faz: [marca('rei_destino', 'poupado'), cena('rei_julgado')] }]] },
+  a: { t: 'Ainda estou com fome. Que coisa. Nem morrendo passa. ...Você vai fazer ou vai ficar olhando?', op: [['Acabou, Aldemar. Descansa.', 'b', { faz: [marca('rei_destino', 'morto'), { acao: 'sumir', alvo: 'aldemar' }, cena('rei_morto')] }], ['Você vai viver. E vai ouvir cada nome.', 'c', { faz: [marca('rei_destino', 'poupado'), cena('rei_julgado')] }]] },
   b: { t: 'Diga na cozinha... que guardem um prato. Os meninos chegam tarde.' }, c: { t: 'Isso é mais cruel. ...Obrigado.' },
 });
 d('vorhaz_fala', 'vorhaz_npc', {
@@ -91,7 +91,7 @@ d('vorhaz_fala', 'vorhaz_npc', {
   b: { t: 'A CORRENTE NÃO TEM CHEIRO DE CARNE. EU TENHO.' }, c: { t: 'SEMPRE TEM. FOI ASSIM QUE ELE ME PEGOU.' },
 });
 d('vorhaz_escolha', 'vorhaz_npc', {
-  a: { t: 'O ÚLTIMO ELO... AINDA... SEGURA. FAÇA. O QUE VOCÊ VEIO FAZER.', op: [['Quebrar o elo.', 'livre', { faz: [marca('vorhaz_destino', 'livre')] }], ['Terminar o que começou.', 'morto', { faz: [marca('vorhaz_destino', 'morto')] }], ['Segurar a corrente. Com esse poder, ninguém mais passaria fome.', 'coroa', { faz: [marca('vorhaz_destino', 'coroa')] }]] },
+  a: { t: 'O ÚLTIMO ELO... AINDA... SEGURA. FAÇA. O QUE VOCÊ VEIO FAZER.', op: [['Quebrar o elo.', 'livre', { faz: [marca('vorhaz_destino', 'livre'), marca('vorhaz_partiu'), { acao: 'sumir', alvo: 'vorhaz_npc' }] }], ['Terminar o que começou.', 'morto', { faz: [marca('vorhaz_destino', 'morto'), marca('vorhaz_partiu'), { acao: 'sumir', alvo: 'vorhaz_npc' }] }], ['Segurar a corrente. Com esse poder, ninguém mais passaria fome.', 'coroa', { faz: [marca('vorhaz_destino', 'coroa')] }]] },
   livre: { t: '... O AR TEM GOSTO DE NEVE. EU TINHA ESQUECIDO. EU TINHA ESQUECIDO, {nome}.' }, morto: { t: 'ENTÃO... VIRA A MINHA CABEÇA. PARA CIMA. ASSIM. ...ASSIM.' }, coroa: { t: 'AH. ... FOI ISSO QUE ELE DISSE TAMBÉM. AS MESMAS PALAVRAS.' },
 });
 export const DIALOGOS = { ...D, ...DIALOGOS_POVOS };

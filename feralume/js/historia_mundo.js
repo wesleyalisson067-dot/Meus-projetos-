@@ -29,6 +29,9 @@ for (const [id, y] of [['masm_esgoto', -8], ['masm_cisterna', -8], ['masm_tunel'
 if (LOCAIS.masm_grade) LOCAIS.masm_grade.r = 6; // cabe o primeiro esconderijo
 // bichos da história → corpo animado de js/feras (o mais parecido) e tamanho
 const CORPO = { lobo: ['lobo', 1], mastim: ['lobo', .95], felino_nevoa: ['lobo', 1.1], lobo_gigante: ['lobo', 1.5], javali_ferro: ['javali', 1.15], urso_musgo: ['urso', 1.15], rato_gigante: ['rato', 2.6], cervo: ['cervo', 1], bode_trovao: ['cervo', .8], corvo_rei: ['rato', 1.5], serpente_brejo: ['lagarto_lava', .6], lagarto_brasa: ['lagarto_lava', 1], escorpiao_cristal: ['lagarto_lava', .6], caranguejo_recife: ['lagarto_lava', .6], golem: ['urso', 1.6], grifo: ['urso', 1.2] };
+// chefes que também são personagem de conversa: nunca os dois em cena ao mesmo tempo
+const CHEFE_NPC = { ferrolho: 'ferrolho', rei_voraz: 'aldemar', vorhaz: 'vorhaz_npc', malaquias: 'malaquias_npc' };
+const COR_TORRE = { vento: '#8ff0cc', raio: '#b49cff', fogo: '#ff7a30', agua: '#48b4ff', sombra: '#9a54e0', luz: '#ffeaa0' };
 const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export function ligarHistoria(J) {
@@ -50,7 +53,7 @@ export function ligarHistoria(J) {
   function livre(x, z, y, raio = .5) {
     if (x > 2500) return { x, y: chaoEm(x, z, y), z };
     const T = J.terreno;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 900; i++) { // templos e torres são largos: procura até ~35 m antes de desistir
       const a = i * 2.4, d = i ? .7 * Math.sqrt(i) * (1 + raio) : 0, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, h = T.altura(X, Z), q = { x: X, y: h, z: Z };
       if (T.agua?.(X, Z) > h + .15 || Math.abs(T.altura(X + 1, Z) - h) > .8 || Math.abs(T.altura(X, Z + 1) - h) > .8) continue;
       J.fisica.empurrar(q, raio, 1.8, .3); if (Math.hypot(q.x - X, q.z - Z) < .02) return { x: X, y: chaoEm(X, Z, h), z: Z };
@@ -88,24 +91,34 @@ export function ligarHistoria(J) {
   // ---------- personagens ----------
   function vagaDe(lugar, id) {
     const p = posicaoDe(lugar), L = LUG[lugar];
+    if (id === 'vorhaz_npc') { const c = obras.pontos.find(o => o.tipo === 'chefe' && o.dados?.id === 'vorhaz'); if (c) return c; }
     if (!L) return { x: p.x + 1.1 + (hash(id) % 3) * .45, y: p.y, z: p.z - (hash(id) % 2) * .5 };
     if (id === 'quadro') { const v = livre(p.x + 5, p.z - 5, p.y, 1.5); return { ...v, ry: Math.atan2(p.x - v.x, p.z - v.z) }; }
     const pts = obras.pontos.filter(o => o.lugar === lugar && o.tipo === 'npc');
-    const usados = [...npcs.values()].filter(n => n.lugar === lugar && n.id !== 'quadro').length;
+    const usados = [...npcs.values()].filter(n => n.lugar === lugar && n.id !== 'quadro' && n.id !== id).length;
     if (pts[usados]) return pts[usados];
     const a = usados * 2.4 + 1, r = 5 + usados * .8;
     return livre(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, p.y);
   }
+  // chão de quem está de pé: piso, terraço ou estrado construído, nunca abaixo do terreno
+  function pisoNpc(v, sonda) { const c = J.fisica.chao(v.x, v.z, v.y + sonda, .2).y, t = chaoEm(v.x, v.z, v.y); return v.x > 2500 ? t : Math.max(t, c > -900 ? c : t); }
+  const chefeVivo = id => J.inimigos.some(s => (s.vivo || s.poupar) && CHEFE_NPC[s.tipoRpg] === id);
   async function por(id, lugar, auto = false) {
-    const d = NPCS[id]; if (!d || !posicaoDe(lugar)) return;
+    const d = NPCS[id]; if (!d || !posicaoDe(lugar) || chefeVivo(id)) return;
     let n = npcs.get(id);
     if (n && n.lugar === lugar) { n.auto &&= auto; return; }
     const novo = !n; if (novo) { n = { id, pos: new THREE.Vector3(), ry: Math.PI, pessoa: null }; }
-    const v = vagaDe(lugar, id); n.lugar = lugar; n.auto = auto; n.pos.set(v.x, chaoEm(v.x, v.z, v.y), v.z); n.casaRy = v.ry ?? Math.atan2(posicaoDe(lugar).x - v.x, posicaoDe(lugar).z - v.z); n.ry = n.casaRy;
-    npcs.set(id, n); if (!novo) return;
+    n.lugar = lugar; n.auto = auto; n.pos.copy(posicaoDe(lugar)); npcs.set(id, n);
+    const pai = LUG[lugar] ? lugar : LOCAIS[lugar]?.pai; if (pai && pai !== 'masmorra') await obras.preparar(pai); // sem o prédio de pé, o NPC ficava enterrado no piso
+    if (npcs.get(id) !== n || n.lugar !== lugar) return;
+    const v = vagaDe(lugar, id); n.pos.set(v.x, pisoNpc(v, v.tipo ? .6 : 2.5), v.z); n.casaRy = v.ry ?? Math.atan2(posicaoDe(lugar).x - v.x, posicaoDe(lugar).z - v.z); n.ry = n.casaRy;
+    if (!novo) return;
     try {
       if (id === 'quadro') { const g = mural(); n.pessoa = { g, atualizar() { }, dispose: () => cena.remove(g) }; }
-      else if (d.povo && d.povo !== 'dragao') n.pessoa = await Pessoa.criar({ povo: d.povo, seed: semente++, roupa: d.conjunto, corpo: { idade: Math.min(.9, Math.max(0, ((d.idade || 25) - 20) / 55)) } }, { q, lod: 1 });
+      else if (d.povo === 'dragao') { // o próprio Vorhaz, deitado na cratera: fala-se com ele de longe
+        const f = await corpoDeFera('vorhaz', 5), parado = new THREE.Vector3(); n.extra = 11;
+        n.pessoa = { g: f.g, atualizar: dt => f.atualizar(dt, { vel: parado, giro: 0, chao: J._alt, morto: false, voando: false, camera: J.camera }), dispose: () => { f.g.removeFromParent(); f.dispose?.(); } };
+      } else if (d.povo) n.pessoa = await Pessoa.criar({ povo: d.povo, seed: semente++, roupa: d.conjunto, corpo: { idade: Math.min(.9, Math.max(0, ((d.idade || 25) - 20) / 55)) } }, { q, lod: 1 });
       else { const g = marcaObjeto(); n.pessoa = { g, atualizar() { }, dispose: () => cena.remove(g) }; }
     } catch (e) { console.warn('npc', id, e); const g = marcaObjeto(); n.pessoa = { g, atualizar() { }, dispose: () => cena.remove(g) }; }
     if (npcs.get(id) !== n) { n.pessoa.dispose?.(); return; }
@@ -157,7 +170,8 @@ export function ligarHistoria(J) {
     const ficha = regras.criarInimigo(INIMIGOS[tipo] ? tipo : 'soldado', { nivel, elite: !!extra.elite }), vida = ficha.vida = ficha.vidaMax = Math.round(ficha.vida * (chefe && !regras.e.classe ? .5 : 1)); // o chefe do prólogo cai em cerca de um minuto
     const comp = chefe ? 'chefe' : presa ? 'presa' : bicho ? 'fera' : I.ia === 'distancia' ? 'arqueiro' : I.ia === 'apoio' ? 'mago' : 'guarda';
     const s = new Ser(J, { x, y, z, time: bicho ? 'fera' : 'rei', nivel, nome: extra.apelido || I.nome, d: { vida, dano: ficha.dano, arma: bicho ? 'nenhuma' : armaDe(I), comportamento: comp, vel: { correr: Math.min(8, I.vel || 4.6), andar: 1.35 }, visao: presa ? 30 : 22, territorio: 10 } });
-    s.tipoRpg = tipo; s.ficha = ficha; s.origem = extra.origem; s.fixoLugar = extra.lugar;
+    if (CHEFE_NPC[tipo]) tirarNpc(CHEFE_NPC[tipo]);
+    s.poupar = !!extra.poupar; s.tipoRpg = tipo; s.ficha = ficha; s.origem = extra.origem; s.fixoLugar = extra.lugar;
     if (tipo === 'boneco_treino') { // fica fincado no chão: não pensa, não anda, só balança e tomba
       s.d.comportamento = 'neutro'; s.fera = boneco(); s.altura = 1.75; s.raio = .3; s.pensar = d => { s.vel.set(0, 0, 0); s.atordoado = 0; s.fera.tomba(d, s); }; cena.add(s.fera.g); s.ry = hash(x | 0) % 6; J.inimigos.push(s); return s;
     }
@@ -170,6 +184,7 @@ export function ligarHistoria(J) {
         const base = { povo: I.povo || 'humano', seed: semente++, roupa, armas: A ? A.par ? { d: id, e: id } : { [A.mao || 'd']: id } : {} };
         if (I.escudo && !A?.par && ARMAS.escudo_redondo) base.armas.e ||= 'escudo_redondo';
         s.pessoa = await Pessoa.criar(base, { q, lod: 1 }).catch(() => Pessoa.criar({ povo: 'humano', seed: base.seed, roupa: 'soldado_rei', armas: { d: 'espada_soldado' } }, { q, lod: 1 }));
+        if (I.escala) { s.pessoa.g.scale.setScalar(I.escala); s.altura = (s.altura || 1.8) * I.escala; } // chefe maior que gente comum
         cena.add(s.pessoa.g);
       }
     } catch (e) { console.warn('inimigo', tipo, e); }
@@ -189,7 +204,7 @@ export function ligarHistoria(J) {
   }
   function inimigos(a) {
     const p = ondeAcao(a.lugar); if (!p) return;
-    for (let i = 0; i < (a.qtd || 1); i++) { const v = espalhar(p, i + (hash(a.tipo) % 5), 4); criarInimigo(a.tipo, v.x, v.y, v.z, { elite: a.elite, apelido: a.apelido, origem: a.origem, lugar: a.lugar }); }
+    for (let i = 0; i < (a.qtd || 1); i++) { const v = espalhar(p, i + (hash(a.tipo) % 5), 4); criarInimigo(a.tipo, v.x, v.y, v.z, { poupar: a.poupar, elite: a.elite, apelido: a.apelido, origem: a.origem, lugar: a.lugar }); }
   }
 
   // ---------- objetos da história ----------
@@ -240,6 +255,8 @@ export function ligarHistoria(J) {
     if (i?.de && i.de !== J.jogador && i.de.time === 'fera') return; // bicho que matou bicho não conta
     const alvo = s.tipoRpg || POR_ESPECIE[s.especie] || (s.pos.x > 2500 ? 'guarda_cela' : 'soldado');
     regras.emitir('matou', { alvo, nivel: s.nivel > 1 ? s.nivel : undefined, furtivo: !!i?.silencioso, lugar: s.fixoLugar, pos: s.pos });
+    // chefe poupado: o corpo caído dá lugar ao personagem, ali mesmo, para a conversa
+    if (s.poupar && CHEFE_NPC[alvo]) setTimeout(async () => { const id = CHEFE_NPC[alvo]; tirarSer(s); await por(id, NPCS[id].lugar); const n = npcs.get(id); if (n) { n.pos.copy(s.pos); n.pessoa?.g.position.copy(n.pos); } }, 2500);
   };
 
   // ---------- conversa ----------
@@ -253,7 +270,7 @@ export function ligarHistoria(J) {
   // ---------- o que está ao alcance ----------
   const perto = (lista, raio) => {
     const P = J.jogador.pos; let m = null, d = raio;
-    for (const o of lista) { const p = o.pos || o; if (Math.abs(p.y - P.y) > 2.5) continue; const k = Math.hypot(p.x - P.x, p.z - P.z); if (k < d) { d = k; m = o; } }
+    for (const o of lista) { const p = o.pos || o; if (Math.abs(p.y - P.y) > 2.5) continue; const k = Math.hypot(p.x - P.x, p.z - P.z) - (o.extra || 0); if (k < d) { d = k; m = o; } }
     return m;
   };
   const pendentes = (...ev) => { const L = []; for (const id in regras.e.missoes.ativas) { const obj = M().objetivos(id); obj.forEach((o, i) => { if (!o.feito && ev.includes(o.evento) && !(o.ordem && obj.slice(0, i).some(p => !p.opcional && !p.feito))) L.push({ ...o, missao: id }); }); } return L; };
@@ -335,7 +352,11 @@ export function ligarHistoria(J) {
   }
 
   // ---------- coisas que aparecem perto do jogador (~2x/s) ----------
-  const postos = new Map();
+  const postos = new Map(), feixes = new Map();
+  function feixe(L) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.8, 700, 12, 1, true), new THREE.MeshBasicMaterial({ color: COR_TORRE[L.elem] || '#ffd27a', transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    m.position.set(L.x, L.y + 40 + 350, L.z); cena.add(m); return m;
+  }
   function povoar() {
     const P = J.jogador.pos, D = p => Math.hypot(p.x - P.x, p.z - P.z), e = regras.e;
     // gente de cada lugar e o quadro de avisos
@@ -369,6 +390,8 @@ export function ligarHistoria(J) {
       const g = marcaObjeto(); g.position.set(a.x, a.y, a.z); cena.add(g);
       objetos.set(L.id, { id: L.id, x: a.x, y: a.y, z: a.z, g, qtd: 1, texto: 'Tocar a torre', fazer: () => regras.sincronizar(L.id) });
     }
+    // torre acesa: coluna de luz no céu, vista de longe (fica para sempre)
+    for (const id of e.torres) if (!feixes.has(id) && LUG[id]) feixes.set(id, feixe(LUG[id]));
     // postos do rei: guarnição; limpar tudo toma o posto
     for (const L of LUGARES) {
       if (L.tipo !== 'posto' || e.postos.includes(L.id)) continue;
@@ -482,8 +505,8 @@ export function ligarHistoria(J) {
         }
         n.ry = vel ? rumo : D < 6 ? Math.atan2(dx, dz) : n.casaRy;
         if (n.id === 'quadro') n.ry = n.casaRy;
-        n.pessoa.g.visible = D < 60;
-        if (D >= 60) continue;
+        const ver = n.extra ? 200 : 60; n.pessoa.g.visible = D < ver;
+        if (D >= ver) continue;
         n.pessoa.g.position.copy(n.pos); n.pessoa.g.rotation.y = n.ry;
         n.pessoa.atualizar(dt, { vel: { x: 0, y: 0, z: vel, length: () => vel }, chao: true, giro: 0 }, J.fisica);
       }
