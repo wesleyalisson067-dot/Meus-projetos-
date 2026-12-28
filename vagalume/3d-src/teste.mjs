@@ -18,9 +18,16 @@ for(let i=-20;i<20;i++)for(let j=-20;j<20;j++){const b=C.building(i,j),s=C.creat
  const t=C.create();Object.assign(t,structuredClone({...s,lit:undefined}),{lit:new Set()});const j=I({jump:true});C.step(t,j,DT);assert(!t.climb&&t.vx>9);
  const r=I({hold:true,jump:true});let g=false;for(let k=0;k<60&&!g;k++){C.step(t,r,DT);g=!!t.rope}assert(g);ok('pula da parede e lança o cabo');
  q.mz=0;q.mx=1;for(let k=0;k<1200&&!s.ground;k++)C.step(s,q,DT);assert(s.ground&&s.y===C.HALF);ok('desce até a rua')}
+// o cabo prende em qualquer parte da parede, no sentido do movimento
+{const P=new Set(),na=(a)=>C.near(a.x,a.z,6).some(b=>b.partes.some(p=>Math.abs(a.x-p.cx)<=p.hx+.07&&Math.abs(a.z-p.cz)<=p.hz+.07&&a.y<p.h&&a.y>=(p.y0||0)));let n=0;
+ for(const[x,z]of[[1,0],[-1,0],[0,1],[0,-1]])for(let t=0;t<200;t+=1.7){const s=C.create();Object.assign(s,{x:22+x*t,z:22+z*t,y:6+t%14,ground:false,vx:x*20,vz:z*20});const a=C.mira(s,I({mx:x,mz:z,fx:-x,fz:-z}));assert(a,'sem ponto');
+  const f=(a.x-s.x)*x+(a.z-s.z)*z;assert(f>4,'mirou para trás do movimento');if(a.kind==='parede'){n++;assert(na(a));P.add([a.x,a.y,a.z].map(v=>Math.round(v)).join())}}
+ assert(n>400&&P.size>250,n+' '+P.size);ok('o cabo prende em centenas de pontos diferentes das paredes, à frente do movimento, mesmo com a câmera virada')}
+{const mede=(v,m)=>{const s=C.create();Object.assign(s,{x:22,z:22,y:12,ground:false,vz:-v});const a=C.mira(s,I(m));return[a.x-s.x,a.z-s.z]};
+ assert(-mede(30,{mz:-1})[1]>-mede(3,{mz:-1})[1]+2);const[dx,dz]=mede(15,{mx:1});assert(dx>8&&dx>Math.abs(dz)*.8);assert(mede(20,{})[1]<-4);ok('mais rápido mira mais longe; virar o joystick muda o alvo; sem joystick, segue a velocidade')}
 for(const[x,z]of[[1,0],[-1,0],[0,1],[0,-1]]){const s=C.create();s.x=22;s.z=22;s.y=.9;const q=I({mx:x,mz:z,fx:x,fz:z});let n=0,w=0;
  for(let k=0;k<7200;k++){if(s.ground||(s.wall&&!s.rope))q.jump=true;
   if(s.rope){const f=(s.x-s.rope.a.x)*x+(s.z-s.rope.a.z)*z;if(f>s.rope.L*.5||(f>0&&s.vx*x+s.vz*z<2))q.hold=false}else if(s.vy<1)q.hold=true;
   C.step(s,q,DT);assert(!inside(s),'dentro do prédio');assert(Number.isFinite(s.x+s.y+s.z));n+=s.events.filter(e=>e==='cabo').length;w+=s.events.filter(e=>e==='parede').length;s.events.length=0}
- const d=(s.x-22)*x+(s.z-22)*z;console.log('  ',x,z,'metros em 60 s:',Math.round(d),'cabos',n,'paredes',w);assert(d>400)}
+ const d=(s.x-22)*x+(s.z-22)*z;console.log('  ',x,z,'metros em 60 s:',Math.round(d),'cabos',n,'paredes',w);assert(d>900&&w<6)}
 ok('atravessa a cidade nas quatro direções sem entrar em prédios');

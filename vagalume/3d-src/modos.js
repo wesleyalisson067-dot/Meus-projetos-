@@ -51,7 +51,8 @@ export function tick(m,s,ev,dt){
   if(!m.andou){if(s.ground&&Math.hypot(s.vx,s.vz)<.5)return[];m.andou=true}
   m.tempo+=dt;if(s.ground&&s.y<=HALF+.01)m.pisou=true;for(const e of ev)if(e==='perfeita')m.perf=(m.perf||0)+1;const a=m.alvo,h=Math.hypot(s.x-a.x,s.z-a.z)<RAIO,noTelhado=h&&s.y>a.y&&s.y<a.y+35;
   if(m.tipo==='corrida'){
-    if(s.ground||s.climb){m.cabos=0}for(const e of ev){if(e==='cabo')m.cabos++;if(e==='lanterna')m.pontos+=25*m.mult}
+    // o bônus some ao pousar; sem cabo, os outros heróis tocam o prédio o tempo todo, então só conta parar
+    m.parou=(s.ground||s.climb)&&!s.ativo?(m.parou||0)+dt:0;if(m.parou>(s.heroi==='vagalume'?0:.8))m.cabos=0;for(const e of ev){if(e==='cabo'||e==='poder')m.cabos++;if(e==='lanterna')m.pontos+=25*m.mult}
     m.mult=Math.min(5,1+Math.floor(m.cabos/3));m.luz-=dt;const cho=bate(m,s,dt);if(cho.includes('rente'))m.pontos+=50*m.mult;
     if(s.ground&&s.y<=HALF+.01){m.fim='rua';return['derrota']}
     if(noTelhado){m.pontos+=100*m.mult;m.entregas++;m.luz=Math.min(LUZ_MAX,m.luz+m.ganho);m.invul=1.5;proxima(m,a.cel);return['entrega']}

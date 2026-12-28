@@ -2,11 +2,11 @@
 import {CELL,HALF,rnd,building,rua,cidade,near} from './core.js';
 export const LISTA=[
  {id:'manobras',nome:'Show no ar',txt:'90 segundos para somar pontos de combo',un:'pontos',tempo:90,m:[800,2500,6000]},
- {id:'lava',nome:'O chão é lava',txt:'Voe o mais longe que puder sem pousar em nada',un:'metros',tempo:120,m:[300,900,1800]},
+ {id:'lava',nome:'O chão é lava',txt:'Vá o mais longe que puder sem pousar. Sem cabo, toques curtos valem',un:'metros',tempo:120,m:[300,900,1800]},
  {id:'luzes',nome:'Caça-luzes',txt:'Noite de neblina: cada luz dá mais tempo',un:'luzes',tempo:40,m:[4,10,18],clima:'nevoa',noite:1},
  {id:'vento',nome:'Ventania',txt:'Entregas com chuva e vento que muda de lado',un:'entregas',tempo:120,m:[3,6,10],clima:'chuva',vento:7},
  {id:'drones',nome:'Céu cheio',txt:'Entregas entre drones. Três batidas e acabou',un:'entregas',tempo:150,m:[3,7,12]},
- {id:'pendulo',nome:'Pêndulo perfeito',txt:'60 segundos de solturas perfeitas',un:'solturas perfeitas',tempo:60,m:[5,11,18]}];
+ {id:'pendulo',nome:'Pêndulo perfeito',txt:'60 segundos de solturas perfeitas, com o Vagalume',un:'solturas perfeitas',so:'vagalume',tempo:60,m:[5,11,18]}];
 export const medalha=(d,v)=>d.m.filter(x=>v>=x).length;
 // O desafio do dia depende só da data: igual para todo mundo.
 export function doDia(d){const n=Math.round(Date.parse(d+'T00:00:00Z')/864e5)||0;return{k:n%LISTA.length,mapa:(n*5+Math.floor(n/14))%14}}
@@ -31,7 +31,7 @@ export function bate(m,s,dt){m.invul=Math.max(0,(m.invul||0)-dt);const out=[];if
 export function vento(m){const f=m?.c?.vento||(m?.tipo==='corrida'&&m.entregas>=7?Math.min(5,1.5+(m.entregas-7)*.4):0);if(!f)return null;const a=m.seed%7+m.tempo*.12+Math.sin(m.tempo*.21)*1.4,g=f*(.55+.45*Math.sin(m.tempo*.8));return{x:Math.cos(a)*g,z:Math.sin(a)*g}}
 export function tick(m,s,ev,dt){if(m.fim)return[];const c=m.c,fim=x=>{m.fim=x;return['desafio']};
   if(!m.andou){if(s.ground&&Math.hypot(s.vx,s.vz)<.5)return[];m.andou=true}m.tempo+=dt;m.resta-=dt;const out=[];
-  if(c.id==='lava'){if(!s.ground)m.saiu=true;else if(m.saiu)return fim('lava');if(!s.ground&&!s.climb)m.valor+=Math.hypot(s.vx,s.vz)*dt}
+  if(c.id==='lava'){m.toque=s.ground?(m.toque||0)+dt:0;if(!s.ground)m.saiu=true;else if(m.saiu&&m.toque>(s.heroi==='vagalume'?0:.6))return fim('lava');if(!s.ground&&!s.climb)m.valor+=Math.hypot(s.vx,s.vz)*dt}
   if(c.id==='pendulo')for(const e of ev)if(e==='perfeita'){m.valor++;out.push('ponto')}
   if(c.id==='luzes'&&Math.hypot(s.x-m.alvo.x,s.y-m.alvo.y,s.z-m.alvo.z)<7){m.valor++;const g=Math.max(3,8-m.valor*.18);m.resta=Math.min(60,m.resta+g);m.ganho=g;luz(m,m.alvo);out.push('luz')}
   if(c.un==='entregas'){const a=m.alvo;for(const e of bate(m,s,dt)){out.push(e);if(m.vidas<=0)return[...out,...fim('drones')]}if(Math.hypot(s.x-a.x,s.z-a.z)<7&&s.y>a.y&&s.y<a.y+35){m.valor++;m.invul=1.5;entrega(m,a.cel);out.push('ponto')}}
@@ -40,5 +40,5 @@ export function tick(m,s,ev,dt){if(m.fim)return[];const c=m.c,fim=x=>{m.fim=x;re
 // Clima que muda sozinho, em trechos de dois minutos e meio.
 export function clima(t,mapa){const n=Math.floor(t/150),r=rnd(n,mapa,960);if(!n)return'limpo';if(mapa===2)return r<.35?'nevoa':'limpo';if(mapa===3)return'limpo';return r<.3?'chuva':r<.45?'nevoa':'limpo'}
 // Objetivo extra de cada fase, guardado à parte das estrelas.
-export const extra=n=>[{id:'rua',txt:'Sem pisar na rua'},{id:'combo',v:250+n*40,txt:`Combo de ${250+n*40} pontos`},{id:'perfeitas',v:3+Math.floor(n/3),txt:`${3+Math.floor(n/3)} solturas perfeitas`}][n%3];
-export const cumpriu=(m,combo)=>{const e=extra(m.n);return e.id==='rua'?!m.pisou:e.id==='combo'?combo>=e.v:(m.perf||0)>=e.v};
+export const extra=(n,heroi='vagalume')=>n%3===2&&heroi!=='vagalume'?{id:'combo',v:300+n*40,txt:`Combo de ${300+n*40} pontos`}:[{id:'rua',txt:'Sem pisar na rua'},{id:'combo',v:250+n*40,txt:`Combo de ${250+n*40} pontos`},{id:'perfeitas',v:3+Math.floor(n/3),txt:`${3+Math.floor(n/3)} solturas perfeitas`}][n%3];
+export const cumpriu=(m,combo,heroi)=>{const e=extra(m.n,heroi);return e.id==='rua'?!m.pisou:e.id==='combo'?combo>=e.v:(m.perf||0)>=e.v};
