@@ -41,7 +41,10 @@ body[data-tela=inicio] #menu{background:linear-gradient(90deg,#141a3dd9 0,#141a3
 #menu button{transition:transform .12s,background .15s}#menu button:active:not(:disabled){transform:scale(.96)}
 #onde{color:#fff7e0;font-size:16px;margin:0 0 8px;text-shadow:0 1px 5px #141a3d}body[data-tela=inicio] h1{text-shadow:0 0 34px #ffd34d70,0 3px 10px #141a3d}
 .modo.grandao{background:#ffd34d;color:#1b2348;border:0;padding:15px 18px;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.grandao svg{grid-row:1/3;width:34px;height:34px;fill:#1b2348;stroke:#1b2348}.modo.grandao b{font-size:22px}.modo.grandao span{color:#3b3a2c}.modo.grandao:hover{background:#ffe17f}
-.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dupla .modo{border-left:0;border-top:5px solid;align-content:start}
+.dupla{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dupla .modo{position:relative;padding:11px 11px 10px}.dupla .modo b{font-size:17px}.dupla .modo span{font-size:13px}#bdes{border-color:#9a80dc}#ndes{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#ff6a55}
+.med{display:inline-flex;gap:5px;margin-left:10px;vertical-align:middle}.med u{width:13px;height:13px;border-radius:50%;background:#39447e;text-decoration:none}.med .m1.on{background:#d08b57}.med .m2.on{background:#d5deec}.med .m3.on{background:#ffd34d}#res .med{margin:0 0 10px;display:flex}#res .med u{width:26px;height:26px}
+#ldes{display:grid;gap:8px;margin-bottom:12px}#ldes .modo{margin:0}#ldes .dia{background:#ffd34d;color:#1b2348;border-color:#ff6a55}#ldes .dia span{color:#3b3a2c}#ldes .dia:hover{background:#ffe17f}.ext{color:#aeb8e6;font-size:14px}.ext.ok{color:#ffd34d}
+#vento{background:#141a3dcc;border-radius:12px;padding:5px 11px 5px 7px;position:fixed;top:calc(66px + env(safe-area-inset-top));right:12px;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}#vento[hidden]{display:none}#vento svg{width:26px;height:26px;stroke:#bfe6ff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.dupla .modo{border-left:0;border-top:5px solid;align-content:start}
 #nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 12px}#nav button{position:relative;background:#0d1236c8;border-radius:14px;padding:10px 2px 8px;display:grid;justify-items:center;gap:4px;font-size:12.5px}#nav button:hover{background:#2a3470}#nav svg{width:24px;height:24px;stroke-width:2;stroke:#ffd34d}#nprog{position:absolute;top:7px;right:22%;width:9px;height:9px;border-radius:50%;background:#ff6a55}
 .modo span{white-space:pre-line}#fps{position:fixed;left:14px;bottom:8px;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none;z-index:4}
 .anima i{display:inline-block;font-style:normal;color:#4a5488}.anima i.on{color:#ffd34d;animation:pula .4s cubic-bezier(.2,1.7,.4,1) backwards}#resxp u{transition:transform 1s .3s cubic-bezier(.2,.8,.3,1)}
@@ -77,7 +80,7 @@ input[type=range]{width:100%;accent-color:#ffd34d;height:28px}
 #nav button{padding:6px 2px 5px}#nav{margin-bottom:0}body[data-tela=inicio] #menu>div{max-width:min(430px,52vw)}.modo b{font-size:18px}.modo span{font-size:14px}.acoes{margin-top:8px}.sec{padding:9px 16px}#lbio{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#lher{flex-wrap:wrap;margin:0 0 6px;padding:0}.ficha{width:calc(33.3% - 6px);padding:7px 10px}h2{margin:5px 0 3px}.bolas{margin-bottom:4px}.bola i{width:28px;height:28px}}
 #lcid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#lcid .modo{margin:0;padding:9px 12px;align-content:start}#lcid .modo b{font-size:17px}#lcid .modo span{font-size:14px;line-height:1.25}
 .par{gap:8px}.par .sec{padding:10px 12px}.par b{font-size:16px;line-height:1.15}
-@media(max-height:480px) and (orientation:landscape){#lcid{grid-template-columns:repeat(3,1fr);gap:6px}#lcid .modo{padding:6px 10px}#lcid .modo b{font-size:16px}#lcid .modo span{font-size:12.5px}.par .sec{padding:5px 12px}#onde{margin:0 0 4px}[data-tela=inicio] .modo{padding:8px 14px;margin-bottom:7px}}
+@media(max-height:480px) and (orientation:landscape){#ldes{grid-template-columns:1fr 1fr}#ldes .dia{grid-column:1/-1}#ldes .modo{padding:8px 14px}.dupla .modo{padding:8px 12px!important}#lcid{grid-template-columns:repeat(3,1fr);gap:6px}#lcid .modo{padding:6px 10px}#lcid .modo b{font-size:16px}#lcid .modo span{font-size:12.5px}.par .sec{padding:5px 12px}#onde{margin:0 0 4px}[data-tela=inicio] .modo{padding:8px 14px;margin-bottom:7px}}
 #combo{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 6px #1b2348,0 0 3px #1b2348;font-weight:700;min-width:150px}
 #cn{display:block;font-size:19px;color:#fff7e0;white-space:nowrap}#combo div{font-size:27px;line-height:1.1;color:#ffd34d;font-variant-numeric:tabular-nums}#cm{font-style:normal;margin-left:8px;color:#7fe3d6}#combo[data-n="2"] #cm{color:#ffa24d}#combo[data-n="3"] #cm{color:#ff7a66}
 #combo i{display:block;height:5px;border-radius:3px;background:#1b2348a0;margin-top:5px;overflow:hidden}#cb{display:block;height:100%;background:#ffd34d;transform-origin:left}
@@ -108,7 +111,7 @@ h2{font-size:17px;margin:12px 0 6px;color:#ffd34d}.barra{display:block;height:8p
 <div id="dica" hidden><div><small id="dn"></small><span id="dt"></span></div><button id="dp">Pular</button></div>
 <div id="touch" hidden><div id="stick"><div id="knob"></div></div><button class="act" id="jump">Pulo</button><button class="act" id="rope">Cabo</button></div>
 <button class="act" id="poder" hidden></button><div id="energia" hidden><i></i></div>
-<div id="fps" hidden></div>
+<div id="fps" hidden></div><div id="vento" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M6 10l6-6 6 6"/></svg><span>Vento</span></div>
 <div id="top">
 <button id="mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mutep"/></svg></button>
 <button id="pause" aria-label="Pausar" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -120,8 +123,9 @@ h2{font-size:17px;margin:12px 0 6px;color:#ffd34d}.barra{display:block;height:8p
 <p id="onde"></p>
 <button id="nv" data-ir="progresso"></button>
 <button class="modo grandao" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><b>Passeio livre</b><span>Explore e ache os vaga-lumes dourados</span></button>
-<div class="dupla"><button class="modo" id="bcorrida"><b>Corrida infinita</b><span id="rec"></span></button>
-<button class="modo" id="bfases"><b>Fases</b><span id="tot"></span></button></div>
+<div class="dupla"><button class="modo" id="bcorrida"><b>Corrida</b><span id="rec"></span></button>
+<button class="modo" id="bfases"><b>Fases</b><span id="tot"></span></button>
+<button class="modo" id="bdes"><b>Desafios</b><span id="tdes"></span><i id="ndes" hidden></i></button></div>
 <nav id="nav">
 <button data-ir="herois"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21c.6-4.6 3.6-7 7.500-7s6.900 2.400 7.500 7"/></svg><span>Heróis</span></button>
 <button data-ir="biomas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 9.500 7l4 7 2.500-4 5 9z"/></svg><span>Biomas</span></button>
@@ -134,6 +138,7 @@ h2{font-size:17px;margin:12px 0 6px;color:#ffd34d}.barra{display:block;height:8p
 <section data-tela="herois" hidden><div id="lher"></div><p id="txher"></p><h2>Traje</h2><div id="ltra" class="bolas"></div><h2>Rastro</h2><div id="lras" class="bolas"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="progresso" hidden><div id="nvp"></div><div class="seg" id="abas" role="group" aria-label="Progresso"><button data-aba="missoes">Missões</button><button data-aba="conquistas">Conquistas</button><button data-aba="ranking">Ranking</button></div><div id="lprog"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="biomas" hidden><div id="lbio"></div><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="desafios" hidden><div id="ldes"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="cidades" hidden><div id="lcid"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="fases" hidden><div id="grade"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="ajustes" hidden><div id="opts"></div>

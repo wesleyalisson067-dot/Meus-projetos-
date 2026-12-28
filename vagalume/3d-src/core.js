@@ -125,6 +125,7 @@ function preso(s){const H=HALF*s.k;if(s.y<H-.005)return true;
   for(const p of building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes)if(Math.abs(s.x-p.cx)<p.hx-.02&&Math.abs(s.z-p.cz)<p.hz-.02&&s.y-H<p.h-.3&&s.y+H>(p.y0||0)+.1)return true;
   return false}
 export function step(s,inp,dt){
+  if(s.vento&&!s.ground&&!s.climb){s.vx+=s.vento.x*dt;s.vz+=s.vento.z*dt}
   if(!cidade)return passo(s,inp,dt);
   const x=s.x,y=s.y,z=s.z,k=s.k,at=s.ativo;passo(s,inp,dt);if(!preso(s))return;
   if(s.k>k){s.k=k;s.ativo=at} // sem espaço para crescer
