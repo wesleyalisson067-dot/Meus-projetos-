@@ -50,12 +50,24 @@ void RE_Direct_Pelo(const in IncidentLight L,const in vec3 P,const in vec3 N,con
 const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 /* une blocos de pelo numa geometria. partes: [{pc|G,tipo:0 cabelo,1 barba}] */
 function posPelo(P, pc, e) { const n = pc.n, Q = new Float32Array(n * 3), s = [[5399, 11998, 0], [791, 881, 1], [962, 5320, 2]].map(([a, b, k]) => Math.abs(P[a * 3 + k] - P[b * 3 + k]) / pc.ref[k]), m = pc.raiz.length / 3, R = new Float32Array(m * 3); for (let c = 0; c < m; c++) { const S = pc.bar[c * 3] + pc.bar[c * 3 + 1] + pc.bar[c * 3 + 2]; for (let j = 0; j < 3; j++) { const v = pc.raiz[c * 3 + j], w = pc.bar[c * 3 + j] / S; for (let k = 0; k < 3; k++) R[c * 3 + k] += P[v * 3 + k] * w; } } const med = (s[0] + s[1] + s[2]) / 3; for (let i = 0; i < n; i++) { const c = pc.car[i], lon = cl(pc.dado[i * 4] / 255); for (let k = 0; k < 3; k++) Q[i * 3 + k] = R[c * 3 + k] + pc.off[i * 3 + k] * pc.q * (s[k] + (med - s[k]) * lon * .5); } return Q; }
+/* cabelo comprido não cruza o pescoço nem atravessa o peito: cada mecha vai para o lado da própria raiz e fica por fora do corpo e do pano */
+function assentar(Q, pc, J) {
+  const P = J.pos, e = J.p.escala, c = .025 * e, F = new Map(), T = new Map(), K = (x, y) => Math.floor(x / c) * 1000 + Math.floor(y / c), yo = J.junta('upperarm_l').y, yc = J.junta('jaw').y - .045 * e, ye = J.junta('eye_l').y, ze = J.junta('eye_l').z, zn = J.junta('neck_01').z;
+  for (let v = 0; v < 13380; v++) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; if (y > yc + .03 * e || y < yo - .5 * e || Math.abs(x) > .17 * e) continue; const k = K(x, y); if (!(F.get(k) >= z)) F.set(k, z); if (!(T.get(k) <= z)) T.set(k, z); }
+  const perto = (M, x, y, fr) => { let r = fr ? -9 : 9; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const v = M.get(K(x + a * c, y + b * c)); if (v !== undefined) r = fr ? Math.max(r, v) : Math.min(r, v); } return r; };
+  const lado = new Map(); for (let i = 0; i < pc.n; i++) { const k = pc.car[i]; lado.set(k, (lado.get(k) || 0) + Q[i * 3]); }
+  for (let i = 0; i < pc.n; i++) {
+    const x = Q[i * 3], y = Q[i * 3 + 1], z = Q[i * 3 + 2], s = lado.get(pc.car[i]) < 0 ? -1 : 1, v = (pc.car[i] * .618) % 1;
+    if (y < ye + .045 * e) { const t = ss(yc - .03 * e, yc + .04 * e, y), z0 = zn * (1 - t) + (ze - .035 * e) * t, k = ss(ye + .045 * e, ye + .005 * e, y) * ss(z0 - .02 * e, z0 + .03 * e, z), lim = (.064 + .018 * v) * e, u = x * s; if (u < lim) Q[i * 3] = x + s * (lim + (u - lim) * .22 - u) * k; } // rosto, pescoço e colo livres; a mecha não perde a largura
+    if (y < yc) { const k = ss(yc, yc - .06 * e, y), X = Q[i * 3], Z = Q[i * 3 + 2]; if (Z > zn) { const f = perto(F, X, y, true); if (f > -5 && Z < f + (.022 + .008 * v) * e) Q[i * 3 + 2] = Z + (f + (.022 + .008 * v) * e - Z) * k; } else { const t = perto(T, X, y, false); if (t < 5 && Z > t - (.022 + .008 * v) * e) Q[i * 3 + 2] = Z + (t - (.022 + .008 * v) * e - Z) * k; } }
+  }
+}
 function fazer(p, X, partes, exprs) {
   const { D } = X, P = p.corpo.pos, J = p.corpo, e = J.p.escala; let n = 0; for (const q of partes) n += q.pc ? q.pc.n : q.G.attributes.position.count; if (!n) return null;
   const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), tan = new Int8Array(n * 4), uv = new Uint16Array(n * 2), fio = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), tri = [[], [], []], H = D.io.Head, K = D.io.neck_01, S3 = D.io.spine_03, S2 = D.io.spine_02, yq = J.junta('jaw').y - .035 * e, yp = J.junta('neck_01').y, yo = J.junta('upperarm_l').y; let o = 0; const M = exprs.map(() => new Float32Array(n * 3));
   for (const q of partes) {
     if (q.pc) {
-      const pc = q.pc, m = pc.n; pos.set(posPelo(P, pc, e), o * 3); if (q.tipo) exprs.forEach((k, i) => { const A = posPelo(q.mp[i], pc, e); for (let z = 0; z < m * 3; z++) M[i][o * 3 + z] = A[z] - pos[o * 3 + z]; });
+      const pc = q.pc, m = pc.n, pq = posPelo(P, pc, e); if (!q.tipo && pc.comp > .17) assentar(pq, pc, J); pos.set(pq, o * 3); if (q.tipo) exprs.forEach((k, i) => { const A = posPelo(q.mp[i], pc, e); for (let z = 0; z < m * 3; z++) M[i][o * 3 + z] = A[z] - pos[o * 3 + z]; });
       for (let i = 0; i < m; i++) {
         const a = o + i, y = pos[a * 3 + 1]; for (let k = 0; k < 3; k++) { nor[a * 4 + k] = pc.nor[i * 3 + k]; tan[a * 4 + k] = pc.tan[i * 3 + k]; } uv[a * 2] = pc.uv[i * 2]; uv[a * 2 + 1] = 65535 - pc.uv[i * 2 + 1]; const t = pc.dado[i * 4], long = ss(.05, .16, pc.comp); tan[a * 4 + 3] = 127 * long * (pc.dado[i * 4 + 3] / 255) * (q.tipo ? .5 : 1); fio[a * 4] = t; fio[a * 4 + 1] = pc.dado[i * 4 + 1]; fio[a * 4 + 2] = pc.dado[i * 4 + 2]; fio[a * 4 + 3] = q.tipo ? 255 : 0;
         if (q.tipo) { const c = pc.car[i], v = pc.raiz[c * 3], kk = ss(yp + .02 * e, yo - .02 * e, y) * .6; let l = 0; for (let k = 0; k < 4; k++) if (D.si[v * 4 + k] === D.io.jaw) l = D.sw[v * 4 + k] / 255; si[a * 4] = D.io.jaw; si[a * 4 + 1] = H; si[a * 4 + 2] = S3; const w2 = Math.round(kk * 255), wj = Math.round((255 - w2) * l); sw[a * 4] = wj; sw[a * 4 + 2] = w2; sw[a * 4 + 1] = 255 - w2 - wj; }

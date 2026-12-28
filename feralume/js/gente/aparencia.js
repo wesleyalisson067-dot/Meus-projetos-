@@ -141,7 +141,7 @@ float gRug,gBump,gSpec; vec3 gN2; float gTp; vec2 gOlho;`)
 /* luz do lugar (tochas, janelas, escuro de dentro) em qualquer material de gente; na pele também a borda de sombra avermelhada */
 let ilum = null; import('../mundo/kit.js').then(k => { ilum = k.iluminarLocal; }).catch(() => { });
 export function luzLocal(m) {
-  if (!m?.isMeshStandardMaterial || m.userData.local) return; if (!ilum && !m.userData.ehPele) return; m.userData.local = 1; if (ilum) ilum(m); if (!m.userData.ehPele) return;
+  if (!m?.isMeshStandardMaterial || m.userData.local) return; if (!ilum && !m.userData.ehPele) return; m.userData.local = 1; if (ilum) { ilum(m); const g = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, r) => { g.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('kAo=1.;', 'kAo=mix(.30,.70,clamp(inverseTransformDirection(normal,viewMatrix).y*.6+.5,0.,1.));'); }; m.customProgramCacheKey = () => k() + 'gente'; } /* gente com volume na sombra, não chapada e pálida */ if (!m.userData.ehPele) return;
   const a = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { a.call(m, s, r); s.fragmentShader = suave(s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin)); };
 }
 export const CATALOGO_APARENCIA = { ROSTOS, CONTROLES, TONS, OLHOS, CORES_CABELO, CABELOS, BARBAS, SOBRANCELHAS, MARCAS };

@@ -67,6 +67,7 @@ export async function montarPovo(p, id) {
   if (formas.length) p.corpo.extraPovo = P => formas.forEach(f => f(P));
   if (id === 'anao') { const f = p.corpo.p.fino; f['nose-volume'] = .2 + O.nariz; f['torso-scale-horiz'] = .3 + O.porte * .6; }
   const aj = p.corpo.ajustar.bind(p.corpo); p.corpo.ajustar = q => { aj(q); if (c) { const h = p.corpo.junta('Head').clone(), s = p.corpo.p.escala / c.escalaRef * fator(), [ex, ey, ez] = c.olho; for (const [n, l] of [['eye_l', 1], ['eye_r', -1], ['lid_up_l', 1], ['lid_up_r', -1], ['lid_lo_l', 1], ['lid_lo_r', -1]]) p.corpo.juntas[D.io[n]].set(ex * l * s + h.x, ey * s + h.y, ez * s + h.z); p.corpo.juntas[D.io.jaw].set(h.x, c.jaw[1] * s + h.y, c.jaw[2] * s + h.z); } return p.corpo; };
+  if (perna) { const R = (await import('./roupas.js')), r = typeof p.cfg.roupa === 'string' ? R.CONJUNTOS[p.cfg.roupa]?.roupa : p.cfg.roupa; p.cfg.roupa = { ...r, pes: null }; } // pata, casco e garra: sem calçado humano esticado por cima
   p.corpo.ajustar(p.corpo.p); if (id === 'elfo') { const g = p._geometrias.bind(p); p._geometrias = () => { g(); Fm.vestirOrelha(p, O.orelha, O.orelhaAng); }; }
   if (id === 'harpia') est.garra = await peca('garra_ave').catch(() => null); const esp = est.esp = await Esp.especial(p, id, O, { io, X: () => est.X });
   const defs = () => { const r = [], h = p.corpo.junta('Head'); if (c) { const s = p.corpo.p.escala / c.escalaRef * fator(); for (const [n, l] of [['ear_l', 1], ['ear_r', -1]]) r.push([n, 'Head', V(c.orelha[0] * l * s + h.x, c.orelha[1] * s + h.y, c.orelha[2] * s + h.z)]); }
