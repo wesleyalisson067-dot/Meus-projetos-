@@ -68,14 +68,16 @@ def faixas_perna():
     feito(par(*L),'faixas_perna',esconde=False,alvo=5400)
 @peca
 def joelheira_placa():
-    tj=(M.J['thigh_l'][1]-M.J['calf_l'][1])/(M.J['thigh_l'][1]-M.J['foot_l'][1]); th=g_(-92,92)
-    c=placa(G,(th[0],th[1]),(tj-.055,tj+.055),nu=15,nv=10,off=.014,relevo=lambda u,v:.017*np.sin(PI*u)**.8*np.sin(PI*v)**.8+.004*np.exp(-((u-.5)/.05)**2),rolo=.0025,faixa=(.008,3),osso='calf_l')
-    L=[c,placa(G,g_(62,112),(tj-.032,tj+.032),nu=7,nv=7,off=.018,relevo=lambda u,v:.009*np.sin(PI*u)*np.sin(PI*v),rolo=.002,osso='calf_l')]
-    L.append(placa(G,g_(-80,80),(tj-.085,tj-.038),nu=13,nv=5,off=.012,rolo=.0016,osso='thigh_l'))
-    L.append(placa(G,g_(-80,80),(tj+.038,tj+.082),nu=13,nv=5,off=.012,rolo=.0016,osso='calf_l'))
-    for t,o in((tj-.06,'thigh_l'),(tj+.058,'calf_l')):
-        a=np.array(g_(*np.linspace(-180,180,33)[:-1])); P=G.p(a,np.full(32,t),.0125); L.append(correia(P,P-G._i(G.ex,np.full(32,t)),.020,.003,0,'couro',fecha=True,osso=o))
-    q=G.p(np.array(g_(-48,48)),np.array([tj]*2),.033); L+=[[setattr(x,'osso','calf_l'),x][1] for x in rebite(q,q-G._i(G.ex,np.array([tj]*2)),.0065,'latao')]
+    # copo oval justo no joelho, aba redonda do lado e uma correia atrás; meio peso em cada osso para dobrar junto
+    tj=(M.J['thigh_l'][1]-M.J['calf_l'][1])/(M.J['thigh_l'][1]-M.J['foot_l'][1]); th=g_(-72,72)
+    o=lambda u:np.sin(PI*np.clip(u,0,1))**.7
+    L=[placa(G,(th[0],th[1]),(lambda u:tj-.024-.030*o(u),lambda u:tj+.024+.030*o(u)),nu=17,nv=13,off=.006,relevo=lambda u,v:.012*np.sin(PI*u)**.9*np.sin(PI*v)**.9+.003*np.exp(-((u-.5)/.05)**2)*np.sin(PI*v),rolo=.0017)]
+    a=np.array(g_(*np.linspace(66,294,25))); P=G.p(a,np.full(25,tj),.0065); L.append(correia(P,P-G._i(G.ex,np.full(25,tj)),.022,.003,0,'couro'))
+    p=G.p(np.array(g_(78)),np.array([tj]),.010)[0]; n=un(p-G._i(G.ex,np.array([tj]))[0]); L.append(revol([(0,.009),(.010,.0075),(.016,.004),(.024,.0035),(.026,0)],p,n,[0,1,0],18,'aco'))
+    L+=rebite([p+n*.009],[n],.0055,'latao')
+    q=G.p(np.array(g_(-52,52)),np.array([tj]*2),.012); L+=rebite(q,q-G._i(G.ex,np.array([tj]*2)),.0045,'latao')
+    for x in L:
+        x.osso=None; x.pesos=np.zeros((len(x.P),len(D.ossos))); x.pesos[:,D.io['thigh_l']]=.5; x.pesos[:,D.io['calf_l']]=.5
     feito(par(*L),'joelheira_placa',esconde=False)
 @peca
 def grevas():
@@ -92,6 +94,12 @@ def botas_curtas(): feito([mhclo(M,'suits02','rehmanpolanski_viking_boots','cour
 def botas_altas(): feito([mhclo(M,'shoes01','culturalibre_male_boots','couro','couro',4600,pe=True)],'botas_altas')
 @peca
 def sapatos(): feito([mhclo(M,'shoes01','toigo_ankle_boots_male','couro_grao','couro',2600,pe=True)],'sapatos')
+@peca
+def forro_bota():
+    # couro por dentro do bico: a bota convertida tem furos no peito do pé
+    Rf=Radial(M,[J['foot_l']+[0,-.01,-.03],J['ball_l']+[0,.0,.0],J['ball_l']+[0,-.008,.065]],frente=(0,1,0),nt=40,malha='B',rmax=.085,suave=(1.5,2))
+    c=placa(Rf,g_(-135,135),(.05,.93),'couro_grao','couro',nu=22,nv=16,off=.0045,esp=.001,borda=.002)
+    feito(par(c),'forro_bota',esconde=False)
 @peca
 def luvas(): feito([mhclo(M,'gloves01','toigo_gloves_short','couro_grao','couro',3600)],'luvas')
 A_=E['braco']
@@ -113,9 +121,9 @@ def _ombro(cam,can,n=4,larg=(-55,215),off=.036,faixa=None,rolo=.002,t0=.02,dt=.1
         P=O_.p(np.array(g_(larg[0]+i*6+9,larg[1]-i*6-9)),np.array([a+dt*.55]*2),off-i*.0032+.004); L+=[[setattr(x,'osso',L[-1 if False else -1].osso if False else ('upperarm_l' if i else ('clavicle_l' if n>2 else 'upperarm_l'))),x][1] for x in rebite(P,P-O_._i(O_.ex,np.array([a+dt*.55]*2)),.0045)]
     return L
 @peca
-def ombreiras_aco(): feito(par(*_ombro('aco','metal',4,(-65,225),.048,(.010,3),.0022,faixa_can='detalhe')),'ombreiras_aco',esconde=False)
+def ombreiras_aco(): feito(par(*_ombro('aco','metal',3,(-35,180),.056,(.010,3),.0022,faixa_can='detalhe')),'ombreiras_aco',esconde=False)
 @peca
-def ombreiras_couro(): feito(par(*_ombro('couro','couro',3,(-40,205),.034,(.012,0),0,faixa_can='couro2')),'ombreiras_couro',esconde=False)
+def ombreiras_couro(): feito(par(*_ombro('couro','couro',3,(-30,190),.037,(.012,0),0,faixa_can='couro2')),'ombreiras_couro',esconde=False)
 # ================= cintura =================
 @peca
 def cinto_simples(): feito(cinto(M,1.03,.04,.030),'cinto_simples',esconde=False)
@@ -172,9 +180,12 @@ def elmo_nasal():
     L+=[revol([(.010,0),(.007,.006),(.003,.014),(0,.018)],C0+[0,.152,0],[0,1,0],[1,0,0],8,'aco')]; feito(cab(L),'elmo_nasal',serve=['humano','elfo','anao','banshee','celestial'],esc_min=C0[1]+.01)
 @peca
 def chapeu_ferro():
-    f0=_domo(.099,.121,.125,1.9,.0)
-    def f(th,v): a=np.clip(v/.62,0,1); x,z,h=f0(th,a); b=np.clip((v-.62)/.38,0,1); return x+b*.062,z+b*.062,h-b**1.3*.034
-    L=[casco(f,m=18),_aroelmo(.008,.1,.122,.018)]; L+= [correia(C0+np.stack([np.sin(t:=np.linspace(-PI,PI,49)[:-1])*.1615,0*t-.0335,np.cos(t)*.1835],1),np.stack([np.sin(t),0*t+.3,np.cos(t)],1),.009,.004,6,'metal',fecha=True)]; L[-1].cam[:]=CAM['aco']; a=np.arange(16)/16*2*PI; n=np.c_[np.sin(a),0*a,np.cos(a)]; L+=rebite(C0+n*[.104,1,.126]+[0,.008,0],n,.0055,'latao'); L+=jugular(.005,.008); feito(cab(L),'chapeu_ferro',serve=['humano','elfo','anao','banshee','celestial'],esc_min=C0[1]+.01)
+    f0=_domo(.095,.117,.128,1.9,.0)
+    def f(th,v): a=np.clip(v/.64,0,1); x,z,h=f0(th,a); b=np.clip((v-.64)/.36,0,1); return x+b*.045,z+b*.048,h-b**1.2*.030
+    L=[casco(f,m=20,n=44),_aroelmo(.009,.096,.118,.022)]; th=np.linspace(-PI,PI,49)[:-1]; t=th; L.append(correia(C0+np.stack([np.sin(t)*.1405,0*t-.030,np.cos(t)*.165],1),np.stack([np.sin(t),0*t+.45,np.cos(t)],1),.007,.003,6,'metal',fecha=True)); L[-1].cam[:]=CAM['aco']
+    for a0 in(0,180): v=np.linspace(.04,1,10); x,z,h=f0(0,v); r=a0*PI/180; P=C0+np.c_[np.sin(r)*x,h,np.cos(r)*(z+.001)]; L.append(correia(P,un(P-C0+[0,.02,0]),.014,.002,6,'metal'))
+    a=np.arange(16)/16*2*PI; n=np.c_[np.sin(a),0*a,np.cos(a)]; L+=rebite(C0+n*[.098,1,.120]+[0,.009,0],n,.005,'latao')
+    feito(cab(L),'chapeu_ferro',serve=['humano','elfo','anao','banshee','celestial'],esc_min=C0[1]+.01)
 @peca
 def chapeu_feltro():
     f0=_domo(.100,.122,.115,2.3,.01)
@@ -309,15 +320,35 @@ def bacinete():
     def f(th,v):
         a=np.clip(v/.55,0,1); b=np.clip((v-.55)/.45,0,1); k=np.sin(a*PI/2)**.85
         return .108*k*(1-.04*b),.130*k*(1-.03*b)+.004*b,.178-.150*a**1.25-.138*b
-    c=recorta(casco(f,m=30,n=60,beira=False),lambda P:np.max([np.abs(P[:,0])-.068,(P[:,1]-C0[1])-.022,(.035-P[:,2])*2],0)); c.osso='Head'
+    c=recorta(casco(f,m=34,n=72,beira=False),lambda P:np.maximum(np.where(P[:,1]>C0[1]-.045,np.sqrt((P[:,0]/.068)**2+((P[:,1]-C0[1]+.045)/.070)**2)-1,np.abs(P[:,0])/.068-1)*.06,(.035-P[:,2])*2)); c.osso='Head'
     zs=lambda x,y:.131*np.sqrt(max(1-(x/.108)**2,0))+.004
-    K=[(.068,y) for y in np.linspace(-.108,.000,10)]+[(.060,.016),(.040,.022),(0,.024),(-.040,.022),(-.060,.016)]+[(-.068,y) for y in np.linspace(.000,-.108,10)]
+    K=[(.068,y) for y in np.linspace(-.108,-.05,6)]+[(.068*np.cos(a),-.045+.070*np.sin(a)) for a in np.linspace(0,PI,25)]+[(-.068,y) for y in np.linspace(-.05,-.108,6)]
     P=C0+np.array([[x,y,zs(x,y)] for x,y in K]); orla=correia(P,(P-C0)*[1,0,1],.012,.004,3,'metal'); L=[c,orla]
     a=np.arange(22)/22*2*PI; a=a[np.abs(np.angle(np.exp(1j*a)))>.75]; n=np.c_[np.sin(a),0*a,np.cos(a)]; L+=rebite(C0+n*[.108,1,.131]+[0,-.088,0],n,.0055,'latao')
     L.append(revol([(.012,0),(.008,.008),(.004,.022),(.007,.028),(0,.038)],C0+[0,.170,0],[0,1,0],[1,0,0],10,'latao','detalhe'))
     def g(th,v): return .104+.070*v**1.4,.128+.040*v**1.3,-.082-.135*v
     m=recorta(casco(g,'malha','metal',n=60,m=14,beira=False),lambda P:np.where(P[:,2]>.04,np.maximum(np.abs(P[:,0])-.064,(C0[1]-.118-P[:,1])),.05)); m.macro=.2
     feito(cab(L)+[m],'bacinete',serve=['humano','elfo','anao','banshee','celestial'],esc_min=C0[1]+.01,margem=.03)
+@peca
+def barbuta():
+    # elmo de peça única com abertura em T: olhos e boca
+    def f(th,v):
+        a=np.clip(v/.5,0,1); b=np.clip((v-.5)/.5,0,1); k=np.sin(a*PI/2)**.85
+        return .105*k*(1-.10*b+.12*b**3),.128*k*(1-.07*b+.08*b**3),.160-.165*a**1.4-.128*b
+    yo=C0[1]-.036
+    def corte(P):
+        x=np.abs(P[:,0]); y=P[:,1]; h=np.maximum(x-.060,np.abs(y-yo)-.017); vt=np.maximum(x-.019,y-yo)
+        return np.where(P[:,2]>.04,np.minimum(h,vt),.05)
+    c=recorta(casco(f,m=44,n=80),corte); c.osso='Head'; L=[c]
+    def zf(x,y):
+        v=np.linspace(0,1,200); X,Z,H=f(0,v); i=np.argmin(np.abs(C0[1]+H-y)); return Z[i]*np.sqrt(max(1-(x/max(X[i],.01))**2,0))+.0015
+    K=[(.019,-.165),(.019,-.053),(.060,-.053),(.060,-.019),(-.060,-.019),(-.060,-.053),(-.019,-.053),(-.019,-.165)]
+    Q=[]
+    for (x0,y0),(x1,y1) in zip(K,K[1:]): Q+=[(mix(x0,x1,t),mix(y0,y1,t)) for t in np.linspace(0,1,9)[:-1]]
+    P=np.array([[x,C0[1]+y,zf(x,C0[1]+y)+C0[2]] for x,y in Q]); L.append(correia(P,(P-C0)*[1,0,1],.008,.003,0,'metal','aco'))
+    s=np.linspace(-1,1,21); v=np.abs(s)*.95+.02; X,Z,H=f(0,v); P=C0+np.c_[0*s,H+.002,np.sign(s)*Z*1.005]; L.append(correia(P,un(P-C0+[0,.03,0]),.012,.006,6,'metal','aco'))
+    a=np.arange(20)/20*2*PI; a=a[np.abs(np.angle(np.exp(1j*a)))>.4]; x,z,h=f(0,.92); n=np.c_[np.sin(a),0*a,np.cos(a)]; L+=rebite(C0+n*[x,1,z]+[0,h,0],n,.0055,'latao')
+    feito(cab(L),'barbuta',serve=['humano','elfo','anao','banshee','celestial'],esc_min=C0[1]+.01)
 @peca
 def mascara_couro():
     c=placa(HR,g_(-78,78),(lambda u:hy(C0[1]+.034-.012*np.abs(u-.5)+.008*np.exp(-((u-.5)/.06)**2)),lambda u:hy(C0[1]-.050-.022*np.exp(-((u-.5)/.09)**2))),'couro','couro',nu=24,nv=12,off=.010,esp=.0028,rolo=.0022,faixa=(.007,0),faixa_can='couro2',relevo=lambda u,v:.017*np.exp(-((u-.5)/.075)**2)*np.clip(v*1.4-.2,0,1)); L=[c]
@@ -329,13 +360,18 @@ def mascara_couro():
     feito(cab(L),'mascara_couro',serve=CAB+['demonio','satiro'],esconde=False)
 @peca
 def coifa_linho():
-    f0=_domo(.092,.114,.122,1.95,.0)
-    def f(th,v): a=np.clip(v/.7,0,1); x,z,h=f0(th,a); b=np.clip((v-.7)/.3,0,1); at=np.clip(-np.cos(th)*1.0+.25,0,1)**.5; return x-b*.004,z-.012*b*at,h+.022*np.clip(np.cos(th),0,1)*a**3-b*(.055+.03*at)*np.clip(np.abs(np.sin(th))*1.2+at,0,1)
-    c=casco(f,'linho','forro',m=18,esp=.002); c.macro=1; s=np.linspace(0,1,8); q=[correia(np.array([C0+[sg*(.088-.072*v**1.6),-.055-.085*v,.012+.045*v] for v in s]),np.array([[sg,-.3*v,.4] for v in s]),.008,.002,7,'forro') for sg in(1,-1)]; feito(cab([c]+jugular(.004,-.04,.008)),'coifa_linho',serve=CAB,esc_min=C0[1]+.03)
+    # touca de linho justa que cobre as orelhas e a nuca, sem tira no rosto
+    f0=_domo(.0925,.114,.124,1.95,.0)
+    def f(th,v):
+        a=np.clip(v/.66,0,1); x,z,h=f0(th,a); b=np.clip((v-.66)/.34,0,1); l=ss(.75,1.45,np.abs(th)); nuca=ss(2.2,2.9,np.abs(th))
+        return x+b*.004*(1-nuca)-b*.012*nuca,z-b*.014*nuca,h+.022*np.clip(np.cos(th),0,1)*a**3-b*(.012+.088*l-.012*nuca)
+    c=casco(f,'linho','forro',m=22,n=48,esp=.002); c.macro=1; L=[c]
+    v=np.linspace(0,1,24); th=(v*2-1)*PI; x,z,h=f(th,0*v+1); P=C0+np.c_[np.sin(th)*x,h,np.cos(th)*z]; L.append(correia(P,(P-C0)*[1,0,1],.010,.0025,7,'forro'))
+    feito(cab(L),'coifa_linho',serve=CAB,esc_min=C0[1]+.03)
 @peca
 def gorro_la(): c=casco(_domo(.100,.122,.135,1.7,.0),'la','pano2',m=14,esp=.004); L=[c]+[_aroelmo(y,.102-abs(y-.012)*.1,.124-abs(y-.012)*.1,.026,4,.002) for y in(.002,.022)]; [setattr(x,'can',np.full(len(x.rv),CANAL['pano2'])) for x in L]; feito(cab(L),'gorro_la',serve=CAB,esc_min=C0[1]+.03)
-def _aro2(y,off,larg,k,can='metal',cam='enfeite',cai=.012): th=np.linspace(-PI,PI,49)[:-1]; P=HR.p(th,hy(C0[1]+y-cai*np.cos(th+PI)),off); return correia(P,P-HR._i(HR.ex,np.full(48,hy(C0[1]+y))),larg,.003,k,can,cam,fecha=True)
-_f=lambda a,y,off:HR.p(np.array(g_(a)),np.array([hy(C0[1]+y)]),off)[0]
+def _aro2(y,off,larg,k,can='metal',cam='enfeite',cai=.012): th=np.linspace(-PI,PI,49)[:-1]; P=HR.p(th,hy(C0[1]+y-.024-cai*np.cos(th+PI)),off); return correia(P,P-HR._i(HR.ex,np.full(48,hy(C0[1]+y))),larg,.003,k,can,cam,fecha=True)
+_f=lambda a,y,off:HR.p(np.array(g_(a)),np.array([hy(C0[1]+y-.024)]),off)[0]
 @peca
 def diadema(): L=[_aro2(.045,.007,.014,3)]; p=_f(0,.058,.013); L+=[revol([(0,.007),(.006,.005),(.009,0)],p,[0,.2,1],[1,0,0],10,'aco','gema',fz=1.4),revol([(.009,.003),(.012,.002),(.012,-.002)],p,[0,.2,1],[1,0,0],12,'latao',fz=1.4)]; L+=[x for a in(-24,24,-48,48) for x in[revol([(0,.004),(.004,.003),(.006,0)],_f(a,.055-abs(a)*.0001,.011),[np.sin(a*PI/180),0,np.cos(a*PI/180)],[0,1,0],8,'latao')]]; feito(cab(L),'diadema',serve=TES,esconde=False)
 @peca
@@ -380,7 +416,7 @@ def ombreiras_penas():
         for i in range(n): th=(-30+240*(i+.5*(k%2))/n)*PI/180; t=.36-k*.095; p=O_.p(np.array([th]),np.array([t]),.018+.004*k)[0]; nn=p-O_._i(O_.ex,np.array([t]))[0]; P.append(p);N.append(nn);Q.append(O_.T[30]+rg.normal(0,.1,3));C.append(.12*rg.uniform(.85,1.2));W.append(.042)
     c=folhas(np.array(P),np.array(N),np.array(Q),C,W); feito(par(c),'ombreiras_penas',esconde=False)
 @peca
-def saiote_malha(): c=tubo(B_,by(1.02),by(.60),'malha','metal',44,16,off=lambda v:.030+.055*v,forma=lambda T,V:.010*np.cos(T*8)*V,esp=.004,bainha=.01); c.macro=.2; feito(saiafy([c]),'saiote_malha',esconde=False)
+def saiote_malha(): c=tubo(B_,by(1.02),by(.60),'malha','metal',44,16,off=lambda v:.022+.045*v,forma=lambda T,V:.006*np.cos(T*8)*V,esp=.004,bainha=.01); c.macro=.2; feito(saiafy([c]),'saiote_malha',esconde=False)
 @peca
 def saiote_linho(): c=tubo(B_,by(1.02),by(.56),'linho','pano',88,14,off=lambda v:.016+.05*v,forma=lambda T,V:.0055*np.sign(np.sin(T*22))*np.abs(np.sin(T*22))**.5*ss(0,.1,V),esp=.002,bainha=.01,faixa=(.018,2)); feito(saiafy([c]),'saiote_linho',esconde=False)
 @peca

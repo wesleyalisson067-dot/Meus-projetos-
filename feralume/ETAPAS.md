@@ -9,8 +9,8 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 | 1 Auditoria | concluída | AUDITORIA.md |
 | 2 Fundação | concluída (28/12) | salvar/continuar (feito), percurso cela ao campo, memória, combate e itens, cenas, ruínas, povos, créditos |
 | 3 Gameplay | concluída (28/12) | movimentação, transições, combate por arma, comportamento dos inimigos, efeitos de golpes |
-| 4 Personagem | em andamento | rosto, roupas, capacetes (joelheira e chapéu soltos), povos, classes, lume ligado às torres |
-| 5 Mundo | a fazer | regiões, relevo, rotina de NPCs e animais, monstros, dia/noite, clima, entardecer estourado, mancha preta |
+| 4 Personagem | concluída (28/12) | rosto, roupas, capacetes (joelheira e chapéu soltos), povos, classes, lume ligado às torres |
+| 5 Mundo | em andamento | regiões, relevo, rotina de NPCs e animais, monstros, dia/noite, clima, entardecer estourado, mancha preta |
 | 6 Sistemas de RPG | a fazer | inventário, comparação, coleta, caça, fabricação, cavalo (perna some na sela) |
 | 7 Missões | a fazer | principais, secundárias, contratos, cenas, seis torres, escolhas |
 | 8 Cidades | a fazer | vilas dos povos, moradores, comércio, interiores |
@@ -27,3 +27,4 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 - Poderes: marca_cacador não aumenta dano; domo só segura flechas; grito sem bônus; lança de raio sem carga; salto quebra-chão não move.
 - Sem clipes próprios de martelo e escudo.
 - Classes: atributos de velocidade/corrida/salto/bloqueio/aparo não aplicados em jogador.js; dom ativo do povo (aoHabilidade) não ligado; passivas do Guardião; várias liberações da árvore marcadas (em breve). Fazer na etapa 6.
+- Etapa 4: muitos conjuntos repetem capas, cintos e botas; máscara do inquisidor parece bola escura; lascas na Ermida; cabelo ainda grosso de perto; rostos sem traços novos; perna na sela não reproduzida.
