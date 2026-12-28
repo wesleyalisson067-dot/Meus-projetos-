@@ -23,6 +23,8 @@ const existe = n => banco().c[n] || banco().c[APELIDOS[n]] || null;
 const acha = n => { if (Array.isArray(n)) { for (const x of n) { const c = existe(x); if (c) return c; } n = n[0]; } let c = existe(n); if (c) return c; // variações: ataque_x_2 -> ataque_x_1 -> ataque_espada_2
   const p = n.split('_'); if (/^\d$/.test(p.at(-1))) c = existe([...p.slice(0, -1), 1].join('_')); if (!c && /^(ataque|pesado|carregar)$/.test(p[0])) c = existe([p[0], 'espada', ...p.slice(2)].join('_')); while (!c && p.length > 1) { p.pop(); c = existe(p.join('_')); } return c; };
 let semente = 1;
+// meio da maior fase sem apoio do clipe (0..1)
+const vooDe = c => { if (c._voo !== undefined) return c._voo; let ini = -1, m = 0, v = .25; for (let i = 0; i <= 100; i++) { const u = i / 100, ar = i < 100 && !c.apoio(0, u) && !c.apoio(1, u); if (ar) { if (ini < 0) ini = i; } else if (ini >= 0) { if (i - ini > m) { m = i - ini; v = (ini + i) / 200; } ini = -1; } } return c._voo = v; };
 export class Animador {
   static async carregar(url) { return carregarBanco(url); }
   static info(n) { const c = acha(n); return c && { nome: c.nome, dur: c.dur, vel: c.velo, loop: c.loop, ...INFO[c.nome], ev: c.ev }; }
@@ -90,7 +92,10 @@ export class Animador {
     // base
     const P = pA, ca = this.fogo.corpo; let apoioL = true, apoioR = true, faseCont = true; this.raizD.x = this.raizD.z = this.raizD.ry = 0;
     if (ca) { const ac = this._acao(ca, dt, P); if (ca.inf.pernas && vel > .4) { this._locomover(dt, pC); P.sobre(pC, mask0, suav(vel / 1.6), suav(vel / 1.6)); } const u = (ca.tr + ca.t) / ca.c.dur; apoioL = ca.c.apoio(0, u); apoioR = ca.c.apoio(1, u); if (ac && !ca.segura) { if (this.fogo.corpo === ca) { delete this.fogo.corpo; this._depois = ca.inf.sai || .2; } ca.fim?.(); } else if (ac && ca.fim) { const f = ca.fim; ca.fim = null; f(); } }
-    else if (cj === 'ar') { const c = this.quedaV > 1.5 ? existe('ar_subindo') || existe('cair') : existe('cair'), k = suav((2.5 - (this.quedaV || 0)) / 5), s = existe('ar_subindo'); c.amostrar(this.tp, P); if (s) { s.amostrar(this.tp, pB); P.zerar(); c.amostrar(this.tp, pC); existe('cair').amostrar(this.tp, pC); P.somar(pC, k).somar(pB, 1 - k); P.normalizar(); } apoioL = apoioR = false; }
+    else if (cj === 'ar') { const c = this.quedaV > 1.5 ? existe('ar_subindo') || existe('cair') : existe('cair'), k = suav((-4 - (this.quedaV || 0)) / 6), s = existe('ar_subindo'); c.amostrar(this.tp, P); if (s) { s.amostrar(this.tp, pB); P.zerar(); c.amostrar(this.tp, pC); existe('cair').amostrar(this.tp, pC); P.somar(pC, k).somar(pB, 1 - k); P.normalizar(); }
+      // salto correndo: passada aberta (fase de voo da corrida) que vira queda na descida
+      const kc = suav((vel - 2.5) / 2.5) * (1 - suav((-(this.quedaV || 0) - 4) / 5)); if (kc > .01) { const r = existe('correr'); if (r) { r.amostrar(vooDe(r) * r.dur, pB); P.sobre(pB, M_CORPO, kc * .85, 0); } }
+      apoioL = apoioR = false; }
     else { this._locomover(dt, P); if (this.w0 < .6 && this._dom) { apoioL = this._dom.apoio(0, this.fase); apoioR = this._dom.apoio(1, this.fase); } }
     if (!ca && this.w0 < .5 && e.chao && !e.escalando) { for (const s of ['l', 'r']) { const k = s === 'l' ? apoioL : apoioR; if (k && !this.apoioAnt[s]) this.aoPisar?.(s, lim(vel / 5, .15, 1)); this.apoioAnt[s] = k; } } else if (ca) for (const s of ['l', 'r']) { const k = s === 'l' ? apoioL : apoioR; if (k && !this.apoioAnt[s] && e.chao) this.aoPisar?.(s, .5); this.apoioAnt[s] = k; }
     // braços da arma (guarda ou porte) sobre a locomoção

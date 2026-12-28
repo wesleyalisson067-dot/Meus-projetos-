@@ -1,6 +1,6 @@
 // Abre index.html?direto&foto e fotografa o jogo de verdade. uso: node ferramentas/foto_jogo.mjs pasta
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/tmp/claude-0/s/637253342454/scratchpad/node/node_modules/playwright'); }
+const pw = createRequire('/opt/')('playwright');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { const p = path.join(process.cwd(), decodeURIComponent(q.url.split('?')[0])); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); }).listen(0);
 const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
