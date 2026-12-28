@@ -11,7 +11,7 @@ export const medalha=(d,v)=>d.m.filter(x=>v>=x).length;
 // O desafio do dia depende só da data: igual para todo mundo.
 export function doDia(d){const n=Math.round(Date.parse(d+'T00:00:00Z')/864e5)||0;return{k:n%LISTA.length,mapa:(n*5+Math.floor(n/14))%14}}
 const reto=(a,b)=>{const t=((a/b)%2+2)%2;return t<1?t*2-1:3-t*2};
-const telhado=(i,j)=>{const b=building(i,j);return!b.aberto?{x:b.cx,y:b.h,z:b.cz,cel:[i,j]}:null};
+const telhado=(i,j)=>{const b=building(i,j);return!b.aberto&&!b.vao?{x:b.cx,y:b.h,z:b.cz,cel:[i,j]}:null};
 export function novo(k,seed){const c=LISTA[k],m={tipo:'desafio',c,k,seed,inicio:[0,0],valor:0,resta:c.tempo,tempo:0,andou:false,fim:null,alvo:null,mult:1,invul:0,vidas:3,passo:0};if(c.id==='luzes')luz(m,{x:0,z:0});if(c.un==='entregas')entrega(m,[0,0]);return m}
 function entrega(m,de){for(let t=0;t<90;t++){const a=Math.floor(rnd(m.seed,m.passo,400+t*3)*4),k=2+(t>40?t%3:0),d=[[1,0],[0,1],[-1,0],[0,-1]][a],l=t%3-1,q=telhado(de[0]+d[0]*k+d[1]*l,de[1]+d[1]*k+d[0]*l);if(q){m.de=de;m.alvo=q;m.passo++;return}}m.alvo=telhado(0,0)}
 export const livre=(q,f=1.2)=>!near(q.x,q.z,14).some(n=>n.partes.some(p=>Math.abs(q.x-p.cx)<p.hx+f&&Math.abs(q.z-p.cz)<p.hz+f&&q.y<p.h+f&&q.y>(p.y0||0)-f));

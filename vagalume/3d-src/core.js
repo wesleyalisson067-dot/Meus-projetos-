@@ -8,7 +8,10 @@ export function rnd(i,j,k){let h=Math.imul(i|0,374761393)^Math.imul(j|0,66826526
 const cache=new Map();
 // 0 Cidade, 1 Porto, 2 Serra Nevada, 3 Cânion, 4 Floresta Gigante; de 5 em diante, as cidades famosas
 export let bioma=0,cidade=null;let sem=0;
-export function setBioma(n){bioma=n;cidade=CIDADES[n-5]||null;sem=n*7919;cache.clear()}
+export function setBioma(n){bioma=n;cidade=CIDADES[n-5]||null;sem=n*7919;cache.clear();obras.clear()}
+// Obras: o que uma fase ou uma área secreta pede para um prédio. 'macico' (sem abertura), 'atalho' (andar vazado) ou 'sala'.
+const obras=new Map();export function obra(i,j,o){const k=i+','+j,a=obras.get(k);if(a)return false;const b=base(i,j);if(b.aberto||(o.tipo!=='macico'&&b.h<o.y+o.g+8))return false;obras.set(k,o);cache.clear();return true}
+export const temObra=(i,j)=>obras.has(i+','+j);
 export const LIM=31; // fora do mapa, o terreno da borda continua
 export function terreno(i,j){if(!cidade)return 0;i=Math.max(-LIM,Math.min(LIM,i));j=Math.max(-LIM,Math.min(LIM,j));const m=cidade.mapa.get(i+','+j);return m?m.ter:cidade.ter(i,j)}
 const igual=(t,n)=>t===n||((t===2||t===8)&&(n===2||n===8));
@@ -34,8 +37,19 @@ function base(i,j){
       else{const o=(m.n-1)/2*CELL;b.mx=cx+o;b.mz=cz+o;b.partes=m.partes.map(p=>({cx:b.mx+p.x,cz:b.mz+p.z,hx:p.hx,hz:p.hz,h:p.h,y0:p.y0}))}}
     cache.set(k,b);return b}
   const h=altura(i,j,d);
-  b={i,j,k,d,cx,cz,hx:11.5+rnd(i,j,3)*2.5,hz:11.5+rnd(i,j,4)*2.5,h,y0:0,anchors:null};b.partes=[b];
+  b={i,j,k,d,cx,cz,hx:11.5+rnd(i,j,3)*2.5,hz:11.5+rnd(i,j,4)*2.5,h,y0:0,anchors:null};b.partes=[b];vazar(b);
   if(cache.size>4000)cache.clear();cache.set(k,b);return b}
+// Andar vazado: base, quatro pilares nos cantos e o resto do prédio em cima, aberto dos quatro lados. Sala: um corredor com uma entrada só.
+function vazar(b){const{i,j,cx,cz,hx,hz,h}=b;let o=obras.get(b.k);if(!o&&(i||j)&&h>=52&&rnd(i,j,12)<.1)o={tipo:'andar',y:h>70&&rnd(i,j,13)<.5?44:28,g:9};if(!o||o.tipo==='macico')return;
+  const y=o.y,t=y+o.g,cx_=(x,z,a,c,y0,H)=>({cx:cx+x,cz:cz+z,hx:a,hz:c,y0,h:H});b.vao=o;b.partes=[cx_(0,0,hx,hz,0,y),cx_(0,0,hx,hz,t,h)];
+  if(o.tipo!=='sala'){const p=2.4;for(const a of[-1,1])for(const c of[-1,1])b.partes.push(cx_(a*(hx-p),c*(hz-p),p,p,y,t));return}
+  const l=4,f=4,[dx,dz]=[[1,0],[-1,0],[0,1],[0,-1]][o.lado]; // corredor de 8 m de largura, com 4 m de parede no fundo
+  if(dx){for(const c of[-1,1])b.partes.push(cx_(0,c*(hz+l)/2,hx,(hz-l)/2,y,t));b.partes.push(cx_(-dx*(hx-f/2),0,f/2,l,y,t))}
+  else{for(const a of[-1,1])b.partes.push(cx_(a*(hx+l)/2,0,(hx-l)/2,hz,y,t));b.partes.push(cx_(0,-dz*(hz-f/2),l,f/2,y,t))}
+  b.sala={x:cx-dx*(hx-f-2.5),y:y+1.3,z:cz-dz*(hz-f-2.5),dx,dz,ex:cx+dx*hx,ez:cz+dz*hz,y0:y,g:o.g}}
+// Passarela entre dois prédios vizinhos. Quando um deles tem andar vazado, ela sai na altura desse andar.
+function ponte(i,j,ax){const a=base(i,j),b=ax==='x'?base(i+1,j):base(i,j+1);if(a.aberto||b.aberto)return 0;const andar=q=>q.vao?.tipo==='andar'?q.vao.y:0,v=andar(a)||andar(b),r=rnd(i,j,ax==='x'?14:15);if(r>(v?.6:.05))return 0;
+  const y=v||(rnd(i,j,16)<.5?28:44);return Math.min(a.h,b.h)>y+8?y:0}
 export function building(i,j){
   const b=base(i,j);if(b.anchors)return b;
   const A=b.anchors=[],{cx,cz,hx,hz,h}=b;
@@ -46,8 +60,10 @@ export function building(i,j){
     else{b.postes=[[16,0],[-16,0],[0,16],[0,-16]].filter(([x,z])=>rua(cx+x*1.22,cz+z*1.22)).map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
     return b}
   for(const[o,ax]of[[base(i+1,j),'x'],[base(i,j+1),'z']])
-    if(!o.aberto)for(let y=20;y<Math.min(h,o.h)-4;y+=16){const a={x:cx+(ax==='x'?CELL/2:0),y,z:cz+(ax==='z'?CELL/2:0),kind:'luz'};
+    if(!o.aberto)for(let y=20;y<Math.min(h,o.h)-4;y+=16){if([b,o].some(q=>q.vao&&y>q.vao.y-1&&y<q.vao.y+q.vao.g+1))continue;const a={x:cx+(ax==='x'?CELL/2:0),y,z:cz+(ax==='z'?CELL/2:0),kind:'luz'};
       A.push(a);b.strands.push({ax,a,p:ax==='x'?cx+hx:cz+hz,q:ax==='x'?o.cx-o.hx:o.cz-o.hz})}
+  b.pontes=[];for(const[e,ax,y]of[[1,'x',ponte(i,j,'x')],[-1,'x',ponte(i-1,j,'x')],[1,'z',ponte(i,j,'z')],[-1,'z',ponte(i,j-1,'z')]])if(y){const m=ax==='x'?hx:hz,c=e*(m+CELL/2)/2,l=(CELL/2-m)/2;
+    const p=ax==='x'?{cx:cx+c,cz,hx:l,hz:1.9,y0:y-.7,h:y}:{cx,cz:cz+c,hx:1.9,hz:l,y0:y-.7,h:y};p.fina=true;b.partes.push(p);b.pontes.push(p)}
   for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:cx+sx*(hx+.7),y:h,z:cz+sz*(hz+.7),kind:'canto'});
   const sx=rnd(i,j,5)<.5?-1:1,sz=rnd(i,j,6)<.5?-1:1;
   if((bioma===1&&rnd(i,j,7)<.55)||(bioma===0&&b.d===1&&rnd(i,j,7)<.45)){const r=Math.floor(rnd(i,j,8)*4),dx=[1,-1,0,0][r],dz=[0,0,1,-1][r];
@@ -139,9 +155,12 @@ function climb(s,inp,dt){
   if(n.x){s.x=b.cx+n.x*(b.hx+R);s.z=Math.max(b.cz-b.hz+.2,Math.min(b.cz+b.hz-.2,s.z))}
   else{s.z=b.cz+n.z*(b.hz+R);s.x=Math.max(b.cx-b.hx+.2,Math.min(b.cx+b.hx-.2,s.x))}
   // beirada acima: contorna se for curta, senão para; parede ao lado: não atravessa
-  if(cidade)for(const p of building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes){if(p===b||s.y-H>=p.h-.05||s.y+H<=p.y0)continue;
+  if(cidade||building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes.length>1)for(const p of building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes){if(p===b||s.y-H>=p.h-.05||s.y+H<=p.y0)continue;
     if(Math.abs(s.x-p.cx)>=p.hx+R-.02||Math.abs(s.z-p.cz)>=p.hz+R-.02)continue;
     if(ay-H>=p.h-.3){s.y=p.h+H;s.vy=0;s.climb=s.wall=null;s.wallT=0;s.ground=true;return}
+    if(p.fina){const t=n.x?'z':'x',f=p['h'+t]+R,d=((n.x?az:ax)-p['c'+t])||1; // passarela: quem vem de baixo dá a volta por ela; quem já está do lado não entra
+      if(Math.abs(d)>=f-.05){s[t]=p['c'+t]+Math.sign(d)*f;continue}
+      if(s.y<p.y0){s.y=ay;s.vy=0;s[t]=p['c'+t]+d+Math.sign(d)*7*dt;continue}}
     const fora=n.x?p.hx+R-(s.x-p.cx)*n.x:p.hz+R-(s.z-p.cz)*n.z;
     if(fora<4.2&&s.vy>=0&&into>.3){s.climb=s.wall={x:n.x,z:n.z,p};if(n.x)s.x+=n.x*fora;else s.z+=n.z*fora;s.y=Math.max(s.y,p.y0+.1);s.wallT=.18;return}
     s.x=ax;s.y=ay;s.z=az;s.vx=s.vz=0;s.vy=Math.min(0,s.vy)}
@@ -176,7 +195,7 @@ function pousa(s,inp){const q=-s.vy,v=Math.hypot(s.vx,s.vz),agua=s.y<2&&naAgua(s
   if(q>25&&v<13){s.pousou=.55;s.events.push('impacto')}}
 export function step(s,inp,dt){
   if(s.vento&&!s.ground&&!s.climb){s.vx+=s.vento.x*dt;s.vz+=s.vento.z*dt}
-  if(!cidade)return passo(s,inp,dt);
+  if(!cidade&&building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes.length<2)return passo(s,inp,dt);
   const x=s.x,y=s.y,z=s.z,k=s.k,at=s.ativo;passo(s,inp,dt);if(!preso(s))return;
   if(s.k>k){s.k=k;s.ativo=at} // sem espaço para crescer
   s.x=x;s.y=y;s.z=z;s.vx=s.vz=0;s.vy=Math.min(0,s.vy);s.climb=s.wall=null;s.wallT=0;s.lock=.2;s.ground=s.y-HALF*s.k<.01}

@@ -1,6 +1,6 @@
 // Manobras, combos e pontos por habilidade. Sem tela, para poder ser testado.
 import {CELL,HALF,RAD,building} from './core.js';
-export const VALOR={'Cabo':10,'Impulso':10,'Puxão':30,'Lançamento':45,'Corrida na parede':35,'Engate':50,'Deslizamento':25,'Salto longo':40,'Pouso de impacto':40,'Pouso deslizante':35,'Pouso perfeito':70,'Troca rápida':20,'Salto da parede':25,'Lanterna':30,'Soltura perfeita':40,'Rolamento':30,'Raspão':50,'Rasante':60,'Mergulho':80,'Nas alturas':80,'Pirueta':50,'Mortal':60,'Mortal de costas':70,'Parafuso':65};
+export const VALOR={'Cabo':10,'Impulso':10,'Puxão':30,'Lançamento':45,'Corrida na parede':35,'Engate':50,'Deslizamento':25,'Salto longo':40,'Pouso de impacto':40,'Pouso deslizante':35,'Pouso perfeito':70,'Atalho':60,'Troca rápida':20,'Salto da parede':25,'Lanterna':30,'Soltura perfeita':40,'Rolamento':30,'Raspão':50,'Rasante':60,'Mergulho':80,'Nas alturas':80,'Pirueta':50,'Mortal':60,'Mortal de costas':70,'Parafuso':65};
 export const TEMPO=3.2,MULT_MAX=10;
 export const novo=()=>({pts:0,mult:1,n:0,t:0,usos:{},tipos:0,topo:0,soltou:9,perto:0,baixo:0,alto:false,q:0,total:0,melhor:0,feitas:{},giros:0});
 const zera=c=>{c.pts=0;c.mult=1;c.n=0;c.t=0;c.usos={};c.tipos=0};
@@ -26,6 +26,8 @@ export function tick(c,s,ev,dt){const out=[],v=Math.hypot(s.vx,s.vy,s.vz),ar=!s.
     else if(e==='girou'){c.giros++;soma(c,s.girou||'Pirueta',out)}
     else if(e==='tombo')fecha(c,out,.5);
     else if(e==='buzina')fecha(c,out)}
+  {const b=building(Math.round(s.x/CELL),Math.round(s.z/CELL)),o=b.vao,d=o&&o.tipo!=='sala'&&s.y>o.y&&s.y<o.y+o.g&&Math.abs(s.x-b.cx)<b.hx&&Math.abs(s.z-b.cz)<b.hz;
+    if(d){c.dentro=(c.dentro||0)+Math.hypot(s.vx,s.vz)*dt;c.dt=(c.dt||0)+dt}else if(c.dentro){if(c.dentro>7&&c.dentro/c.dt>9&&s.y>o?.y-3)soma(c,'Atalho',out);c.dentro=c.dt=0}} // atravessou um prédio por dentro, sem parar
   if(ar){c.topo=s.rope||s.ativo?s.y:Math.max(c.topo,s.y);
     // perto da parede e rápido, sem encostar
     if(++c.q%4===0){const d=v>18&&!s.wall?parede(s):99;if(d<1.25)c.perto=Math.max(c.perto,v);else{if(c.perto&&d>1.6&&!s.wall)soma(c,'Raspão',out);if(d>1.6||s.wall)c.perto=0}}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import * as C from './core.js';import * as M from './modos.js';import * as V from './vida.js';import {HEROIS} from './herois.js';import {piloto} from './piloto.mjs';
 const DT=1/120,ok=n=>console.log('ok -',n),I=o=>({mx:0,mz:0,fx:0,fz:-1,run:11,hold:false,jump:false,poder:false,...o});
 const novo=(h,o={})=>{const s=C.create();C.setHeroi(s,h);Object.assign(s,o);return s},anda=(s,q,n)=>{for(let k=0;k<n;k++)C.step(s,q,DT);return s};
-const dentro=s=>{const b=C.building(Math.round(s.x/44),Math.round(s.z/44)),r=C.RAD*s.k-.02;return Math.abs(s.x-b.cx)<b.hx+r&&Math.abs(s.z-b.cz)<b.hz+r&&s.y-C.HALF*s.k<b.h-.5};
+const dentro=s=>{const b=C.building(Math.round(s.x/44),Math.round(s.z/44)),r=C.RAD*s.k-.02;return b.partes.some(p=>Math.abs(s.x-p.cx)<p.hx+r&&Math.abs(s.z-p.cz)<p.hz+r&&s.y-C.HALF*s.k<p.h-.5&&s.y+C.HALF*s.k>(p.y0||0)+.15)};
 const rua={x:22,z:22,y:C.HALF};
 {const s=anda(novo('parafuso',rua),I({poder:true}),240);assert(s.y>12);for(let k=0;k<1000&&s.en>0;k++)C.step(s,I({poder:true}),DT);assert.equal(s.en,0);anda(s,I({poder:true}),90);assert(!s.ativo);anda(s,I(),1600);assert(s.ground);assert.equal(s.en,1);ok('Turbina voa, a bateria acaba e recarrega')}
 {const a=anda(novo('vagalume',rua),I({mz:-1}),240),b=anda(novo('mare',rua),I({mz:-1,poder:true}),240);assert((22-b.z)>(22-a.z)*2.3);ok('Rajada corre mais que o dobro');
@@ -27,3 +27,5 @@ ok('5 biomas com 12 fases cada e ponto ao alcance');ok('os 5 heróis, com comand
 C.setBioma(1);assert(C.naAgua(22,22)&&!C.naAgua(15,0));{const a=anda(novo('vagalume',rua),I({mz:-1}),240),b=anda(novo('mare',rua),I({mz:-1,poder:true}),240);assert(22-a.z<9&&22-b.z>40);ok('no Porto, nada devagar; Rajada corre sobre a água')}
 {for(const[id,p]of[['parafuso',{x:22,z:22,y:60,ground:false}],['mare',rua]]){const q=I({mz:id==='mare'?-1:0,poder:true}),a=novo(id,p),b=novo(id,p);b.livre=true;anda(a,q,120*9.5);anda(b,q,120*9.5);assert(a.en<1&&b.en===1&&b.ativo)}
  const s=novo('parafuso',{x:22,z:22,y:60,ground:false});s.livre=true;anda(s,I({poder:true}),120*60);assert(s.ativo&&s.y>200&&s.y<250);ok('no Passeio livre a energia não acaba, e o voo tem teto')}
+{let r=9;const R=()=>(r=(r*16807)%2147483647)/2147483647;for(const{id}of HEROIS){let fio=0;for(const b of[0,1,4,9,14]){C.setBioma(b);const s=C.create();C.setHeroi(s,id);const q={mx:0,mz:0,fx:0,fz:-1,fy:0,run:11};for(let k=0;k<120*20;k++){if(k%20===0){const a=R()*6.28;q.mx=Math.cos(a);q.mz=Math.sin(a);q.fx=q.mx;q.fz=q.mz;q.fy=R()-.4;for(const c of['hold','poder','puxa','pulo','jump','desliza'])q[c]=R()<.5}C.step(s,q,1/120);
+  if(s.rope||s.puxao||s.tensao||s.mergulho||C.mira(s,q)||s.events.some(e=>['cabo','puxa','estica','lanca','chegou','engate'].includes(e)))fio++;s.events.length=0}}assert(id==='vagalume'?fio>0:fio===0,id+' usou fio')}ok('apertando todos os botões, só o Vagalume usa cabo, fio ou gancho')}
