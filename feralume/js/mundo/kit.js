@@ -126,7 +126,7 @@ export class Kit {
   static obter(q = {}) { return Kit._p ||= new Kit(q)._carregar(); }
   constructor(q) { this.q = q; this.modelos = {}; }
   async _carregar() {
-    const n = this.q.nivel === 'alta' ? 1024 : this.q.nivel === 'baixa' ? 512 : 768, m = this.q.nivel === 'alta' ? 768 : 512;
+    const n = this.q.nivel === 'alta' ? 1024 : this.q.nivel === 'baixa' ? 384 : 640, m = this.q.nivel === 'alta' ? 768 : this.q.nivel === 'baixa' ? 256 : 384;
     this.ruido = ruidoTex(); this.emb = emblemas(); const N = LISTA.length;
     const arr = (T, cor) => { const t = new THREE.DataArrayTexture(new Uint8Array(T * T * 4 * N), T, T, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = this.q.anis || 4; if (cor) t.colorSpace = THREE.SRGBColorSpace; return t; };
     this.cor = arr(n, 1); this.nor = arr(m); let f = 0; const cv = {};

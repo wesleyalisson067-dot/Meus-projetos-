@@ -6,7 +6,7 @@ const DIR = new URL('../../assets/mundo/construcoes_b/tex/', import.meta.url).hr
 export const G = { uT: { value: 0 }, uNoite: { value: 0 }, uFogo: { value: 1 }, uMolha: { value: 0 }, uVento: { value: new THREE.Vector3(1, 0, .4) }, uRuido: { value: null } };
 const TEX = { osso: 'reboco', ouro: 'ferro', brasa: 'rocha_escura' }, cache = new Map();
 let ANIS = 4, PX = 1024;
-export const ajustar = (q, renderer) => { ANIS = Math.min(q?.anis || 4, renderer?.capabilities?.getMaxAnisotropy?.() || 8); PX = q?.tex || 1024; };
+export const ajustar = (q, renderer) => { ANIS = Math.min(q?.anis || 4, renderer?.capabilities?.getMaxAnisotropy?.() || 8); PX = q?.nivel === 'baixa' ? 384 : q?.tex || 1024; };
 function ruidoTex() {
   if (G.uRuido.value) return; const n = 128, d = new Uint8Array(n * n * 4), h = (x, y, s) => { let k = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1442695041); k = Math.imul(k ^ k >>> 13, 1274126177); return ((k ^ k >>> 16) >>> 0) / 4294967296; };
   const vn = (x, y, p, s) => { const X = Math.floor(x), Y = Math.floor(y), f = t => t * t * (3 - 2 * t), u = f(x - X), v = f(y - Y), a = h(X % p, Y % p, s), b = h((X + 1) % p, Y % p, s), c = h(X % p, (Y + 1) % p, s), e = h((X + 1) % p, (Y + 1) % p, s); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };

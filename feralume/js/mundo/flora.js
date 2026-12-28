@@ -44,7 +44,7 @@ class Lote { // malha instanciada de um modelo num LOD
 export class Flora {
   constructor({ cena, terreno, q, fisica, renderer }) {
     Object.assign(this, { cena, terreno, q, fisica }); this.renderer = renderer; this.g = new THREE.Group(); this.g.name = 'flora'; cena.add(this.g); this.blocos = new Map(); this.livres = []; this._w = new Float32Array(7); this._n = new THREE.Vector3(); this._cp = new THREE.Vector3(1e9, 0, 0); this._cy = 9; this._fila = []; this._fc = [1e9, 1e9]; this.pronto = false;
-    const v = { baixa: [9, 34, .5], media: [15, 58, .8], alta: [18, 80, 1] }[q.nivel] || [20, 70, .8]; this.D0 = v[0]; this.D1 = v[1]; this.kSub = v[2]; this.longe = Math.min(q.distArvores || 600, 1600); this.raioSub = q.nivel === 'baixa' ? 60 : q.nivel === 'media' ? 85 : 120;
+    const v = { baixa: [8, 30, .45], media: [12, 46, .7], alta: [18, 80, 1] }[q.nivel] || [20, 70, .8]; this.D0 = v[0]; this.D1 = v[1]; this.kSub = v[2]; this.longe = Math.min(q.distArvores || 600, 1600); this.raioSub = q.nivel === 'baixa' ? 60 : q.nivel === 'media' ? 85 : 120;
   }
   async carregar(prog = () => { }) {
     const J = this.J = await (await fetch(BASE + 'flora.json')).json(); let f = 0; const T = J.camadas.length + 3, um = () => prog(++f / T); await carregarMalhas(J); um();

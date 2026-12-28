@@ -7,7 +7,7 @@ import { Pessoa } from '../gente/pessoa.js';
 import { LUGARES } from '../mapa.js';
 
 const VILAS = ['refugio', 'valdouro', 'porto', 'elfos', 'anoes', 'satiros', 'centauros', 'lupinos', 'minotauros', 'harpias', 'nagas', 'chacais', 'banshees'];
-const MAX = { baixa: 6, media: 12, alta: 18, ultra: 24 };
+const MAX = { baixa: 6, media: 10, alta: 18, ultra: 24 };
 const ROUPA = { elfo: 'sylvaren', anao: 'korrun', satiro: 'andarilho', centauro: 'rota', naga: 'nhal', chacal: 'anhur', minotauro: 'caldeira', lupino: 'matilha', harpia: 'noite', banshee: 'luto' };
 const CIVIS = ['camponio', 'camponio', 'andarilho', 'mercador', 'erudito', 'mateiro'];
 const GUARDAS = /guarda|vigia/;
@@ -210,6 +210,8 @@ export function ligarMoradores(J) {
       for (const m of vivos.values()) {
         const D = Math.hypot(P.x - m.pos.x, P.z - m.pos.z), g = m.pessoa.g; i++;
         g.visible = D < 55; if (!g.visible) continue;
+        // sombra só de quem está perto (na baixa, nenhuma): cada boneco custa várias chamadas a mais
+        const sombra = q?.nivel !== 'baixa' && D < 18; if (sombra !== m.sombra) { m.sombra = sombra; g.traverse(o => { if (o.isMesh) o.castShadow = sombra; }); }
         pensar(m, dt, noite, briga);
         g.position.copy(m.pos);
         let a = m.ry - g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); g.rotation.y += a * Math.min(1, dt * 8);
