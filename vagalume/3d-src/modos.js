@@ -1,5 +1,6 @@
 // Regras dos modos, sem tela: Corrida infinita e Fases.
 import {CELL,HALF,building,rnd,bioma,cidade,rua,area} from './core.js';
+import {bate} from './desafios.js';
 export const LUZ_MAX=60,RAIO=7;
 const NOMES=[['Primeira entrega','Roupa no varal','Esquina da padaria','Volta dos Varais'],['Turno da noite','Entre guindastes','Carga frágil','Hora extra'],['Flores frescas','Terraço verde','Chuva de folhas','A última carta']];
 export const AREAS=[['Varais','Guindastes','Jardins Altos'],['Cais Velho','Docas','Farol'],['Vilarejo','Pinheiral','Pico Branco'],['Terra Vermelha','Pontes','Mirante'],['Raízes','Cogumelos','Copas']];
@@ -38,7 +39,7 @@ export let FASES=criarFases();
 export const refazFases=()=>{FASES=criarFases()}; // depois de trocar de bioma
 const alvo=([i,j])=>{const b=building(i,j),m=b.marco;if(m)return{x:(m.i+(m.n-1)/2)*CELL+m.pouso[0],y:m.pouso[1],z:(m.j+(m.n-1)/2)*CELL+m.pouso[2],cel:[i,j]};return{x:b.cx,y:b.h,z:b.cz,cel:[i,j]}};
 export function corrida(seed){const m={tipo:'corrida',seed,inicio:[0,0],entregas:0,pontos:0,cabos:0,mult:1,luz:45,tempo:0,andou:false,fim:null};proxima(m,[0,0]);return m}
-function proxima(m,de){const k=2+Math.min(4,Math.floor(m.entregas/3)),r=e=>rnd(m.seed,m.entregas,300+e);let i,j;
+function proxima(m,de){m.de=de;const k=2+Math.min(4,Math.floor(m.entregas/3)),r=e=>rnd(m.seed,m.entregas,300+e);let i,j;
   // só telhados e monumentos: nada de entregar no mar ou no meio do parque
   for(let t=0;t<200;t+=4){const a=Math.floor(r(t)*(k+1));i=de[0]+a*(r(t+1)<.5?-1:1);j=de[1]+(k-a)*(r(t+2)<.5?-1:1);const b=building(i,j);if(!b.aberto||(b.marco&&!b.marco.longe))break}
   m.alvo=alvo([i,j]);m.dist=k*CELL;m.ganho=m.dist/Math.min(12,6+m.entregas*.3)+5}
@@ -48,14 +49,14 @@ export const estrelas=(f,t)=>t<=f.ouro?3:t<=f.prata?2:1;
 export function tick(m,s,ev,dt){
   if(m.fim)return[];
   if(!m.andou){if(s.ground&&Math.hypot(s.vx,s.vz)<.5)return[];m.andou=true}
-  m.tempo+=dt;const a=m.alvo,h=Math.hypot(s.x-a.x,s.z-a.z)<RAIO,noTelhado=h&&s.y>a.y&&s.y<a.y+35;
+  m.tempo+=dt;if(s.ground&&s.y<=HALF+.01)m.pisou=true;for(const e of ev)if(e==='perfeita')m.perf=(m.perf||0)+1;const a=m.alvo,h=Math.hypot(s.x-a.x,s.z-a.z)<RAIO,noTelhado=h&&s.y>a.y&&s.y<a.y+35;
   if(m.tipo==='corrida'){
     if(s.ground||s.climb){m.cabos=0}for(const e of ev){if(e==='cabo')m.cabos++;if(e==='lanterna')m.pontos+=25*m.mult}
-    m.mult=Math.min(5,1+Math.floor(m.cabos/3));m.luz-=dt;
+    m.mult=Math.min(5,1+Math.floor(m.cabos/3));m.luz-=dt;const cho=bate(m,s,dt);if(cho.includes('rente'))m.pontos+=50*m.mult;
     if(s.ground&&s.y<=HALF+.01){m.fim='rua';return['derrota']}
-    if(noTelhado){m.pontos+=100*m.mult;m.entregas++;m.luz=Math.min(LUZ_MAX,m.luz+m.ganho);proxima(m,a.cel);return['entrega']}
-    if(m.luz<=0){m.luz=0;m.fim='luz';return['derrota']}
-    return[]}
+    if(noTelhado){m.pontos+=100*m.mult;m.entregas++;m.luz=Math.min(LUZ_MAX,m.luz+m.ganho);m.invul=1.5;proxima(m,a.cel);return['entrega']}
+    if(m.luz<=0){m.luz=0;m.fim='luz';return[...cho,'derrota']}
+    return cho}
   const A=m.f.arcos;
   if(m.passo<A.length){if(h&&Math.abs(s.y-a.y)<8){m.passo++;m.alvo=m.passo<A.length?A[m.passo]:alvo(m.f.fim);return['arco']}}
   else if(noTelhado){m.fim='vitoria';m.estrelas=estrelas(m.f,m.tempo);return['vitoria']}

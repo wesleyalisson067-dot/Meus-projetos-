@@ -78,6 +78,14 @@ const albertao=[PM(a=>[I(0,0,a*28,40,16,11),I(a*28,0,0,11,16,40)]),Q((a,b)=>[I(a
 
 // Terreno: 0 quarteirão, 1 rio ou lago, 2 mar, 3 grama, 4 praia, 5 praça, 6 parque sem ruas, 7 praça grande, 8 ilha
 const em=(v,a,b)=>v>=a&&v<=b;
+// Neônia: cidade inventada, com monumentos próprios.
+const nAnel=(y,r,c)=>[-1,1].map(a=>B(a*r,y,0,.5,1,r*2,c,{k:1})).concat([-1,1].map(a=>B(0,y,a*r,r*2,1,.5,c,{k:1})));
+const nFarol=[S(0,0,0,26,24,26,'#4a4f86',{k:2}),S(0,24,0,18,34,18,'#5a5fa0',{k:2}),S(0,58,0,11,30,11,'#6d72b8',{k:2}),nAnel(24,13.2,'#46f0ff'),nAnel(57,9.2,'#ff5fd2'),nAnel(87,5.7,'#46f0ff'),PIN(0,88,0,1.6,14,'#cfd6ff'),E(0,104,0,2.6,2.6,2.6,'#fff3a0',{k:1})];
+const nAro=[Q((a,b)=>S(a*24,0,b*24,8,34,8,'#565b92',{k:2})),PM(a=>S(a*24,34,0,8,3,56,'#7a80c2')),PM(a=>S(0,34,a*24,40,3,8,'#7a80c2')),PM(a=>[B(a*28.2,34.6,0,.4,1.6,50,'#ff5fd2',{k:1}),B(0,34.6,a*28.2,36,1.6,.4,'#46f0ff',{k:1})]),E(0,22,0,4.5,4.5,4.5,'#fff3a0',{k:1}),PM(a=>PM(b=>L(0,22,0,a*21,34,b*21,.12,'#cfd6ff')))];
+const nJardim=[S(0,0,0,9,58,9,'#5a5fa0',{k:2}),S(0,0,13,14,60,5.4,'#4a4f86',{k:2}),N(3,i=>{const w=31-i*5,z=15.4-w/2,y=14+i*18;return[S(0,y,z,w,2,w,'#8086c4'),B(0,y+2,z,w-2,.7,w-2,'#4fae5c'),PM(a=>B(a*(w/2+.1),y+.5,z,.4,1,w,i%2?'#ff5fd2':'#6cffb0',{k:1})),PM(a=>[C(a*(w/2-4),y+2.7,z-w/2+4,.4,.3,3,'#6a5040'),E(a*(w/2-4),y+6.5,z-w/2+4,2.4,2,2.4,'#ff9fe0')])]}),S(0,58,3,12,2,15,'#8086c4')];
+const nEstufa=[S(0,0,0,40,5,40,'#565b92',{k:2}),nAnel(4.2,20.1,'#6cffb0'),E(0,5,0,15,17,15,'#8fe8d0',{m:1,k:1}),I(0,5,0,25,6,25),I(0,11,0,20,5,20),I(0,16,0,12,4.4,12),Q((a,b)=>K(a*16.5,5,b*16.5,1.6,1.6,14,'#7a80c2'))];
+const nPorto=[S(0,0,0,30,18,24,'#4a4f86',{k:2}),S(0,18,0,14,20,18,'#5a5fa0',{k:2}),S(0,38,0,34,2,18,'#7a80c2'),nAnel(17.3,15.2,'#ffd34d'),E(0,50,0,17,5,5,'#ff8ad8'),I(0,46,0,26,8,8),B(0,44.5,0,9,2,3,'#3a3f72',{k:2}),PM(a=>[B(-14.5,50,a*4,5,.4,5,'#8a3f9a'),L(a*12,40,0,a*12,47,0,.25,'#cfd6ff')]),B(-14.5,53,0,5,5,.4,'#8a3f9a')];
+const nUsina=[PM(a=>[K(a*10,0,-6,8.4,6.4,26,'#6d72b8',{k:5}),C(a*10,26,-6,6,6,.8,a<0?'#46f0ff':'#ff5fd2',{k:1})]),S(0,0,10,34,12,14,'#4a4f86',{k:2}),B(0,10,2.8,34.2,1,.4,'#ffd34d',{k:1}),S(0,12,10,8,30,8,'#5a5fa0',{k:2}),E(0,45,10,3.4,3.4,3.4,'#fff3a0',{k:1})];
 export const CIDADES=[
 {nome:'Rio de Janeiro',txt:'Cristo Redentor, Pão de Açúcar e calçadão',cor:'#3fa66b',arv:'palma',alt:[[26,18],[28,30],[26,14]],pal:[['#e8dcc4','#d9a98a','#c9d4c4','#e0c48a'],['#cfd3d2','#a9b8be','#d8cdb8'],['#e6b8a0','#a8c4b0','#ecd9a8']],tel:['#b0a496',.5],aw:'#2f8f6a',
  bairros:[['Copacabana',2,4,1],['Ipanema',-4,5,1],['Lagoa',-5,3,1],['Botafogo',3,0,0],['Urca',5,2,2],['Lapa',1,-3,2],['Centro',4,-4,1],['Santa Teresa',-1,-2,2],['Maracanã',-5,-5,0],['Tijuca',-6,-3,0]],
@@ -114,7 +122,11 @@ export const CIDADES=[
 {nome:'Teresina',txt:'Ponte Estaiada, Karnak e Encontro dos Rios',cor:'#e8a03a',arv:'palma',rio:1,tom:'#f3dcb4',alt:[[26,7],[28,32],[26,4]],pal:[['#ecdcb8','#d9a878','#cfd4c0','#e8c48a'],['#e6e2d8','#b9c4c6','#d8c4a4'],['#e9b48a','#a9c4a0','#f0dca8','#d99a86']],tel:['#b0603c',.75],aw:'#2f8f5a',
  bairros:[['Centro',0,0,0],['Frei Serafim',3,0,1],['Vermelha',0,4,2],['Redenção',2,7,0],['Primavera',1,-5,2],['Poti Velho',-3,-7,2],['Fátima',9,1,1],['Jóquei',9,-3,1],['Ininga',9,-7,0],['Dirceu',10,7,2],['Santa Maria da Codipi',0,-12,2],['Timon',-10,0,2]],
  ter:(i,j)=>em(i,-6,-5)||(em(i,5,6)&&j>=-6)||(j===-6&&em(i,3,6))||(i===3&&em(j,-9,-6))||(j===-9&&em(i,-4,3))?2:i===7&&em(j,-4,-1)?3:0,
- marcos:[['Igreja São Benedito',1,-1,1,5,benedito],['Mirante da Ponte Estaiada',5,-3,2,2,pontePoti,[0,81.2,0]],['Palácio de Karnak',1,0,1,3,karnak],['Ponte Metálica',-6,-3,2,2,metalica,[-30,10.6,0]],['Theatro 4 de Setembro',-1,0,1,5,theatro],['Encontro dos Rios',-4,-8,1,3,cabeca],['Igreja do Amparo',-3,1,1,5,amparo],['Estádio Albertão',2,6,2,7,albertao,[0,16,28]]]}];
+ marcos:[['Igreja São Benedito',1,-1,1,5,benedito],['Mirante da Ponte Estaiada',5,-3,2,2,pontePoti,[0,81.2,0]],['Palácio de Karnak',1,0,1,3,karnak],['Ponte Metálica',-6,-3,2,2,metalica,[-30,10.6,0]],['Theatro 4 de Setembro',-1,0,1,5,theatro],['Encontro dos Rios',-4,-8,1,3,cabeca],['Igreja do Amparo',-3,1,1,5,amparo],['Estádio Albertão',2,6,2,7,albertao,[0,16,28]]]},
+{nome:'Neônia',txt:'Cidade inventada: torres de luz e jardins no ar',cor:'#46f0ff',nv:5,arv:'cereja',alt:[[34,20],[42,40],[24,14]],pal:[['#5b608f','#4b5080','#6d6a9c','#3f5a86'],['#454a7c','#59508c','#38608a','#6a5f9a'],['#7a6a9a','#5a7a94','#8a6a8c']],tel:['#3a3e68',.8],aw:'#46f0ff',neon:1,taxi:'#ff5fd2',taxis:.3,tom:'#c9b0ff',tanque:.15,
+ bairros:[['Centro de Luz',0,0,1],['Ladeira Violeta',-4,-3,0],['Canal Baixo',4,3,2],['Alto do Prisma',3,-5,1],['Oficinas',-5,4,0],['Beira-Névoa',0,8,2],['Estufas',7,-1,2]],
+ ter:(i,j)=>i===2&&j>=1&&j<=6||j===6&&em(i,-6,2)?1:em(i,-7,-6)&&em(j,-1,1)?6:0,
+ marcos:[['Torre Vaga-Lume',0,-2,1,5,nFarol],['Aro Suspenso',-3,1,2,5,nAro,[24,37,0]],['Jardins no Ar',4,0,1,5,nJardim,[0,60,3]],['Grande Estufa',6,-3,1,5,nEstufa],['Porto dos Dirigíveis',-3,-4,1,5,nPorto,[0,40,0]],['Usina de Brilho',1,4,1,5,nUsina]]}];
 for(const c of CIDADES){c.marcos=c.marcos.map(([nome,i,j,n,ter,pecas,pouso,longe])=>{pecas=pecas.flat(9);
   const partes=pecas.filter(p=>p.s).map(p=>({x:p.x,z:p.z,hx:p.w/2*(p.q?(1+p.q)/2:1),hz:p.d/2*(p.q?(1+p.q)/2:1),h:p.y+p.h,y0:p.y}));
   if(!pouso){const t=partes.filter(p=>p.hx>=1.4&&p.hz>=1.4).sort((a,b)=>b.h-a.h)[0];pouso=[t.x,t.h,t.z]}
