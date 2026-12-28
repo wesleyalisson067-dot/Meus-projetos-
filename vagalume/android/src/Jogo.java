@@ -64,14 +64,17 @@ public class Jogo extends Activity {
   private void procurarAtualizacao() {
     SharedPreferences p = getPreferences(MODE_PRIVATE);
     new Thread(() -> {
-      try {
-        long atual = Math.max(versaoDoApk(), Atualizador.versao(baixado));
-        String etag = Atualizador.baixar(new URL(Atualizador.ENDERECO), p.getString("etag", null), atual, baixado);
-        if (etag == null) return;
-        p.edit().putString("etag", etag).apply();
-        // se a pessoa ainda está na abertura, troca já; senão, vale na próxima vez
-        runOnUiThread(() -> { if (!fechado) web.evaluateJavascript("!!(window.vagalume&&vagalume.started)", r -> { if ("false".equals(r) && !fechado) abrir(); }); });
-      } catch (Exception e) { /* sem internet ou fora do ar: segue com a versão do aparelho */ }
+      long atual = Math.max(versaoDoApk(), Atualizador.versao(baixado));
+      for (int i = 0; i < Atualizador.ENDERECOS.length; i++) {
+        try {
+          String etag = Atualizador.baixar(new URL(Atualizador.ENDERECOS[i]), p.getString("etag" + i, null), atual, baixado);
+          if (etag == null) continue;
+          p.edit().putString("etag" + i, etag).apply();
+          // se a pessoa ainda está na abertura, troca já; senão, vale na próxima vez
+          runOnUiThread(() -> { if (!fechado) web.evaluateJavascript("!!(window.vagalume&&vagalume.started)", r -> { if ("false".equals(r) && !fechado) abrir(); }); });
+          return;
+        } catch (Exception e) { /* sem internet ou fora do ar: tenta o próximo; se nenhum responder, segue com a versão do aparelho */ }
+      }
     }).start();
   }
 

@@ -9,7 +9,7 @@ for(let i=-20;i<20;i++)for(let j=-20;j<20;j++){const b=C.building(i,j),s=C.creat
 {const b=C.building(0,0),s=C.create();s.ground=false;s.x=b.hx+1;s.y=20;s.vx=-10;const q=I();for(let k=0;k<120;k++)C.step(s,q,DT);
  assert(s.wall&&s.vy>-5&&s.vy<0);ok('desliza devagar na parede');q.jump=true;q.mx=0;C.step(s,q,DT);assert(s.vx>9&&s.vy>9);ok('empurra a parede com o pulo')}
 {const s=C.create();s.x=22;s.z=11;s.y=.9;const q=I({mz:-1,hold:true,jump:true});for(let k=0;k<30;k++)C.step(s,q,DT);assert(s.rope);
- for(let k=0;k<200;k++)C.step(s,q,DT);const v=Math.hypot(s.vx,s.vz);q.hold=false;q.mz=0;C.step(s,q,DT);assert(Math.abs(Math.hypot(s.vx,s.vz)-v)<.3);ok('sobe da rua e soltar conserva a velocidade')}
+ for(let k=0;k<200;k++)C.step(s,q,DT);const v=Math.hypot(s.vx,s.vz);q.hold=false;q.mz=0;C.step(s,q,DT);const r=Math.hypot(s.vx,s.vz)/v;assert(r>.98&&r<1.13);ok('sobe da rua e soltar conserva a velocidade, ou dá impulso')}
 {const n=[[1,0],[-1,0],[0,1],[0,-1]];for(const[x,z]of n)for(const run of[7,11]){const b=C.building(1,2),s=C.create();s.x=b.cx+x*(b.hx+1.5);s.z=b.cz+z*(b.hz+1.5);s.y=C.HALF;const q=I({mx:-x,mz:-z,run});
   let top=false;for(let k=0;k<120*20&&!top;k++){C.step(s,q,DT);assert(!inside(s),'dentro da parede');top=s.ground&&s.y>b.h}assert(top,'não chegou ao telhado')}ok('escala da rua até o telhado pelos quatro lados')}
 {const b=C.building(0,0),s=C.create();s.ground=false;s.x=b.hx+1;s.y=15;const q=I({mx:-1});for(let k=0;k<120;k++)C.step(s,q,DT);assert(s.climb&&s.y>16);

@@ -1,0 +1,37 @@
+// Manobras, combos e pontos por habilidade. Sem tela, para poder ser testado.
+import {CELL,HALF,RAD,building} from './core.js';
+export const VALOR={'Cabo':10,'Troca rápida':20,'Salto da parede':25,'Lanterna':30,'Soltura perfeita':40,'Rolamento':30,'Raspão':50,'Rasante':60,'Mergulho':80,'Nas alturas':80,'Pirueta':50,'Mortal':60,'Mortal de costas':70,'Parafuso':65};
+export const TEMPO=3.2,MULT_MAX=10;
+export const novo=()=>({pts:0,mult:1,n:0,t:0,usos:{},tipos:0,topo:0,soltou:9,perto:0,baixo:0,alto:false,q:0,total:0,melhor:0,feitas:{},giros:0});
+const zera=c=>{c.pts=0;c.mult=1;c.n=0;c.t=0;c.usos={};c.tipos=0};
+export const nivelCombo=p=>p>=6000?'Lendário!':p>=2500?'Incrível!':p>=1000?'Ótimo!':p>=300?'Muito bom!':'';
+// Repetir a mesma manobra vale cada vez menos; variar aumenta o multiplicador.
+export function soma(c,nome,out){const u=c.usos[nome]||0;c.usos[nome]=u+1;if(!u)c.tipos++;
+  const p=Math.max(2,Math.round(VALOR[nome]*Math.pow(.6,u)));c.pts+=p;c.n++;c.mult=Math.min(MULT_MAX,Math.max(1,c.tipos-1)+Math.floor(c.n/8));c.t=TEMPO;c.feitas[nome]=(c.feitas[nome]||0)+1;
+  out.push({t:'manobra',nome,p})}
+export function fecha(c,out,perda=1){if(!c.n)return;const p=Math.round(c.pts*c.mult*perda),r={t:perda<1?'tombo':'combo',p,n:c.n,mult:c.mult};zera(c);c.total+=p;if(p>c.melhor){c.melhor=p;r.recorde=true}out.push(r)}
+// distância até a parede mais próxima, na altura do herói
+export function parede(s){let m=99;for(const b of building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes){if(s.y>b.h||s.y<(b.y0||0))continue;
+  const dx=Math.abs(s.x-b.cx)-b.hx,dz=Math.abs(s.z-b.cz)-b.hz;m=Math.min(m,Math.hypot(Math.max(0,dx),Math.max(0,dz)))}return m-RAD*s.k}
+export function tick(c,s,ev,dt){const out=[],v=Math.hypot(s.vx,s.vy,s.vz),ar=!s.ground&&!s.climb;
+  c.soltou+=dt;
+  for(const e of ev){
+    if(e==='cabo'){soma(c,'Cabo',out);if(c.soltou<.55)soma(c,'Troca rápida',out);if(c.topo-s.y>28)soma(c,'Mergulho',out);c.topo=s.y}
+    else if(e==='solta')c.soltou=0;
+    else if(e==='perfeita')soma(c,'Soltura perfeita',out);
+    else if(e==='salto')soma(c,'Salto da parede',out);
+    else if(e==='rola'){if(c.n)soma(c,'Rolamento',out)}
+    else if(e==='lanterna'){if(c.n||ar)soma(c,'Lanterna',out)}
+    else if(e==='girou'){c.giros++;soma(c,s.girou||'Pirueta',out)}
+    else if(e==='tombo')fecha(c,out,.5);
+    else if(e==='buzina')fecha(c,out)}
+  if(ar){c.topo=s.rope||s.ativo?s.y:Math.max(c.topo,s.y);
+    // perto da parede e rápido, sem encostar
+    if(++c.q%4===0){const d=v>18&&!s.wall?parede(s):99;if(d<1.25)c.perto=Math.max(c.perto,v);else{if(c.perto&&d>1.6&&!s.wall)soma(c,'Raspão',out);if(d>1.6||s.wall)c.perto=0}}
+    if(s.wall)c.perto=0;
+    if(s.y<HALF+2.6&&v>17){c.baixo+=dt;if(c.baixo>.3&&c.baixo-dt<=.3)soma(c,'Rasante',out)}else c.baixo=0;
+    if(s.y>95&&!s.ativo&&!c.alto){c.alto=true;soma(c,'Nas alturas',out)}
+  }else{c.topo=s.y;c.perto=c.baixo=0}
+  if(s.y<60)c.alto=false;
+  if(c.n){c.t-=dt*(ar?.45:s.climb?.8:1.3);if(c.t<=0)fecha(c,out)}
+  return out}
