@@ -35,7 +35,19 @@ svg{width:22px;height:22px;fill:none;stroke:#fff7e0;stroke-width:2.4;stroke-line
 .par{flex-wrap:nowrap}.par .sec{flex:1;display:grid;gap:2px;text-align:left}.par b{font-size:17px;color:#ffd34d}.par span{font-size:14px;color:#d9dcf0}
 #lbio .modo{padding:9px 16px;margin-bottom:7px}#lbio .modo b{font-size:18px}.modo[aria-pressed=true]{background:#33407f}
 
-#menu{position:fixed;inset:0;display:flex;padding:24px max(24px,7vw);background:linear-gradient(90deg,#161c40ee,#161c4090);overflow:auto}
+#menu{position:fixed;inset:0;display:flex;padding:24px max(24px,7vw);background:linear-gradient(90deg,#141a3df2,#141a3d8c);overflow:auto}
+body[data-tela=inicio] #menu{background:linear-gradient(90deg,#141a3dd9 0,#141a3d8c 42%,#141a3d00 78%)}
+.entra{animation:entra .32s cubic-bezier(.2,.8,.3,1)}@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+#menu button{transition:transform .12s,background .15s}#menu button:active:not(:disabled){transform:scale(.96)}
+#onde{color:#fff7e0;font-size:16px;margin:0 0 8px;text-shadow:0 1px 5px #141a3d}body[data-tela=inicio] h1{text-shadow:0 0 34px #ffd34d70,0 3px 10px #141a3d}
+.modo.grandao{background:#ffd34d;color:#1b2348;border:0;padding:15px 18px;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.grandao svg{grid-row:1/3;width:34px;height:34px;fill:#1b2348;stroke:#1b2348}.modo.grandao b{font-size:22px}.modo.grandao span{color:#3b3a2c}.modo.grandao:hover{background:#ffe17f}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dupla .modo{border-left:0;border-top:5px solid;align-content:start}
+#nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 12px}#nav button{position:relative;background:#0d1236c8;border-radius:14px;padding:10px 2px 8px;display:grid;justify-items:center;gap:4px;font-size:12.5px}#nav button:hover{background:#2a3470}#nav svg{width:24px;height:24px;stroke-width:2;stroke:#ffd34d}#nprog{position:absolute;top:7px;right:22%;width:9px;height:9px;border-radius:50%;background:#ff6a55}
+.modo span{white-space:pre-line}#fps{position:fixed;left:14px;bottom:8px;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none;z-index:4}
+.anima i{display:inline-block;font-style:normal;color:#4a5488}.anima i.on{color:#ffd34d;animation:pula .4s cubic-bezier(.2,1.7,.4,1) backwards}#resxp u{transition:transform 1s .3s cubic-bezier(.2,.8,.3,1)}
+@media(orientation:portrait){body[data-tela=inicio] #menu{background:linear-gradient(0deg,#141a3df5 38%,#141a3d00 70%,#141a3d99)}body[data-tela=inicio] #menu>div{margin:0;min-height:100%;display:flex;flex-direction:column}body[data-tela=inicio] h1{margin:6px 0 auto;font-size:42px}}
+body.grande #rope{width:128px;height:128px;font-size:22px}body.grande #jump{width:92px;height:92px;right:calc(158px + env(safe-area-inset-right));font-size:18px}body.grande #poder{width:96px;height:96px;bottom:calc(174px + env(safe-area-inset-bottom));font-size:17px}body.grande #stick{width:148px;height:148px}
+body.canhoto #stick{left:auto;right:calc(26px + env(safe-area-inset-right))}body.canhoto #rope{right:auto;left:calc(24px + env(safe-area-inset-left))}body.canhoto #jump{right:auto;left:calc(132px + env(safe-area-inset-left))}body.canhoto #poder{right:auto;left:calc(40px + env(safe-area-inset-left))}body.canhoto.grande #jump{left:calc(158px + env(safe-area-inset-left))}
 #menu>div{max-width:480px;width:100%;margin:auto 0}
 h1{font-size:clamp(40px,9vw,72px);line-height:1;margin:0 0 10px;letter-spacing:-.03em;color:#ffd34d}
 p{font-size:17px;line-height:1.4;margin:0 0 16px}
@@ -62,10 +74,10 @@ input[type=range]{width:100%;accent-color:#ffd34d;height:28px}
 #menu.claro{background:linear-gradient(90deg,#161c40f2 30%,#161c4000 62%)}#menu.claro>div{max-width:min(400px,46vw)}#lher{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -24px 10px;padding:4px 24px}#lher::-webkit-scrollbar{display:none}.ficha{flex:none;width:128px;text-align:left;display:grid;gap:3px;background:#0d1236d0;border-radius:14px;padding:11px 12px;border-bottom:5px solid #ffd34d;align-content:start}.ficha b{font-size:17px}.ficha span{font-size:13px;color:#d9dcf0}.ficha[aria-pressed=true]{background:#33407f}.ficha:disabled{opacity:.55}#txher{font-size:15px;margin-bottom:8px}
 @media(orientation:portrait){#menu.claro{background:linear-gradient(0deg,#161c40f5 45%,#161c4000 66%)}#menu.claro>div{max-width:480px;margin:auto 0 0}#menu.claro h1{font-size:36px}}
 @media(max-height:480px) and (orientation:landscape){#menu{padding-top:14px;padding-bottom:14px}h1{font-size:36px;margin-bottom:4px}p{font-size:15px;margin-bottom:10px}#menu>div{max-width:600px}
-[data-tela=inicio] .modo{padding:8px 16px;margin-bottom:7px}.modo b{font-size:18px}.modo span{font-size:14px}.acoes{margin-top:8px}.sec{padding:9px 16px}#lbio{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#lher{flex-wrap:wrap;margin:0 0 6px;padding:0}.ficha{width:calc(33.3% - 6px);padding:7px 10px}h2{margin:5px 0 3px}.bolas{margin-bottom:4px}.bola i{width:28px;height:28px}}
+#nav button{padding:6px 2px 5px}#nav{margin-bottom:0}body[data-tela=inicio] #menu>div{max-width:min(430px,52vw)}.modo b{font-size:18px}.modo span{font-size:14px}.acoes{margin-top:8px}.sec{padding:9px 16px}#lbio{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#lher{flex-wrap:wrap;margin:0 0 6px;padding:0}.ficha{width:calc(33.3% - 6px);padding:7px 10px}h2{margin:5px 0 3px}.bolas{margin-bottom:4px}.bola i{width:28px;height:28px}}
 #lcid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#lcid .modo{margin:0;padding:9px 12px;align-content:start}#lcid .modo b{font-size:17px}#lcid .modo span{font-size:14px;line-height:1.25}
 .par{gap:8px}.par .sec{padding:10px 12px}.par b{font-size:16px;line-height:1.15}
-@media(max-height:480px) and (orientation:landscape){#lcid{grid-template-columns:repeat(3,1fr);gap:6px}#lcid .modo{padding:6px 10px}#lcid .modo b{font-size:16px}#lcid .modo span{font-size:12.5px}.par .sec{padding:5px 12px}[data-tela=inicio] .modo{padding-top:5px;padding-bottom:5px;margin-bottom:5px}[data-tela=inicio] .par{margin-bottom:5px}}
+@media(max-height:480px) and (orientation:landscape){#lcid{grid-template-columns:repeat(3,1fr);gap:6px}#lcid .modo{padding:6px 10px}#lcid .modo b{font-size:16px}#lcid .modo span{font-size:12.5px}.par .sec{padding:5px 12px}#onde{margin:0 0 4px}[data-tela=inicio] .modo{padding:8px 14px;margin-bottom:7px}}
 #combo{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 6px #1b2348,0 0 3px #1b2348;font-weight:700;min-width:150px}
 #cn{display:block;font-size:19px;color:#fff7e0;white-space:nowrap}#combo div{font-size:27px;line-height:1.1;color:#ffd34d;font-variant-numeric:tabular-nums}#cm{font-style:normal;margin-left:8px;color:#7fe3d6}#combo[data-n="2"] #cm{color:#ffa24d}#combo[data-n="3"] #cm{color:#ff7a66}
 #combo i{display:block;height:5px;border-radius:3px;background:#1b2348a0;margin-top:5px;overflow:hidden}#cb{display:block;height:100%;background:#ffd34d;transform-origin:left}
@@ -81,10 +93,11 @@ h2{font-size:17px;margin:12px 0 6px;color:#ffd34d}.barra{display:block;height:8p
 .bolas{display:flex;gap:2px;margin-bottom:12px}.bola{background:none;padding:3px 0;flex:0 1 60px;min-width:0;display:grid;justify-items:center;gap:4px;font-size:12.5px}.bola i{width:38px;height:38px;border-radius:50%;border:3px solid #161c40;box-shadow:0 0 0 2px #fff7e050}.bola[aria-pressed=true] i{box-shadow:0 0 0 3px #ffd34d}.bola:disabled{cursor:default}.bola:disabled i{opacity:.35}
 .modo:disabled{opacity:.6;cursor:default}
 #seg{position:fixed;left:50%;bottom:calc(172px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:16px;color:#ffe17f;text-shadow:0 1px 5px #1b2348,0 0 3px #1b2348;pointer-events:none}
-#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);width:max-content;max-width:min(330px,calc(100vw - 140px));background:#161c40f2;border-radius:16px;padding:10px 18px;display:grid;gap:2px;transition:transform .3s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;border-bottom:4px solid #ffd34d;z-index:5}#toast.vem{transform:translate(-50%,0)}#toast.menu{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,180%)}#toast.menu.vem{transform:translate(-50%,0)}#toast b{font-size:17px;color:#ffd34d}#toast span{font-size:14px}#toast[data-t=conquista]{border-color:#7fe3d6}#toast[data-t=missao],#toast[data-t=todas]{border-color:#ff8f7a}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);visibility:hidden;width:max-content;max-width:min(330px,calc(100vw - 140px));background:#161c40f2;border-radius:16px;padding:10px 18px;display:grid;gap:2px;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),visibility .3s;pointer-events:none;border-bottom:4px solid #ffd34d;z-index:5}#toast.vem{transform:translate(-50%,0);visibility:visible}#toast.menu{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,180%)}#toast.menu.vem{transform:translate(-50%,0)}#toast b{font-size:17px;color:#ffd34d}#toast span{font-size:14px}#toast[data-t=conquista]{border-color:#7fe3d6}#toast[data-t=missao],#toast[data-t=todas]{border-color:#ff8f7a}
 #resxp{margin:14px 0 4px;max-width:340px}#resxp div{display:flex;justify-content:space-between;margin-bottom:5px}
 @media(max-height:480px) and (orientation:landscape){#seg{bottom:14px}#nv{padding:0 0 8px}}
-@media(prefers-reduced-motion:reduce){.pula{animation:none}}
+@media(prefers-reduced-motion:reduce){.pula,.entra,.anima i.on{animation:none}#menu button,#toast,#resxp u{transition:none}}
+@media(orientation:portrait){#seg{left:22px;transform:none;font-size:14px}body.grande #seg{bottom:calc(192px + env(safe-area-inset-bottom))}body.canhoto #seg{left:auto;right:22px}body.grande #jump{right:calc(34px + env(safe-area-inset-right));bottom:calc(170px + env(safe-area-inset-bottom))}body.grande #poder{bottom:calc(272px + env(safe-area-inset-bottom));right:calc(32px + env(safe-area-inset-right))}body.canhoto.grande #jump{right:auto;left:calc(34px + env(safe-area-inset-left))}body.canhoto.grande #poder{right:auto;left:calc(32px + env(safe-area-inset-left))}}
 </style>
 </head>
 <body>
@@ -95,6 +108,7 @@ h2{font-size:17px;margin:12px 0 6px;color:#ffd34d}.barra{display:block;height:8p
 <div id="dica" hidden><div><small id="dn"></small><span id="dt"></span></div><button id="dp">Pular</button></div>
 <div id="touch" hidden><div id="stick"><div id="knob"></div></div><button class="act" id="jump">Pulo</button><button class="act" id="rope">Cabo</button></div>
 <button class="act" id="poder" hidden></button><div id="energia" hidden><i></i></div>
+<div id="fps" hidden></div>
 <div id="top">
 <button id="mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mutep"/></svg></button>
 <button id="pause" aria-label="Pausar" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -103,12 +117,18 @@ h2{font-size:17px;margin:12px 0 6px;color:#ffd34d}.barra{display:block;height:8p
 <h1 id="title">Vagalume 3D</h1>
 <p id="sub">A cidade é sua. Balance entre os prédios e acenda as lanternas que encontrar.</p>
 <section data-tela="inicio">
+<p id="onde"></p>
 <button id="nv" data-ir="progresso"></button>
-<button class="modo" id="play"><b>Passeio livre</b><span>Sem tempo nem derrota</span></button>
-<button class="modo" id="bcorrida"><b>Corrida infinita</b><span id="rec"></span></button>
-<button class="modo" id="bfases"><b>Fases</b><span id="tot"></span></button>
-<div class="acoes par"><button class="sec" id="bher" data-ir="herois"><b></b><span>Trocar herói</span></button><button class="sec" id="bbio" data-ir="biomas"><b></b><span>Trocar bioma</span></button><button class="sec" id="bcid" data-ir="cidades"><b></b><span>Escolher</span></button></div>
-<div class="acoes"><button class="sec" data-ir="ajustes">Ajustes e controles</button><button class="sec" id="install" hidden>Instalar aplicativo</button></div>
+<button class="modo grandao" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><b>Passeio livre</b><span>Explore e ache os vaga-lumes dourados</span></button>
+<div class="dupla"><button class="modo" id="bcorrida"><b>Corrida infinita</b><span id="rec"></span></button>
+<button class="modo" id="bfases"><b>Fases</b><span id="tot"></span></button></div>
+<nav id="nav">
+<button data-ir="herois"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21c.6-4.6 3.6-7 7.500-7s6.900 2.400 7.500 7"/></svg><span>Heróis</span></button>
+<button data-ir="biomas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 9.500 7l4 7 2.500-4 5 9z"/></svg><span>Biomas</span></button>
+<button data-ir="cidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9h6v12M10 21V4h7v17M17 21v-9h4v9M2 21h20M13 8h1M13 12h1M7 13h0"/></svg><span>Cidades</span></button>
+<button data-ir="progresso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900L3.500 9.700l5.900-.8z"/></svg><span>Progresso</span><i id="nprog" hidden></i></button>
+<button data-ir="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/></svg><span>Ajustes</span></button></nav>
+<button class="sec" id="install" hidden>Instalar aplicativo</button>
 <p id="ios" hidden>Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
 </section>
 <section data-tela="herois" hidden><div id="lher"></div><p id="txher"></p><h2>Traje</h2><div id="ltra" class="bolas"></div><h2>Rastro</h2><div id="lras" class="bolas"></div><button class="sec" data-ir="volta">Voltar</button></section>
@@ -117,8 +137,7 @@ h2{font-size:17px;margin:12px 0 6px;color:#ffd34d}.barra{display:block;height:8p
 <section data-tela="cidades" hidden><div id="lcid"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="fases" hidden><div id="grade"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="ajustes" hidden><div id="opts"></div>
-<div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></div>
-<dl id="help"></dl><div class="acoes"><button class="sec" data-ir="volta">Voltar</button><button class="sec" id="baula">Jogar o tutorial</button></div></section>
+<h2>Controles</h2><dl id="help"></dl><div class="acoes"><button class="sec" data-ir="volta">Voltar</button><button class="sec" id="baula">Jogar o tutorial</button></div></section>
 <section data-tela="pausa" hidden><button class="pri" id="cont">Continuar</button>
 <div class="acoes"><button class="sec" id="denovo">Recomeçar</button><button class="sec" data-ir="ajustes">Ajustes</button><button class="sec" data-ir="inicio">Sair para o menu</button></div></section>
 <section data-tela="fim" hidden><div id="res"></div><div id="resxp"></div><div class="acoes"><button class="pri" id="prox">Próxima fase</button><button class="pri" id="outra">Jogar de novo</button><button class="sec" data-ir="inicio">Menu</button></div></section>
