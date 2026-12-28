@@ -50,12 +50,13 @@ export function ligarHistoria(J) {
     return J.terreno.altura(x, z);
   }
   // ponto livre mais perto de (x,z): sem parede, tenda, árvore, água nem barranco
-  function livre(x, z, y, raio = .5) {
+  function livre(x, z, y, raio = .5, ceuAberto = false) {
     if (x > 2500) return { x, y: chaoEm(x, z, y), z };
     const T = J.terreno;
     for (let i = 0; i < 900; i++) { // templos e torres são largos: procura até ~35 m antes de desistir
       const a = i * 2.4, d = i ? .7 * Math.sqrt(i) * (1 + raio) : 0, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, h = T.altura(X, Z), q = { x: X, y: h, z: Z };
       if (T.agua?.(X, Z) > h + .15 || Math.abs(T.altura(X + 1, Z) - h) > .8 || Math.abs(T.altura(X, Z + 1) - h) > .8) continue;
+      if (ceuAberto && J.fisica.teto(X, Z, h) - h < 9) continue; // debaixo de telhado = dentro de casa
       J.fisica.empurrar(q, raio, 1.8, .3); if (Math.hypot(q.x - X, q.z - Z) < .02) return { x: X, y: chaoEm(X, Z, h), z: Z };
     }
     return { x, y: T.altura(x, z), z };
@@ -198,9 +199,9 @@ export function ligarHistoria(J) {
     if (evento && !evento.ponto) { const a = J.jogador.ry || 0; evento.ponto = { x: P.x + Math.sin(a) * 30, y: P.y, z: P.z + Math.cos(a) * 30, r: 8 }; }
     return evento?.ponto || { x: P.x + 8, y: P.y, z: P.z + 8, r: 8 };
   }
-  function espalhar(p, i, raio) {
+  function espalhar(p, i, raio, ceuAberto) {
     const a = i * 2.4 + .5, r = p.x > 2500 ? Math.min(raio, 1.6) : raio, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r * (p.x > 2500 ? .45 : 1);
-    return livre(x, z, p.y, .7);
+    return livre(x, z, p.y, .7, ceuAberto);
   }
   function inimigos(a) {
     const p = ondeAcao(a.lugar); if (!p) return;
@@ -211,7 +212,7 @@ export function ligarHistoria(J) {
   function objeto(a) {
     const p = ondeAcao(a.lugar); if (!p) return;
     const fixo = obras.pontos.find(o => o.dados?.id === a.id); // coisa que já existe no cenário
-    const v = fixo || espalhar(p, hash(a.id) % 7, LUG[a.lugar] ? 3.5 : 1.2);
+    const v = fixo || espalhar(p, hash(a.id) % 7, LUG[a.lugar] ? 3.5 : 1.2, LUG[a.lugar] && a.lugar !== 'fortaleza');
     objetos.get(a.id)?.g.removeFromParent();
     const g = marcaObjeto(); g.position.set(v.x, fixo ? v.y - .6 : v.y, v.z); cena.add(g);
     objetos.set(a.id, { id: a.id, x: v.x, y: v.y, z: v.z, g, texto: a.texto, qtd: a.qtd || 1, evento: a.evento || 'interagiu', origem: a.origem });

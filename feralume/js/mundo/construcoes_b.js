@@ -11,13 +11,15 @@ function noObreiro(a) { // cai para a linha principal se o navegador não aceita
 }
 let PD; const propsDados = () => PD ||= fetch(BASE + 'props/props.json').then(r => r.json());
 const GL = new Map(); let ldr; function modelo(id) { ldr ||= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); let p = GL.get(id); if (!p) GL.set(id, p = ldr.loadAsync(BASE + 'props/' + id + '.glb').then(g => { const l = []; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh) { o.geometry.morphAttributes = {}; o.geometry.morphTargetsRelative = false; } if (o.isMesh) l.push({ g: o.geometry, m: o.material, mx: o.matrixWorld.clone() }); }); return l; })); return p; }
+// ponto de loja do cenário -> loja de js/rpg/economia.js (sem id ela não abre)
+const LOJA_DE = { 'refugio:geral': 'refugio', 'valdouro:armas': 'ferreiro', 'valdouro:roupas': 'alfaiate', 'porto:taverna': 'porto', 'porto:peixes': 'botica', 'elfos:arcos_pocoes': 'elfos', 'anoes:armas_armaduras': 'anoes', 'satiros:pocoes': 'satiros', 'centauros:caca': 'centauros', 'nagas:pocoes_perolas': 'nagas', 'minotauros:armas_pesadas': 'minotauros' };
 export class LugarB {
   constructor(L, ctx) { this.L = L; this.ctx = ctx; this.I = LUG[L.id]; this.grupo = new THREE.Group(); this.grupo.name = 'lugar_' + L.id; this.estado = 0; this.pontos = []; this.q = ctx.q || { nivel: 'alta', tex: 1024 }; this.perto = L.r + (this.q.nivel === 'baixa' ? 130 : 210); this.amb = MT.ambiente(L, this.I.tema); this._v = new THREE.Vector3(); }
   async iniciar() {
     const { L, ctx } = this, t = ctx.terreno, y0 = t?.altura ? t.altura(L.x, L.z) : L.y; this.y0 = Number.isFinite(y0) ? y0 : L.y; this.grupo.position.set(L.x, this.y0, L.z); this.amb.uY0.value = this.y0; this.grupo.updateMatrixWorld(true);
     this.props = await propsDados(); this.h = t?.altura ? alturas(L, this.y0, (x, z) => t.altura(x, z)) : null; const O = await levantar(this.arg('dados'));
     if (ctx.fisica) for (const [t, x, y, z, ...r] of O.cols) { const o = r[r.length - 1]; ctx.fisica[t](x + L.x, y + this.y0, z + L.z, ...r.slice(0, -1), { ...o, dados: { lugar: L.id, ...(o.dados || {}) } }); }
-    for (const p of O.pontos) this.pontos.push({ ...p, x: p.x + L.x, y: p.y + this.y0, z: p.z + L.z }); this.nCols = O.cols.length;
+    for (const p of O.pontos) { const loja = p.tipo === 'loja' && LOJA_DE[L.id + ':' + p.dados.tipo]; this.pontos.push({ ...p, dados: loja ? { ...p.dados, id: loja } : p.dados, x: p.x + L.x, y: p.y + this.y0, z: p.z + L.z }); } this.nCols = O.cols.length;
     const b = O.S, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(b.P.slice(0, b.n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.N.slice(0, b.n * 4), 4, true)); g.setAttribute('color', new THREE.BufferAttribute(b.C.slice(0, b.n * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(b.I.slice(0, b.i), 1)); g.computeBoundingSphere();
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: 2 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor.rgb*1.7;'); }; m.customProgramCacheKey = () => 'lugSil'; this.sil = new THREE.Mesh(g, m); this.sil.castShadow = false; this.sil.receiveShadow = false; this.grupo.add(this.sil); return this;
   }

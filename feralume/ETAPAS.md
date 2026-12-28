@@ -13,9 +13,9 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 | 5 Mundo | concluída (28/12) | regiões, relevo, rotina de NPCs e animais, monstros, dia/noite, clima, entardecer estourado, mancha preta |
 | 6 Sistemas de RPG | concluída (28/12) | inventário, comparação, coleta, caça, fabricação, cavalo (perna some na sela) |
 | 7 Missões | concluída (28/12) | principais, secundárias, contratos, cenas, seis torres, escolhas |
-| 8 Cidades | em andamento | vilas dos povos, moradores, comércio, interiores |
-| 9 Interface e áudio | em andamento | telas, controles ajustáveis, som, música |
-| 10 Otimização e testes | a fazer | qualidade por aparelho, salvamento, partida do início ao fim |
+| 8 Cidades | concluída (28/12) | vilas dos povos, moradores, comércio, interiores |
+| 9 Interface e áudio | concluída (28/12) | telas, controles ajustáveis, som, música |
+| 10 Otimização e testes | em andamento | qualidade por aparelho, salvamento, partida do início ao fim |
 | 11 Acabamento | a fazer | polimento e preparação para publicar |
 
 ## Pendências anotadas
@@ -31,3 +31,5 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 - Etapa 5: acampamento abandonado fraco; rotina de moradores fica para a etapa 8; tempestade parece chuva; ultra não testado em tela densa; save antigo em deserto/brasas pode ficar acima/abaixo do chão (relevo mudou).
 - Etapa 6: coleta não testada após recarregar nem fora da campina; passivas do Guardião e liberações "em breve" faltam; silêncio do Lamento e veneno do Bote não feitos; salto quebra-chão do dom não move o corpo.
 - Etapa 7: eventos inesperados sem marcador (posicaoDe('aqui')); objetos criados de longe podem nascer dentro de prédios; Filandro 0,7 m no piso; conferir se dá para subir até Nahari (s17); Vorhaz pequeno; luta e caminhada das missões não testadas.
+- Etapa 8: Sylvaren escura de dia; taverna/mercado sem loja em economia.js; cumprimento de morador pode cortar fala da história.
+- Etapa 9: ninguém ouviu o som; diálogos sem som por fala; botão Interagir sobre as pernas no celular.

@@ -19,6 +19,7 @@ import { ligarHistoria } from './historia_mundo.js';
 import { ligarNarrativa } from './rpg/historia.js';
 import { Detalhes } from './mundo/detalhes.js';
 import { Fauna } from './fauna.js';
+import { ligarMoradores } from './mundo/moradores.js';
 import { Som } from './som/som.js';
 import { ligarColeta } from './mundo/coleta.js';
 import { Fx } from './fx/fx.js';
@@ -163,7 +164,8 @@ async function carregarMundo(J, cfg, ui) {
   let salvarAgora = () => {};
   const fauna = J.fauna = new Fauna(J); await fauna.carregar().catch(e => console.warn('fauna', e));
   ligarNarrativa(J); // cenas, dicas, cartas e epílogo (antes de começar a história)
-  historia.comecar(cfg, povo); // jogo novo, ou o salvo quando J.continuar
+  historia.comecar(cfg, povo); // jogo novo ou salvo
+  const moradores = J.moradores = ligarMoradores(J); // jogo novo, ou o salvo quando J.continuar
   if (detalhes) { detalhes.ligarFlora(flora); detalhes.ligarJogo(J, regras); }
   const coleta = ligarColeta(J);
   salvarAgora = () => historia.salvar();
@@ -227,6 +229,7 @@ async function carregarMundo(J, cfg, ui) {
       historia.atualizar(dt);
       fauna.atualizar(dt);
       coleta.atualizar(dt, p);
+      moradores.atualizar(dt);
       if ((tPos += dt) > .33) { tPos = 0; regras.missoes.posicao(p.x, p.y, p.z); }
       obras.atualizar(dt, p, ceu);
       const dentro = p.x > FUNDO_MASMORRA;
