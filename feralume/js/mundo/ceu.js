@@ -128,7 +128,7 @@ export class Ceu {
     // chão visto no reflexo
     const y = Math.max(.02, this.dirLuzAlvo.y), g = this.corChao; this.uD.uChao.value.set(g.r * (c.r * y + amb.r * 3.14) / Math.PI, g.g * (c.g * y + amb.g * 3.14) / Math.PI, g.b * (c.b * y + amb.b * 3.14) / Math.PI);
     // exposição: olho humano, a noite continua mais escura que o dia
-    const Et = lum(c) * (.34 + .66 * y) + lum(amb) * Math.PI, dia = 5.6, alvo = .92 * Math.pow(dia / Et, .86) * .8; this._expAlvo = Math.min(alvo, EXP_MAX) * (1 - .5 * (1 - .8 * v.nub) * this.noite * (1 - .45 * suave(.35, -.0, L.y))); // noite é noite: metade do brilho do dia
+    const Et = lum(c) * (.34 + .66 * y) + lum(amb) * Math.PI, dia = 5.6, alvo = .92 * Math.pow(dia / Et, .86) * .8; this._expAlvo = Math.min(alvo, EXP_MAX) * (1 - .68 * (1 - .8 * v.nub) * this.noite * (1 - .35 * suave(.35, -.0, L.y))); // noite é noite: bem mais escura que o dia, sem virar breu
     const U1 = this.mLut.uniforms; U1.uSol.value.copy(S); U1.uLua.value.copy(L); U1.uEs.value.setScalar(es); U1.uEl.value.set(.8, .93, 1.2).multiplyScalar(EL * (.4 + .6 * this.fase)); U1.uMie.value = mie; U1.uBase.value.copy(base);
     // nuvens: sol na altura delas
     const N = this.nuvens.mat.uniforms, luaN = this.usaLua || S.y < -.07 && L.y > 0; if (luaN) { transmitancia(2, Math.max(.002, L.y), mie, o); N.uL.value.copy(L); N.uLc.value.set(o[0] * .8, o[1] * .93, o[2] * 1.2).multiplyScalar(EL * (.4 + .6 * this.fase) * suave(-.01, .08, L.y)); } else { transmitancia(2.2, S.y + .024, mie, o); N.uL.value.copy(S); if (S.y < .03) { N.uL.value.y = .03; N.uL.value.normalize(); } N.uLc.value.set(o[0], o[1], o[2]).multiplyScalar(es * suave(-.075, .0, S.y)); }

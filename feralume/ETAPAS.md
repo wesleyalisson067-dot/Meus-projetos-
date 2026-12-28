@@ -10,8 +10,8 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 | 2 Fundação | concluída (28/12) | salvar/continuar (feito), percurso cela ao campo, memória, combate e itens, cenas, ruínas, povos, créditos |
 | 3 Gameplay | concluída (28/12) | movimentação, transições, combate por arma, comportamento dos inimigos, efeitos de golpes |
 | 4 Personagem | concluída (28/12) | rosto, roupas, capacetes (joelheira e chapéu soltos), povos, classes, lume ligado às torres |
-| 5 Mundo | em andamento | regiões, relevo, rotina de NPCs e animais, monstros, dia/noite, clima, entardecer estourado, mancha preta |
-| 6 Sistemas de RPG | a fazer | inventário, comparação, coleta, caça, fabricação, cavalo (perna some na sela) |
+| 5 Mundo | concluída (28/12) | regiões, relevo, rotina de NPCs e animais, monstros, dia/noite, clima, entardecer estourado, mancha preta |
+| 6 Sistemas de RPG | em andamento | inventário, comparação, coleta, caça, fabricação, cavalo (perna some na sela) |
 | 7 Missões | a fazer | principais, secundárias, contratos, cenas, seis torres, escolhas |
 | 8 Cidades | a fazer | vilas dos povos, moradores, comércio, interiores |
 | 9 Interface e áudio | a fazer | telas, controles ajustáveis, som, música |
@@ -28,3 +28,4 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 - Sem clipes próprios de martelo e escudo.
 - Classes: atributos de velocidade/corrida/salto/bloqueio/aparo não aplicados em jogador.js; dom ativo do povo (aoHabilidade) não ligado; passivas do Guardião; várias liberações da árvore marcadas (em breve). Fazer na etapa 6.
 - Etapa 4: muitos conjuntos repetem capas, cintos e botas; máscara do inquisidor parece bola escura; lascas na Ermida; cabelo ainda grosso de perto; rostos sem traços novos; perna na sela não reproduzida.
+- Etapa 5: acampamento abandonado fraco; rotina de moradores fica para a etapa 8; tempestade parece chuva; ultra não testado em tela densa; save antigo em deserto/brasas pode ficar acima/abaixo do chão (relevo mudou).
