@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Teste de som</title>
+<style>body{font:14px sans-serif;background:#17140f;color:#eee}button{margin:2px;padding:6px}</style>
+<p>Toque num botão para ouvir. <span id="st"></span></p><div id="b"></div>
+<script type="module">
+import { Som } from '../js/som/som.js'; import { EFEITOS, PASSOS, falaHumana, amostraVoz, fera } from '../js/som/efeitos.js'; import { TEMAS } from '../js/som/musica.js';
+const som = window.som = new Som(); const botao = (n, f) => { const e = document.createElement('button'); e.textContent = n; e.onclick = () => { som.iniciar(); setTimeout(f, 50); }; b.appendChild(e); };
+for (const n of Object.keys(TEMAS)) botao('música ' + n, () => som.musica(n));
+for (const n of Object.keys(PASSOS)) botao('passo ' + n, () => som.passo(n, 1));
+for (const n of Object.keys(EFEITOS)) botao(n, () => som.tocar(n));
+for (const n of ['voz_masc_dor', 'voz_fem_alerta', 'voz_firme', 'fera_lobo_chamado', 'fera_urso_ataque', 'fera_cavalo_chamado']) botao(n, () => som.tocar(n));
+// renderiza tudo fora do tempo real e mede pico e rms
+window.medir = async () => {
+  const R = 22050, r = [];
+  const um = async (nome, seg, f) => { const c = new OfflineAudioContext(2, R * seg, R), s = new Som(null, { ctx: c }); f(s); const d = (await c.startRendering()).getChannelData(0); let p = 0, q = 0; for (const x of d) { p = Math.max(p, Math.abs(x)); q += x * x; } r.push([nome, +p.toFixed(3), +Math.sqrt(q / d.length).toFixed(4)]); };
+  for (const n of Object.keys(PASSOS)) await um('passo_' + n, .5, s => s.passo(n, 1));
+  for (const n of [...Object.keys(EFEITOS), 'voz_masc_dor', 'voz_fem_morte', 'voz_masc_alerta', 'voz_fem_suspeita', 'voz_masc_ataque', 'voz_dor', 'voz_firme', ...['lobo', 'urso', 'javali', 'cervo', 'cavalo', 'rato', 'vorhaz'].flatMap(e => ['chamado', 'dor', 'morte'].map(q => `fera_${e}_${q}`))]) await um(n, 3, s => s.tocar(n));
+  for (const n of Object.keys(TEMAS)) await um('musica_' + n, 14, s => { s._tema(n); s._agendar(14); });
+  await um('pior_caso', 3, s => { s._tema('chefe'); s._agendar(3); for (const n of Object.keys(EFEITOS).slice(0, 25)) s.tocar(n); });
+  return r;
+};
+</script>

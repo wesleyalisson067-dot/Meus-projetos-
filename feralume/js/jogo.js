@@ -19,6 +19,7 @@ import { ligarHistoria } from './historia_mundo.js';
 import { ligarNarrativa } from './rpg/historia.js';
 import { Detalhes } from './mundo/detalhes.js';
 import { Fauna } from './fauna.js';
+import { Som } from './som/som.js';
 import { ligarColeta } from './mundo/coleta.js';
 import { Fx } from './fx/fx.js';
 
@@ -38,6 +39,7 @@ export async function iniciar(canvas) {
   const palco = J.palco = criarPalco(renderer, q);
   const regras = J.regras = new Regras({ armazem: localStorage });
   const ui = new Ui(J); await ui.iniciar();
+  J.som = new Som(J);
 
   // ---- menu e criação do personagem
   let cfg = null;
