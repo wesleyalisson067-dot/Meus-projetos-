@@ -46,6 +46,7 @@ function base(i,j){
     if(m){if(i!==m.i||j!==m.j){b.dono=base(m.i,m.j);b.partes=b.dono.partes}
       else{const o=(m.n-1)/2*CELL;b.mx=cx+o;b.mz=cz+o;b.partes=m.partes.map(p=>({cx:b.mx+p.x,cz:b.mz+p.z,hx:p.hx,hz:p.hz,h:p.h,y0:p.y0}))}}
     cache.set(k,b);return b}
+  if(cidade?.casas&&(i||j)&&!obras.has(k)&&rnd(i,j,40)<cidade.casas[d]){b={i,j,k,d,cx,cz,hx:0,hz:0,h:0,t,aberto:true,marco:null,partes:[],anchors:null};casario(b);cache.set(k,b);return b}
   const h=altura(i,j,d);
   b={i,j,k,d,cx,cz,hx:11.5+rnd(i,j,3)*2.5,hz:11.5+rnd(i,j,4)*2.5,h,y0:0,anchors:null};b.partes=[b];b.topo=b;vazar(b);if(bioma===0&&!cidade&&!b.vao&&(i||j)&&!obras.has(k))formar(b);
   if(cache.size>4000)cache.clear();cache.set(k,b);return b}
@@ -61,6 +62,13 @@ function formar(b){const{i,j,d,cx,cz,hx,hz,h}=b,r=rnd(i,j,31),e=rnd(i,j,32),sx=r
   if(q==='ele'){const w=hz*.55,l=n(.5+e*.22),u=hx*.56;b.topo=bl(0,-sz*(hz-w),hx,w,0,h);bl(sx*(hx-u),sz*w,u,hz-w,0,l)}
   if(q==='patio'){const w=4.4,l=n(.6+e*.2);b.topo=bl(0,-sz*(hz-w),hx,w,0,h);for(const k of[-1,1])bl(k*(hx-w+.4),sz*w,w-.4,hz-w,0,k===sx?l:n(.42))}
   b.forma=q;b.partes=L}
+// Casario: duas fileiras de casas viradas para a rua, com quintal no meio. tipo 0 duas águas, 1 platibanda, 2 sobrado com loja, 3 laje com caixa-d'água.
+export const FUNDO=8.6;
+function casario(b){const{i,j,cx,cz,d}=b,vira=rnd(i,j,41)<.5,L=b.casas=[];b.vira=vira;
+  for(const e of[-1,1]){let u=-13.4,k=0;while(u<8){const q=k+(e>0?9:0),w=Math.min(13.4-u,5.6+rnd(i,j,60+q)*3.4),l=13.4-u-w<4.6?13.4-u:w,r=rnd(i,j,80+q),tipo=r<(d===0?.2:.42)?0:r<(d===0?.45:.74)?1:r<(d===0?.85:.86)?2:3,andar=tipo===2?2:tipo===3?1+Math.floor(rnd(i,j,100+q)*2.6):1;
+    if(rnd(i,j,120+q)>.05||!k){const a=u+l/2,f=e*(13.4-FUNDO/2),h=andar*3.3+.5+(tipo===1?.7:0),c={a,f,e,l:l-.12,h,tipo,andar,r:rnd(i,j,140+q),x:cx+(vira?f:a),z:cz+(vira?a:f)};L.push(c);const cx_=(p,y0,H)=>b.partes.push({cx:c.x,cz:c.z,hx:vira?FUNDO/2*p:l/2,hz:vira?l/2:FUNDO/2*p,y0,h:H,casa:true});
+      cx_(1,0,h);if(tipo!==3&&tipo!==1){cx_(.62,h,h+.75);cx_(.25,h+.75,h+1.5)}}
+    u+=l;k++}}}
 // Até onde vai a parede na linha do meio, nesta altura e nesta direção. Sem parede ali, devolve null.
 const borda=(b,ax,e,y,f=.3)=>{let m=null;for(const p of b.partes){if(p.fina||p.metal||p.via||y<(p.y0||0)||y>p.h-1)continue;const[c,h,o,l]=ax==='x'?[p.cx,p.hx,p.cz-b.cz,p.hz]:[p.cz,p.hz,p.cx-b.cx,p.hx];if(Math.abs(o)>l-f)continue;const v=c+e*h;if(m===null||v*e>m*e)m=v}return m};
 // Andar vazado: base, quatro pilares nos cantos e o resto do prédio em cima, aberto dos quatro lados. Sala: um corredor com uma entrada só.
@@ -79,8 +87,9 @@ export function building(i,j){
   const A=b.anchors=[],{cx,cz,hx,hz,h}=b;
   b.strands=[];const via=bioma===0&&!cidade&&(j===VIA||j===VIA+1);if(via){const e=j===VIA?1:-1;b.partes=[...b.partes,{cx,cz:cz+e*19.4,hx:22,hz:2.6,y0:VIA_Y-1,h:VIA_Y,via:true},...[-11,11].map(x=>({cx:cx+x,cz:cz+e*17.6,hx:.6,hz:.6,y0:0,h:VIA_Y-1,via:true}))]}
   if(b.aberto){
-    if(b.marco){if(!b.dono)for(const p of b.partes)if(p.h>14&&p.hx+p.hz>2.4)for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:p.cx+sx*(p.hx+.7),y:p.h,z:p.cz+sz*(p.hz+.7),kind:'canto'})}
-    else if(b.t!==2){const o=b.t===6||b.t===7?11:15.4;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
+    if(b.marco){if(!b.dono&&cidade.casas&&Math.max(...b.partes.map(p=>p.h))<27){const o=(b.marco.n-1)*22+15.8;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].map(([x,z])=>({x:b.mx+x,y:27,z:b.mz+z,kind:'mastro'}));A.push(...b.postes)}
+      if(!b.dono)for(const p of b.partes)if(p.h>14&&p.hx+p.hz>2.4)for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:p.cx+sx*(p.hx+.7),y:p.h,z:p.cz+sz*(p.hz+.7),kind:'canto'})}
+    else if(b.t!==2){const o=b.t===6||b.t===7?11:15.4;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].slice(0,b.casas?2:4).map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
     else{b.postes=[[16,0],[-16,0],[0,16],[0,-16]].filter(([x,z])=>rua(cx+x*1.22,cz+z*1.22)).map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
     return b}
   for(const[o,ax]of[[base(i+1,j),'x'],[base(i,j+1),'z']])
@@ -130,7 +139,7 @@ export function pick(s,fx,fz,v=0){
     c.push([Math.abs(d-ideal)+Math.abs(f-F)*.7+Math.abs(l)*.45+(f<0?40-f:0)+(lado&&lado===s.lado?5:0)+extra,a])};
   for(const b of list){
     for(const a of b.anchors)soma(a,9);
-    for(const p of b.partes){if(p.h<s.y+3||p.hx+p.hz<2)continue;
+    for(const p of b.partes){if(p.h<s.y+3||p.hx+p.hz<2||(p.h<11&&cidade?.casas))continue; // casa baixa não segura balanço
       for(const[tf,ty]of[[F,21],[F*.7,14],[F,31],[F*1.5,17]]){
         const y=Math.max((p.y0||0)+.5,Math.min(p.h-.3,s.y+ty)),q=face(s,p,s.x+fx*tf,s.z+fz*tf);if(!q)continue;const{x,z,nx,nz}=q;
         soma({x,y,z,nx,nz,kind:'parede'},Math.max(0,-(nx*fx+nz*fz)-.4)*14)}}}
