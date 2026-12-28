@@ -11,6 +11,7 @@ import { Aves } from './feras/aves.js';
 import { criarSela } from './feras/sela.js';
 import { LUGARES } from './mapa.js';
 import { ITENS } from './rpg/itens.js';
+import { Rastros } from './feras/rastros.js';
 
 const LIMITE = { baixa: 7, media: 12, alta: 18 }, SOME = 175, FUNDO = 2500; // x > FUNDO = masmorra
 const NOITE = { lobo: 2.4, cervo: .5, cavalo: .3, javali: .8, urso: .7, rato: 1.6 };
@@ -44,7 +45,8 @@ class Bicho extends Ser {
     const g = this.atacando, antes = g.feito; super.golpear(dt); const al = g.al; if (!g.feito && al.time === 'presa') { const v = this.d.vel.correr; this.vel.x = Math.sin(this.ry) * v; this.vel.z = Math.cos(this.ry) * v; }
     if (!antes && g.feito && al !== this.J.jogador && !this.J.aliados?.includes(al) && al.vivo && this.dist(al) < (g.a.alcance || 1.5) + al.raio + 1.2) { al.receberDano({ dano: this.d.dano * 1.6, de: this, dir: { x: Math.sin(this.ry), z: Math.cos(this.ry) }, tipo: 'corte', forca: .8 }); if (!al.vivo) this.fome = sorte(150, 400); }
   }
-  receberDano(i) { if (this.domada && i.de === this.J.jogador) return { imune: true }; const r = super.receberDano(i); if (this.vivo && this.d.comportamento === 'presa') this.alerta = 1; return r; }
+  receberDano(i) { if (this.domada && i.de === this.J.jogador) return { imune: true }; const cheia = this.vida >= this.vidaMax; const r = super.receberDano(i); if (cheia && !this.vivo) this.limpo = true; // um golpe só: couro inteiro
+    if (this.vivo && this.d.comportamento === 'presa') this.alerta = 1; return r; }
   morrer(i) {
     this.avisouMorte = true; super.morrer(i); this.tMorto = 0; const J = this.J, tipo = this.especieDados.rpg;
     if (tipo && (i.de === J.jogador || i.de?.time === 'jogador')) J.regras?.emitir?.('matou', { alvo: tipo, nivel: this.nivel > 1 ? this.nivel : undefined, furtivo: !!i.silencioso, semSaque: true, pos: this.pos });
@@ -52,6 +54,7 @@ class Bicho extends Ser {
   }
   seguirDono(dt) {
     const jg = this.J.jogador, D = this.dist(jg); this.t += dt; if (this.vida < this.vidaMax) this.vida = Math.min(this.vidaMax, this.vida + dt * 2);
+    if (this.folego < this.folegoMax) { this.folego = Math.min(this.folegoMax, this.folego + dt * 14); if (this.folego > 30) this.cansado = false; }
     if (D > 26) this.chamado = true; if (this.chamado && D < 3.6) this.chamado = false;
     if (this.chamado) this.andarPara(jg.pos.x, jg.pos.z, D > 9 ? this.d.vel.correr : this.d.vel.andar * 1.6, dt, 4); else { this.frear(dt); this.fera.pastar = D > 4 && this.t % 23 < 13; }
     this.est.olhar = D < 7 && !this.fera.pastar ? jg.pos : null;
@@ -59,7 +62,7 @@ class Bicho extends Ser {
 }
 
 export class Fauna {
-  constructor(J) { this.J = J; J.feras ||= []; this.max = LIMITE[J.q?.nivel] || 12; if (J.q?.ultra) this.max += 6; this.ids = new Set(); this.t = 0; this.tNasce = 0; this.inicio = 1; this.seed = 11; this.pAnt = new THREE.Vector3(1e9, 0, 0); this.lista = []; this.pronta = false; this.aves = J.q?.nivel === 'baixa' ? null : new Aves(J); }
+  constructor(J) { this.J = J; J.feras ||= []; this.max = LIMITE[J.q?.nivel] || 12; if (J.q?.ultra) this.max += 6; this.ids = new Set(); this.t = 0; this.tNasce = 0; this.inicio = 1; this.seed = 11; this.pAnt = new THREE.Vector3(1e9, 0, 0); this.lista = []; this.pronta = false; this.aves = J.q?.nivel === 'baixa' ? null : new Aves(J); this.rastros = new Rastros(J); }
   // primeiro os de caça; o resto chega em segundo plano sem segurar a entrada no jogo
   async carregar() {
     const poe = async ids => { await Fera.carregar(ids); ids.forEach(i => this.ids.add(i)); };
@@ -67,6 +70,7 @@ export class Fauna {
     await poe(['cervo', 'lobo', 'javali']); this.pronta = true; poe(['cavalo', 'urso', 'rato']).then(() => Promise.all(Object.keys(CRIATURAS).map(bicho))).catch(e => console.warn('fauna', e));
     const J = this.J; (J.interacoes ||= []).push(() => { const a = this.acao(); return a && { texto: a.texto, icone: a.icone, nome: a.nome, x: a.s.pos.x, y: a.s.pos.y - .6, z: a.s.pos.z }; });
     J.aoChamarMontaria = f => { f.chamado = true; if (f.dist(J.jogador) > 60) this.trazer(f, 34); };
+    J.aoAssobiar = () => { this.tCavalo = 0; this.assobiou = true; }; // cavalo sumido ou caído volta ao assobio
   }
   // ---------- criar e tirar
   criar(id, x, z, op = {}) {
@@ -106,12 +110,13 @@ export class Fauna {
   acao() {
     const jg = this.J.jogador, P = jg?.pos; if (!P || jg.montaria) return null; let m = null, M = 1.7;
     for (const s of this.lista) { const morto = !s.vivo; if (morto ? s.esfolado : s.especie !== 'cavalo' || s.domada || !jg.mover?.montaria) continue; if (Math.abs(s.pos.y - P.y) > 2.2) continue; const d = s.dist(jg) - s.raio - (morto ? 0 : 1); if (d < M) { M = d; m = s; } }
-    if (!m) return null; const nome = ESPECIES[m.especie].nome; return m.vivo ? { s: m, texto: 'Acalmar', icone: 'montar', nome, fazer: () => this.acalmar(m) } : { s: m, texto: 'Esfolar', icone: 'interagir', nome, fazer: () => this.esfolar(m) };
+    if (!m) { const r = jg.agachado && this.rastros.perto(P, 1.5); return r ? { s: { pos: r }, rastro: true, texto: 'Examinar rastro', icone: 'olhoFera', nome: ESPECIES[r.especie].nome, fazer: () => this.rastros.examinar(r, ESPECIES[r.especie].nome) } : null; }
+    const nome = ESPECIES[m.especie].nome; return m.vivo ? { s: m, texto: 'Acalmar', icone: 'montar', nome, fazer: () => this.acalmar(m) } : { s: m, texto: 'Esfolar', icone: 'interagir', nome, fazer: () => this.esfolar(m) };
   }
-  interagir() { const a = this.acao(); if (!a) return false; a.fazer(); return true; }
+  interagir(rastro = false) { const a = this.acao(); if (!a || !!a.rastro !== rastro) return false; a.fazer(); return true; }
   esfolar(s) {
     const { J } = this, R = J.regras; s.esfolado = true; s.tMorto = 0; J.jogador.tocar?.(['colher', 'abrir_bau'], { camada: 'corpo' }); J.som?.tocar?.('esfolar', { pos: s.pos });
-    const itens = []; for (const [id, a, b, ch] of ESPECIES[s.especie].saque) if (ITENS[id] && Math.random() < ch) { const qtd = Math.max(1, Math.round(inteiro(a, b) * (s.fera.esc < .7 ? .5 : 1))); itens.push(R.criarItem(id, { qtd })); }
+    const itens = []; for (const [id, a, b, ch] of ESPECIES[s.especie].saque) if (ITENS[id] && Math.random() < ch) { const qtd = Math.max(1, Math.round(inteiro(a, b) * (s.fera.esc < .7 ? .5 : 1))) + (s.limpo && id === 'couro' ? 1 : 0); itens.push(R.criarItem(id, { qtd })); }
     R.receber({ ouro: 0, itens }); R.avisar('saque', { ouro: 0, itens, alvo: ESPECIES[s.especie].rpg, pos: s.pos }); for (const x of itens) R.emitir('pegou', { alvo: x.id, qtd: x.qtd, jaTem: true });
   }
   acalmar(s) {
@@ -122,14 +127,14 @@ export class Fauna {
   // ---------- quadro
   atualizar(dt) {
     const { J } = this, jg = J.jogador; if (!this.pronta || !jg || !dt) return; const P = jg.pos, dentro = P.x > FUNDO, C = J.camera.position; this.t += dt;
-    if (!this.ligado) { this.ligado = true; const ant = jg.aoInteragir; jg.aoInteragir = () => this.interagir() || ant?.(); }
+    if (!this.ligado) { this.ligado = true; const ant = jg.aoInteragir; jg.aoInteragir = () => this.interagir() || ant?.() || this.interagir(true); }
     if (P.distanceTo(this.pAnt) > 90) this.inicio = 1; this.pAnt.copy(P); // chegou agora: povoa em volta sem esperar
     for (let i = this.lista.length - 1; i >= 0; i--) { const s = this.lista[i]; if (!s.domada && (s.dist(jg) > SOME || (s.pos.x > FUNDO) !== dentro)) this.tirar(s); }
     if ((this.tNasce -= dt) <= 0) {
       this.tNasce = .7; const vivos = this.lista.filter(s => s.vivo && !s.domada).length;
       if (dentro) { if (vivos < 4) this.masmorra(); }
       else { const v = this.inicio ? 40 : 3; for (let i = 0, n = vivos; i < v && n < this.max; i++) if (this.nascer(!!this.inicio)) n = this.lista.length; this.inicio = 0; }
-      const f = J.regras?.fera?.(J.regras.e?.feraAtiva); if (!dentro && f?.especie === 'cavalo' && this.ids.has('cavalo') && jg.mover?.montaria && !this.lista.some(s => s.domada && s.vivo) && !(this.t < (this.tCavalo || 0))) { const s = this.criar('cavalo', P.x, P.z, { escala: 1 }); this.trazer(s, 14); this.selar(s); s.vida = s.vidaMax; this.tCavalo = this.t + 120; }
+      const f = J.regras?.fera?.(J.regras.e?.feraAtiva); if (!dentro && f?.especie === 'cavalo' && this.ids.has('cavalo') && jg.mover?.montaria && !this.lista.some(s => s.domada && s.vivo) && !(this.t < (this.tCavalo || 0))) { this.assobiou = false; const s = this.criar('cavalo', P.x, P.z, { escala: 1 }); this.trazer(s, 14); this.selar(s); s.vida = s.vidaMax; this.tCavalo = this.t + 120; }
     }
     for (let i = this.lista.length - 1; i >= 0; i--) {
       const s = this.lista[i], D = s.dist(jg); if (!s.vivo) { s.tMorto += dt; if (s.esfolado ? s.tMorto > 25 && D > 12 : s.tMorto > 240 || D > 140) { this.tirar(s); continue; } }
@@ -137,6 +142,8 @@ export class Fauna {
       const d = s.pos.distanceTo(C), n = d < 17 ? 0 : d < 48 ? 1 : 2; if (s.nLod !== n) s.fera.lod(s.nLod = n);
       s.acum += dt; if (d > 60 && !s.montadoPor && (this.quadro + i) % (d > 110 ? 4 : 2)) continue; const h = Math.min(.2, s.acum); s.acum = 0; s.atualizar(h, d);
     }
+    if (this.assobiou) { this.assobiou = false; if (!this.lista.some(s => s.domada && s.vivo)) J.ui?.aviso?.('Nenhum cavalo responde.'); else this.tNasce = 0; }
+    this.rastros.atualizar(dt, this.lista, ESPECIES);
     this.quadro = (this.quadro || 0) + 1 | 0; relogio(dt); this.aves?.atualizar(dt);
   }
 }

@@ -236,7 +236,7 @@ async function carregarMundo(J, cfg, ui) {
       if (saida) { atravessando = true; ui.transicao(() => atravessar(saida)).finally?.(() => setTimeout(() => { atravessando = false; }, 1500)); }
     }
     else if (J.cinema?.ativo) { visao.atualizar(dtReal, c); obras.atualizar(0, jogador.pos, ceu); ceu.atualizar(0, jogador.pos, jogador.pos.x > FUNDO_MASMORRA ? 'masmorra' : terreno.bioma(jogador.pos.x, jogador.pos.z)); } // a cena mostra o mundo parado
-    ui.hud({ vida: jogador.vida, vidaMax: jogador.vidaMax, folego: jogador.folego, folegoMax: jogador.folegoMax, energia: jogador.energia, energiaMax: jogador.energiaMax, objetivo: regras.missoes.objetivoAtual(), poderes: J.fx.hudPoderes() });
+    ui.hud({ vida: jogador.vida, vidaMax: jogador.vidaMax, folego: jogador.folego, folegoMax: jogador.folegoMax, energia: jogador.energia, energiaMax: jogador.energiaMax, objetivo: regras.missoes.objetivoAtual(), poderes: J.fx.hudPoderes(), montado: jogador.estado === 'montado', fera: jogador.hudMontaria(), dom: jogador.hudDom() });
     ui.atualizar(dtReal);
     if (ui.precisaCena) pos.render(dtReal);
     requestAnimationFrame(quadro);
