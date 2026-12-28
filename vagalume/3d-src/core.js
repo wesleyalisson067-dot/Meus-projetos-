@@ -80,6 +80,10 @@ export function pick(s,fx,fz){
 export function poder(s,inp,dt){
   const h=s.heroi,ap=!!inp.poder,novo=ap&&!s.antes;s.antes=ap;const era=s.ativo;
   if(h==='novela'){if(novo){const k=s.k<1?1:PEQUENA;s.y+=HALF*(k-s.k);s.k=k;s.ativo=k<1;s.duplo=s.ativo;s.events.push('poder')}return}
+  // Mola: cada salto gasta metade da energia, que volta sozinha
+  if(h==='mola'){s.en=s.livre?1:Math.min(1,s.en+dt/(s.ground||s.climb?2.5:6));s.saltou=Math.max(0,(s.saltou||0)-dt);s.ativo=s.saltou>0;
+    if(novo&&s.en>=.5&&!s.saltou){s.en-=.5;const n=s.climb||s.wall,m=Math.hypot(inp.mx,inp.mz)||1;s.rope=null;s.climb=s.wall=null;s.wallT=0;s.giro=null;s.ground=false;s.y+=.03;s.vy=s.y>190?6:25;s.lock=.25;s.saltou=.45;
+      if(n){s.vx=n.x*9;s.vz=n.z*9}else{s.vx+=inp.mx/m*8;s.vz+=inp.mz/m*8}s.events.push('poder')}return}
   if(h==='parafuso'||h==='mare'){
     const quer=ap&&!s.rope&&(h!=='mare'||s.ground||s.climb),pode=era?s.en>0:s.en>.12;s.ativo=quer&&pode;
     if(s.ativo){s.en=s.livre?1:Math.max(0,s.en-dt/(h==='mare'?7:6)); // no Passeio livre a energia não acaba
