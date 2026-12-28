@@ -46,3 +46,7 @@ Pedido: dois documentos do dono do jogo. O primeiro detalha os fios do Vagalume;
 - Atalhos: nas curvas das fases, o prédio de dentro tem um andar aberto dos quatro lados. Cerca de 10% dos prédios altos também têm. Passarelas ligam prédios vizinhos.
 - Quatro salas secretas por mapa (60 ao todo), com uma porta só. Contam uma vez, valem 80 XP e quatro conquistas novas.
 - Puxão: velocidade = 0,62 x distância até o ponto. 10 m saem a 6 m/s e 68 m a 42 m/s. No ar, quem já vem mais rápido não é freado.
+
+## Regra definitiva: cabos
+
+Somente o Vagalume utiliza cabos, fios ou ganchos. Nenhum outro herói ganha essas mecânicas, nem em expansões futuras. `teste-herois.mjs` aperta todos os botões com cada herói e falha se outro usar fio.
