@@ -32,7 +32,7 @@ function criarFases(){
       if(!op.length)break;dir=op[Math.floor(rnd(n,e,200)*op.length)];const q=[p[0]+DIRS[dir][0],p[1]+DIRS[dir][1]];seen.add(q+'');
       arcos.push({x:(p[0]+q[0])/2*CELL+22,y:12,z:(p[1]+q[1])/2*CELL+22,ax:DIRS[dir][0]?'x':'z'});p=q}
     const fim=[p[0]+(DIRS[dir][0]>=0?1:0),p[1]+(DIRS[dir][1]>=0?1:0)];
-    let L=22;for(let i=1;i<arcos.length;i++)L+=Math.abs(arcos[i].x-arcos[i-1].x)+Math.abs(arcos[i].z-arcos[i-1].z);L+=40+building(...fim).h;
+    let L=22;for(let i=1;i<arcos.length;i++)L+=Math.abs(arcos[i].x-arcos[i-1].x)+Math.abs(arcos[i].z-arcos[i-1].z);if(!bioma){obra(...fim,{tipo:'macico'});obra(ci,cj,{tipo:'macico'})}L+=40+building(...fim).h;
     out.push({n,d,nome:bioma?`${AREAS[bioma][d]} ${k+1}`:NOMES[d][k],inicio:[ci,cj],arcos,fim,ouro:Math.round(L/8+8),prata:Math.round(L/5+15)})}
   return out}
 // Cada fase ganha até dois atalhos: na curva, o prédio de dentro tem um andar vazado na altura dos arcos.

@@ -41,7 +41,7 @@ export function segredos(){const L=[],usados=new Set(),r=(k,e)=>rnd(k*31+(cidade
   if(cidade)for(const m of cidade.marcos.filter(m=>!m.longe)){if(L.length>1)break;const q={x:(m.i+(m.n-1)/2)*CELL+m.pouso[0],y:m.pouso[1]+HALF+1.2,z:(m.j+(m.n-1)/2)*CELL+m.pouso[2],tipo:'marco'};if(livre(q))L.push(q)}
   for(let k=0;L.length<5&&k<400;k++){const a=r(k,1)*6.283,d=3+r(k,2)*6,i=Math.round(Math.cos(a)*d),j=Math.round(Math.sin(a)*d),c=i+','+j,b=building(i,j);if(usados.has(c)||b.aberto||b.marco||(cidade&&cidade.ter(i,j)>=2))continue;
     const tipo=['telhado','parede','cruzamento'][L.length%3];let q;
-    if(tipo==='telhado')q={x:b.cx+(r(k,3)<.5?-1:1)*(b.hx-2.5),y:b.h+1.6,z:b.cz+(r(k,4)<.5?-1:1)*(b.hz-2.5)};
+    if(tipo==='telhado')q={x:b.topo.cx+(r(k,3)<.5?-1:1)*(b.topo.hx-2.5),y:b.h+1.6,z:b.topo.cz+(r(k,4)<.5?-1:1)*(b.topo.hz-2.5)};
     else if(tipo==='parede'){const e=r(k,3)<.5?-1:1;q=r(k,4)<.5?{x:b.cx+e*(b.hx+1.6),y:b.h*.55,z:b.cz}:{x:b.cx,y:b.h*.55,z:b.cz+e*(b.hz+1.6)}}
     else q={x:i*CELL+22,y:13+r(k,5)*8,z:j*CELL+22};
     if(cidade&&tipo!=='telhado'&&!rua(q.x,q.z)&&tipo==='cruzamento')continue;

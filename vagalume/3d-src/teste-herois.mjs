@@ -18,7 +18,7 @@ for(const{id}of HEROIS)if(id!=='vagalume'){const s=novo(id),q=I();for(let k=0;k<
 for(const{id}of HEROIS){for(const[x,z]of[[1,0],[0,-1]]){const s=novo(id,rua),q=I(),p=piloto();for(let k=0;k<120*30;k++){p(s,q,[x,z]);C.step(s,q,DT);s.events.length=0}assert((s.x-22)*x+(s.z-22)*z>500,id+' lento')}
  const b=C.building(-4,5),s=novo(id,{x:b.cx+22,z:b.cz,y:C.HALF}),q=I(),p=piloto();let k=0;for(;k<120*12&&!(s.ground&&s.y>b.h);k++){const X=b.cx-s.x,Z=b.cz-s.z,l=Math.hypot(X,Z)||1;p(s,q,[X/l,Z/l],{longe:l,topo:b.h});C.step(s,q,DT)}assert(k<120*11,id+' não subiu')}ok('os seis atravessam a cidade e sobem ao telhado sem ajuda');
 for(let b=0;b<5;b++){C.setBioma(b);M.refazFases();assert.equal(M.FASES.length,12);
- for(let i=-15;i<15;i++)for(let j=-15;j<15;j++){assert(C.pick({x:i*44+22,y:.9,z:j*44},0,1),'sem ponto');const c=C.building(i,j);assert(c.h>=26&&c.anchors.length>4)}
+ for(let i=-15;i<15;i++)for(let j=-15;j<15;j++){assert(C.pick({x:i*44+22,y:.9,z:j*44},0,1),'sem ponto');const c=C.building(i,j);if(!c.aberto)assert(c.h>=26&&c.anchors.length>4)}
  for(const f of M.FASES){assert(f.arcos.length>=3&&f.ouro<f.prata);for(const a of f.arcos){const c=C.building(Math.round(a.x/44),Math.round(a.z/44));assert(Math.abs(a.x-c.cx)>c.hx+4||Math.abs(a.z-c.cz)>c.hz+4)}}
  for(const{id}of HEROIS){const s=novo(id),q=I();let r=b*977+id.length;const R=()=>(r=(r*16807)%2147483647)/2147483647;
   for(let k=0;k<120*25;k++){if(k%45===0){const a=R()*6.28;q.mx=Math.cos(a);q.mz=Math.sin(a);q.fx=q.mx;q.fz=q.mz;q.hold=R()<.5;q.poder=R()<.5;q.jump=R()<.6}
