@@ -19,6 +19,16 @@ export const ARMAS_GOLPES = {
   cajado: { leves: [g(.66, .22, .34, .42, 2.3, 2, .8, 2, .6, .05), g(.64, .2, .32, .4, 2.3, 2.1, .8, 2, .6, .05), g(.74, .26, .38, .48, 2.5, 1, .95, 2.2, .8, .06), g(1, .4, .54, .7, 2.5, 3, 1.4, 2.2, 1.3, .1)], pesado: g(1.2, .5, .64, .88, 2.5, 3.2, 1.9, 2, 1.7, .12) },
   arco: { leves: [g(.5, .16, .24, .32, 1.5, 1.3, .4, 1.4, .5, .04), g(.5, .16, .24, .32, 1.5, 1.3, .4, 1.4, .5, .04), g(.6, .2, .3, .4, 1.5, 1.4, .5, 1.5, .7, .05), g(.8, .3, .4, .56, 1.6, 1.4, .8, 1.6, 1.2, .07)], pesado: g(1, .38, .5, .74, 1.6, 1.4, 1.2, 1.6, 1.3, .08) },
 };
+/* Perfis que dividem os clipes de outra categoria mas têm golpes, velocidade e alcance próprios.
+   bloqueio = multiplica o fôlego gasto ao bloquear; aparo = janela do aparo perfeito (s). */
+export const PERFIS_ARMA = {
+  martelo: { leves: [g(.98, .42, .56, .7, 2, 1.7, 1.55, 1.7, 1.25, .1), g(.98, .42, .56, .7, 2, 1.7, 1.55, 1.7, 1.25, .1), g(1.12, .5, .64, .82, 2.1, 1.3, 1.85, 1.9, 1.6, .12), g(1.45, .66, .8, 1.08, 2.2, 3, 2.7, 2, 2.1, .15)], pesado: g(1.7, .78, .94, 1.3, 2.3, 4.2, 3.6, 1.6, 2.4, .17), bloqueio: .9, aparo: .18 },
+  escudo: { leves: [g(.52, .16, .26, .32, 1.4, 1.6, .5, 1.6, 1.1, .06), g(.52, .16, .26, .32, 1.4, 1.6, .5, 1.6, 1.1, .06), g(.66, .24, .36, .44, 1.5, 1.8, .7, 1.8, 1.4, .08), g(.95, .4, .52, .7, 1.6, 2.2, 1.2, 2.2, 1.8, .11)], pesado: g(1.15, .48, .64, .9, 1.7, 1.8, 1.7, 3.6, 2.2, .13), bloqueio: .45, aparo: .3 },
+};
+const GUARDAS = { nenhuma: [1.5, .18], espada: [1, .23], duas: [.9, .23], lanca: [1.05, .22], machado: [.85, .2], adagas: [1.3, .28], cajado: [1.1, .22], arco: [1.6, .15] };
+for (const k in ARMAS_GOLPES) { const [bloqueio, aparo] = GUARDAS[k]; Object.assign(ARMAS_GOLPES[k], { bloqueio, aparo }); }
+// golpes da arma na mão: armaId manda (martelo, escudo), a categoria de animação é a reserva
+export const golpesDe = (armaId, cat) => /^martelo/.test(armaId || '') ? PERFIS_ARMA.martelo : /^escudo/.test(armaId || '') ? PERFIS_ARMA.escudo : ARMAS_GOLPES[cat] || ARMAS_GOLPES.nenhuma;
 // ---------- tempo do jogo
 export class Tempo {
   constructor() { this.escala = 1; this.fator = 1; this._p = 0; this._l = 0; this._e = 1; this._f = 1; this.permitir = true; }
@@ -56,7 +66,7 @@ export function golpe(J, at, o) {
 // aplica dano com todo o acabamento (regras, sangue, som, pausa, tremor)
 export function ferir(J, at, e, o, dx, dz) {
   let dano = o.dano ?? 12, critico = !!o.critico, rouba = 0; const costas = Math.abs(dang(e.ry || 0, Math.atan2(at.pos.x - e.pos.x, at.pos.z - e.pos.z))) > 2; if (at.time === 'jogador' && o.calc) { const r = o.calc(e, costas); if (typeof r === 'number') dano = r; else if (r) { dano = r.dano ?? dano; critico ||= !!r.critico; rouba = r.roubaVida || 0; } }
-  const info = { dano, de: at, dir: { x: dx, z: dz }, tipo: o.tipo || 'corte', forca: o.forca ?? .6, critico, silencioso: !!o.silencioso, elem: o.elem, inaparavel: !!o.inaparavel, quebra: !!o.quebra, par: o.par }, r = e.receberDano?.(info) || {};
+  const info = { dano, de: at, dir: { x: dx, z: dz }, tipo: o.tipo || 'corte', forca: o.forca ?? .6, critico, silencioso: !!o.silencioso, elem: o.elem, inaparavel: !!o.inaparavel, quebra: !!o.quebra || (/^martelo/.test(at.armaId || '') && (o.forca ?? .6) >= 1.5), par: o.par }, r = e.receberDano?.(info) || {};
   const h = o.y ?? e.pos.y + (e.altura || 1.8) * .62, p = v3.set(e.pos.x - dx * (e.raio || .3) * .8, h, e.pos.z - dz * (e.raio || .3) * .8); if (r.esquivou || r.imune) return r; if (rouba && r.dano && at.vivo) at.vida = Math.min(at.vidaMax, at.vida + rouba);
   if (r.bloqueado || r.aparado) { J.combate?.tempo.pausa(.05); J.camera3?.tremer?.(.18); if (at.time === 'jogador') J.fx?.impacto?.(p, info.dir, { tipo: 'metal', forca: info.forca }); }
   else { J.fx?.impacto?.(p, info.dir, { tipo: o.elem && o.elem !== 'fisico' ? 'magia' : 'carne', forca: info.forca, cor: o.cor }); if (info.tipo !== 'magia') J.fx?.sangue?.(p, info.dir, info.forca); if (at.time === 'jogador') { J.combate?.tempo.pausa((o.pausa ?? .05) * (r.morto ? 1.5 : 1)); J.camera3?.tremer?.(.12 + info.forca * .16); J.som?.tocar?.(info.forca > 1 ? 'acerto_pesado' : 'acerto_carne', { pos: p }); } }

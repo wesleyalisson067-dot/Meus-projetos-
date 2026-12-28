@@ -90,6 +90,17 @@ ch('vorhaz', 'Vorhaz', 27, 0.55, 1.2, 20, 9, [B.mordida, B.garra, B.cauda, at('S
 for (const [id, d] of INIMIGOS_CHEFE) INIMIGOS[id] = d;
 for (const [id, d] of Object.entries(INIMIGOS)) d.id = id;
 
+/* Jeito de lutar, lido por js/ia.js (pelo id). guarda | bloqueador | agressivo | lanceiro | atirador | mago.
+   hab = habilidade de criatura/bruto: investida (corre em linha), bote (salta), pisao (área em volta). */
+const JEITOS = {
+  bloqueador: ['escudeiro', 'soldado', 'sentinela_osso', 'cavaleiro_boca', 'comandante_varga', 'caranguejo'],
+  agressivo: ['bandido', 'bruto', 'corsario', 'saqueador', 'oco', 'lupino_oco', 'batedor', 'rato_esgoto', 'mastim', 'lobo'],
+  lanceiro: ['lanceiro', 'naga_oca', 'capataz_ruivo'],
+};
+const HABILIDADE_CRIATURA = { javali: 'investida', bode: 'investida', bruto: 'investida', minotauro_oco: 'investida', lobo: 'bote', lobo_gigante: 'bote', felino: 'bote', lupino_oco: 'bote', mastim: 'bote', urso: 'pisao', golem: 'pisao', lagarto: 'pisao' };
+export const jeitoDe = id => Object.keys(JEITOS).find(k => JEITOS[k].includes(id)) || 'guarda';
+export const habilidadeDe = id => HABILIDADE_CRIATURA[id] || null;
+
 export const POPULACAO = {
   campina: { dia: [['bandido', 3, 2, 3], ['soldado', 3, 2, 3], ['javali', 2, 1, 2], ['cervo', 4, 2, 4], ['lobo', 1, 2, 3]], noite: [['lobo', 4, 3, 4], ['bandido', 3, 2, 4], ['oco', 2, 2, 3], ['batedor', 1, 1, 1]] },
   floresta: { dia: [['cervo', 4, 2, 5], ['lobo', 3, 3, 4], ['javali', 2, 1, 3], ['bandido_arco', 2, 1, 2], ['urso', 1, 1, 1]], noite: [['felino', 3, 1, 2], ['lobo_gigante', 2, 1, 2], ['lupino_oco', 2, 2, 3], ['corvo_rei', 2, 3, 5]] },

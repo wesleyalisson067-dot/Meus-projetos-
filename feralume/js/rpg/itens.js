@@ -53,6 +53,7 @@ export const TIPOS_ARMA = {
   machado: { nome: 'Machado e maça', maos: 1, vel: 1.05, mult: 1.36, pesado: 2.1, alcance: 2.1, guarda: 1.6, atributo: 'vigor', folego: 10 },
   cajado: { nome: 'Cajado', maos: 2, vel: 1.3, mult: 1, pesado: 1.9, alcance: 2.4, guarda: 0.8, atributo: 'espirito', folego: 6, distancia: 16 },
   arco: { nome: 'Arco', maos: 2, vel: 0.95, mult: 1.45, pesado: 2, alcance: 45, guarda: 0.6, atributo: 'destreza', folego: 7, distancia: 45 },
+  escudo: { nome: 'Escudo', maos: 1, vel: 1.2, mult: 0.7, pesado: 2, alcance: 1.5, guarda: 1.4, atributo: 'vigor', folego: 8 },
   nenhuma: { nome: 'Punhos', maos: 0, vel: 1.7, mult: 0.5, pesado: 1.8, alcance: 1.4, guarda: 0.6, atributo: 'forca', folego: 5 },
 };
 export const DANO_ARMA_BASE = 16; // dano de um golpe leve de espada comum nível 1
@@ -67,6 +68,8 @@ const W = [ // id, nome, tipo, nível, raridade, desc, {elem, efeito, de}
   ['lanca_freixo', 'Lança de Freixo', 'lanca', 1, 'comum', 'A arma mais velha do mundo continua funcionando.'],
   ['maca_guarda', 'Maça de Guarda', 'machado', 1, 'comum', 'Não precisa afiar. Só acertar.'],
   ['facao_fuga', 'Facão de Cozinha', 'espada', 1, 'comum', 'Cheira a cebola e a coragem.'],
+  ['escudo_redondo', 'Escudo Redondo', 'escudo', 2, 'comum', 'Tábuas, couro e um umbigo de ferro. Bate tão bem quanto aguenta.'],
+  ['escudo_guarda', 'Escudo da Coroa', 'escudo', 6, 'comum', 'O brasão foi raspado. A madeira não se importa.', { efeito: { armadura: 0.05 } }],
   ['machado_lenha', 'Machado de Lenha', 'machado', 3, 'comum', 'Quem corta tora corta escudo.'],
   ['espadas_irmas', 'As Irmãs', 'duas', 4, 'incomum', 'Forjadas do mesmo lingote. Brigam se guardadas longe.'],
   ['arco_caca', 'Arco de Caça Longa', 'arco', 5, 'incomum', 'Feito para um tiro só, bem pensado.'],
@@ -77,7 +80,7 @@ const W = [ // id, nome, tipo, nível, raridade, desc, {elem, efeito, de}
   ['arco_sylvaren', 'Arco que Lembra', 'arco', 10, 'raro', 'A corda foi trançada com o cabelo de três gerações.', { efeito: { precisao: 0.1, crit: 0.04 } }],
   ['machado_matilha', 'Racha-Osso', 'machado', 11, 'incomum', 'O cabo tem marca de dente. De muitos dentes.', { efeito: { sangria: 0.1 } }],
   ['lanca_rota', 'Lança de Rota', 'lanca', 12, 'raro', 'Uma conta por travessia. O cabo quase não aparece.', { efeito: { danoCorrida: 0.15 } }],
-  ['martelo_korrun', 'Martelo de Nome Inteiro', 'machado', 14, 'raro', 'Presente de anão para quem ele aceita chamar pelo nome.', { efeito: { quebraGuarda: 0.15 } }],
+  ['martelo_korrun', 'Martelo de Nome Inteiro', 'machado', 14, 'raro', 'Presente de anão para quem ele aceita chamar pelo nome.', { efeito: { quebraGuarda: 0.15 }, de: { vel: 0.8, alcance: 2.2, mult: 1.65 } }],
   ['espada_korrun', 'Espada de Fornada Longa', 'espada', 14, 'raro', 'Dobrada cinquenta vezes. Só na última o ferreiro sorriu.', { efeito: { danoArma: 0.05 } }],
   ['cajado_raio', 'Vara de Trovoada', 'cajado', 15, 'raro', 'Guarde longe de janelas.', { elem: 'raio' }],
   ['duas_noite', 'Garras da Noite', 'duas', 16, 'raro', 'Dadas por uma harpia que ainda não decidiu se gosta de você.', { efeito: { danoAereo: 0.15 } }],
@@ -102,7 +105,7 @@ const W = [ // id, nome, tipo, nível, raridade, desc, {elem, efeito, de}
   ['lanca_vorhaz', 'Dente de Vorhaz', 'lanca', 38, 'lendario', 'Caiu sozinho. Isso é importante.', { elem: 'fogo', efeito: { danoArma: 0.1, critDano: 0.2 } }],
 ];
 for (const [id, nome, arma, nivel, raridade, desc, ex] of W) {
-  const t = TIPOS_ARMA[arma];
+  const t = { ...TIPOS_ARMA[arma], ...ex?.de };
   ITENS[id] = { id, nome, tipo: 'arma', slot: 'arma', arma, maos: t.maos, visual: id, raridade, nivel, empilha: false, dano: +(DANO_ARMA_BASE * t.mult).toFixed(2), vel: t.vel, alcance: t.alcance, elem: ex?.elem || 'fisico', efeito: ex?.efeito || {}, preco: precoBase(nivel, raridade, 1.4), desc };
 }
 const amuleto = (id, nome, nivel, raridade, efeito, desc) => ITENS[id] = { id, nome, tipo: 'amuleto', slot: 'amuleto', visual: null, raridade, nivel, empilha: false, efeito, preco: precoBase(nivel, raridade, 2), desc };
