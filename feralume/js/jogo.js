@@ -152,6 +152,7 @@ async function carregarMundo(J, cfg, ui) {
   for (const [i, p] of guardas.entries()) {
     const d = p.dados || {};
     const s = new Ser(J, { x: p.x, y: p.y, z: p.z, ry: p.ry, time: 'rei', rota: d.rota, nome: d.nome, d: { arma: d.arma || 'espada' } });
+    s.chave = 'masm' + i; // para o morto não voltar ao continuar
     try {
       s.pessoa = await Pessoa.criar({ povo: 'humano', seed: 40 + i, roupa: 'soldado_rei', armas: d.arma === 'arco' ? { e: 'arco_caca' } : { d: { lanca: 'lanca_guarda', machado: 'machado_lenha' }[d.arma] || 'espada_soldado' } }, { q, lod: 1 });
       cena.add(s.pessoa.g);
@@ -178,19 +179,26 @@ async function carregarMundo(J, cfg, ui) {
     if (s) jogador.teleportar(s.x, s.y, s.z, s.ry);
   }
 
-  jogador.aoInteragir = () => {
-    if (historia.interagir()) return true;
+  // porta ou alavanca ao alcance (a história também usa, para o botão mostrar "Abrir a porta")
+  J.portaPerto = () => {
     let perto = null, md = 2.4;
     for (const p of obras.pontos) {
       if (!['porta', 'alavanca'].includes(p.tipo) || Math.abs(p.y - jogador.pos.y) > 2.5) continue;
       const d = Math.hypot(p.x - jogador.pos.x, p.z - jogador.pos.z); if (d < md) { md = d; perto = p; }
     }
-    if (!perto) return false;
+    return perto;
+  };
+  J.usarPorta = perto => {
     const d = perto.dados;
     regras.emitir('interagiu', { alvo: d.id });
-    if (perto.tipo === 'alavanca') { obras.porta(d.id, !obras.aberta(d.id)); if (d.abre) obras.porta(d.abre, true); return true; }
-    if (d.alavanca) { ui.aviso('Trancada. Procure a alavanca.'); return true; }
-    obras.porta(d.id, !obras.aberta(d.id)); return true;
+    if (perto.tipo === 'alavanca') { obras.porta(d.id, !obras.aberta(d.id)); if (d.abre) obras.porta(d.abre, true); return; }
+    if (d.alavanca) { ui.aviso('Trancada. Procure a alavanca.'); return; }
+    obras.porta(d.id, !obras.aberta(d.id));
+  };
+  jogador.aoInteragir = () => {
+    if (historia.interagir()) return true;
+    const perto = J.portaPerto(); if (!perto) return false;
+    J.usarPorta(perto); return true;
   };
   jogador.aoMorrer = async () => {
     const r = await ui.morte({});
@@ -208,13 +216,17 @@ async function carregarMundo(J, cfg, ui) {
 
   // luz de preenchimento na masmorra: sem ela as pessoas ficam quase pretas contra a parede
   const fresta = new THREE.PointLight(0xffd9b4, 0, 9, 1.6); cena.add(fresta);
-  let vidaAnt = jogador.vida, ant = performance.now(), atravessando = false, tPos = 0;
+  let vidaAnt = jogador.vida, ant = performance.now(), atravessando = false, tPos = 0, tSemDano = 0;
+  // um erro num quadro não pode congelar o jogo: o laço é agendado antes
   const quadro = () => {
+    requestAnimationFrame(quadro);
     const agora = performance.now(), dtReal = Math.min(.05, (agora - ant) / 1000); ant = agora;
     const c = J.controles; c.atualizar(dtReal);
     if (!ui.pausado) {
       const dt = J.combate.tempo.passo(dtReal);
       jogador.atualizar(dt, c);
+      tSemDano = jogador.vida < vidaAnt ? 0 : tSemDano + dt;
+      if (tSemDano > 6 && !jogador.emCombate && jogador.vivo && jogador.vida < jogador.vidaMax * .6) jogador.vida = Math.min(jogador.vidaMax * .6, jogador.vida + jogador.vidaMax * .03 * dt);
       if (jogador.vida < vidaAnt) pos.dano((vidaAnt - jogador.vida) / 30); vidaAnt = jogador.vida;
       for (const s of J.inimigos) {
         const dist = s.pos.distanceTo(camera.position);
@@ -247,7 +259,6 @@ async function carregarMundo(J, cfg, ui) {
     ui.hud({ vida: jogador.vida, vidaMax: jogador.vidaMax, folego: jogador.folego, folegoMax: jogador.folegoMax, energia: jogador.energia, energiaMax: jogador.energiaMax, objetivo: regras.missoes.objetivoAtual(), poderes: J.fx.hudPoderes(), montado: jogador.estado === 'montado', fera: jogador.hudMontaria(), dom: jogador.hudDom() });
     ui.atualizar(dtReal);
     if (ui.precisaCena) pos.render(dtReal);
-    requestAnimationFrame(quadro);
   };
   await respiro();
   requestAnimationFrame(quadro);

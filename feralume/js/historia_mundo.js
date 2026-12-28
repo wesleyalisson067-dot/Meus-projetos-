@@ -96,7 +96,10 @@ export function ligarHistoria(J) {
     if (!L) return { x: p.x + 1.1 + (hash(id) % 3) * .45, y: p.y, z: p.z - (hash(id) % 2) * .5 };
     if (id === 'quadro') { const v = livre(p.x + 5, p.z - 5, p.y, 1.5); return { ...v, ry: Math.atan2(p.x - v.x, p.z - v.z) }; }
     const pts = obras.pontos.filter(o => o.lugar === lugar && o.tipo === 'npc');
-    const usados = [...npcs.values()].filter(n => n.lugar === lugar && n.id !== 'quadro' && n.id !== id).length;
+    // cada um guarda a sua vaga: contando os presentes, os carregados juntos caíam todos no mesmo ponto
+    const tomadas = new Set([...npcs.values()].filter(n => n.lugar === lugar && n.id !== id && n.vaga?.lugar === lugar).map(n => n.vaga.i));
+    let usados = 0; while (tomadas.has(usados)) usados++;
+    const eu = npcs.get(id); if (eu) eu.vaga = { lugar, i: usados };
     if (pts[usados]) return pts[usados];
     const a = usados * 2.4 + 1, r = 5 + usados * .8;
     return livre(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, p.y);
@@ -253,6 +256,7 @@ export function ligarHistoria(J) {
   const POR_ESPECIE = {}; for (const [id, I] of Object.entries(INIMIGOS)) if (I.fera) { POR_ESPECIE[I.fera] ||= id; if (I.especie) POR_ESPECIE[I.especie] ||= id; }
   J.aoMorrer = (s, i) => {
     if (s.avisouMorte) return; s.avisouMorte = true;
+    if (s.chave && regras.e) regras.e.marcas['morto_' + s.chave] = true;
     if (i?.de && i.de !== J.jogador && i.de.time === 'fera') return; // bicho que matou bicho não conta
     const alvo = s.tipoRpg || POR_ESPECIE[s.especie] || (s.pos.x > 2500 ? 'guarda_cela' : 'soldado');
     regras.emitir('matou', { alvo, nivel: s.nivel > 1 ? s.nivel : undefined, furtivo: !!i?.silencioso, lugar: s.fixoLugar, pos: s.pos });
@@ -307,7 +311,10 @@ export function ligarHistoria(J) {
     if (bau) return { em: bau, texto: 'Abrir o baú', fazer: () => { obras.porta(bau.dados.id, true); regras.abrirBau(bau.dados.id, 'bau_comum', bau.dados.nivel); } };
     const forja = perto(pts.filter(x => x.tipo === 'forja'), 2.2); if (forja) return { em: forja, texto: 'Usar a forja', fazer: () => ui.forja() };
     const loja = perto(pts.filter(x => x.tipo === 'loja' && LOJAS[x.dados.id]), 2.2); if (loja) return { em: loja, texto: 'Negociar', fazer: () => ui.loja(loja.dados.id) };
-    if (perto(pts.filter(x => x.tipo === 'porta' || x.tipo === 'alavanca'), 2.4)) return null; // porta e alavanca comuns são do jogo.js; papo sem compromisso fica por último
+    // porta fechada ou alavanca comum: antes de ler parede ou puxar papo
+    const pa = J.portaPerto?.();
+    if (pa && !obras.aberta(pa.dados.id)) return { em: pa, texto: pa.tipo === 'alavanca' ? 'Puxar a alavanca' : 'Abrir a porta', fazer: () => J.usarPorta(pa) };
+    if (pa) return null; // porta aberta: fechar é o último recurso (jogo.js)
     return solto ? conversa(solto) : null;
   }
 
@@ -459,9 +466,10 @@ export function ligarHistoria(J) {
   function comecar(cfg = {}, povo = cfg.povo || 'humano') {
     // guardas que já estavam no cenário entram nas regras; o carcereiro de verdade quem põe é a missão
     for (const s of [...J.inimigos]) { if (s.nome === 'Carcereiro') tirarSer(s); }
-    const contas = () => { for (const s of J.inimigos) if (!s.ficha && !s.fera) { s.tipoRpg = 'guarda_cela'; s.ficha = regras.criarInimigo('guarda_cela', { regiao: 'masmorra', elite: false }); s.vida = s.vidaMax = s.ficha.vida; s.nivel = s.ficha.nivel; s.d.dano = s.ficha.dano; } };
+    const contas = () => { for (const s of J.inimigos) if (!s.ficha && !s.fera) { s.tipoRpg = 'guarda_cela'; s.ficha = regras.criarInimigo('guarda_cela', { regiao: 'masmorra', elite: false }); s.vida = s.vidaMax = s.ficha.vida; s.nivel = s.ficha.nivel; s.d.dano = s.ficha.dano * .85; } };
     if (J.continuar && regras.carregar()) {
       contas(); const e = regras.e, j = J.jogador; J.ceu && (J.ceu.hora = e.hora ?? J.ceu.hora);
+      for (const s of [...J.inimigos]) if (s.chave && e.marcas['morto_' + s.chave]) tirarSer(s);
       for (const k in e.marcas) if (k.startsWith('solta_')) obras.porta(k.slice(6), true);
       for (const id of e.baus) obras.porta(id, true);
       M().retomar();
@@ -479,6 +487,9 @@ export function ligarHistoria(J) {
     let lugar = null;
     if (dentro()) { const o = pendentes('chegou', 'interagiu', 'falou', 'matou', 'libertou')[0]; lugar = o?.lugar === 'masm_cisterna' ? 'masm_esgoto' : o?.lugar?.startsWith('masm_') ? o.lugar : 'masm_cela'; if (lugar === 'masm_tunel' || lugar === 'masm_poco') lugar = 'masm_guarda'; }
     else lugar = regras.e.lugares.includes('refugio') ? 'refugio' : 'saida';
+    // não levanta no meio dos inimigos: tenta o lugar da etapa, o corredor e a cela
+    const limpo = l => { const q = posicaoDe(l); return q && !J.inimigos.some(s => s.vivo && Math.hypot(s.pos.x - q.x, s.pos.z - q.z) < 11 && Math.abs(s.pos.y - q.y) < 4); };
+    if (dentro() && !limpo(lugar)) lugar = ['masm_corredor', 'masm_cela'].find(limpo) || 'masm_cela';
     const p = posicaoDe(lugar); await voltarAo({ x: p.x, y: chaoEm(p.x, p.z, p.y), z: p.z, ry: 0 });
   }
 

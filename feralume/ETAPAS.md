@@ -15,15 +15,13 @@ Preservar o que funciona. Não dizer que testou sem testar. Nada pago nem servid
 | 7 Missões | concluída (28/12) | principais, secundárias, contratos, cenas, seis torres, escolhas |
 | 8 Cidades | concluída (28/12) | vilas dos povos, moradores, comércio, interiores |
 | 9 Interface e áudio | concluída (28/12) | telas, controles ajustáveis, som, música |
-| 10 Otimização e testes | em andamento | qualidade por aparelho, salvamento, partida do início ao fim |
-| 11 Acabamento | a fazer | polimento e preparação para publicar |
+| 10 Otimização e testes | concluída (28/12) | qualidade por aparelho, salvamento, partida do início ao fim |
+| 11 Acabamento | em andamento | polimento e preparação para publicar |
 
 ## Pendências anotadas
-- Guardas mortos reaparecem ao continuar.
 - Guardas alertados se amontoam no corredor estreito.
-- Parede da cela e pedra de origem: a conversa passa na frente da leitura.
 - detalhes.js: sombra de peças pequenas/pedras pode ser desligada na baixa (-13% triângulos).
-- Etapa 3: luta completa com o jogador no jogo real ainda não testada de ponta a ponta (entrar na etapa 10).
+- Etapa 10 (partida jogada até p05 + secundária s01; caminhada ao refúgio feita por teleporte): erro transitório "NaN" em geometria durante lutas; marcador das chaves aponta o meio do corredor; criador deixa o preso com o traje escolhido; prólogo sem som/toque testado.
 - Poderes: marca_cacador não aumenta dano; domo só segura flechas; grito sem bônus; lança de raio sem carga; salto quebra-chão não move.
 - Sem clipes próprios de martelo e escudo.
 - Classes: atributos de velocidade/corrida/salto/bloqueio/aparo não aplicados em jogador.js; dom ativo do povo (aoHabilidade) não ligado; passivas do Guardião; várias liberações da árvore marcadas (em breve). Fazer na etapa 6.
