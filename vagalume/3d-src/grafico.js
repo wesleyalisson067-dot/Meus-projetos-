@@ -23,7 +23,7 @@ troca('fog_pars_vertex','varying float vFogDepth;','varying float vFogDepth;vary
 troca('fog_vertex','vFogDepth = - mvPosition.z;','vFogDepth = - mvPosition.z;vFogP=transpose(mat3(viewMatrix))*mvPosition.xyz;');
 troca('fog_pars_fragment','varying float vFogDepth;','varying float vFogDepth;varying vec3 vFogP;');
 C.fog_fragment='';C.opaque_fragment+=`
-#if defined(OPAQUE)&&defined(NIVEL)&&NIVEL>1
+#if defined(OPAQUE)&&defined(NIVEL)&&NIVEL>1 && !defined(SEM_ACABAMENTO)
  gl_FragColor.a=1.-gEsp; // o canal livre conta ao acabamento o quanto este ponto espelha a cena
 #endif
 #ifdef USE_FOG
@@ -61,12 +61,13 @@ vec3 foto(float l,vec2 p){vec3 c=texture(uTC,vec3(p,l)).rgb;
  c*=mix(vec3(1.),texture(uTC,vec3(p*.137+.31,l)).rgb/uMed[int(l)],.55);
 #endif
  return c;}
+// x e y apontam para onde u e v crescem. A foto traz o y ao contrário (padrão OpenGL, de baixo para cima); o mapa gerado, não.
 vec3 relevo(float l,vec2 p){vec3 t=texture(uTN,vec3(p,l)).rgb;
 #if NIVEL>0
  // segundo mapa de normais, bem mais fino: poros e riscos que só aparecem de perto
- vec3 m=texture(uNM,vec3(p*4.7,2.)).rgb;return vec3(t.xy*2.2-1.1+(m.xy*2.-1.)*(l==10.||l==13.?.18:.42),t.z*mix(1.08,.94,m.z));
+ vec3 m=texture(uNM,vec3(p*4.7,2.)).rgb;return vec3((t.xy*2.2-1.1)*vec2(1.,-1.)+(m.xy*2.-1.)*(l==10.||l==13.?.18:.42),t.z*mix(1.08,.94,m.z));
 #else
- return vec3(t.xy*2.-1.,t.z);
+ return vec3(t.x*2.-1.,1.-t.y*2.,t.z);
 #endif
 }`;
 let temTex=0;
@@ -76,13 +77,17 @@ async function decodifica(b64,s,destino,k){const bin=atob(b64),u=new Uint8Array(
   g.imageSmoothingQuality='high';g.drawImage(im,0,0,4*s,s);im.close?.();
   for(let e=0;e<4;e++)destino.set(g.getImageData(e*s,0,s,s).data,(k*4+e)*s*s*4);await new Promise(r=>setTimeout(r))}
 // Carrega aos poucos, para a abertura não travar. Trocar de nível recarrega no tamanho certo.
-let pronta=0;export const fotosProntas=()=>pronta===temTex&&temTex>0;
-export async function carregaFotos(nivel,aniso){const s=CFG[nivel].tex,chave=s*10+(nivel?1:0);if(temTex===chave)return;const id=temTex=chave,el=document.getElementById('fotos');if(!el)return;
-  try{const J=JSON.parse(el.textContent);for(const[k,u,srgb]of[['c','uTC',true],['n','uTN',false]]){if(k==='n'&&!nivel)continue;const d=new Uint8Array(N*s*s*4);for(let i=0;i<4;i++){await decodifica(J[k][i],s,d,i);if(temTex!==id)return}
+let pronta=0,vez=0;export const fotosProntas=()=>pronta===temTex&&temTex>0;
+export async function carregaFotos(nivel,aniso){const s=CFG[nivel].tex,chave=s*10+(nivel?1:0);if(temTex===chave)return;temTex=chave;const id=++vez,el=document.getElementById('fotos');if(!el)return;
+  try{const J=JSON.parse(el.textContent);for(const[k,u,srgb]of[['c','uTC',true],['n','uTN',false]]){if(k==='n'&&!nivel)continue;const d=new Uint8Array(N*s*s*4);for(let i=0;i<4;i++){await decodifica(J[k][i],s,d,i);if(vez!==id)return}
     const t=new T.DataArrayTexture(d,s,s,N);if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(aniso,nivel>2?8:nivel>1?4:nivel?2:1);t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null;t.onUpdate=null};const v=FOTO[u].value;FOTO[u].value=t;v.dispose()}pronta=chave
-  }catch(e){temTex=0;console.warn('fotos',e)}}
+  }catch(e){if(vez===id)temTex=0;console.warn('fotos',e)}}
+// O aparelho pode tomar a memória da placa de volta (ao trocar de aplicativo). As fotos já saíram da memória comum, então são lidas de novo.
+export function refazFotos(nivel,aniso){for(const[u,f,srgb]of[['uTC',i=>[...MED[i].map(s1),255],true],['uTN',()=>[128,128,215,255]]]){const v=FOTO[u].value;FOTO[u].value=vazio(f,srgb);v.dispose()}temTex=pronta=0;vez++;return carregaFotos(nivel,aniso)}
 export const folhas=(()=>{const t=new T.TextureLoader().load(FOLHAS);t.colorSpace=T.SRGBColorSpace;t.anisotropy=2;return t})();
 /* ---------- materiais ---------- */
+// sem acabamento, o canal livre iria direto para a tela e deixaria a página aparecer através da água e do vidro
+export const semAcabamento=()=>{C.common='#define SEM_ACABAMENTO\n'+C.common};
 const todos=new Set();let nivelAtual=1;
 export function prepara(U){Object.assign(U,{uSolC:{value:new T.Color()}},FOTO);T.Material.prototype.onBeforeCompile=function(q){Object.assign(q.uniforms,U)}}
 // Peças soltas ganham textura de verdade pela posição no mundo, para não parecerem de plástico.
@@ -95,7 +100,7 @@ void veste(vec3 P,vec3 No,float l,float e,inout vec3 cor,inout float ru,inout ve
  vec3 f=texture(uTC,vec3(p,l)).rgb/uMed[int(l)];float fo=l==9.?.55:l==10.?.5:.9;
 #if NIVEL>0
  f*=mix(vec3(1.),texture(uTC,vec3(p*.137+.31,l)).rgb/uMed[int(l)],.5);
- vec3 t=relevo(l,p),Tu=cima?vec3(1.,0.,0.):lx?vec3(0.,0.,1.):vec3(1.,0.,0.),Bu=cima?vec3(0.,0.,-1.):vec3(0.,1.,0.);if(l==14.&&!cima){vec3 q=Tu;Tu=Bu;Bu=q;}
+ vec3 t=relevo(l,p),Tu=cima?vec3(1.,0.,0.):lx?vec3(0.,0.,1.):vec3(1.,0.,0.),Bu=cima?vec3(0.,0.,1.):vec3(0.,1.,0.);if(l==14.&&!cima){vec3 q=Tu;Tu=Bu;Bu=q;}
  nor=normalize(nor+(viewMatrix*vec4((Tu*t.x+Bu*t.y)*(l==10.?.35:.8),0.)).xyz);ru=clamp(ru*mix(.7,1.12,t.z),.05,1.);
 #endif
  cor*=mix(vec3(1.),clamp(f,.25,2.2),fo);}
@@ -141,7 +146,8 @@ export class Pos{
     // oclusão de ambiente: escurece cantos, frestas e o encontro com o chão, medindo a profundidade ao redor
     this.ao=f(`varying vec2 v;uniform sampler2D d;uniform vec2 px,pj;uniform float n,f;float b2(vec2 p){p=mod(floor(p),2.);return mod(3.*p.x+2.*p.y,4.);}float z(vec2 p){float q=texture2D(d,p).r;return n*f/(f-q*(f-n));}
      vec3 P(vec2 p){p=(floor(p/px)+.5)*px;float q=z(p);return vec3((p*2.-1.)*pj*q,-q);}
-     void main(){vec3 c=P(v);if(-c.z>140.){gl_FragColor=vec4(1.);return;}vec3 r=P(v+vec2(px.x,0.)),l=P(v-vec2(px.x,0.)),t=P(v+vec2(0.,px.y)),b=P(v-vec2(0.,px.y));vec3 dx=abs(r.z-c.z)<abs(c.z-l.z)?r-c:c-l,dy=abs(t.z-c.z)<abs(c.z-b.z)?t-c:c-b,N=normalize(cross(dx,dy));
+     void main(){// em meia resolução v cai bem na divisa de dois pontos: escolhe um só, senão os vizinhos se repetem e a normal some em listras
+      vec2 m=(floor(v/px-.25)+.5)*px;vec3 c=P(m);if(-c.z>140.){gl_FragColor=vec4(1.);return;}vec3 r=P(m+vec2(px.x,0.)),l=P(m-vec2(px.x,0.)),t=P(m+vec2(0.,px.y)),b=P(m-vec2(0.,px.y));vec3 dx=abs(r.z-c.z)<abs(c.z-l.z)?r-c:c-l,dy=abs(t.z-c.z)<abs(c.z-b.z)?t-c:c-b,N=normalize(cross(dx,dy));
       float R=mix(.9,2.6,clamp(-c.z/60.,0.,1.)),a=(4.*b2(gl_FragCoord.xy)+b2(gl_FragCoord.xy*.5))/16.*6.283,o=0.;for(int i=0;i<AMOS;i++){float q=(float(i)+.5)/float(AMOS),w=a+float(i)*2.4;vec2 s=v+vec2(cos(w),sin(w))*q*R/(-c.z)/pj*.5;vec3 k=P(s)-c;float D=length(k);o+=max(dot(k,N)/max(D,.001)-.12,0.)*smoothstep(R*2.,R*.4,D);}
       gl_FragColor=vec4(clamp(1.-o/float(AMOS)*1.9,0.,1.),0.,0.,1.);}`,{d:{value:null},px:{value:new T.Vector2()},pj:{value:new T.Vector2()},n:{value:.08},f:{value:900}});
     // luz volumétrica: anda pelo ar em cada pixel e pergunta ao mapa de sombra se ali bate sol; à noite, o halo dos postes
@@ -159,12 +165,12 @@ export class Pos{
     this.ssr=f(`varying vec2 v;uniform sampler2D a;uniform highp sampler2D d;uniform highp sampler2DArray nm;uniform mat4 ip,vp;uniform vec3 cp;uniform vec2 px,nf;uniform float tempo,passos;
      float lon(vec2 p){float q=texture2D(d,p).r;return nf.x*nf.y/(nf.y-q*(nf.y-nf.x));}
      vec3 W(vec2 p){p=(floor(p/px)+.5)*px;vec4 q=ip*vec4(p*2.-1.,texture2D(d,p).r*2.-1.,1.);return q.xyz/q.w;}
-     void main(){float e=1.-texture2D(a,v).a;gl_FragColor=vec4(0.);if(e<.03)return;vec3 c=W(v),r=W(v+vec2(px.x,0.)),l=W(v-vec2(px.x,0.)),t=W(v+vec2(0.,px.y)),b=W(v-vec2(0.,px.y));
+     void main(){float e=1.-texture2D(a,v).a;gl_FragColor=vec4(0.);if(e<.03)return;vec2 m=(floor(v/px-.25)+.5)*px;vec3 c=W(m),r=W(m+vec2(px.x,0.)),l=W(m-vec2(px.x,0.)),t=W(m+vec2(0.,px.y)),b=W(m-vec2(0.,px.y));
       vec3 dx=distance(r,c)<distance(l,c)?r-c:c-l,dy=distance(t,c)<distance(b,c)?t-c:c-b,N=normalize(cross(dx,dy)),V=c-cp;float D=length(V);V/=D;if(D>130.)return;
-      if(N.y>.85){vec2 n=texture(nm,vec3(c.xz*.11+tempo*vec2(.02,.013),0.)).xy+texture(nm,vec3(c.zx*.31-tempo*vec2(.03,.02),0.)).xy-1.;N=normalize(vec3(n.x*.09,1.,-n.y*.09));}
+      if(N.y>.85){vec2 n=texture(nm,vec3(c.xz*.11+tempo*vec2(.02,.013),0.)).xy+texture(nm,vec3(c.zx*.31-tempo*vec2(.03,.02),0.)).yx-1.;N=normalize(vec3(n.x*.09,1.,n.y*.09));}
       vec3 R=reflect(V,N);float F=.10+.90*pow(1.-clamp(dot(-V,N),0.,1.),4.),j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),s=.25+D*.01,k=1.+3.2/passos;s*=1.+j*(k-1.);vec3 o=c+N*(.03+D*.002);float ant=0.;
       for(int i=0;i<24;i++){if(float(i)>=passos)break;vec4 q=vp*vec4(o+R*s,1.);if(q.w<nf.x)return;vec2 u=q.xy/q.w*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return;float z=lon(u);
-       if(z<q.w&&q.w-z<(s-ant)*1.6+.4){float A=ant,B=s;for(int m=0;m<4;m++){float M=(A+B)*.5;q=vp*vec4(o+R*M,1.);u=q.xy/q.w*.5+.5;if(lon(u)<q.w)B=M;else A=M;}
+       if(z<q.w&&q.w-z<(s-ant)*1.6+.4){float A=ant,B=s;for(int n=0;n<4;n++){float M=(A+B)*.5;q=vp*vec4(o+R*M,1.);u=q.xy/q.w*.5+.5;if(lon(u)<q.w)B=M;else A=M;}
         vec2 g=smoothstep(vec2(0.),vec2(.12),u)*smoothstep(vec2(0.),vec2(.12),1.-u);float w=e*F*g.x*g.y*(1.-smoothstep(80.,130.,D));gl_FragColor=vec4(min(texture2D(a,u).rgb,vec3(8.))*w,w);return;}
        ant=s;s*=k;s+=.35;}}`,{a:{value:null},d:{value:null},nm:FOTO.uNM,ip:{value:new T.Matrix4()},vp:{value:new T.Matrix4()},cp:{value:new T.Vector3()},px:{value:new T.Vector2()},nf:{value:new T.Vector2()},tempo:{value:0},passos:{value:14}});
     this.fim=f(`varying vec2 v;uniform sampler2D a,b,o,w,e;uniform highp sampler2D d;uniform vec2 px,pw,sol,nf;uniform float kb,ka,kv,ke,borrao,raio,perto;uniform mat4 ip,va;
@@ -200,7 +206,7 @@ export class Pos{
   desenha(cena,cam,modo,o){const r=this.r;this.tamanho(modo);r.setRenderTarget(this.t0);r.render(cena,cam);const inf={...r.info.render};
     let a=this.t0;const d=this.desce.uniforms,n=this.nB;for(let i=0;i<n;i++){d.a.value=a.texture;d.px.value.set(.5/this.B[i].width,.5/this.B[i].height);d.lim.value=i?0:1.05;this.passa(this.desce,this.B[i]);a=this.B[i]}
     const u=this.sobe.uniforms;for(let i=n-2;i>=0;i--){u.a.value=a.texture;u.b.value=this.B[i].texture;u.px.value.set(1/a.width,1/a.height);this.passa(this.sobe,this.K[i]);a=this.K[i]}
-    const f=this.fim.uniforms,dp=this.t0.depthTexture,eco=o.eco|0,ao=modo>2?eco<2:modo>1&&eco<1,ssr=ao&&o.espelho;this.usa={ao,ssr,passos:0};if(ao){const k=this.ao.uniforms;k.d.value=dp;k.px.value.set(1/this.w,1/this.h);const t=Math.tan(cam.fov*Math.PI/360);k.pj.value.set(t*cam.aspect,t);k.n.value=cam.near;k.f.value=cam.far;this.passa(this.ao,this.tA);f.o.value=this.tA.texture;f.px.value.set(1/this.tA.width,1/this.tA.height)}
+    const f=this.fim.uniforms,dp=this.t0.depthTexture,eco=o.eco|0,ao=modo>1&&eco<2,ssr=ao&&o.espelho;this.usa={ao,ssr,passos:0};if(ao){const k=this.ao.uniforms;k.d.value=dp;k.px.value.set(1/this.w,1/this.h);const t=Math.tan(cam.fov*Math.PI/360);k.pj.value.set(t*cam.aspect,t);k.n.value=cam.near;k.f.value=cam.far;this.passa(this.ao,this.tA);f.o.value=this.tA.texture;f.px.value.set(1/this.tA.width,1/this.tA.height)}
     this.vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);const ip=f.ip.value.copy(this.vp).invert(),k=this.vol.uniforms,vol=o.dens>0||o.noite>.02;
     if(vol){const S=o.luz.shadow,m=S.map?.depthTexture;k.d.value=dp;k.temS.value=+(!!m&&o.dens>0);if(m)k.sh.value=m;k.sm.value.copy(S.matrix);k.ip.value.copy(ip);k.cp.value.setFromMatrixPosition(cam.matrixWorld);k.sol.value.copy(o.sol);k.csol.value.copy(o.luz.color).multiplyScalar(o.luz.intensity);k.dens.value=o.dens;this.usa.passos=k.passos.value=Math.max(4,Math.round([0,8,12,18][modo]*[1,.75,.5,.5][eco]));k.noite.value=o.noite;o.postes.forEach((p,i)=>k.lp.value[i].copy(p));this.passa(this.vol,this.tV)}
     if(ssr){const e=this.ssr.uniforms;e.a.value=this.t0.texture;e.d.value=dp;e.ip.value.copy(ip);e.vp.value.copy(this.vp);e.cp.value.setFromMatrixPosition(cam.matrixWorld);e.px.value.set(1/this.w,1/this.h);e.nf.value.set(cam.near,cam.far);e.tempo.value=o.tempo;e.passos.value=modo>2?22:14;this.passa(this.ssr,this.tE);f.e.value=this.tE.texture}f.ke.value=+ssr;

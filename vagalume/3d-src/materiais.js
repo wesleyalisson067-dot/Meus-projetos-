@@ -32,12 +32,12 @@ export function chao(U){return q=>{Object.assign(q.uniforms,U);
  varying vec2 vP;uniform float uDetail,uBio,uCid,uAb;uniform sampler2D uMapa;uniform vec4 uCalc;float gR=.9,gM=0.;vec3 gNo=vec3(0.,1.,0.);
  ${TEXG}${RUIDO}
  float tr(vec2 c){return floor(texture2D(uMapa,(c+32.5)/64.).r*255.+.5);}float dif(float t,float n){return (t==n||((t==2.||t==8.)&&(n==2.||n==8.)))?0.:1.;}
- vec3 rel(float l,vec2 p,float f){vec3 t=relevo(l,p);gR=t.z;return normalize(vec3(t.x*f,1.,-t.y*f));}
+ vec3 rel(float l,vec2 p,float f){vec3 t=relevo(l,p);gR=t.z;return normalize(vec3(t.x*f,1.,t.y*f));}
  float onda(vec2 p){return gN(p+uTime*.35)*.55+gN(p*2.3-uTime*vec2(.5,.38))*.3+gN(p*5.1+uTime*.8)*.15;}
  // água: ondas viram relevo, e o céu e os prédios aparecem no reflexo
  vec3 agua(vec2 p,float e,vec3 fundo){gR=.07;float w=fwidth(p.x)+fwidth(p.y),k=1./(1.+w*5.);
  #if NIVEL>0
-  vec3 a=texture(uNM,vec3(p*.16+uTime*vec2(.021,.013),0.)).rgb,b=texture(uNM,vec3(mat2(.6,.8,-.8,.6)*p*.413-uTime*vec2(.031,.024),0.)).rgb,c=texture(uNM,vec3(mat2(.92,-.39,.39,.92)*p*.047+uTime*.006,0.)).rgb;vec2 n=(a.xy*.9+b.xy*1.2+c.xy*.35)*2.-2.45;gNo=normalize(vec3(n.x*e*.21*k,1.,-n.y*e*.21*k));float al=a.z*.6+b.z*.4;return fundo*(.8+.45*al)+vec3(.35,.42,.42)*smoothstep(.86,1.,al)*k*e*.12;
+  vec3 a=texture(uNM,vec3(p*.16+uTime*vec2(.021,.013),0.)).rgb,b=texture(uNM,vec3(mat2(.6,.8,-.8,.6)*p*.413-uTime*vec2(.031,.024),0.)).rgb,c=texture(uNM,vec3(mat2(.92,-.39,.39,.92)*p*.047+uTime*.006,0.)).rgb;vec2 n=(a.xy*.9+b.xy*1.2+c.xy*.35)*2.-2.45;gNo=normalize(vec3(n.x*e*.21*k,1.,n.y*e*.21*k));float al=a.z*.6+b.z*.4;return fundo*(.8+.45*al)+vec3(.35,.42,.42)*smoothstep(.86,1.,al)*k*e*.12;
  #else
   float a=onda(p);return mix(fundo,mix(uLow,uTop,.4)*.6,.25+.4*a);
  #endif
@@ -108,12 +108,12 @@ export function fachada(U){return q=>{Object.assign(q.uniforms,U);
    vec2 p=vec2(u,y)*.36+q*7.;vec3 ft=foto(10.,p)/uMed[10];cc*=mix(vec3(1.),ft,.75);gNo=giraN(No,Tu,Bu,10.,p,1.3);gR=.5+.2*q;gM=.25;
    float ed=min(min(f.x,6.4-f.x),min(f.y,2.9-f.y));cc*=mix(.3,1.,smoothstep(.03,.12+pw,ed));cc*=.8+.3*vN2(vec2(u*.6,y*.35+q*20.));float fe=smoothstep(.56,.8,vN2(vec2(u*1.1,y*.5)+q*9.)*.7+vN2(vec2(u*5.,y*3.))*.3)*.85;cc=mix(cc,vec3(.16,.065,.03)*(.6+.8*ft.g),fe);gR=mix(gR,.95,fe);gM*=1.-fe;
    diffuseColor.rgb=cc;gOcl*=mix(.55,1.,smoothstep(0.,12.,y));}
-  else{vec2 p=vL.xz*.36;diffuseColor.rgb=foto(10.,p)*.9;gNo=giraN(No,vec3(1.,0.,0.),vec3(0.,0.,-1.),10.,p,1.2);gR=.6;gM=.4;}}
+  else{vec2 p=vL.xz*.36;diffuseColor.rgb=foto(10.,p)*.9;gNo=giraN(No,vec3(1.,0.,0.),vec3(0.,0.,1.),10.,p,1.2);gR=.6;gM=.4;}}
  else if(uBio>2.5&&uBio<3.5){float fx=vN2(vL.xz*.25)*2.4,b=vL.y+fx,t=fract(b/5.2),l=hh(vec3(floor(b/5.2),3.,1.));vec3 c1=mix(vec3(.34,.12,.055),vec3(.55,.26,.12),l);c1=mix(c1,vec3(.62,.42,.25),smoothstep(.72,.8,t)*.7);c1*=mix(.68,1.,smoothstep(0.,.1,t));
-  vec2 p=topo>.5?vL.xz*.12:vec2(ladoX?vL.z:vL.x,vL.y)*.12;vec3 ft=foto(topo>.5?15.:11.,p)/uMed[topo>.5?15:11];Tu=abs(No.y)>.7?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),No));Bu=abs(No.y)>.7?vec3(0.,0.,-1.):cross(No,Tu);
+  vec2 p=topo>.5?vL.xz*.12:vec2(ladoX?vL.z:vL.x,vL.y)*.12;vec3 ft=foto(topo>.5?15.:11.,p)/uMed[topo>.5?15:11];if(abs(No.y)>.7){Tu=vec3(1.,0.,0.);Bu=vec3(0.,0.,1.);}
   diffuseColor.rgb=mix(c1,vec3(.52,.29,.15),topo)*mix(vec3(1.),ft,.9);gNo=giraN(No,Tu,Bu,topo>.5?15.:11.,p,topo>.5?1.2:2.1);gR=.93;gOcl*=mix(.5,1.,smoothstep(0.,16.,vL.y));}
  else if(uBio>3.5){float a=atan(vL.z,vL.x)*13.,g=vN2(vec2(a*1.6,vL.y*.16));vec2 p=topo>.5?vL.xz*.25:vec2(a*.19,vL.y*.14);vec3 ft=foto(topo>.5?9.:12.,p);vec3 c1=ft*(.75+.6*g);float ms=smoothstep(.5,.72,vN2(vec2(a*.7,vL.y*.12)+5.)+.35*smoothstep(8.,0.,vL.y)+.3*smoothstep(vB.w-6.,vB.w,vL.y));
-  Tu=abs(No.y)>.7?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),No));Bu=abs(No.y)>.7?vec3(0.,0.,-1.):cross(No,Tu);gNo=giraN(No,Tu,Bu,topo>.5?9.:12.,p,topo>.5?1.3:2.3);gR=.94;
+  Tu=abs(No.y)>.7?vec3(1.,0.,0.):normalize(cross(No,vec3(0.,1.,0.)));Bu=abs(No.y)>.7?vec3(0.,0.,1.):cross(Tu,No);gNo=giraN(No,Tu,Bu,topo>.5?9.:12.,p,topo>.5?1.3:2.3);gR=.94;
   c1=mix(c1,foto(9.,vec2(a,vL.y)*.22)*vec3(.8,.9,.7),ms*.85*(1.-topo));gOcl*=mix(.45,1.,smoothstep(0.,16.,vL.y));vec2 mc=vec2(a*.55,vL.y*.32),mi=floor(mc);float mm=step(.93,hh(vec3(mi,floor(vB.w+.5))))*smoothstep(.32,.24,length((fract(mc)-.5)*vec2(1.,1.4)))*(1.-topo);
   c1=mix(c1,vec3(.25,.6,.55),mm*.8);totalEmissiveRadiance+=vec3(.10,.75,.62)*mm*(.10+uNight*1.5);diffuseColor.rgb=c1;}
  else{float est=floor(vB.x+.5),mat=floor(vC.x+.5);vec3 tin=diffuseColor.rgb;if(uCid>.5)tin=mix(vec3(dot(tin,vec3(.3,.55,.15))),tin,1.12)*.66;
@@ -161,7 +161,7 @@ export function fachada(U){return q=>{Object.assign(q.uniforms,U);
    else if(y>vB.w-1.6&&vid<.5){float cn=smoothstep(vB.w-1.6,vB.w-1.5,y);par=mix(par,foto(mat>4.5?5.:2.,p)*.85,cn*.8);par*=1.-.4*smoothstep(.12,.0,abs(y-vB.w+1.45));}
    diffuseColor.rgb=par;
    if(uBio>1.5){float n=vN2(vec2(u*.7,vB.w));float nv=max(smoothstep(vB.w-1.2-n*2.,vB.w-1.-n*2.,y),max(smoothstep(1.1*n+.3,.8*n,y),step(3.9,y)*step(y,5.)*.72));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.84,.93),nv);gR=mix(gR,.75,nv);gM*=1.-nv;}}
-  else{vec2 p=vL.xz*.33;float l=uBio>1.5?13.:8.;vec3 c=foto(l,p);if(uBio<1.5){c=uCid>.5?mix(c*1.2,uTel.rgb*c/uMed[8],uTel.a):c*mix(vec3(.88),vec3(1.12,1.02,.92),step(.6,vC.y));c*=1.-.35*smoothstep(.5,.75,gN(vL.xz*.25+vC.y*30.));}diffuseColor.rgb=c;gNo=giraN(No,vec3(1.,0.,0.),vec3(0.,0.,-1.),l,p,1.);}}
+  else{vec2 p=vL.xz*.33;float l=uBio>1.5?13.:8.;vec3 c=foto(l,p);if(uBio<1.5){c=uCid>.5?mix(c*1.2,uTel.rgb*c/uMed[8],uTel.a):c*mix(vec3(.88),vec3(1.12,1.02,.92),step(.6,vC.y));c*=1.-.35*smoothstep(.5,.75,gN(vL.xz*.25+vC.y*30.));}diffuseColor.rgb=c;gNo=giraN(No,vec3(1.,0.,0.),vec3(0.,0.,1.),l,p,1.);}}
  {float m=uChuva*(uBio<1.5?1.:0.);diffuseColor.rgb*=1.-.22*m;gR=mix(gR,gR*.55,m);}
  if(uNight>.03&&uBio<2.5&&vL.y<16.){vec3 lp=vec3(16.2,4.9,16.2)-vec3(abs(vL.x),vL.y,abs(vL.z));vec3 na=vec3(No.x*sign(vL.x),No.y,No.z*sign(vL.z));float l2=dot(lp,lp);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.60,.28)*uNight*3.2*(max(dot(na,lp)/sqrt(l2),0.)*.8+.2)*exp(-l2/46.);}
  `+NORMAL)}}
