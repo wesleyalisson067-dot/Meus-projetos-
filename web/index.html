@@ -2224,6 +2224,17 @@ function shopSign(shop,x,y){RC(x-7,y-7,14,10,'#1b100b');RC(x-6,y-6,12,8,'#c9a66b
     if(shop==='smith'){RC(x-4,y-4,8,3,'#3a3f46');RC(x-2,y-1,4,2,'#3a3f46')}else if(shop==='grocery'){RC(x-2,y-3,5,4,'#c62828');RC(x,y-5,1,2,'#2e7d32')}else{RC(x-4,y-4,8,5,'#7a4e2d');RC(x-4,y-2,8,1,'#3a2414');RC(x-1,y-4,2,5,'#3a2414')}}
 
 // ================================================================ marcos de bioma: arte (desenhada uma vez, guardada em cache)
+const LMART={};
+// desenha em pixels lógicos, contorna o que foi pintado e amplia 2x (mesmo grão do chão)
+function lmCanvas(id,w,h,fn,line=true){
+  if(LMART[id])return LMART[id];
+  const a=mk(w,h,fn),g=a.getContext('2d');
+  if(line){const d=g.getImageData(0,0,w,h),o=g.createImageData(w,h);o.data.set(d.data);
+    const A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d.data[(y*w+x)*4+3]>160;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d.data[i+3]>0)continue;if(A(x-1,y)||A(x+1,y)||A(x,y-1)||A(x,y+1)){o.data[i]=22;o.data[i+1]=16;o.data[i+2]=14;o.data[i+3]=255}}
+    g.putImageData(o,0,0)}
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(a,0,0,w*2,h*2);return LMART[id]=c;
+}
 function lmArt(id,v=0){return ARTX.lm(id,v)}
 function marcoDepth(r){
   if(r.kind==='lm_art'&&(r.id==='circle'||r.id==='oasis'))return r.y-70; // marca no chão: desenha antes de quem passa por cima
