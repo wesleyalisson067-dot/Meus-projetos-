@@ -598,8 +598,8 @@ function strike(c,dist){
   const d=c.d,P=S.p,reach=d.rng+d.sz*.5,wk=stWeak(c);
   if(c.pend){const p=c.pend;c.pend=null;const l=Math.hypot(P.x-c.x,P.y-c.y)||1;c.cdx=(P.x-c.x)/l;c.cdy=(P.y-c.y)/l;c.cs=d.spd*p.m;c.dsh=p.d;c.dhit=false;c.fx=Math.sign(c.cdx)||c.fx;c.atk=d.cd;return}
   if(d.fireSlam){fxAdd({k:'mslam',x:c.x,y:c.y,r:d.sty==='slam'?46:30,dmg:d.dmg*stWeak(c),t:1.1,T:1.1,hit:false});c.rec=1.2;c.atk=d.cd;return}
-  if(d.sty==='slam'){const rr=reach*1.15+4;ring(c.x,c.y,4,rr+8,.4,'255,200,140');sparks(c.x,c.y,14,['#a1887f','#d7ccc8','#6d4c41'],70,.5,60,2);R.shake=Math.max(R.shake,.18);beep(80,.2,'square',.05);if(dist<=rr)hurtPlayer(d.dmg*wk,c.x,c.y);c.rec=d.rec||1.1}
-  else{if(dist<=reach*1.35){hurtPlayer(d.dmg*wk,c.x,c.y);if(d.venom)R.pl.poisonT=Math.max(R.pl.poisonT||0,3);c.lunge=.15;if(d.boss)R.shake=Math.max(R.shake,.25)}c.rec=d.rec||.4}
+  if(d.sty==='slam'){const rr=reach*1.15+4;ring(c.x,c.y,4,rr+8,.4,'255,200,140');sparks(c.x,c.y,14,['#a1887f','#d7ccc8','#6d4c41'],70,.5,60,2);R.shake=Math.max(R.shake,.18);beep(80,.2,'square',.05);if(dist<=rr)hurtPlayer(d.dmg*wk,c.x,c.y,'melee');c.rec=d.rec||1.1}
+  else{if(dist<=reach*1.35){hurtPlayer(d.dmg*wk,c.x,c.y,'melee');if(d.venom)R.pl.poisonT=Math.max(R.pl.poisonT||0,3);c.lunge=.15;if(d.boss)R.shake=Math.max(R.shake,.25)}c.rec=d.rec||.4}
   c.atk=d.cd;if(d.sty==='flank'||d.sty==='swoop'||d.sty==='strike')c.ret=1.0;
 }
 function updateCreature(c,dt){
@@ -618,7 +618,7 @@ function updateCreature(c,dt){
   if(d.summon&&c.aggro&&dist<160){c.sumT-=dt;if(c.sumT<=0&&R.creatures.filter(x=>x.kind==='skeleton').length<4){c.sumT=8;for(let i=0;i<2;i++)spawnCreature('skeleton',c.x+(i?20:-20),c.y+10,c.ck);burst(c.x,c.y-10,'#b388ff',20)}}
   // investida em andamento (javali, pantera)
   if(c.dsh>0){c.dsh-=dt;creatureMove(c,c.cdx*c.cs*dt,c.cdy*c.cs*dt);
-    if(!c.dhit&&dist<d.sz+9){c.dhit=true;hurtPlayer(d.dmg*1.15*stWeak(c),c.x,c.y);c.lunge=.15}
+    if(!c.dhit&&dist<d.sz+9){c.dhit=true;hurtPlayer(d.dmg*1.15*stWeak(c),c.x,c.y,'melee');c.lunge=.15}
     if(c.dsh<=0){c.dsh=0;c.rec=d.rec||.9;if(d.sty==='ambush')c.ret=1.1}return}
   // preparando o golpe: fica parado e avisa (dá tempo de esquivar)
   if(c.aw>0){c.aw-=dt;c.fx=Math.sign(P.x-c.x)||c.fx;if(c.aw<=0){c.aw=0;strike(c,dist)}return}
@@ -936,7 +936,12 @@ function invOrganize(inv){
 
 // ================================================================ sprites: atlas e arte procedural
 // ---------- herói com quadros novos (assets/heroi): parado, caminhada, corrida, golpe com a espada na mão e pulo
-const HEROF={hero_idle:'idle_01',hero_idle2:'idle_02',hero_walk:'walk_01',hero_run:'run_01',hero_jump:'jump_02',hero_jump1:'jump_01',hero_jump2:'jump_02',hero_jump3:'jump_03',hero_attack:'attack_03',hero_atk1:'attack_01',hero_atk2:'attack_02',hero_atk3:'attack_03',hero_atk4:'attack_04'};
+const HEROF={hero_idle:'idle_01',hero_idle2:'idle_02',hero_walk:'walk_01',hero_run:'run_01',hero_jump:'jump_02',hero_jump1:'jump_01',hero_jump2:'jump_02',hero_jump3:'jump_03',hero_attack:'attack_03',hero_atk1:'attack_01',hero_atk2:'attack_02',hero_atk3:'attack_03',hero_atk4:'attack_04',hero_hurt:'idle_01',hero_gather:'idle_01',hero_build:'idle_01'};
+// cabeça de cada quadro, medida à mão: [cabelo esq, cabelo dir, topo, rosto esq, rosto dir, olhos, queixo]
+const HEADS={idle_01:[10,27,1,15,24,11,17],idle_02:[10,27,1,15,24,11,17],walk_01:[8,26,1,13,23,11,17],run_01:[16,32,5,20,28,13,20],
+  attack_01:[24,38,7,27,36,13,19],attack_02:[13,31,2,17,27,10,15],attack_03:[11,28,4,15,25,14,20],attack_04:[21,37,1,26,34,10,15],
+  jump_01:[9,26,10,16,22,19,24],jump_02:[10,25,15,15,22,22,27],jump_03:[11,26,11,15,22,20,25]};
+const headOf=name=>{const v=HEADS[HEROF[name]];if(!v)return null;const [l,r,t,fl,fr,ey,ch]=v;return{l,r,t,fl,fr,ey,ch,cx:(l+r)/2,rx:(r-l)/2,T:t+1,FL:fl,FR:fr-1,FY:ey-1,ry:Math.max(4,ey+1-t-1),cy:t+1+Math.max(4,ey+1-t-1),f:HEROF[name]}};
 const HEROF_IMG={},HEROF_CV={};
 for(const f of new Set(Object.values(HEROF))){const im=new Image();im.src='assets/heroi/'+f+'.png';HEROF_IMG[f]=im}
 // devolve o canvas do quadro, null enquanto a imagem não chegou, ou undefined se o nome não é um quadro novo
@@ -978,43 +983,50 @@ const recCache={};
 function recolor(name,o){
   const k=name+'|'+o.hair+'|'+o.cloth+'|'+o.scarf+'|'+(o.skin||'')+'|'+(o.helm||'')+'|'+(o.feet||'')+'|'+(o.hat||'')+'|'+(o.cape||'')+'|'+(o.hs||'')+'|'+(o.cs||'');if(recCache[k])return recCache[k];
   const src=sprCanvas(name);if(!src)return null;const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0);
-  const img=g.getImageData(0,0,w,h),d=img.data,lying=name==='hero_dead'||name==='hero_sleep';
+  const img=g.getImageData(0,0,w,h),d=img.data,lying=name==='hero_dead'||name==='hero_sleep',A=headOf(name);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<128)continue;const [H,S,V]=rgb2hsv(d[i],d[i+1],d[i+2]);
-    if(V<.15)continue;const fy=y/h,skin=H>=12&&H<=48&&S>.22&&V>.6,red=(H<18||H>338)&&S>.45&&V>.3;let to=null;
-    if(o.hat&&!lying&&!skin&&fy<.5&&(!red||fy<.42)&&!(S<.25&&V>.7))to=rampAt('straw',Math.min(1,V*1.25));
-    else if(skin&&o.skin)to=rampAt(o.skin,V);
+    if(V<.15)continue;const fy=y/h,skin=H>=12&&H<=48&&S>.22&&V>.6,red=(H<18||H>338)&&S>.45&&V>.3,blade=H>=150&&H<=270&&S>.04; // lâmina: cinza azulado, não é roupa
+    const inHead=A?x>=A.l-1&&x<=A.r+1&&y<=A.ch&&y>=A.t-1:fy<.46,legs=A?y>A.ch+2:fy>=.44;let to=null;
+    if(skin&&o.skin)to=rampAt(o.skin,V);
     else if(red&&o.scarf)to=rampAt(o.scarf,V);
-    else if(!lying&&!skin&&!red&&fy<.46&&o.hair&&!(S<.25&&V>.7))to=rampAt(o.hair,Math.min(1,V*1.25));
-    else if(o.feet&&!lying&&!skin&&!red&&fy>=.8)to=rampAt(o.feet,Math.min(1,V*1.2));
-    else if(!lying&&!skin&&!red&&fy>=.44&&fy<.9&&S<.34&&o.cloth&&!(S<.25&&V>.7))to=rampAt(o.cloth,Math.min(1,V*1.35));
+    else if(!lying&&!skin&&!red&&!blade&&inHead&&o.hair&&!(S<.25&&V>.7))to=rampAt(o.hair,Math.min(1,V*1.25));
+    else if(o.feet&&!lying&&!skin&&!red&&!blade&&fy>=.8)to=rampAt(o.feet,Math.min(1,V*1.2));
+    else if(!lying&&!skin&&!red&&!blade&&legs&&fy<.9&&S<.34&&o.cloth&&!(S<.25&&V>.7))to=rampAt(o.cloth,Math.min(1,V*1.35));
     if(to){d[i]=to[0];d[i+1]=to[1];d[i+2]=to[2]}}
-  if((o.hs||o.cs)&&name.startsWith('hero_')&&!lying)styleHero(d,src,w,h,o);
-  let ok=true;if(o.helm&&!lying)ok=drawHelmet(d,w,h,o.helm,src);
-  g.putImageData(img,0,0);const out=o.cape&&!lying?capeLayer(c,o.cape):c;if(!ok)return out;return recCache[k]=out;
+  if(A&&(o.hs||o.cs))styleHero(d,src,w,h,o,A);
+  let ok=true;if(o.helm&&A)ok=drawHelmet(d,w,h,o.helm,src,A);
+  if(o.hat&&A&&!o.helm)strawHat(d,w,h,src,A);
+  g.putImageData(img,0,0);let out=c;
+  if(A&&o.cape)out=capeLayer(out,RAMP[o.cape],A);else if(A&&o.cs==='cloak')out=capeLayer(out,RAMP[o.cloth||'c_black'],A);
+  if(!ok)return out;return recCache[k]=out;
 }
-// a capa fica atrás do herói: um pano que sai dos ombros até os joelhos, com a cor mais escura embaixo
-function capeLayer(src,ramp){
-  const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
-  for(let y=Math.round(h*.3);y<h*.88;y++){const f=(y-h*.3)/(h*.58),hw=w*(.17+.1*f),[r,gg,b]=rampAt(ramp,.66-.24*f);g.fillStyle=`rgb(${r},${gg},${b})`;g.fillRect(w/2-hw,y,hw*2,1)}
-  g.drawImage(src,0,0);return c;
+// desenha formas vetoriais numa escala 8x e reduz para pixels do sprite, só com as cores da paleta
+function pixShape(w,h,cols,draw,put){
+  const S=8,[cv2,g]=cvs(w*S,h*S);g.setTransform(S,0,0,S,0,0);draw(g);const im=g.getImageData(0,0,w*S,h*S).data,pal=cols.map(hex2);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y*S+4)*w*S+x*S+4)*4;if(im[i+3]<128)continue;let best=0,bd=1e18;
+    for(let k=0;k<pal.length;k++){const q=pal[k],dd=(im[i]-q[0])**2+(im[i+1]-q[1])**2+(im[i+2]-q[2])**2;if(dd<bd){bd=dd;best=k}}put(x,y,pal[best])}
 }
-// cabelo do herói: cada estilo é desenhado com primitivas de canvas numa escala 8x (arc, ellipse, path, fillRect),
-// depois reduzido para os pixels do sprite (amostra do centro de cada bloco) e quantizado em poucos tons.
-// A âncora vem da cabeça medida no próprio quadro: topo do crânio (T), rosto de pele (FL..FR, a testa começa em FY).
+const pathOf=(g,pts)=>{g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=4)g.quadraticCurveTo(pts[i],pts[i+1],pts[i+2],pts[i+3]);g.closePath()};
+// pano com contorno escuro, meio-tom e dobras
+function cloth(g,ramp,pts,folds){
+  pathOf(g,pts);g.fillStyle=ramp[2];g.fill();g.save();g.clip();g.lineCap='round';
+  for(const [x0,y0,mx,my,x1,y1] of folds){g.strokeStyle=ramp[1];g.lineWidth=1.6;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(mx,my,x1,y1);g.stroke();g.strokeStyle=ramp[3];g.lineWidth=.45;g.beginPath();g.moveTo(x0-1.2,y0);g.quadraticCurveTo(mx-1.2,my,x1-1.2,y1);g.stroke()}
+  g.restore();pathOf(g,pts);g.strokeStyle=ramp[0];g.lineWidth=1.3;g.stroke();
+}
+// a capa sai dos ombros, fica atrás do corpo e balança para trás (o herói olha para a direita)
+function capeLayer(src,ramp,A){
+  const w=src.width,h=src.height,pad=10,[c,g]=cvs(w+pad*2,h),run=A.f==='run_01',jump=A.f.startsWith('jump'),
+    nx=A.fl+pad,ny=A.ch+1,by=Math.min(h-6,ny+(run?17:jump?20:25)),bx=nx-(run?21:jump?16:13),lift=run?7:jump?4:0;
+  const img=g.createImageData(w+pad*2,h),o=img.data;
+  pixShape(w+pad*2,h,ramp,q=>cloth(q,ramp,[nx-2,ny, nx+5,ny-.5,nx+7,ny+3, nx+4,ny+13,nx+3,by, (nx+bx)/2+1,by+2.5-lift/2,bx,by-lift, bx+5,ny+9,nx-8,ny+2.5, nx-6,ny,nx-2,ny],
+    [[nx-4,ny+3,nx-8,ny+13,bx+4,by-lift+1],[nx-1,ny+6,nx-2,ny+16,nx-4,by+2-lift/3]]),
+    (x,y,col)=>{const i=(y*(w+pad*2)+x)*4;o[i]=col[0];o[i+1]=col[1];o[i+2]=col[2];o[i+3]=255});
+  g.putImageData(img,0,0);g.drawImage(src,pad,0);
+  c._pad=pad;c._hax=(heroAnchor(src)*w+pad)/c.width;return c; // margem igual dos dois lados: o centro não muda; o ponto dos pés ignora a capa
+}
+// cabelo do herói: cada estilo é desenhado com primitivas de canvas numa escala 8x e reduzido para os pixels do sprite.
+// A âncora é a cabeça de cada quadro (HEADS).
 const HS_SCALE=8;
-function headAnchor(src,w,h){
-  const sg=src.getContext('2d').getImageData(0,0,w,h).data;
-  const op=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&sg[(y*w+x)*4+3]>=128;
-  let T=-1;for(let y=0;y<h&&T<0;y++){let n=0;for(let x=0;x<w;x++)if(op(x,y))n++;if(n>=3)T=y}
-  if(T<0)return null;
-  let FL=w,FR=-1,FY=h,sr=0,sgn=0,sb=0,sn=0;
-  for(let y=T;y<Math.min(h,T+11);y++)for(let x=0;x<w;x++){if(!op(x,y))continue;const i=(y*w+x)*4,[H,S,V]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);
-    if(V>.72&&H>=8&&H<=50&&S>.15){FL=Math.min(FL,x);FR=Math.max(FR,x);FY=Math.min(FY,y);sr+=sg[i];sgn+=sg[i+1];sb+=sg[i+2];sn++}}
-  // rosto de largura normal (sprite de pulo tem pele nos braços: não ancora nesses quadros)
-  if(FR<0||FR-FL<6||FR-FL>13)return null;
-  const rx=(FR-FL)/2+3.5,ry=Math.max(4,FY+2-T);
-  return {T,FL,FR,FY,rx,ry,cx:(FL+FR)/2-1,cy:T+ry,skin:[sr/sn,sgn/sn,sb/sn],w,h};
-}
 const HS_FALLBACK_HAIR=[[30,18,12],[40,24,16],[74,44,26],[120,80,50]];
 const hsCol=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
 // contorno do cabelo: topo elíptico + base (bottom(x)) lida da direita para a esquerda
@@ -1039,10 +1051,12 @@ function hsShade(g,A,P,pathFn){
   pathFn(g);g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.stroke();
 }
 const hsDisk=(g,x,y,r,P)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=hsCol(P.M);g.fill();g.save();g.clip();g.fillStyle=hsCol(P.D);g.beginPath();g.arc(x+r*.5,y+r*.6,r*.9,0,7);g.fill();g.fillStyle=hsCol(P.L);g.beginPath();g.arc(x-r*.35,y-r*.4,r*.45,0,7);g.fill();g.restore();g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
-// cada estilo: paleta + desenho (em unidades de pixel do sprite) + filtro opcional de onde pode pintar
 const HS_STYLE={
-  bald:{pal:(A,hc)=>({O:[60,34,22],D:A.skin.map(v=>v*.72),M:A.skin.map(v=>v*.9),L:A.skin.map(v=>Math.min(255,v*1.12))}),
-    draw:(g,A,P)=>hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)))},
+  // careca: crânio liso de pele, menor que o volume do cabelo, com orelha e brilho
+  bald:{pal:(A,hc)=>({O:[70,38,24],D:A.skin.map(v=>v*.74),M:A.skin.map(v=>v*.93),L:A.skin.map(v=>Math.min(255,v*1.1))}),
+    draw:(g,A,P)=>{const x0=A.fl-5,x1=A.fr+.6,top=A.t+3,cx=(x0+x1)/2,rx=(x1-x0)/2,path=q=>{q.beginPath();q.moveTo(x0,A.ey+2);q.bezierCurveTo(x0-.6,top-1.6,x1+.4,top-1.6,x1,A.ey);q.lineTo(A.fl+1,A.ey);q.lineTo(A.fl+1,A.ch+1.5);q.quadraticCurveTo(x0+1,A.ch+1.5,x0,A.ey+2);q.closePath()};
+      path(g);g.fillStyle=hsCol(P.M);g.fill();g.save();g.clip();g.fillStyle=hsCol(P.D);g.fillRect(x0-1,A.ey+2,A.fl-x0+2,12);g.fillStyle=hsCol(P.L);g.beginPath();g.ellipse(cx+1,top+2.2,rx*.4,1.3,-.2,0,7);g.fill();g.restore();g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.beginPath();g.moveTo(x0,A.ey+2);g.bezierCurveTo(x0-.6,top-1.6,x1+.4,top-1.6,x1,A.ey);g.stroke();g.beginPath();g.moveTo(x0,A.ey+2);g.quadraticCurveTo(x0+1,A.ch+1.5,A.fl+1,A.ch+1.5);g.stroke();
+      g.beginPath();g.ellipse(A.fl-1.6,A.ey+2,1.4,1.9,0,0,7);g.fillStyle=hsCol(P.M);g.fill();g.stroke()}},
   bangs:{draw:(g,A,P)=>{const bot=x=>x>=A.FL-1?A.FY+((Math.floor((x-A.FL+1)/2.5)&1)?1.5:.6):Math.min(A.FY+3,A.cy+A.ry*Math.sqrt(Math.max(0,1-((x-A.cx)/A.rx)**2)));hsShade(g,A,P,p=>hsCapPath(p,A,bot))}},
   spiky:{draw:(g,A,P)=>{const top=A.T+2,ry=Math.max(3,A.FY+1-top),cy=top+ry,cx=A.cx,rx=A.rx;
       const sp=[[.22,3.2],[.42,2.6],[.62,3.6],[.82,2.4],[1.0,2.8]];
@@ -1054,61 +1068,67 @@ const HS_STYLE={
       for(const f of [.12,.3,.5,.7,.88]){const t=Math.PI*(1-f);hsDisk(g,A.cx+(A.rx-.6)*Math.cos(t),A.cy-(A.ry-.6)*Math.sin(t),1.9,P)}
       hsDisk(g,A.cx-A.rx+1.2,A.cy-1,1.7,P)}},
   bun:{draw:(g,A,P)=>{hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)));hsDisk(g,A.cx-.4,A.T+1.7,2.2,P)}},
-  pony:{draw:(g,A,P)=>{hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)));const x0=A.cx-A.rx;
-      g.beginPath();g.moveTo(x0+1.6,A.T+3);g.quadraticCurveTo(x0-4.2,A.T+2.2,x0-7.4,A.T+10.4);g.lineTo(x0-5.8,A.T+11);g.quadraticCurveTo(x0-4,A.T+6.6,x0+1.2,A.T+6.2);g.closePath();
-      g.fillStyle=hsCol(P.M);g.fill();g.save();g.clip();g.fillStyle=hsCol(P.D);g.fillRect(x0-8,A.T+7,6,7);g.restore();g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.stroke();
-      g.fillStyle=hsCol(P.E);g.fillRect(x0-.4,A.T+2.8,2.4,2.6);g.strokeStyle=hsCol(P.O);g.strokeRect(x0-.4,A.T+2.8,2.4,2.6)}},
+  // rabo de cavalo: mecha grossa presa atrás, caindo até abaixo do ombro
+  pony:{draw:(g,A,P)=>{const x0=A.cx-A.rx,ty=A.T+6,end=A.ch+7;
+      g.beginPath();g.moveTo(x0+3,ty-2);g.bezierCurveTo(x0-6,ty-4,x0-7,ty+6,x0-4.5,end);g.bezierCurveTo(x0-4,end-3,x0-1.5,end-4,x0-1,end-6);g.bezierCurveTo(x0-2,ty+4,x0,ty+1,x0+3,ty+3);g.closePath();
+      g.fillStyle=hsCol(P.M);g.fill();g.save();g.clip();g.strokeStyle=hsCol(P.L);g.lineWidth=1.1;g.beginPath();g.moveTo(x0,ty-1);g.quadraticCurveTo(x0-4,ty+1,x0-4,ty+7);g.stroke();g.strokeStyle=hsCol(P.D);g.beginPath();g.moveTo(x0+2,ty+2);g.quadraticCurveTo(x0-2.5,ty+4,x0-3.5,end);g.stroke();g.restore();g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.stroke();
+      hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)));
+      g.fillStyle=hsCol(P.E);g.fillRect(x0,ty-1.6,2,3.4);g.strokeStyle=hsCol(P.O);g.strokeRect(x0,ty-1.6,2,3.4)}},
   long:{draw:(g,A,P)=>{hsShade(g,A,P,p=>hsCapPath(p,A,hsBottomFlat(A)));const x0=A.cx-A.rx,yb=A.FY+10.5;
       g.beginPath();g.moveTo(x0+2.6,A.T+4);g.quadraticCurveTo(x0-2.6,A.T+5,x0-1.6,yb);g.lineTo(x0+1.8,yb+.4);g.quadraticCurveTo(x0+1.4,A.T+11,x0+3.4,A.T+7);g.closePath();
       g.fillStyle=hsCol(P.M);g.fill();g.save();g.clip();g.fillStyle=hsCol(P.D);g.fillRect(x0-3,A.T+8,4,yb-A.T);g.restore();g.strokeStyle=hsCol(P.O);g.lineWidth=.9;g.stroke();
       g.strokeStyle=hsCol(P.D);g.lineWidth=.6;for(const dx of [.6,1.9]){g.beginPath();g.moveTo(x0+dx+.8,A.T+6);g.quadraticCurveTo(x0+dx-1,A.FY+3,x0+dx+.4,yb-1.2);g.stroke()}},
-    filter:(bx,by,A,at)=>{const c=at(bx,by);return c===0||c===1||(c===4&&by<=A.FY+4)}},
+  },
 };
-function hsHair(name,A,d,w,h,at,put,clr,hair){
+// pixel que é cabelo ou contorno no desenho original (não pele, não lâmina, não cachecol)
+function hairPx(sg,w,x,y){const i=(y*w+x)*4;if(sg[i+3]<128)return false;const [H,S,V]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);
+  if(V<.2)return true;return V<.72&&H>=4&&H<=40&&S>.15&&!(S>.5&&V>.45&&H<14)}
+function hsHair(name,A,d,w,h,sg,put,clr,hair){
   const st=HS_STYLE[name];if(!st)return;
   const hc=t=>hair?rampAt(hair,t):HS_FALLBACK_HAIR[t===.08?0:t===.22?1:t===.5?2:3];
   const P={O:hc(.08),D:hc(.22),M:hc(.5),L:hc(.8),E:[176,50,58]};
-  if(st.pal){const q=st.pal(A,hc);Object.assign(P,q)}
-  // limpa o cabelo original do sprite ao redor da cabeça (pele e corpo não são tocados)
-  const cx0=Math.floor(A.cx-A.rx-3),cx1=Math.ceil(A.cx+A.rx+3);
-  const cleared=[];
-  for(let y=A.T-2;y<=A.FY+1;y++)for(let x=cx0;x<=cx1;x++){const c=at(x,y);if(c===1||c===4){clr(x,y);cleared.push([x,y])}}
-  if(name==='long'){for(let y=A.FY+2;y<=A.FY+10;y++)for(let x=cx0;x<=Math.ceil(A.cx-A.rx+3);x++){const c=at(x,y);if(c===1||c===4)clr(x,y)}}
-  const X0=Math.max(0,cx0-4),X1=Math.min(w,cx1+5),Y0=Math.max(0,A.T-4),Y1=Math.min(h,A.FY+12);
-  const S=HS_SCALE,cv=document.createElement('canvas');cv.width=(X1-X0)*S;cv.height=(Y1-Y0)*S;
-  const g=cv.getContext('2d');g.setTransform(S,0,0,S,-X0*S,-Y0*S);
-  st.draw(g,A,P);
-  const im=g.getImageData(0,0,cv.width,cv.height).data;
-  const keys=['O','D','M','L','E'].filter(k=>P[k]);const cols=keys.map(k=>P[k]);
-  for(let by=Y0;by<Y1;by++)for(let bx=X0;bx<X1;bx++){
-    const sx=(bx-X0)*S+(S>>1),sy=(by-Y0)*S+(S>>1),i=(sy*cv.width+sx)*4;
-    if(im[i+3]<128)continue;
-    if(st.filter&&!st.filter(bx,by,A,at))continue;
+  let sr=0,sgn=0,sb=0,sn=0;for(let y=A.ey;y<A.ch;y++)for(let x=A.fl;x<A.fr;x++){const i=(y*w+x)*4;const [H,S,V]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);if(sg[i+3]>127&&V>.85&&H>=15&&H<=45){sr+=sg[i];sgn+=sg[i+1];sb+=sg[i+2];sn++}}
+  A.skin=sn?[sr/sn,sgn/sn,sb/sn]:[248,196,144];
+  if(st.pal)Object.assign(P,st.pal(A,hc));
+  // apaga o cabelo original só na caixa da cabeça (mãos, armas e corpo ficam)
+  const cleared=[],low=name==='bald'?A.ch-1:A.FY+1;
+  for(let y=Math.max(0,A.t-1);y<=low;y++)for(let x=Math.max(0,A.l-1);x<=Math.min(w-1,A.r+1);x++){if(y>(name==='bald'?A.FY:A.FY+1)&&x>A.fl)continue;if(hairPx(sg,w,x,y)){clr(x,y);cleared.push([x,y])}}
+  const S=HS_SCALE,[cv2,g]=cvs(w*S,h*S);g.setTransform(S,0,0,S,0,0);st.draw(g,A,P);
+  const im=g.getImageData(0,0,w*S,h*S).data,cols=['O','D','M','L','E'].map(k=>P[k]);
+  for(let by=0;by<h;by++)for(let bx=0;bx<w;bx++){const i=((by*S+(S>>1))*w*S+bx*S+(S>>1))*4;if(im[i+3]<128)continue;
+    const j=(by*w+bx)*4,empty=sg[j+3]<128,free=empty||hairPx(sg,w,bx,by);
+    // abaixo da testa o cabelo só ocupa o vazio ou o cabelo antigo: não cobre rosto, cachecol nem roupa
+    if(by>A.FY+1&&!free&&name!=='bald')continue;
     let best=0,bd=1e18;for(let k=0;k<cols.length;k++){const q=cols[k],dd=(im[i]-q[0])**2+(im[i+1]-q[1])**2+(im[i+2]-q[2])**2;if(dd<bd){bd=dd;best=k}}
-    put(bx,by,cols[best]);
-  }
-  // pixels do cabelo antigo que o desenho não cobriu viram o meio do cabelo (sem buraco verde entre o cabelo e a testa)
-  for(const [x,y] of cleared){if(y>A.FY+1||x<A.cx-A.rx||x>A.cx+A.rx)continue;const i=(y*w+x)*4;if(d[i+3]===0)put(x,y,P.M)}
+    put(bx,by,cols[best]);}
+  // cabelo antigo que o desenho não cobriu, logo acima da testa, vira o meio do cabelo
+  if(name!=='bald')for(const [x,y] of cleared){if(y<A.FY-2||y>A.FY+1||x<A.fl-4||x>A.fr)continue;if(d[(y*w+x)*4+3]===0)put(x,y,P.M)}
 }
-// estilos do herói: cabelo (hs) e roupa (cs) desenhados por cima do sprite, nos pixels de cabelo/roupa/pele
-function styleHero(d,src,w,h,o){
+// chapéu de palha: copa arredondada, aba larga com contorno, trança e fita vermelha
+function strawHat(d,w,h,src,A){
+  const sg=src.getContext('2d').getImageData(0,0,w,h).data,by=A.FY-2.4,cx=(A.cx+A.fl+2)/2,brim=A.rx+3.6,top=Math.max(.6,by-6.5),crown=A.rx*.72;
+  for(let y=Math.max(0,A.t-2);y<by;y++)for(let x=Math.max(0,A.l-1);x<=Math.min(w-1,A.r+1);x++)if(hairPx(sg,w,x,y))d[(y*w+x)*4+3]=0;
+  const C=['#4a3510','#9a7422','#dcb24e','#fbe9a0','#a0342a','#c8993a'];
+  pixShape(w,h,C,g=>{
+    const br=()=>{g.beginPath();g.ellipse(cx,by+.6,brim,2.4,.04,0,7)};
+    br();g.fillStyle=C[2];g.fill();g.save();g.clip();g.fillStyle=C[1];g.fillRect(cx-brim,by+1.4,brim*2,3);g.fillStyle=C[3];for(let x=cx-brim+1;x<cx+brim;x+=3)g.fillRect(x,by-.4,1.5,1);g.restore();br();g.strokeStyle=C[0];g.lineWidth=1.1;g.stroke();
+    const cr=()=>{g.beginPath();g.moveTo(cx-crown,by);g.bezierCurveTo(cx-crown,top-1.6,cx+crown,top-1.6,cx+crown,by);g.quadraticCurveTo(cx,by+1.6,cx-crown,by);g.closePath()};
+    cr();g.fillStyle=C[2];g.fill();g.save();g.clip();g.fillStyle=C[5];g.fillRect(cx+crown*.35,top-2,crown,12);g.fillStyle=C[3];g.beginPath();g.ellipse(cx-crown*.35,top+1.8,crown*.35,1.3,-.3,0,7);g.fill();
+    g.fillStyle=C[1];for(let x=cx-crown+1;x<cx+crown;x+=3)g.fillRect(x,top+2.6,1,1);g.fillStyle=C[4];g.fillRect(cx-crown,by-2,crown*2,2.2);g.restore();cr();g.strokeStyle=C[0];g.lineWidth=1;g.stroke()},
+  (x,y,c)=>{const i=(y*w+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255});
+}
+// estilos do herói: cabelo (hs) e roupa (cs) desenhados por cima do sprite
+function styleHero(d,src,w,h,o,A){
   const sg=src.getContext('2d').getImageData(0,0,w,h).data;
-  // 0 fora, 1 contorno/sombra escura, 2 pele, 3 cachecol vermelho, 4 cabelo ou roupa
-  const at=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return 0;const i=(y*w+x)*4;if(sg[i+3]<128)return 0;const [H,S,V]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);if(V>.6&&H>=8&&H<=50&&S>.15||V>.85&&S<.2)return 2;if(V<.22)return 1;if((H<=8||H>=340)&&S>.5&&V>.3||H<=12&&S>.55&&V>.35)return 3;return 4};
   const put=(x,y,c)=>{if(x<0||y<0||x>=w||y>=h)return;const i=(y*w+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
   const clr=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;d[(y*w+x)*4+3]=0};
-  if(o.hs&&HS_STYLE[o.hs]){const A=headAnchor(src,w,h);if(A)hsHair(o.hs,A,d,w,h,at,put,clr,o.hair)}
-  let bx0=w,bx1=-1;
-  for(let y=Math.floor(h*.5);y<=Math.floor(h*.68);y++)for(let x=0;x<w;x++)if(at(x,y)===4){bx0=Math.min(bx0,x);bx1=Math.max(bx1,x)}
-  if(bx1<0)return;
-  const CL=o.cloth?rampAt(o.cloth,.55):[107,107,107],CD=o.cloth?rampAt(o.cloth,.3):[70,70,78];
-  switch(o.cs){
-    case 'vest':{const mx=Math.round((bx0+bx1)/2);for(let y=Math.floor(h*.46);y<=Math.floor(h*.66);y++)for(const x of[mx-1,mx,mx+1])if(at(x,y)===4)put(x,y,[236,230,214]);break}
-    case 'cloak':for(let y=Math.floor(h*.46);y<=Math.floor(h*.86);y++)for(let x=bx0-3;x<=bx0-1;x++)if(at(x,y)===0)put(x,y,CD);break;
-    case 'tunic':for(let y=Math.floor(h*.66);y<=Math.floor(h*.8);y++)for(let x=bx0;x<=bx1;x++)if(at(x,y)===4)put(x,y,CL);break;
-    case 'dress':for(let y=Math.floor(h*.62);y<=Math.floor(h*.84);y++){for(let x=bx0;x<=bx1;x++)if(at(x,y)===4)put(x,y,CL);
-      if(y>=Math.floor(h*.66))for(let x=bx0-2;x<=bx1+2;x++)if(at(x,y)===0&&(at(x-1,y)||at(x+1,y)))put(x,y,CL)}break;
-  }
+  const ramp=RAMP[o.cloth||'c_tan'],mx=A.fl+2,ny=A.ch;
+  if(o.cs==='vest'){const V=['#8f8c84','#cfcac0','#f4f1ea'].map(hex2);
+    for(let y=ny+4;y<=ny+13;y++)for(let x=mx-1;x<=mx+1;x++){if(x<0||y>=h||x>=w)continue;const i=(y*w+x)*4;if(sg[i+3]<128)continue;const [H,S,v]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);
+      if(v>.2&&S<.34&&!(H>=150&&H<=270&&S>.04))put(x,y,V[x===mx-1?0:x===mx?2:1])}}
+  if(o.cs==='tunic'||o.cs==='dress'){const long=o.cs==='dress',y0=ny+12,y1=Math.min(h-5,y0+(long?11:5)),wd=long?8:6;
+    pixShape(w,h,ramp,g=>cloth(g,ramp,[mx-4,y0, mx,y0-.5,mx+4,y0, mx+wd-1,(y0+y1)/2,mx+wd,y1, mx,y1+1.5,mx-wd,y1, mx-wd+1,(y0+y1)/2,mx-4,y0],[[mx-2,y0+1,mx-3,(y0+y1)/2,mx-4,y1+1],[mx+2,y0+1,mx+2,(y0+y1)/2,mx+3,y1+1]]),put)}
+  if(o.hs&&HS_STYLE[o.hs])hsHair(o.hs,A,d,w,h,sg,put,clr,o.hair);
 }
 // capacetes feitos a partir da arte de referência do Wesley (recortados, sem fundo e com a abertura do rosto vazada)
 const HELM_ART={
@@ -1117,27 +1137,22 @@ const HELM_ART={
 };
 for(const k in HELM_ART){const H=HELM_ART[k],im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);H.w=im.width;H.h=im.height;H.px=g.getImageData(0,0,im.width,im.height).data;H.img=im;for(const q in recCache)if(q.endsWith('|'+k))delete recCache[q];delete iconUrl[k];hotSig=''};im.src=H.src}
 // põe o capacete na cabeça: a abertura fica na altura dos olhos e o resto estica até o topo do cabelo e o queixo
-function drawHelmet(d,w,h,id,src){
+function drawHelmet(d,w,h,id,src,A){
   const H=HELM_ART[id];if(!H||!H.px)return false;
-  const sg=src.getContext('2d').getImageData(0,0,w,h).data;
-  const cls=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return 0;const i=(y*w+x)*4;if(sg[i+3]<128)return 0;const [Hh,S,V]=rgb2hsv(sg[i],sg[i+1],sg[i+2]);if(V<.15)return 1;if(Hh>=12&&Hh<=48&&S>.22&&V>.6)return 2;if((Hh<18||Hh>338)&&S>.45&&V>.3)return 3;return 4};
-  let fx0=w,fx1=-1,fy0=h;for(let y=0;y<h*.5;y++)for(let x=0;x<w;x++)if(cls(x,y)===2){fx0=Math.min(fx0,x);fx1=Math.max(fx1,x);fy0=Math.min(fy0,y)}
-  if(fx1<0)return true;
-  let ex0=w,ex1=-1,fy1=fy0;for(let y=fy0;y<Math.min(h,fy0+11);y++)for(let x=fx0;x<=fx1;x++)if(cls(x,y)===2){if(y<fy0+6){ex0=Math.min(ex0,x);ex1=Math.max(ex1,x)}fy1=Math.max(fy1,y)}
-  if(ex1>=0){fx0=ex0;fx1=ex1}fy1=Math.min(fy1,fy0+9);const fc=(fx0+fx1)/2;
-  let hx0=w,hx1=-1,hy0=h;for(let y=0;y<fy0+3;y++)for(let x=Math.max(0,fx0-12);x<=Math.min(w-1,fx1+8);x++){const c=cls(x,y);if(c===4||c===1){hx0=Math.min(hx0,x);hx1=Math.max(hx1,x);hy0=Math.min(hy0,y)}}
-  if(hx1<0)return true;
-  const hood=id==='leather_helmet',TW=Math.max(24,Math.min(34,hx1-hx0+3))+(hood?2:0),sx=H.w/TW,Y0=hy0-1,Yb=fy0+(hood?-1:1),Ye=fy1+(hood?8:2);
+  const sg=src.getContext('2d').getImageData(0,0,w,h).data,hood=id==='leather_helmet';
+  const TW=(A.r-A.l)+(hood?5:3),sx=H.w/TW,Y0=A.t-1,Yb=A.ey-(hood?3:2),Ye=A.ch+(hood?4:1),ax=(A.cx+A.fl+A.fr)/3+.3;
   const srcY=y=>y<Yb?H.top*(y-Y0)/Math.max(1,Yb-Y0):H.top+(H.h-H.top)*(y-Yb)/Math.max(1,Ye-Yb);
-  const ax=fc+1;const rowL={},rowR={};
+  // o cabelo que sobraria acima do capacete some
+  const gone=[];for(let y=Math.max(0,Y0-2);y<=A.ey;y++)for(let x=Math.max(0,A.l-1);x<=Math.min(w-1,A.r+1);x++)if(hairPx(sg,w,x,y)){d[(y*w+x)*4+3]=0;gone.push([x,y])}
+  const rowL={},rowR={};
   for(let y=Math.max(0,Y0);y<Math.min(h,Ye);y++){const sy=Math.floor(srcY(y+.5));if(sy<0||sy>=H.h)continue;
     for(let x=0;x<w;x++){const sxx=Math.floor(H.cx+(x+.5-ax)*sx);if(sxx<0||sxx>=H.w)continue;const j=(sy*H.w+sxx)*4;if(H.px[j+3]<128)continue;
-      if(hood&&x>=fx0&&x<=fx1+1&&y>=fy0-1&&y<=fy1+1)continue;const i=(y*w+x)*4;d[i]=H.px[j];d[i+1]=H.px[j+1];d[i+2]=H.px[j+2];d[i+3]=255;rowL[y]=Math.min(rowL[y]??w,x);rowR[y]=Math.max(rowR[y]??-1,x)}}
-  // dentro do capuz o cabelo fica na sombra, como na arte
-  if(hood)for(let y=Math.max(0,Yb);y<Math.min(h,Ye);y++){if(rowL[y]===undefined)continue;for(let x=rowL[y]+1;x<rowR[y];x++){const c=cls(x,y),i=(y*w+x)*4;if(c===4&&d[i]===sg[i]&&d[i+1]===sg[i+1]&&y<fy0+2){d[i]=Math.round(d[i]*.55);d[i+1]=Math.round(d[i+1]*.5);d[i+2]=Math.round(d[i+2]*.5)}}}
-  // cabelo espetado para fora do capacete some
-  for(let y=0;y<Yb;y++)for(let x=Math.max(0,hx0-3);x<=Math.min(w-1,hx1+3);x++){const c=cls(x,y);if(c!==4&&c!==1)continue;const i=(y*w+x)*4;
-    if(rowL[y]===undefined||x<rowL[y]||x>rowR[y]){if(!(d[i]===sg[i]&&d[i+1]===sg[i+1]&&d[i+2]===sg[i+2])&&rowL[y]!==undefined&&x>=rowL[y]&&x<=rowR[y])continue;d[i+3]=0}}
+      rowL[y]=Math.min(rowL[y]??w,x);rowR[y]=Math.max(rowR[y]??-1,x);
+      // o rosto (olhos e boca) continua visível
+      if(x>=A.fl+(hood?0:1)&&x<A.fr&&y>=A.ey-(hood?1:0)&&y<=A.ch&&sg[(y*w+x)*4+3]>127)continue;
+      const i=(y*w+x)*4;d[i]=H.px[j];d[i+1]=H.px[j+1];d[i+2]=H.px[j+2];d[i+3]=255}}
+  // dentro da abertura, o cabelo continua ali, na sombra
+  for(const [x,y] of gone){const i=(y*w+x)*4;if(d[i+3]||rowL[y]===undefined||x<=rowL[y]||x>=rowR[y])continue;d[i]=sg[i]*.6;d[i+1]=sg[i+1]*.55;d[i+2]=sg[i+2]*.55;d[i+3]=255}
   return true;
 }
 // tinge um sprite inteiro (variantes de neve) preservando contornos escuros
@@ -2981,7 +2996,7 @@ function hurtPlayer(dmg,fx,fy,kind){
   const pl=R.pl;if(pl.dead||pl.dodge>0||pl.ifr>0)return;
   const df=defense();let real=Math.max(1,dmg*(1-df/(df+60)))*(1-Math.min(.5,(S.p.attr.res-1)*.02));
   if(pl.ward>0)real*=.5;
-  if(headIs('iron_helmet'))real*=.9;
+  if(headIs('iron_helmet')&&(kind==='melee'||kind==='mob'))real*=.9;
   if(kind==='fire'&&wearing('wool_cape'))real*=.6;
   if(wearing('fiber_tunic')&&S.t>=DAY)real*=.9;
   if(pl.shield>0){const a=Math.min(pl.shield,real);pl.shield-=a;real-=a;pl.shieldHit=.3;burst(S.p.x,S.p.y-14,'#4fa3ff',6);if(real<=0){pl.ifr=.3;floatText(S.p.x,S.p.y-30,'bloqueado','#90caf9');beep(600,.05,'sine');return}}
@@ -3930,7 +3945,7 @@ function drawWeapon(id,x,y,flip,swing,kind,lunge,hdx=0,hdy=0,arcOnly=false,hand=
   ctx.rotate(ang+Math.PI/4);if(!arcOnly)ctx.drawImage(ic,-w*.22,-h*.82,w,h);ctx.restore();
 }
 // ponto dos pés (centro das pernas) de um quadro de golpe, para o corpo não andar de um quadro para o outro
-function heroAnchor(c){return rigVar(c,'hax',()=>torsoX(c,Math.round(c.height*.62),Math.round(c.height*.96))/c.width)}
+function heroAnchor(c){return c._hax||rigVar(c,'hax',()=>torsoX(c,Math.round(c.height*.62),Math.round(c.height*.96))/c.width)}
 function drawPlayer(t){
   const P=S.p,pl=R.pl;if(pl.ifr>0&&!pl.dead&&pl.dodge<=0&&pl.hurt<=0&&Math.floor(t*16)%2)return;
   const fr=heroKind(),LK=S.look||{},look={hair:LK.hair||null,helm:(P.eq.head&&HELM_ART[P.eq.head])?P.eq.head:null,hat:P.eq.head==='straw_hat',feet:P.eq.feet?'leather':null,cape:P.eq.cape?CAPE_RAMP[P.eq.cape]:null,cloth:P.eq.body?ARMOR_RAMP[P.eq.body]:(LK.cloth||null),scarf:LK.scarf||null,skin:LK.skin||null,hs:LK.hs||null,cs:P.eq.body?null:(LK.cs||null)};
@@ -3941,7 +3956,7 @@ function drawPlayer(t){
   let art=humPose(look,st,t);const flip=pl.face<0;
   if(swordSet){const q=st.p;art=recolor(fr==='attack'?(q<.22?'hero_atk1':q<.4?'hero_atk2':q<.6?'hero_atk3':'hero_atk4'):fr==='dodge'?'hero_atk2':'hero_atk4',look)||art}
   const hdx=_o.tx||0,hdy=(_o.ty||0)+(_o.rdy||0); // onde está a mão neste quadro
-  const hpt=HAND[_o.pose],hox=(_o.tx||0)+(_o.ax||0),hand=hpt&&art?{dx:hpt[0]-art.width/2+hox,dy:hpt[1]-art.height+hdy}:null;
+  const hpt=HAND[_o.pose],hox=(_o.tx||0)+(_o.ax||0),hand=hpt&&art?{dx:hpt[0]+(art._pad||0)-art.width/2+hox,dy:hpt[1]-art.height+hdy}:null;
   const bob=_o.by/D,jump=pl.dodge>0?Math.sin((1-pl.dodge/CFG.dodgeTime)*Math.PI)*8:0;
   // sombra: encolhe quando o corpo sobe no passo e na esquiva; some um pouco no ar
   const lift=Math.max(0,-bob);shadow(P.x+2,P.y+3,jump?8:Math.max(7.5,10-lift*1.3));
@@ -3958,7 +3973,7 @@ function drawPlayer(t){
     const lean=fr==='move'?clamp(pl.vx/(CFG.speed*(pl.sprintA?CFG.sprint:1)),-1,1)*(pl.sprintA?.11:.07):0;
     if(Math.abs(lean)>.004){const ix=Math.round((P.x+(flip?-lunge:lunge))*D),iy=Math.round(y*D);ctx.save();ctx.translate(ix,iy);ctx.transform(1,0,-lean,1,0,0);ctx.translate(-ix,-iy);humDraw(art,P.x+(flip?-lunge:lunge),y,flip,1,img);ctx.restore()}
     else humDraw(art,P.x+(flip?-lunge:lunge),y,flip,1,img)}
-  if(showW&&!behind){drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy,false,hand);if(hand&&!ITEMS[h.id].weapon?.ranged)coverHand(art,hpt,flip,P.x+(flip?-lunge:lunge),y,hox,hdy)}
+  if(showW&&!behind){drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy,false,hand);if(hand&&!ITEMS[h.id].weapon?.ranged)coverHand(art,[hpt[0]+(art._pad||0),hpt[1]],flip,P.x+(flip?-lunge:lunge),y,hox,hdy)}
   if(bakedAtk)drawWeapon(h.id,P.x+(flip?-lunge:lunge),y,flip,swing,pl.atkKind,lunge,hdx,hdy,true); // só o rastro do golpe
   if(fr==='sleep'&&Math.floor(t*2)%2)RC(P.x+6,y-26,2,2,'#bbdefb');
   if(R.craftFx&&R.craftFx.t>0){const f=R.craftFx,cx=P.x,cy=y-34;
