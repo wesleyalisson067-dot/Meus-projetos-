@@ -387,7 +387,7 @@ function slotName(n){return slotNames()[n]||`Save ${n}`}
 function setSlotName(n,name){const m=slotNames();if(name)m[n]=name;else delete m[n];try{localStorage.setItem('ashenwild.slotnames',JSON.stringify(m))}catch(e){}}
 const ATLAS={"hero_big":[0,0,70,150],"s_windmill":[72,0,64,99],"s_house":[138,0,112,98],"s_cabin":[252,0,112,92],"s_tower":[366,0,72,86],"c_dragon":[440,0,124,84],"s_watchtower":[566,0,44,84],"c_serpent":[612,0,67,80],"c_lava_golem":[681,0,68,80],"c_lich":[751,0,41,78],"s_hut":[794,0,76,76],"c_golem":[872,0,56,64],"s_farm":[0,152,96,63],"c_spider_boss":[98,152,67,58],"c_bone_golem":[167,152,82,58],"portrait":[251,152,56,56],"hero_jump":[309,152,31,53],"hero_idle":[342,152,31,52],"hero_walk":[375,152,30,51],"hero_run":[407,152,37,51],"c_deer":[446,152,39,50],"hero_build":[487,152,40,48],"c_demon":[529,152,53,48],"hero_attack":[584,152,54,47],"hero_gather":[640,152,30,47],"c_skeleton":[672,152,31,46],"c_zombie":[705,152,33,46],"s_furnace":[740,152,45,46],"c_bear":[787,152,58,44],"s_door":[847,152,32,44],"c_blood_spider":[881,152,59,40],"s_wall":[942,152,32,40],"s_stonewall":[976,152,33,40],"hero_sleep":[0,217,49,39],"hero_hurt":[51,217,31,36],"c_cow":[84,217,43,36],"c_ghost":[129,217,27,36],"c_eagle":[158,217,42,34],"c_panther":[202,217,43,32],"i_crystal":[247,217,26,32],"i_herb":[275,217,30,32],"i_fiber":[307,217,30,32],"i_blueberry":[339,217,30,32],"i_diamond":[371,217,32,32],"i_flower":[405,217,31,32],"i_sword_i":[438,217,25,32],"i_pickaxe_i":[465,217,26,32],"i_bow":[493,217,24,32],"i_crossbow":[519,217,23,32],"i_spear":[544,217,24,32],"i_club":[570,217,25,32],"i_dagger":[597,217,24,32],"i_hammer":[623,217,22,32],"i_book":[647,217,22,32],"i_helm_iron":[671,217,31,32],"i_helm_magic":[704,217,31,32],"i_helm_shadow":[737,217,30,32],"i_potion_red":[769,217,23,32],"i_potion_blue":[794,217,24,32],"i_potion_green":[820,217,25,32],"i_potion_purple":[847,217,24,32],"i_fx_fire":[873,217,25,32],"i_fx_shield":[900,217,29,32],"i_fx_ice":[931,217,29,32],"i_fx_bolt":[962,217,23,32],"i_fx_skull":[987,217,32,32],"i_fx_leaf":[0,258,29,32],"i_fx_swirl":[31,258,30,32],"i_wood":[63,258,32,31],"i_stone":[97,258,32,31],"i_clay":[131,258,32,31],"i_gold_ore":[165,258,32,31],"i_ice":[199,258,32,31],"i_coin":[233,258,32,31],"i_axe_i":[267,258,32,31],"i_fx_heart":[301,258,32,31],"c_wolf":[335,258,45,30],"c_boar":[382,258,37,30],"c_snake":[421,258,28,30],"c_shroom":[451,258,29,30],"c_boar2":[482,258,38,30],"c_bat":[522,258,39,30],"i_berry":[563,258,32,30],"i_cooked_meat":[597,258,32,30],"i_raw_meat":[631,258,32,30],"i_quartz":[665,258,32,30],"i_helm_gold":[699,258,32,30],"s_workbench":[733,258,36,30],"i_plank":[771,258,32,29],"i_iron_ore":[805,258,32,29],"i_copper_ore":[839,258,32,29],"s_spikes":[873,258,32,29],"s_fence":[907,258,36,29],"hero_dead":[945,258,48,28],"i_mushroom":[0,292,32,28],"i_helm_leather":[34,292,32,28],"i_gold":[68,292,32,27],"i_clover":[102,292,32,27],"c_spider":[136,292,36,26],"i_body_leather":[174,292,32,25],"i_body_gold":[208,292,32,25],"i_body_magic":[242,292,32,25],"s_chest":[276,292,30,25],"c_slime":[308,292,30,24],"i_body_iron":[340,292,32,24],"i_body_shadow":[374,292,32,24],"c_fox":[408,292,24,22],"s_anvil":[434,292,32,22],"c_chicken":[468,292,17,20],"s_campfire":[487,292,30,15],"s_bed":[519,292,40,14]};
 const atlas=new Image();let atlasReady=false;
-const FACE={c_wolf:-1,c_boar:1,c_fox:1,c_snake:-1,c_panther:-1,c_deer:1,c_cow:1,c_chicken:1,c_bear:1,c_dragon:1,c_boar2:1,c_eagle:1};
+const FACE={d_fox:1,d_arcfox:1,d_panther:1,d_scorpion:1,c_wolf:-1,c_boar:1,c_fox:1,c_snake:-1,c_panther:-1,c_deer:1,c_cow:1,c_chicken:1,c_bear:1,c_dragon:1,c_boar2:1,c_eagle:1};
 const CFG={speed:70,sprint:1.6,sprintCost:12,regen:8,regenDelay:.8,baseDmg:2,reach:22,atkCd:.4,interact:28,build:52,dodgeCost:25,dodgeSpeed:220,dodgeTime:.25,iframes:.4,respawn:2.5,loss:.1,hunger:.02,thirst:.03,starve:.5};
 
 // ================================================================ dados
@@ -410,10 +410,10 @@ const ITEMS={
   pickaxe:{name:'Picareta de Pedra',cat:'tool',stack:1,tool:{type:'pickaxe',dmg:4,speed:1,dur:40,tier:1},ic:'i_pickaxe_stone'},
   iron_axe:{name:'Machado de Ferro',cat:'tool',stack:1,tool:{type:'axe',dmg:9,speed:1.25,dur:160,tier:2},ic:'i_axe_i'},
   iron_pickaxe:{name:'Picareta de Ferro',cat:'tool',stack:1,tool:{type:'pickaxe',dmg:9,speed:1.25,dur:160,tier:2},ic:'i_pickaxe_i'},
-  sword:{name:'Espada de Pedra',cat:'weapon',stack:1,weapon:{dmg:6,reach:26,cd:.45},ic:'i_sword_stone'},
+  sword:{name:'Espada de Pedra',cat:'weapon',stack:1,weapon:{dmg:6,reach:26,cd:.45},ic:'w_sword_stone'},
   iron_sword:{name:'Espada de Ferro',cat:'weapon',stack:1,weapon:{dmg:13,reach:28,cd:.4},ic:'i_sword_i'},
-  spear:{name:'Lança',cat:'weapon',stack:1,weapon:{dmg:10,reach:38,cd:.55},ic:'i_spear'},
-  dagger:{name:'Adaga',cat:'weapon',stack:1,weapon:{dmg:6,reach:20,cd:.2},ic:'i_dagger'},
+  spear:{name:'Lança',cat:'weapon',stack:1,weapon:{dmg:10,reach:38,cd:.55},ic:'w_spear'},
+  dagger:{name:'Adaga',cat:'weapon',stack:1,weapon:{dmg:6,reach:20,cd:.2},ic:'w_dagger'},
   club:{name:'Clava',cat:'weapon',stack:1,weapon:{dmg:8,reach:24,cd:.5,kb:10},ic:'i_club'},
   hammer:{name:'Martelo de Guerra',cat:'weapon',stack:1,weapon:{dmg:18,reach:27,cd:.85,kb:14},ic:'i_hammer'},
   bow:{name:'Arco',cat:'weapon',stack:1,weapon:{dmg:8,cd:.55,ranged:'arrow',ammo:'arrow',speed:200,range:170},ic:'i_bow'},
@@ -444,10 +444,10 @@ const ITEMS={
 Object.assign(ITEMS,{table:{name:'Mesa de Madeira',cat:'building',stack:5,place:'table'},shelf:{name:'Estante',cat:'building',stack:5,place:'shelf'},lamp:{name:'Lampião',cat:'building',stack:5,place:'lamp'}});
 // cajados (magia à distância, gastam energia), mais armas corpo a corpo e um arco composto
 Object.assign(ITEMS,{
-  staff_wood:{name:'Cajado de Madeira',cat:'weapon',stack:1,weapon:{dmg:8,cd:.5,ranged:'magic',el:'nature',energy:8,speed:150,range:130,col:'#8bc34a',col2:'#dcedc8',glow:10}},
-  staff_iron:{name:'Cajado de Ferro',cat:'weapon',stack:1,weapon:{dmg:14,cd:.45,ranged:'magic',energy:12,speed:200,range:190,pierce:2,col:'#90caf9',col2:'#e3f2fd',glow:14}},
-  staff_ice:{name:'Cajado de Gelo',cat:'weapon',stack:1,weapon:{dmg:12,cd:.55,ranged:'magic',el:'ice',energy:14,speed:170,range:165,col:'#6fd3ff',col2:'#eafcff',glow:16}},
-  staff_dark:{name:'Cajado Sombrio',cat:'weapon',stack:1,weapon:{dmg:20,cd:.7,ranged:'magic',el:'shadow',energy:18,speed:150,range:175,homing:90,leech:.25,col:'#9a4dff',col2:'#e1bee7',glow:18}},
+  staff_wood:{ic:'w_staff_wood',name:'Cajado de Madeira',cat:'weapon',stack:1,weapon:{dmg:8,cd:.5,ranged:'magic',el:'nature',energy:8,speed:150,range:130,col:'#8bc34a',col2:'#dcedc8',glow:10}},
+  staff_iron:{ic:'w_staff_iron',name:'Cajado de Ferro',cat:'weapon',stack:1,weapon:{dmg:14,cd:.45,ranged:'magic',energy:12,speed:200,range:190,pierce:2,col:'#90caf9',col2:'#e3f2fd',glow:14}},
+  staff_ice:{ic:'w_staff_ice',name:'Cajado de Gelo',cat:'weapon',stack:1,weapon:{dmg:12,cd:.55,ranged:'magic',el:'ice',energy:14,speed:170,range:165,col:'#6fd3ff',col2:'#eafcff',glow:16}},
+  staff_dark:{ic:'w_staff_dark',name:'Cajado Sombrio',cat:'weapon',stack:1,weapon:{dmg:20,cd:.7,ranged:'magic',el:'shadow',energy:18,speed:150,range:175,homing:90,leech:.25,col:'#9a4dff',col2:'#e1bee7',glow:18}},
   flail:{name:'Mangual',cat:'weapon',stack:1,weapon:{dmg:15,reach:30,cd:.75,kb:12,stun:.3}},
   war_axe:{name:'Machado de Guerra',cat:'weapon',stack:1,weapon:{dmg:22,reach:28,cd:.8,kb:10}},
   katana:{name:'Katana',cat:'weapon',stack:1,weapon:{dmg:16,reach:34,cd:.28,kb:3}},
@@ -537,7 +537,7 @@ const CAMP_LOOT=[['bread',1,3,.7],['wool',2,5,.6],['rope',1,2,.45],['leather',1,
 const CAMP_NOTES=['Diário rasgado: "a tenda ficou para trás quando o inverno chegou".','Um bilhete: "Voltamos para buscar o baú. Não voltamos."','Marcas de fogueira e uma capa de lã largada: alguém fugiu com pressa.'];
 const LOOT=[['coin',10,25,1],['iron',1,3,.7],['gold',1,2,.4],['potion',1,2,.6],['arrow',4,10,.6],['coal',2,4,.5],['potion_strength',1,1,.2],['potion_speed',1,1,.2],['leather_helmet',1,1,.15],['bow',1,1,.15],['spear',1,1,.08],['iron_sword',1,1,.05]];
 const CREA={
-  fox:{name:'Raposa',spr:'c_fox',beh:'passive',hp:9,dmg:0,def:0,spd:34,xp:3,det:55,chase:80,rng:10,cd:1.5,sz:5,drops:[['raw_meat',1,1,1],['leather',0,1,.6]]},
+  fox:{name:'Raposa',spr:'d_fox',beh:'passive',hp:9,dmg:0,def:0,spd:34,xp:3,det:55,chase:80,rng:10,cd:1.5,sz:5,drops:[['raw_meat',1,1,1],['leather',0,1,.6]]},
   chicken:{name:'Galinha',spr:'c_chicken',beh:'passive',hp:5,dmg:0,def:0,spd:24,xp:2,det:40,chase:60,rng:10,cd:1.5,sz:4,drops:[['raw_meat',1,1,1],['fiber',0,1,.5]]},
   cow:{name:'Vaca',spr:'c_cow',beh:'passive',hp:20,dmg:0,def:0,spd:20,xp:4,det:30,chase:60,rng:10,cd:1.5,sz:8,drops:[['raw_meat',2,3,1],['leather',1,2,1]]},
   deer:{name:'Veado',spr:'c_deer',beh:'passive',hp:14,dmg:0,def:0,spd:44,xp:4,det:60,chase:80,rng:10,cd:1.5,sz:7,drops:[['raw_meat',2,2,1],['leather',1,2,.8]]},
@@ -545,15 +545,15 @@ const CREA={
   bear:{name:'Urso',spr:'c_bear',beh:'neutral',hp:48,dmg:10,def:2,spd:36,xp:18,det:45,chase:110,rng:14,cd:1.4,sz:10,drops:[['raw_meat',3,4,1],['leather',2,3,1]]},
   slime:{name:'Slime',spr:'c_slime',beh:'aggressive',hp:12,dmg:3,def:0,spd:24,xp:5,det:55,chase:100,rng:10,cd:1,sz:6,slime:true,drops:[['fiber',1,2,.7]]},
   wolf:{name:'Lobo',spr:'c_wolf',beh:'aggressive',hp:25,dmg:7,def:1,spd:44,xp:12,det:70,chase:130,rng:12,cd:1.2,sz:8,drops:[['raw_meat',1,2,1],['leather',1,1,.6],['bone',1,1,.4]]},
-  panther:{name:'Pantera Sombria',spr:'c_panther',beh:'aggressive',hp:34,dmg:9,def:1,spd:50,xp:16,det:75,chase:140,rng:12,cd:1.1,sz:8,drops:[['leather',1,2,1]]},
+  panther:{name:'Pantera Sombria',spr:'d_panther',beh:'aggressive',hp:34,dmg:9,def:1,spd:50,xp:16,det:75,chase:140,rng:12,cd:1.1,sz:8,drops:[['leather',1,2,1]]},
   spider:{name:'Aranha',spr:'c_spider',beh:'aggressive',hp:16,dmg:5,def:0,spd:42,xp:8,det:60,chase:110,rng:11,cd:1,sz:7,drops:[['fiber',2,3,1],['rope',0,1,.3]]},
   snake:{name:'Cobra',spr:'c_snake',beh:'aggressive',hp:14,dmg:6,def:0,spd:30,xp:7,det:45,chase:90,rng:11,cd:1.1,sz:6,drops:[['leather',0,1,.5]]},
   shroom:{name:'Cogumelo Vivo',spr:'c_shroom',beh:'aggressive',hp:18,dmg:4,def:1,spd:22,xp:7,det:50,chase:90,rng:10,cd:1.1,sz:6,drops:[['mushroom',1,3,1],['herb',0,1,.5]]},
   skeleton:{name:'Esqueleto Arqueiro',spr:'c_skeleton',beh:'aggressive',hp:20,dmg:6,def:1,spd:32,xp:10,det:110,chase:150,rng:12,cd:1.1,sz:6,shoot:{kind:'arrow',dmg:5,cd:2.2,range:120,speed:150,n:1},drops:[['bone',1,2,1],['arrow',2,4,.7]]},
   zombie:{name:'Zumbi',spr:'c_zombie',beh:'aggressive',hp:28,dmg:7,def:1,spd:26,xp:10,det:90,chase:150,rng:12,cd:1.2,sz:6,drops:[['leather',0,1,.4],['iron',1,1,.12]]},
   ghost:{name:'Espírito',spr:'c_ghost',beh:'aggressive',hp:18,dmg:6,def:0,spd:34,xp:12,det:100,chase:160,rng:11,cd:1.2,sz:6,fly:true,drops:[]},
-  scorpion:{name:'Escorpião do Deserto',spr:'c_spider',tint:'scorp',beh:'aggressive',hp:26,dmg:8,def:2,spd:40,xp:11,det:60,chase:110,rng:11,cd:1.1,sz:7,bl:'#e0b050',drops:[['raw_meat',1,1,.6],['bone',1,1,.5],['fiber',1,2,.4]]},
-  swamp_spirit:{name:'Espírito do Pântano',spr:'c_ghost',tint:'marsh',beh:'aggressive',hp:22,dmg:6,def:0,spd:32,xp:13,det:90,chase:150,rng:11,cd:1.2,sz:6,fly:true,bl:'#8ff0a8',drops:[['fiber',1,2,.7],['herb',0,1,.4]]},
+  scorpion:{name:'Escorpião do Deserto',spr:'d_scorpion',beh:'aggressive',hp:26,dmg:8,def:2,spd:40,xp:11,det:60,chase:110,rng:11,cd:1.1,sz:7,bl:'#e0b050',drops:[['raw_meat',1,1,.6],['bone',1,1,.5],['fiber',1,2,.4]]},
+  swamp_spirit:{name:'Espírito do Pântano',spr:'d_marsh',beh:'aggressive',hp:22,dmg:6,def:0,spd:32,xp:13,det:90,chase:150,rng:11,cd:1.2,sz:6,fly:true,bl:'#8ff0a8',drops:[['fiber',1,2,.7],['herb',0,1,.4]]},
   turtle:{name:'Tartaruga',proc:'turtle',beh:'passive',hp:14,dmg:0,def:2,spd:11,xp:4,det:30,chase:40,rng:10,cd:1.5,sz:6,drops:[['raw_meat',1,1,.6]]},
   sheep:{name:'Ovelha',proc:'sheep',beh:'passive',hp:10,dmg:0,def:0,spd:22,xp:3,det:40,chase:60,rng:10,cd:1.5,sz:6,drops:[['wool',1,3,1],['raw_meat',1,1,.8]]},
   eagle:{name:'Águia',spr:'c_eagle',beh:'passive',hp:10,dmg:0,def:0,spd:48,xp:5,det:70,chase:90,rng:10,cd:1.5,sz:6,fly:true,drops:[['raw_meat',1,1,1],['fiber',1,2,.6]]},
@@ -561,7 +561,7 @@ const CREA={
   polar_bear:{name:'Urso Polar',spr:'c_bear',tint:'polar',beh:'neutral',hp:60,dmg:12,def:2,spd:36,xp:22,det:45,chase:110,rng:14,cd:1.4,sz:10,drops:[['raw_meat',3,5,1],['leather',2,4,1]]},
   arctic_wolf:{name:'Lobo Ártico',spr:'c_wolf',tint:'polar',beh:'aggressive',hp:30,dmg:8,def:1,spd:46,xp:14,det:75,chase:140,rng:12,cd:1.2,sz:8,drops:[['raw_meat',1,2,1],['leather',1,2,.8]]},
   reindeer:{name:'Rena',spr:'c_deer',tint:'rein',beh:'passive',hp:16,dmg:0,def:0,spd:44,xp:5,det:60,chase:80,rng:10,cd:1.5,sz:7,drops:[['raw_meat',2,2,1],['leather',1,2,.9]]},
-  arctic_fox:{name:'Raposa Ártica',spr:'c_fox',tint:'polar',beh:'passive',hp:9,dmg:0,def:0,spd:36,xp:4,det:55,chase:80,rng:10,cd:1.5,sz:5,drops:[['raw_meat',1,1,1],['leather',1,1,.8]]},
+  arctic_fox:{name:'Raposa Ártica',spr:'d_arcfox',beh:'passive',hp:9,dmg:0,def:0,spd:36,xp:4,det:55,chase:80,rng:10,cd:1.5,sz:5,drops:[['raw_meat',1,1,1],['leather',1,1,.8]]},
   bat:{name:'Morcego',spr:'c_bat',beh:'aggressive',hp:10,dmg:4,def:0,spd:46,xp:6,det:80,chase:140,rng:10,cd:1,sz:5,fly:true,drops:[['fiber',0,1,.4]]},
   demon:{name:'Demônio',spr:'c_demon',beh:'aggressive',hp:60,dmg:12,def:3,spd:34,xp:35,det:90,chase:150,rng:14,cd:1.2,sz:9,light:24,shoot:{kind:'fire',dmg:9,cd:3,range:120,speed:130,n:1},drops:[['coal',2,4,1],['gold',0,1,.5]]},
   blood_spider:{name:'Aranha de Sangue',spr:'c_blood_spider',beh:'aggressive',hp:40,dmg:9,def:2,spd:46,xp:24,det:70,chase:130,rng:13,cd:1,sz:9,drops:[['rope',1,2,1],['fiber',2,4,1]]},
@@ -1054,7 +1054,104 @@ sprCanvas.c={};
 function roofRecolor(src,test,ramp){const a=sprCanvas(src);const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const g=c.getContext('2d');g.drawImage(a,0,0);const img=g.getImageData(0,0,c.width,c.height),d=img.data;
   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(d[i+3]<128)continue;const [H,S2,V]=rgb2hsv(d[i],d[i+1],d[i+2]);if(V<.13||!test(H,S2,V,x/c.width,y/c.height))continue;const to=rampAt(ramp,Math.min(1,V*1.35));d[i]=to[0];d[i+1]=to[1];d[i+2]=to[2]}
   g.putImageData(img,0,0);return c}
+// desenhos próprios (mesmo pixel do atlas): formas preenchidas com contorno escuro e 3 tons, sem anti-aliasing
+function artCv(w,h,fn){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  const px=(x,y,col)=>{if(x>=0&&y>=0&&x<w&&y<h){g.fillStyle=col;g.fillRect(x,y,1,1)}};
+  const paint=(test,t,line='#150d0c')=>{const m=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)m.push(test(x+.5,y+.5));
+    const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&m[y*w+x];
+    if(line)for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!at(x,y)&&(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)))px(x,y,line);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(at(x,y))px(x,y,!at(x,y+1)||!at(x,y+2)||!at(x+1,y)?t[0]:!at(x,y-1)||!at(x-1,y)?t[2]:t[1])};
+  const P=(pts,t,l)=>paint((x,y)=>{let in_=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [ax,ay]=pts[i],[bx,by]=pts[j];if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)in_=!in_}return in_},t,l);
+  const E=(cx,cy,rx,ry,t,l)=>paint((x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1,t,l);
+  // linha grossa por vários pontos [x,y,raio]
+  const L=(pts,t,l)=>paint((x,y)=>{for(let i=0;i<pts.length-1;i++){const [ax,ay,ar]=pts[i],[bx,by,br]=pts[i+1],dx=bx-ax,dy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(x-ax-k*dx,y-ay-k*dy)<=ar+(br-ar)*k)return true}return false},t,l);
+  const R=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)};
+  fn({P,E,L,R});return c;
+}
+function foxArt(o){const {f,w,k}=o; // f = pelo, w = branco, k = meias e pontas
+  return artCv(36,27,({P,E,L,R})=>{
+    L([[13,17,2.5],[7,16,4.5],[5,11,4.5],[6,6,2.5]],f);L([[6,8,3],[6.5,4,1]],w); // cauda cheia com ponta branca
+    L([[13,18,1.6],[11,24,1.2],[12.5,25,1.2]],k);L([[23,18,1.6],[22,24,1.2],[23.5,25,1.2]],k);
+    E(18,17,8,4.6,f);
+    L([[16,18,2.2],[16.5,24,1.2],[18,25,1.2]],k);L([[26,17,2],[27,24,1.2],[28.5,25,1.2]],k);
+    E(16,17,3,3,f,null);
+    P([[21,13],[28,11],[28,18],[24,21],[21,19]],f);P([[24,15],[29,14],[27,20],[24,20]],w,null);
+    P([[22,10],[22.5,1],[27,8]],f);P([[27,8],[31,1],[32,10]],f);P([[22.5,5],[22.7,1.5],[24.5,4]],k,null);P([[29,4.5],[31,1.5],[31.3,5]],k,null);
+    E(27,11,5,4.5,f);P([[29,10],[35.5,13.5],[34,15.5],[28,15]],f);P([[26,13],[34,14.5],[29,16.5]],w,null);
+    R(29,10,2,2,'#150d0c');R(29,10,1,1,'#ffe27a');R(34,12,2,2,'#150d0c');
+  })}
+function pantherArt(){const f=['#14111f','#2a2540','#4a4368'],d=['#0e0c16','#1b1829','#2c2842'];
+  return artCv(52,28,({P,E,L,R})=>{
+    L([[11,13,2.2],[5,14,1.8],[2.5,19,1.6],[4,23,1.6],[8,23,1.4]],f); // cauda longa em curva
+    L([[15,15,2.6],[18,21,1.6],[16,25,1.6],[19,26,1.4]],d);L([[33,15,2.4],[31,22,1.6],[31,25,1.5],[33,26,1.4]],d);
+    P([[10,12],[15,8],[23,10],[31,9],[38,9],[40,17],[31,19],[22,17],[15,19],[10,16]],f); // corpo esguio, dorso baixo e garupa
+    E(15,14,5.5,5.5,f,null);L([[13,15,3],[11,20,1.8],[13,25,1.6],[16,26,1.5]],f);
+    E(35,14,5,5.5,f,null);L([[37,15,2.6],[39,22,1.8],[39,25,1.8],[42,26,1.6]],f);
+    P([[35,9],[42,6],[46,11],[41,17],[36,16]],f,null);
+    E(15.5,14,4,3.5,f,null);E(34.5,13.5,4,3.8,f,null); // cobre as emendas das pernas
+    P([[39,8],[39,3],[41,2.5],[44,6]],f);P([[45,6],[48,3],[50,4],[49,9]],f);
+    E(44.5,10.5,5.5,5,f);E(49,13,2.8,2.4,f,null);
+    R(45,9,3,2,'#c8f04a');R(46,9,1,2,'#150d0c');R(45,8,3,1,'#150d0c');R(50,11,2,2,'#e58aa0');R(46,15,5,1,'#08060c');R(48,16,1,2,'#f4f0e0');
+    R(19,11,5,1,'#5d5585');R(28,10,6,1,'#5d5585');
+  })}
+function scorpionArt(){const s=['#7a3f14','#b8701f','#e8a83c'],d=['#5a2c0e','#8a4e18','#b8701f'];
+  return artCv(46,34,({P,E,L,R})=>{
+    for(const x of [13,18,23,28]){L([[x,24,1.2],[x-3,21,1.1],[x-6,27,.9]],d)} // patas de trás
+    // pinça de trás
+    L([[30,23,2],[34,18,1.8],[36,19,1.6]],d);P([[34,19],[36,14],[41,12],[43,15],[39,16],[42,18],[38,21]],d);
+    E(22,25,11,4.8,s);for(const x of [16,20,24])R(x,21,1,8,'#7a3f14');
+    E(32,25,5,4,s);R(33,22,2,2,'#150d0c');R(33,22,1,1,'#ff5030');
+    for(const x of [15,20,25,30]){L([[x,27,1.3],[x-1,30,1.1],[x-3,32,1]],s)}
+    // cauda em gomos erguida por cima das costas, com ferrão
+    for(const [x,y,r] of [[11,23,4],[7,18,3.7],[6,12,3.4],[9,7,3.1],[14,4,2.8],[20,4,2.6]])E(x,y,r,r,s);
+    E(25,7,3.4,3.2,['#6a1408','#b8301a','#ee6a3a']);P([[26,8],[29,9],[27,14],[26,11]],['#150d0c','#3a1008','#6a1408']);
+    // pinça da frente, aberta
+    L([[33,27,2.2],[37,28,2]],s);P([[36,27],[37,22],[42,20],[46,23],[41,25],[46,28],[43,32],[38,31]],s);
+  })}
+function marshArt(){const m=['#1d3a1c','#37662e','#6fa148'],v=['#123016','#24502a','#3f7a35'],bark=['#2a1c10','#4a341c','#6e522c'];
+  return artCv(34,40,({P,E,L,R})=>{
+    L([[10,18,2.4],[4,21,1.8],[3,28,1.2]],bark);L([[24,18,2.4],[30,20,1.8],[31,27,1.2]],bark); // braços de raiz
+    for(const [x,y] of [[2,29],[4,29],[30,28],[32,28]])R(x,y,1,3,'#4a341c');
+    P([[9,15],[25,15],[28,26],[30,34],[25,32],[23,38],[19,34],[16,39],[13,34],[8,37],[8,31],[4,33],[7,24]],m); // manto de lama e musgo
+    E(17,13,9.5,10,m);P([[9,9],[12,3],[14,7],[17,1],[20,6],[24,3],[25,10],[17,7]],v);
+    E(17,15,6,5.6,['#07120a','#0c1c10','#122a16']);
+    for(const x of [13,19]){R(x,13,3,3,'#e8ff5a');R(x+1,14,1,1,'#fffde0')}R(15,18,5,1,'#9ac43a');
+    for(const [x,y,n] of [[8,12,9],[26,12,11],[11,23,7],[22,25,6]]){R(x,y,1,n,'#8fbf4a');R(x+1,y+n-1,1,3,'#5c8f30')}
+    E(9,7,3.4,1.8,['#2e6a24','#4f9a34','#8fd05a']);E(22,5,2.2,2,['#a04a70','#e07aa0','#ffd0e0']);R(22,5,1,1,'#ffe27a');
+    R(2,3,2,2,'#c8ff70');R(30,8,2,2,'#c8ff70');R(31,36,1,1,'#c8ff70');
+  })}
+// armas em 32x32 na diagonal: a = distância ao longo da lâmina (a partir do canto de baixo), s = desvio para o lado
+const DG=(a,s)=>[3+(a+s)*.707,29+(s-a)*.707];
+const DP=list=>list.map(([a,s])=>DG(a,s)),DL=list=>list.map(([a,s,r])=>[...DG(a,s),r]);
+const WOOD=['#4a2a12','#7c4c22','#b07a3e'],STEEL=['#56626e','#98a6b4','#e2ecf4'],ROCK=['#4e4a44','#837d72','#bbb4a4'];
+const WEAPON_ART={
+  w_sword_stone:({P,E,L})=>{L(DL([[1,0,1.6],[11,0,1.6]]),WOOD);L(DL([[3,0,1.9],[4,0,1.9]]),['#8a6a2a','#c8a455','#ecd28a']);L(DL([[7,0,1.9],[8,0,1.9]]),['#8a6a2a','#c8a455','#ecd28a']);
+    P(DP([[10,-3],[16,-6],[19,-4],[23,-6.5],[28,-5],[33,-6],[37,-1],[34,5],[29,4],[25,6.5],[19,4.5],[15,6],[10,3]]),ROCK); // lâmina larga de pedra lascada
+    L(DL([[14,0,.6],[20,1.5,.6],[25,-.5,.6]]),['#5e5950','#5e5950','#5e5950'],null);L(DL([[9,-3.5,1.4],[9,3.5,1.4]]),['#8a6a2a','#c8a455','#ecd28a'])},
+  w_spear:({P,E,L})=>{L(DL([[-1,0,1.1],[30,0,1.1]]),WOOD);
+    L(DL([[27,-1,1.3],[22,-4,1],[19,-3,.8]]),['#7a1410','#c02a20','#f0604a']);L(DL([[27,1,1.3],[23,4,1],[20,5,.8]]),['#7a1410','#c02a20','#f0604a']);
+    P(DP([[29,0],[32,-4],[40,0],[32,4]]),STEEL);L(DL([[31,0,.5],[37,0,.5]]),['#e2ecf4','#e2ecf4','#e2ecf4'],null);L(DL([[28,-1.5,1.2],[28,1.5,1.2]]),['#8a6410','#d8a82a','#ffe27a'])},
+  w_dagger:({P,E,L})=>{E(...DG(5,0),3,3,['#8a6410','#d8a82a','#ffe27a']);E(...DG(5,0),1.1,1.1,['#150d0c','#150d0c','#150d0c'],null);
+    L(DL([[8,0,1.7],[13,0,1.7]]),['#2a1830','#4a2c56','#73488a']);
+    P(DP([[15,-2.6],[22,-3.2],[28,-1],[32,4.5],[24,2.6],[15,2.6]]),STEEL); // lâmina curta e curva
+    L(DL([[14.5,-4.5,1.4],[14.5,4.5,1.4]]),['#8a6410','#d8a82a','#ffe27a'])},
+  w_staff_wood:({P,E,L})=>{L(DL([[0,0,1.4],[9,1,1.5],[18,-1,1.5],[27,.5,1.9],[33,-2,1.8],[37,1,1.6],[35,5,1.3],[31,4,1],[31.5,1.5,.8]]),WOOD); // galho torto em caracol
+    for(const [a,s] of [[24,5],[28,-6],[18,3.5]])P(DP([[a-3,s],[a,s-2.4],[a+3.5,s],[a,s+2.4]]),['#2e6a24','#4f9a34','#9ade62']);E(...DG(33,1.5),1.8,1.8,['#4a8a20','#9ad850','#eaffc0'])},
+  w_staff_iron:({P,E,L})=>{L(DL([[0,0,1.2],[28,0,1.2]]),STEEL);L(DL([[3,0,1.8],[8,0,1.8]]),['#2a1c10','#4a341c','#6e522c']);
+    L(DL([[36,-6,.7],[30,-6,1.3],[27,0,1.6],[30,6,1.3],[36,6,.7]]),STEEL);L(DL([[27,0,1],[39,0,.7]]),STEEL); // cabeça em tridente
+    E(...DG(32,0),2.8,2.8,['#1565c0','#4fc3f7','#e1f5fe'])},
+  w_staff_ice:({P,E,L})=>{const I=['#1f6f99','#4fc3f7','#e4faff'];L(DL([[0,0,1.3],[24,0,1.3]]),['#2a5070','#5a8aaa','#a8d0e8']);
+    P(DP([[23,-2],[26,-9],[31,-4]]),I);P(DP([[23,2],[25,8],[32,3]]),I);P(DP([[21,0],[28,-4.5],[41,0],[28,4.5]]),I); // cacho de cristais
+    L(DL([[27,0,.5],[37,0,.5]]),['#e4faff','#e4faff','#e4faff'],null)},
+  w_staff_dark:({P,E,L})=>{const D=['#1a0a24','#3e2352','#6a4484'];L(DL([[0,0,1.4],[13,-1,1.4],[24,0,1.6]]),D);
+    P(DP([[22,-2],[28,-9],[37,-6],[41,1],[34,-3],[29,-4],[26,0]]),['#6a5a48','#b8a88a','#efe4c8']); // foice de osso
+    E(...DG(29,3),4.2,4.2,['#4a128a','#9a4dff','#f3e5f5']);P(DP([[24,1],[27,8],[30,8],[26,3]]),D)}
+};
+const FOX_T={f:['#a8400c','#e0701c','#ffa040'],w:['#b8b0a0','#f0e8d8','#ffffff'],k:['#1e100a','#3c2012','#5a341c']},ARCFOX_T={f:['#8a9aa8','#d4dee6','#ffffff'],w:['#a8b4c0','#eef4f8','#ffffff'],k:['#4a545e','#74808a','#9aa6b0']};
 const GENSPR={
+  d_fox:()=>foxArt(FOX_T),d_arcfox:()=>foxArt(ARCFOX_T),d_panther:pantherArt,d_scorpion:scorpionArt,d_marsh:marshArt,
+  ...Object.fromEntries(Object.keys(WEAPON_ART).map(k=>[k,()=>artCv(32,32,WEAPON_ART[k])])),
   s_chalet:()=>roofRecolor('s_cabin',(H,S2,V,x,y)=>y<.58&&V<.68&&H>=5&&H<=45&&S2>.22,'roof_blue'),
   s_tilehouse:()=>roofRecolor('s_house',(H,S2,V,x,y)=>y<.52&&S2<.2&&V>.2,'roof_tile'),
   s_manor:()=>{const t=sprCanvas('s_tower'),h=sprCanvas('s_tilehouse'),c=document.createElement('canvas');c.width=t.width+h.width-16;c.height=Math.max(t.height,h.height);const g=c.getContext('2d');g.drawImage(h,t.width-16,c.height-h.height);g.drawImage(t,0,c.height-t.height);return c}
@@ -1877,7 +1974,7 @@ function icon(id){
   if(iconUrl[id])return iconUrl[id];
   const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   const art=HELM_ART[id]?.img||(ITEMS[id]?.ic&&sprCanvas(ITEMS[id].ic));
-  if(art){const s=Math.min(1,30/art.width,30/art.height),w=Math.round(art.width*s),h=Math.round(art.height*s);g.drawImage(art,(32-w)>>1,(32-h)>>1,w,h)}
+  if(art){const s=art.width<=32&&art.height<=32?1:Math.min(30/art.width,30/art.height),w=Math.round(art.width*s),h=Math.round(art.height*s);g.drawImage(art,(32-w)>>1,(32-h)>>1,w,h)}
   else if(id==='campfire'||id==='torch'){const a=fireArt(id==='torch'?'torch':'camp',0),s2=Math.min(30/a.width,30/a.height);g.drawImage(a,(32-a.width*s2)/2,(32-a.height*s2)/2,a.width*s2,a.height*s2)}
   else if(HI_ICONS.has(id))g.drawImage(hiIcon(id),0,0);
   else{const p=procIcon(id);g.drawImage(p,0,0,32,32)}
@@ -2088,74 +2185,6 @@ const PIXART={
     "......kCBk......",
     "......kCBk......",
     "......kAAk......"]},
-  staff_dark:{p:{k:'#1a0a24',p:'#2e1248',q:'#7b1fa2',r:'#ba68c8',t:'#ea80fc',z:'#f3e5f5',h:'#3e2352',j:'#24122f'},g:[
-    ".....kkkkk......",
-    "....kqrzqk......",
-    "...kqrqqqqk.....",
-    "...kqtqqqqk.....",
-    "...kqqtqtqqk....",
-    "...kqqqqqqqk....",
-    "....kpqqqqpk....",
-    ".....kpppk......",
-    "......khhk......",
-    "......khjk......",
-    "......khjk......",
-    "......khhk......",
-    "......khjk......",
-    "......khjk......",
-    "......kjjk......",
-    ".....kkkkk......"]},
-  staff_ice:{p:{k:'#0e3a57',u:'#1f6f99',v:'#4fc3f7',x:'#b3e5fc',w:'#ffffff'},g:[
-    ".......kk.......",
-    "......kvwk......",
-    ".....kvwxvk.....",
-    "....kvwxxvvk....",
-    "....kuvwxvvk....",
-    ".....kuvvvuk....",
-    "......kuuuk.....",
-    ".......kuk......",
-    "......kvxk......",
-    "......kxwk......",
-    "......kvxk......",
-    "......kvxk......",
-    "......kvwk......",
-    "......kvvk......",
-    "......kuuk......",
-    ".......kk......."]},
-  staff_iron:{p:{k:'#1e1510',s:'#4f5b66',m:'#90a4ae',n:'#cfd8dc',w:'#ffffff',B:'#4fc3f7',b:'#1565c0',x:'#e1f5fe'},g:[
-    ".....kkkkk......",
-    "....kmnsmk......",
-    "....kmBxBmk.....",
-    "....kmBxBsk.....",
-    "....ksmmmsk.....",
-    ".....kssmk......",
-    "......kmnk......",
-    "......kmnk......",
-    "......kmmk......",
-    "......kssk......",
-    "......kmnk......",
-    "......kmnk......",
-    "......kmmk......",
-    "......kssk......",
-    "......ksmk......",
-    ".....kkkkk......"]},
-  staff_wood:{p:{k:'#1e1510',A:'#4e2f17',B:'#8a5a2b',C:'#b57a40',D:'#d49a5a',N:'#3a2110',G:'#2e7d32',H:'#4caf50',I:'#81c784',J:'#c8e6c9'},g:[
-    ".....kkkkk......",
-    "....kGHIHk......",
-    "....kHIJIGk.....",
-    "....kGHIHGk.....",
-    ".....kGHGk......",
-    ".......kk.......",
-    "......kBCk......",
-    "......kBDk......",
-    "......kBCk......",
-    "......kNCk......",
-    "......kNBk......",
-    "......kBCk......",
-    "......kBCk......",
-    "......kBAk......",
-    "......kAAk......",
-    ".....kkkkk......"]},
   straw_hat:{p:{k:'#3a2a0e',Q:'#f3dc8a',Z:'#d9b45a',E:'#a8842e',Y:'#6d4f1c'},g:[
     "................",
     "................",
@@ -4339,7 +4368,7 @@ function coverHand(art,hp,flip,x,y,ox,oy){
   const r=2,sx=Math.round(hp[0])-r,sy=Math.round(hp[1])-r,n=2*r+1,ix=Math.round(x*D),iy=Math.round(y*D);
   ctx.save();ctx.translate(ix,iy);if(flip)ctx.scale(-1,1);
   ctx.drawImage(art,sx,sy,n,n,-Math.round(art.width*.5)+sx+ox,-art.height+sy+oy,n,n);ctx.restore()}
-const SWORD_IDS=new Set(['sword','iron_sword']); // com estas na mão, o golpe usa os quadros com a espada desenhada
+const SWORD_IDS=new Set(['iron_sword']); // com esta na mão, o golpe usa os quadros com a espada desenhada (a de pedra mostra a própria lâmina)
 const HERO={idle:'hero_idle',idle2:'hero_idle2',jump1:'hero_jump1',jump2:'hero_jump2',jump3:'hero_jump3',atk1:'hero_atk1',atk2:'hero_atk2',atk3:'hero_atk3',atk4:'hero_atk4',walk:'hero_walk',run:'hero_run',jump:'hero_jump',attack:'hero_attack',gather:'hero_gather',build:'hero_build',hurt:'hero_hurt',dead:'hero_dead',sleep:'hero_sleep'};
 // ================================================================ animação procedural (rig)
 // Sem arte nova: o sprite é fatiado em cabeça, tronco, braços e pernas e cada parte se move em pixels inteiros.
@@ -4423,6 +4452,7 @@ function heroKind(){
 
 // ---------- criaturas: um tipo de corpo por sprite (q quadrúpede, b ave, s aranha, h bípede, w cobra, f voador, g fantasma, r túnica)
 const CRIG={
+  d_fox:{k:'q',lf:.3},d_arcfox:{k:'q',lf:.3},d_panther:{k:'q',lf:.34},d_scorpion:{k:'s',lf:.22},d_marsh:{k:'g'},
   c_fox:{k:'q',lf:.36},c_wolf:{k:'q',lf:.34},c_panther:{k:'q',lf:.34},c_deer:{k:'q',lf:.46,hw:.3},c_cow:{k:'q',lf:.36},c_boar:{k:'q',lf:.34},c_boar2:{k:'q',lf:.34},c_bear:{k:'q',lf:.32},pc_sheep:{k:'q',lf:.32},pc_turtle:{k:'q',lf:.32,slow:1},
   c_chicken:{k:'b',lf:.3},c_spider:{k:'s',lf:.5},c_blood_spider:{k:'s',lf:.5},c_spider_boss:{k:'s',lf:.55},
   c_skeleton:{k:'h',hf:.42,lf:.28,af:.2},c_zombie:{k:'h',hf:.42,lf:.28,af:.2,zomb:1},c_demon:{k:'h',hf:.44,lf:.3,af:.22},c_shroom:{k:'h',hf:.5,lf:.24,af:.1},
