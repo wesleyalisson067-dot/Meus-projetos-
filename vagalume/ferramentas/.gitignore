@@ -1,0 +1,9 @@
+saida/
+*.apk
+*.p12
+*.jks
+*.zip
+chave/
+senha
+*.png
+*.jpg

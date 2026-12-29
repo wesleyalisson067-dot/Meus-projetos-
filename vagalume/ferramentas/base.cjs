@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');module.exports=async(vp,fn,mob)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),errs=[];const x=await b.newContext(mob?{viewport:vp,hasTouch:true,isMobile:true}:{viewport:vp}),p=await x.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text().slice(0,600)));
+await p.goto('file://'+(process.env.PAG||require('path').join(__dirname,'../3d.html')));await p.waitForTimeout(500);
+const put=o=>p.evaluate(o=>{const v=vagalume,s=v.s;v.adapta=false;s.rope=s.climb=s.wall=null;Object.assign(s,{vx:0,vy:0,vz:0,ground:true},o);v.yaw=o.w||0;v.pitch=o.p||0;if(o.t)v.time=o.t},o);
+const run=n=>p.evaluate(n=>{const v=vagalume;for(let i=0;i<n;i++)v.update(1/60);v.draw();return[v.playing,v.tela]},n);
+try{await fn(p,put,run,n=>p.screenshot({path:__dirname+'/saida/'+n+'.png'}))}catch(e){errs.push('TESTE '+e.message.slice(0,400))}console.log('erros',errs);await b.close()};
