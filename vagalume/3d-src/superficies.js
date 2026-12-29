@@ -8,6 +8,8 @@ export function pintura(U){const m=registra(new T.MeshStandardMaterial({vertexCo
  float li(float d,float w,float p){return 1.-smoothstep(w,w+p,abs(d));}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  if(uBio<.5||uBio>1.5&&uBio<2.5){vec3 N=normalize(vNl),a=abs(N);float pw=length(fwidth(vL))*.6+.0015,per=1.-smoothstep(.02,.09,pw),lum=max(vC0.r,max(vC0.g,vC0.b)),y=vL.y,z=vL.z,x=abs(vL.x);
   bool lata=lum>.9&&min(vC0.r,vC0.b)>.9;float zr=z<0.?z+1.32:z-1.34,rr=length(vec2(zr,y-.335));
+  if(!lata)diffuseColor.rgb=vC0; // a tinta só pinta a lataria
+  if(vC0.r>.95&&!lata)totalEmissiveRadiance+=vec3(1.,.9,.7)*(.06+1.6*uNight);if(vC0.r>.35&&vC0.g<.05)totalEmissiveRadiance+=vec3(.9,.03,.01)*(.10+1.3*uNight);
   if(lata){vec3 c=diffuseColor.rgb;float lado=step(.75,a.x),cima=step(.6,a.y);
    // portas, capô, porta-malas, caixa de roda, maçanetas e friso
    float s=0.;s=max(s,lado*step(.44,y)*step(y,1.02)*max(max(li(z+.92,.007,pw),li(z-.16,.007,pw)),li(z-1.02,.007,pw)*step(rr,9.)));s=max(s,lado*li(y-.45,.006,pw)*step(-.92,z)*step(z,1.02));

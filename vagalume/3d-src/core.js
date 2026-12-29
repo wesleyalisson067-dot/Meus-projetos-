@@ -3,7 +3,7 @@ import * as Sol from './solidos.js';import {PEQUENA} from './herois.js';
 import {CIDADES} from './cidades.js';
 import * as Biomas from './biomas.js';
 import * as Fios from './fios.js';
-import * as Turbina from './turbina.js';
+import * as Turbina from './turbina.js';import * as Plana from './planadora.js';
 export const CELL=44,HALF=.9,RAD=.5,REACH=52,G=25,VMAX=42;const SEED=9187;
 export function rnd(i,j,k){let h=Math.imul(i|0,374761393)^Math.imul(j|0,668265263)^Math.imul(k+SEED+sem,2147483629);
   h=Math.imul(h^(h>>>13),1274126177);h=Math.imul(h^(h>>>16),2246822519);return((h^(h>>>14))>>>0)/4294967296}
@@ -204,7 +204,7 @@ export function poder(s,inp,dt){
     if(ap&&!s.saltou&&(base||(novo&&s.en>=.5))){if(!base)s.en-=.5;s.cadeia=base&&s.saltos&&s.chao<.25?Math.min(2,s.cadeia+1):0;s.saltos=1;impulso(s,inp,salto[0]+s.cadeia*salto[1],salto[2],salto[3]);s.saltou=.45;s.ativo=true;s.chao=0;usou(s)}
     else if(s.chao>.3)s.saltos=0;return}
   // Planadora: cada toque é um golpe de ar para cima; segurando, plana
-  if(h==='dobra'){carga(1.2,7);if(novo&&s.en>=.33){s.en-=.33;impulso(s,inp,Math.max(19,Math.min(24,s.vy+12)),6,22);usou(s)}
+  if(h==='dobra'){carga(1.2,7);if(novo&&s.en>=.33&&!s.picada&&!(s.retoma>0)&&!(inp.desliza&&!s.ground)){s.en-=.33;const q=Math.hypot(s.vx,s.vz);impulso(s,inp,Math.max(19,Math.min(24,s.vy+12)),6,22);Plana.golpe(s,q);usou(s)}
     s.ativo=ap&&!s.ground&&!s.climb;if(s.ativo&&!era)usou(s);return}
   if(h==='parafuso'||h==='mare'){
     const quer=ap&&(h!=='mare'||base),pode=era?s.en>0:s.en>(s.seco?.35:.12);s.ativo=!!quer&&pode;if(s.en<=0)s.seco=true;else if(s.en>.35)s.seco=false; // esgotou: espera carregar um pouco
@@ -213,7 +213,7 @@ export function poder(s,inp,dt){
       if(h==='parafuso'){s.climb=null;if(s.ground){s.ground=false;s.vy=5;s.y+=.03}}if(!era)usou(s)}
     else if(h==='parafuso'&&s.corrente)s.en=Math.min(1,s.en+dt/3);else if(!Turbina.gastando(s))carga(s.metal?.5:1.5,h==='mare'?3:8);return}
   s.ativo=false}
-export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.desliza=null;s.pousou=s.tDes=s.preDes=0;s.desA=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null;Fios.solta(s);Turbina.zera(s);s.corrente=false;s.presa=s.bote=null}
+export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.desliza=null;s.pousou=s.tDes=s.preDes=0;s.desA=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null;Fios.solta(s);Turbina.zera(s);Plana.zera(s);s.corrente=false;s.presa=s.bote=null}
 function climb(s,inp,dt){
   const n=s.climb,b=n.p,ax=s.x,ay=s.y,az=s.z,H=HALF*s.k,R=RAD*s.k,sp=s.ativo&&s.heroi==='mare'?24:s.bola?13:(3+(inp.run||7)*.55)*(s.heroi==='esquilo'?1.7:1);
   const into=-(inp.mx*n.x+inp.mz*n.z),tx=-n.z,tz=n.x,side=inp.mx*tx+inp.mz*tz,k=Math.min(1,14*dt);
@@ -256,7 +256,7 @@ function deslizar(s,inp,dt){const ap=!!inp.desliza,novo=ap&&!s.desA;s.desA=ap;s.
   if(novo&&s.ground&&!s.desliza&&!s.tensao&&!s.bola&&!naAgua(s.x,s.z)){const v=Math.hypot(s.vx,s.vz),m=Math.hypot(inp.mx,inp.mz);if(v>4){const x=m>.3?inp.mx/m:s.vx/v,z=m>.3?inp.mz/m:s.vz/v,q=s.tDes>0?v:Math.max(v,Math.min(17,v+7));s.vx=x*q;s.vz=z*q;s.desliza={t:0};s.tDes=1.1;s.events.push('desliza')}}}
 function escorrega(s,inp,dt){const d=s.desliza,v=Math.hypot(s.vx,s.vz);d.t+=dt;if(v<5||d.t>1.8||naAgua(s.x,s.z)||(!inp.desliza&&d.t>.4)){s.desliza=null;s.rola=.35;return}
   const l=(s.vz*inp.mx-s.vx*inp.mz)/v,a=l*1.9*dt,c=Math.cos(a),q=Math.sin(a),k=Math.max(0,v-(3+v*.12)*dt)/v,x=s.vx,z=s.vz;s.vx=(x*c+z*q)*k;s.vz=(z*c-x*q)*k}
-function pousa(s,inp){const q=-s.vy,v=Math.hypot(s.vx,s.vz),agua=s.y<2&&naAgua(s.x,s.z);if(q<6||s.giro||s.bola||agua)return;
+function pousa(s,inp){const q=-s.vy,v=Math.hypot(s.vx,s.vz),agua=s.y<2&&naAgua(s.x,s.z);if(s.folha&&!agua)return Plana.pousou(s);if(q<6||s.giro||s.bola||agua)return;
   if(s.heroi==='parafuso'&&!inp.desliza&&!(s.preDes>0)&&q>9){s.ground=true;const m=Turbina.emMetal(s);s.ground=false;if(m){s.vx*=.15;s.vz*=.15;s.pousou=.4;s.events.push('imanta');return}}
   if((s.preDes||0)>0||inp.desliza){const certo=s.preDes>0&&q>9,m=Math.hypot(inp.mx,inp.mz),x=v>3?s.vx/v:m>.2?inp.mx/m:0,z=v>3?s.vz/v:m>.2?inp.mz/m:0;if(x||z){const n=Math.min(30,Math.max(v,Math.min(v+q*(certo?.45:.25),certo?28:22)));s.vx=x*n;s.vz=z*n;if(n>5){s.desliza={t:0};s.tDes=1.1}}
     s.preDes=0;s.events.push(certo?'cravado':'deslizou');return}
@@ -268,7 +268,7 @@ export function step(s,inp,dt){
   if(s.k>k){s.k=k;s.ativo=at} // sem espaço para crescer
   s.x=x;s.y=y;s.z=z;s.vx=s.vz=0;s.vy=Math.min(0,s.vy);s.climb=s.wall=null;s.wallT=0;s.lock=.2;s.ground=s.y-HALF*s.k<.01}
 function passo(s,inp,dt){
-  poder(s,inp,dt);if(s.heroi==='vagalume')Fios.botoes(s,inp,dt);else if(s.heroi==='parafuso'||s.heroi==='dobra'){const c=!s.ground&&!s.climb&&corrente(s.x,s.z,s.y);if(c&&!s.corrente)s.events.push('corrente');s.corrente=c;if(s.heroi==='parafuso')Turbina.botoes(s,inp,dt)}if(s.tensao)inp={...inp,mx:0,mz:0,jump:false,hold:false};const{mx,mz}=inp;const H=HALF*s.k,R=RAD*s.k,mini=s.k<1,he=s.heroi;s.lock=Math.max(0,s.lock-dt);s.wallT=Math.max(0,s.wallT-dt);if(!s.wallT)s.wall=null;
+  poder(s,inp,dt);if(s.heroi==='vagalume')Fios.botoes(s,inp,dt);else if(s.heroi==='parafuso'||s.heroi==='dobra'){const c=!s.ground&&!s.climb&&corrente(s.x,s.z,s.y);if(c&&!s.corrente)s.events.push('corrente');s.corrente=c;if(s.heroi==='parafuso')Turbina.botoes(s,inp,dt);else Plana.botoes(s,inp,dt)}if(s.tensao)inp={...inp,mx:0,mz:0,jump:false,hold:false};const{mx,mz}=inp;const H=HALF*s.k,R=RAD*s.k,mini=s.k<1,he=s.heroi;s.lock=Math.max(0,s.lock-dt);s.wallT=Math.max(0,s.wallT-dt);if(!s.wallT)s.wall=null;
   s.coiote=Math.max(0,s.coiote-dt);s.rola=Math.max(0,s.rola-dt);if(he==='parafuso')s.metal=(s.ground||!!s.climb)&&Turbina.emMetal(s);
   if(s.giro){if(s.rope||s.climb||s.wall)s.giro=null;else if((s.giro.t+=dt)>=DUR){s.girou=s.giro.nome;s.giro=null;s.events.push('girou')}}
   // apertou Pulo um instante antes de tocar o chão: o pulo sai quando tocar
@@ -303,9 +303,8 @@ function passo(s,inp,dt){
     const v=Math.hypot(s.vx,s.vy,s.vz);const lim=s.lim||VMAX;if(v>lim){const k=lim/v;s.vx*=k;s.vy*=k;s.vz*=k}
     if(s.rope&&++s.rope.n%6===0){s.rope.tapa=clear(s,s.rope.a,near(s.x,s.z,REACH))<.97?s.rope.tapa+1:0;if(s.rope.tapa>3){s.rope=null;s.lock=.12;s.events.push('partiu')}} // algo sólido entrou no meio do fio
     if(he==='parafuso')Turbina.voa(s,inp,dt,TETO);
-    if(s.ativo&&he==='dobra'&&s.corrente&&s.y<TETO)s.vy+=G*dt+(9-s.vy)*Math.min(1,3*dt);
+    if(he==='dobra')Plana.voa(s,inp,dt,TETO);
     if(s.ativo&&he==='galinha'&&s.vy<-5){s.vy+=(-4.4-s.vy)*Math.min(1,22*dt);const q=Math.min(1,1.1*dt);if(mx||mz){s.vx+=(mx*17-s.vx)*q;s.vz+=(mz*17-s.vz)*q}}
-    if(s.ativo&&he==='dobra'&&s.vy<-2.6){s.vy+=(-2-s.vy)*Math.min(1,26*dt);const q=Math.min(1,1.3*dt),fx=mx||mz?mx:0,fz=mx||mz?mz:0;s.vx+=(fx*24-s.vx)*q;s.vz+=(fz*24-s.vz)*q}
     if(s.wall&&!s.rope&&!s.puxao&&s.vy<-4)s.vy+=(-4-s.vy)*Math.min(1,30*dt);
   }
   s.x+=s.vx*dt;s.z+=s.vz*dt;if(!s.ground)s.y+=s.vy*dt;
