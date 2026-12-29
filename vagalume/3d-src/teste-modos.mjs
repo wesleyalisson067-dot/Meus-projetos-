@@ -13,7 +13,7 @@ const T=[];for(const f of M.FASES){let chegou=false;const m=M.fase(f.n),s=at(f.i
   for(;k<120*400&&!m.fim;k++){if(m.passo!==passo){prev=f.arcos[passo];passo=m.passo;t0=k;lanca=16}if(C.cidade&&k-t0>1200){t0=k;lanca=8+R()*18}const a=m.alvo;let tx=a.x,tz=a.z;
     if(prev&&passo<f.arcos.length&&Math.abs(a.x-prev.x)>1&&Math.abs(a.z-prev.z)>1){const cx=prev.ax==='z'?prev.x:a.x,cz=prev.ax==='z'?a.z:prev.z;if(prev.ax==='z'?Math.abs(s.z-cz)>3:Math.abs(s.x-cx)>3){tx=cx;tz=cz}}
     const dx=tx-s.x,dz=tz-s.z,d=Math.hypot(dx,dz)||1;q.mx=dx/d;q.mz=dz/d;q.fx=q.mx;q.fz=q.mz;
-    const perto=passo<f.arcos.length&&tx===a.x&&tz===a.z&&d<lanca&&s.y<6;const cabo=HEROI==='vagalume';if(perto&&s.ground&&s.y<2&&(cabo||HEROI==='mare'))q.jump=true;q.hold=perto&&(!s.ground||!cabo)&&(HEROI!=='dobra'||k%30>6);
+    const perto=passo<f.arcos.length&&tx===a.x&&tz===a.z&&d<lanca&&s.y<6;const cabo=HEROI==='vagalume';if(perto&&s.ground&&s.y<2&&(cabo||HEROI==='mare'))q.jump=true;q.hold=perto&&(!s.ground||!cabo)&&(!['dobra','galinha'].includes(HEROI)||k%30>6);
     const mc=C.building(...f.fim).marco,via=mc&&VIA[mc.nome];
     if(via&&passo>=f.arcos.length&&s.y<via[4]){const o=(mc.n-1)/2*44,cx=mc.i*44+o,cz=mc.j*44+o,X=cx+via[chegou?2:0]-s.x,Z=cz+via[chegou?3:1]-s.z,l=Math.hypot(X,Z)||1;if(l<1.5)chegou=true;q.mx=q.fx=X/l;q.mz=q.fz=Z/l}
     // embaixo de uma plataforma: dá a volta por um lado qualquer e tenta de novo, como uma pessoa faria

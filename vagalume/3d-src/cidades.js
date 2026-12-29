@@ -1,3 +1,4 @@
+import {lugares} from './lugares.js';
 // Cidades famosas: mapa, bairros e monumentos. x cresce para leste e z para o sul; um quarteirão tem 44 m.
 // As posições seguem a geografia real, com as distâncias encurtadas. Os monumentos são desenhos próprios.
 // Peças: a mesma lista gera o desenho e a colisão. y é a base. s:1 = sólido; v:0 = sólido invisível.
@@ -194,7 +195,8 @@ export const CIDADES=[
  bairros:[['Centro',0,0,0],['Rua São Pedro',2,-1,0],['Socorro',-3,-1,2],['Romeiros',1,-6,2],['Salesianos',-2,5,0],['Franciscanos',4,1,2],['Pirajá',5,-5,2],['Romeirão',6,6,2],['Santa Tereza',-6,2,2],['Triângulo',-9,7,1],['Lagoa Seca',-2,11,1],['São José',5,12,2],['Limoeiro',10,0,2],['Novo Juazeiro',12,7,2],['Aeroporto',16,4,2],['Horto',-3,-12,2],['Pedrinhas',5,-11,2],['João Cabral',-10,-3,2]],
  ter:(i,j)=>j===-7&&i<9||(i===9&&j<=-7)?(i===3||i===-3?1:2):em(i,-8,-3)&&em(j,-12,-8)||em(i,2,3)&&j===-9?6:(i*7+j*13)%23===5&&Math.abs(i)+Math.abs(j)>3?3:0,
  marcos:[['Basílica das Dores',0,-3,1,5,basilica],['Estátua do Padre Cícero',-6,-11,3,6,horto,[0,33.1,8]],['Praça Padre Cícero',1,-1,1,5,praca],['Luzeiro do Nordeste',2,-6,1,5,luzeiro,[0,40.5,1.7]],['Praça dos Romeiros',0,-5,2,7,romeiros,[0,6.6+.7,-25]],['Centro de Apoio aos Romeiros',0,-6,1,5,apoio],['Teleférico do Horto',-2,-6,1,5,estRomeiros],['Capela do Socorro',-2,0,1,5,socorro],['Igreja dos Salesianos',-2,4,1,5,salesianos],['Igreja dos Franciscanos',4,2,1,5,franciscanos,[-.9,17.6,-7.2]],['Igreja Bom Jesus do Horto',-3,-9,1,3,bomJesus,[2.6,14.6,2.8]],['Arena Romeirão',5,5,2,7,arena],['Estação do VLT',-4,2,1,5,vlt]]}];
-for(const c of CIDADES){c.marcos=c.marcos.map(([nome,i,j,n,ter,pecas,pouso,longe])=>{pecas=pecas.flat(9);if(c.casas)pecas=pecas.map(p=>p.k!==1&&/^#[d-f].[d-f].[c-f]./.test(p.c||'')?{...p,c:'#'+[1,3,5].map(k=>Math.round(parseInt(p.c.slice(k,k+2),16)*.8).toString(16).padStart(2,'0')).join('')}:p);
+{const LG=lugares({S,B,I,C,K,E,L,A,Z,PIN,N,PM,Q,V,igreja,estadio,pessoa});for(const c of CIDADES){const g=LG[c.nome];if(g){c.est=g.est;c.casas=g.casas;c.cal=g.cal;c.bairros=[...c.bairros,...g.bairros];c.marcos=[...c.marcos,...g.marcos]}}}
+for(const c of CIDADES){c.marcos=c.marcos.map(([nome,i,j,n,ter,pecas,pouso,longe])=>{pecas=pecas.flat(9);if(c.casas&&!c.est||longe||c.est==='superquadra')pecas=pecas.map(p=>p.k!==1&&/^#[d-f].[d-f].[c-f]./.test(p.c||'')?{...p,c:'#'+[1,3,5].map(k=>Math.round(parseInt(p.c.slice(k,k+2),16)*.8).toString(16).padStart(2,'0')).join('')}:p);
   const partes=pecas.filter(p=>p.s).map(p=>({x:p.x,z:p.z,hx:p.w/2*(p.q?(1+p.q)/2:1),hz:p.d/2*(p.q?(1+p.q)/2:1),h:p.y+p.h,y0:p.y}));
   if(!pouso){const t=partes.filter(p=>p.hx>=1.4&&p.hz>=1.4).sort((a,b)=>b.h-a.h)[0];pouso=[t.x,t.h,t.z]}
   return{nome,i,j,n,ter,pecas,partes,pouso,longe:!!longe}});

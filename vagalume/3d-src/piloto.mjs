@@ -4,5 +4,5 @@ export function piloto(){let t=0,corda=0,q0=0;return(s,q,dir,{longe=99,topo=0}={
   else if(h==='parafuso')q.hold=longe<10&&alto?false:chega?true:s.en>.05&&(s.ativo||s.en>.6||s.ground);
   else if(h==='mare'){q.hold=!chega||!alto;if(s.ground&&!chega&&s.en>.2&&t-q0>.7){q.jump=true;q0=t}}
   else if(h==='novela'){q.hold=!chega||(!alto&&!s.climb)||s.climb!=null;if(ar&&s.duplo&&s.vy<0&&s.vy>-3&&!s.wall)q.jump=true}
-  else if(h==='dobra'){if(chega&&alto)q.hold=false;else if(!s.climb&&(s.vy<-1||s.ground)&&s.en>=.34){q.hold=t-q0>.1;if(!s.antes&&q.hold)q0=t;else if(s.antes){q.hold=false;q0=t-.05}}else q.hold=!s.climb;if(s.climb&&s.en>=.34&&!s.antes)q.hold=true}
-  else if(h==='mola')q.hold=!chega||!alto}}
+  else if(h==='dobra'||h==='galinha'){if(chega&&alto)q.hold=false;else if(!s.climb&&(s.vy<-1||s.ground)&&s.en>=.34){q.hold=t-q0>.1;if(!s.antes&&q.hold)q0=t;else if(s.antes){q.hold=false;q0=t-.05}}else q.hold=!s.climb;if(s.climb&&s.en>=.34&&!s.antes)q.hold=true}
+  else if(['mola','esquilo','pintinho'].includes(h))q.hold=!chega||!alto}}
