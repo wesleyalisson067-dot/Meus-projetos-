@@ -1,4 +1,4 @@
-# Wildsworn na Google Play: guia do dono
+# Wild's World na Google Play: guia do dono
 
 Pesquisa feita em 29/12/2026. As regras do Google mudam: confira no Play Console antes de enviar.
 
@@ -41,7 +41,7 @@ Sobre atualizações: com internet, o jogador recebe sempre a versão nova ao ab
 O Android confere se o site é seu pelo arquivo `https://SEU-DOMINIO/.well-known/assetlinks.json`, **na raiz do domínio**. Hoje o jogo está em `wesleyalisson067-dot.github.io/Meus-projetos-/web/`, um projeto dentro do domínio. Duas saídas:
 
 - **A) Grátis:** criar o repositório `wesleyalisson067-dot.github.io` e colocar lá `.well-known/assetlinks.json` e um arquivo vazio `.nojekyll` (sem ele o GitHub ignora pastas que começam com ponto). O jogo pode continuar onde está.
-- **B) Recomendado para ganhar dinheiro:** domínio próprio (ex.: `wildsworn.com.br`) apontado para o GitHub Pages. O AdSense costuma exigir domínio próprio.
+- **B) Recomendado para ganhar dinheiro:** domínio próprio (ex.: `wildsworld.com.br`) apontado para o GitHub Pages. O AdSense costuma exigir domínio próprio.
 
 Decida **antes de lançar**: trocar de endereço depois apaga o acesso aos jogos salvos (ficam presos ao endereço antigo) e exige nova versão do app.
 
@@ -62,7 +62,7 @@ bubblewrap init --manifest=https://SEU-ENDERECO/web/manifest.webmanifest
 bubblewrap build
 ```
 
-- Nome do pacote (não muda nunca mais): ex. `br.com.seunome.wildsworn`.
+- Nome do pacote (não muda nunca mais): ex. `br.com.seunome.wildsworld`.
 - Alvo exigido desde 31/08/2026: **Android 16 (API 36)**. Use o Bubblewrap atual e confira `targetSdkVersion 36`.
 - **Guarde o arquivo de chave (keystore) e as senhas** em dois lugares. Nunca coloque no GitHub.
 - O envio é o arquivo `.aab`.
@@ -75,7 +75,7 @@ Depois do primeiro envio, no Play Console → Integridade do app, copie o SHA-25
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "br.com.seunome.wildsworn",
+    "package_name": "br.com.seunome.wildsworld",
     "sha256_cert_fingerprints": ["SHA256_DO_GOOGLE", "SHA256_DA_SUA_CHAVE"]
   }
 }]
@@ -96,7 +96,7 @@ Depois do primeiro envio, no Play Console → Integridade do app, copie o SHA-25
 
 ## 3. Textos da ficha da loja
 
-**Nome (até 30):** `Wildsworn: Sobrevivência Pixel`
+**Nome (até 30):** `Wild's World: Sobrevivência`
 
 **Descrição curta (até 80):** `Explore, construa e sobreviva à noite num mundo aberto em pixel art.`
 
@@ -154,7 +154,7 @@ Sugestão: lançar **grátis e sem anúncios**, passar no teste, medir se as pes
 
 O que fazer: escrever, para cada item, quem criou, com qual ferramenta, quando e a licença. Arte de IA: confira se os termos da ferramenta permitem uso comercial. Se algo veio da internet e não tem licença, troque.
 
-**Nome:** uma busca rápida não achou outro jogo "Wildsworn". Isso não substitui pesquisar na Play Store e no INPI.
+**Nome:** ainda não pesquisei se "Wild's World" está livre. Antes de publicar, procure na Play Store e no INPI (atenção a nomes parecidos, como "Animal Crossing: Wild World", da Nintendo).
 
 ## 6. O que falta (lista)
 - [ ] Colocar as linhas da seção 1 e o link da política no `index.html`

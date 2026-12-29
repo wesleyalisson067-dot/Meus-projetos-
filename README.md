@@ -1,4 +1,4 @@
-# Wildsworn
+# Wild's World
 
 **Jurado ao Selvagem.** Jogo de sobrevivência 2D em pixel art, com mundo aberto
 procedural, vilas, chefes e construção. Roda direto no navegador, no PC e no celular.

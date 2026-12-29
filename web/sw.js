@@ -1,4 +1,4 @@
-/* Service worker do Wildsworn: jogo offline sem prender o jogador em versão velha.
+/* Service worker do Wild's World: jogo offline sem prender o jogador em versão velha.
    Regra: com internet, o jogo e as imagens vêm SEMPRE da rede (o cache é só reserva).
    Músicas e fontes, que quase não mudam, saem do cache.
    Mude VERSAO quando trocar a lista abaixo ou substituir uma música com o mesmo nome. */

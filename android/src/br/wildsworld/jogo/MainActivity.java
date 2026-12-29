@@ -1,4 +1,4 @@
-package br.wildsworn.jogo;
+package br.wildsworld.jogo;
 
 import android.app.Activity;
 import android.os.Bundle;

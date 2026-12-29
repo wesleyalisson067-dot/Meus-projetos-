@@ -1,5 +1,5 @@
 #!/bin/sh
-# Monta o APK do Wildsworn. Uso: ./montar.sh chave.jks senha
+# Monta o APK do Wild's World. Uso: ./montar.sh chave.jks senha
 set -e
 SDK=${ANDROID_SDK:-/home/user/android-sdk}; BT=$SDK/build-tools/35.0.0; AJ=$SDK/platforms/android-35/android.jar
 cd "$(dirname "$0")"
@@ -16,5 +16,5 @@ javac -nowarn -source 11 -target 11 -classpath $AJ -d out/classes $(find src out
 $BT/d8 --release --min-api 24 --lib $AJ --output out $(find out/classes -name '*.class')
 (cd out && zip -q base.apk classes.dex)
 $BT/zipalign -p -f 4 out/base.apk out/alinhado.apk
-$BT/apksigner sign --ks "$1" --ks-pass "pass:$2" --out out/Wildsworn.apk out/alinhado.apk
-$BT/apksigner verify --verbose out/Wildsworn.apk | head -5
+$BT/apksigner sign --ks "$1" --ks-pass "pass:$2" --out out/WildsWorld.apk out/alinhado.apk
+$BT/apksigner verify --verbose out/WildsWorld.apk | head -5

@@ -2,7 +2,7 @@
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- vila completa: profissões, fome, felicidade, depósito e obras em etapas -->
-<title>Wildsworn</title>
+<title>Wild's World</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -428,7 +428,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
   <div id="menu" class="modal">
     <canvas id="menufx"></canvas>
     <div class="card">
-      <div id="logo" role="img" aria-label="Wildsworn"><img src="logo_top.png" alt=""><h1>WILDSWORN</h1></div>
+      <div id="logo" role="img" aria-label="Wild's World"><img src="logo_top.png" alt=""><h1>WILD'S WORLD</h1></div>
       <img id="banner" src="biomes.jpg" alt="Biomas: floresta, montanhas, deserto, floresta sombria, pântano, neve e vulcão">
       <div id="slots" class="slots"></div>
       <div class="keys" id="keys">
@@ -6877,7 +6877,7 @@ function renderBook(){
   if(v<0){
     c.className='card bookcard cov';
     c.style.cssText=`--paper:url(${T.paper});--leather:url(${T.leather})`;
-    c.innerHTML=`<div class="cover"><div class="clasp"></div><div class="ctitle"><small>Guia do</small><h1>Sobrevivente</h1><div class="orn">❖ ❖ ❖</div><span>WILDSWORN</span></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn main" data-a="bko">Abrir o livro</button><button class="btn" data-a="close">Fechar</button></div></div>`;return}
+    c.innerHTML=`<div class="cover"><div class="clasp"></div><div class="ctitle"><small>Guia do</small><h1>Sobrevivente</h1><div class="orn">❖ ❖ ❖</div><span>WILD'S WORLD</span></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn main" data-a="bko">Abrir o livro</button><button class="btn" data-a="close">Fechar</button></div></div>`;return}
   if(wide)v&=~1;if(v>=P.length)v=wide?(P.length-1)&~1:P.length-1;panel.pg=v;
   c.style.cssText=`--paper:url(${T.paper});--leather:url(${T.leather})`;
   const pg=(i,side)=>{const p=P[i];return p?`<section class="pg ${side}${panel.flip&&((panel.flip==='n'&&side==='r')||(panel.flip==='p'&&side==='l'))?' turn-'+panel.flip:''}"><div class="in">${p.h}</div><footer>${p.ch>=0?esc(BOOK.chap[p.ch].title)+' · ':''}${i+1}</footer></section>`:`<section class="pg ${side} blank"><div class="in"></div></section>`};
