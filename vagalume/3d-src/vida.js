@@ -5,13 +5,27 @@ export const VEL=[8,4.5,6,5,1.1],FAIXA=1.9;
 // Nas ruas de uma direção os carros cruzam a esquina quando os da outra estão no meio do quarteirão.
 // marcas deixadas pelos bichos (bichos.js): quem correu de susto e que carro saiu voando
 export const sustos=new Map(),longe=new Map();
+// Nas cidades a rua pode acabar num rio, no mar ou num parque. Ali o carro faz o retorno e volta pela outra mão, em vez de seguir reto.
+// Cada trecho é uma volta fechada, e o lugar de cada carro nela continua sendo só função do tempo.
+const VIRA=6;let dona=null,trechos=new Map();
+function trecho(e,r){if(dona!==cidade){dona=cidade;trechos=new Map()}const k=e+'_'+r;let L=trechos.get(k);if(L)return L;L=[];const lat=r*CELL+22,livre=lon=>[-FAIXA,FAIXA].every(o=>{const x=e?lon:lat+o,z=e?lat+o:lon;return rua(x,z)&&!building(Math.round(x/CELL),Math.round(z/CELL)).partes.some(p=>!(p.y0>3)&&Math.abs(x-p.cx)<p.hx+1&&Math.abs(z-p.cz)<p.hz+1)});
+  let a=null;for(let n=-35;n<=35;n++){let ok=n<35;if(ok)for(let q=-22;q<=22&&ok;q+=4)ok=livre(n*CELL+q*.98);if(ok&&a===null)a=n;if(!ok&&a!==null){L.push([a*CELL-19,n*CELL-25]);a=null}}
+  trechos.set(k,L);return L}
+function naCidade(x,z,t,R,dens){const out=[],m=cidade.mao||1;
+  for(const e of[0,1]){const lat=e?z:x,lon=e?x:z;for(let r=Math.ceil((lat-R-22)/CELL);r*CELL+22<=lat+R;r++)trecho(e,r).forEach(([A,B],g)=>{const C=B-A,V=2*C+2*VIRA,N=Math.round(V/CELL),f=VEL[0]*t+(e?22:0)-A;if(C<CELL-7||lon+R<A-2||lon-R>B+2)return;
+      const faz=(u0,u1)=>{for(let n=Math.ceil((u0-f)/CELL);n*CELL+f<u1;n++){const c=((n%N)+N)%N,h=rnd(r*2+e,g*997+c,400+e);if(h>dens)continue;const id=e+'_'+r+'_'+g+'_'+c;if(longe.has(id))continue;const u=n*CELL+f;let a,l,da,dl;const o=(e?1:-1)*FAIXA*m;
+          if(u<C){a=A+u;l=o;da=1;dl=0}else if(u<C+VIRA){const w=(u-C)/VIRA*Math.PI;a=B+FAIXA*Math.sin(w);l=o*Math.cos(w);da=Math.cos(w);dl=-Math.sign(o)*Math.sin(w)}
+          else if(u<2*C+VIRA){a=B-(u-C-VIRA);l=-o;da=-1;dl=0}else{const w=(u-2*C-VIRA)/VIRA*Math.PI;a=A-FAIXA*Math.sin(w);l=-o*Math.cos(w);da=-Math.cos(w);dl=Math.sign(o)*Math.sin(w)}
+          l+=r*CELL+22;out.push({id,x:e?a:l,z:e?l:a,dx:e?da:dl,dz:e?dl:da,h:h/dens,tipo:rnd(r*2+e,g*997+c,410+e)<.22?1:0})}},p=Math.max(0,lon-R-A),q=Math.min(C,lon+R-A);
+      if(q>p){faz(p,q);faz(2*C+VIRA-q,2*C+VIRA-p)}if(lon+R>B)faz(C,C+VIRA);if(lon-R<A)faz(2*C+VIRA,V)})}
+  return out}
 export function carros(x,z,t,R,dens=.5){
-  const out=[];
+  if(cidade)return naCidade(x,z,t,R,dens);const out=[];
   for(const eixo of[0,1]){const lat=eixo?z:x,lon=eixo?x:z;
     for(let r=Math.ceil((lat-R-22)/CELL);r*CELL+22<=lat+R;r++)for(const dir of[1,-1]){
       const fase=dir*(VEL[bioma]||8)*t+(eixo?22:0);
       for(let n=Math.ceil((lon-R-fase)/CELL);n*CELL+fase<=lon+R;n++){const h=rnd(r*2+(dir>0?1:0),n,400+eixo);if(h>dens)continue;const id=eixo+'_'+r+'_'+dir+'_'+n;if(longe.has(id))continue;
-        const a=n*CELL+fase,l=r*CELL+22+(eixo?dir:-dir)*FAIXA*(cidade?.mao||1);if(cidade&&!rua(eixo?a:l,eixo?l:a))continue;
+        const a=n*CELL+fase,l=r*CELL+22+(eixo?dir:-dir)*FAIXA;
         out.push({id,x:eixo?a:l,z:eixo?l:a,dx:eixo?dir:0,dz:eixo?0:dir,h:h/dens,tipo:rnd(r,n,410+eixo)<.22?1:0})}}}
   return out}
 export function pessoas(x,z,t,R,max=5){
