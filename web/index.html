@@ -1264,11 +1264,16 @@ const HEADS={idle_01:[10,27,1,15,24,11,17],idle_02:[10,27,1,15,24,11,17],walk_01
   attack_01:[24,38,7,27,36,13,19],attack_02:[13,31,2,17,27,10,15],attack_03:[11,28,4,15,25,14,20],attack_04:[21,37,1,26,34,10,15],
   jump_01:[9,26,10,16,22,19,24],jump_02:[10,25,15,15,22,22,27],jump_03:[11,26,11,15,22,20,25]};
 const headOf=name=>{const v=HEADS[HEROF[name]];if(!v)return null;const [l,r,t,fl,fr,ey,ch]=v;return{l,r,t,fl,fr,ey,ch,cx:(l+r)/2,rx:(r-l)/2,T:t+1,FL:fl,FR:fr-1,FY:ey-1,ry:Math.max(4,ey+1-t-1),cy:t+1+Math.max(4,ey+1-t-1),f:HEROF[name]}};
+// 49 quadros de movimento feitos a partir dos desenhos originais: [x,y,largura,altura, cabeça…] em assets/heroi/quadros.png
+const QUADROS={"idle1":[0,0,43,52,16,33,1,21,30,11,17],"idle2":[44,0,43,52,16,33,1,21,30,11,17],"idle3":[88,0,43,52,16,33,2,21,30,12,18],"idle4":[132,0,43,52,16,33,2,21,30,12,18],"idle5":[176,0,43,52,16,33,2,21,30,12,18],"idle6":[220,0,43,52,16,33,1,21,30,11,17],"idle7":[264,0,43,52,16,33,1,21,30,11,17],"idle8":[308,0,43,52,16,33,1,21,30,11,17],"walk1":[352,0,43,52,16,33,0,21,30,10,16],"walk2":[396,0,43,52,16,33,0,21,30,10,16],"walk3":[440,0,43,52,16,33,1,21,30,11,17],"walk4":[0,53,43,52,16,33,0,21,30,10,16],"walk5":[44,53,43,52,16,33,0,21,30,10,16],"walk6":[88,53,43,52,16,33,0,21,30,10,16],"walk7":[132,53,43,52,16,33,1,21,30,11,17],"walk8":[176,53,43,52,16,33,0,21,30,10,16],"run1":[220,53,49,51,22,38,3,26,34,11,18],"run2":[270,53,49,51,22,38,4,26,34,12,19],"run3":[320,53,49,51,22,38,5,26,34,13,20],"run4":[370,53,49,51,22,38,4,26,34,12,19],"run5":[420,53,49,51,22,38,3,26,34,11,18],"run6":[0,106,49,51,22,38,4,26,34,12,19],"run7":[50,106,49,51,22,38,5,26,34,13,20],"run8":[100,106,49,51,22,38,4,26,34,12,19],"arm1":[150,106,66,47,27,43,0,32,40,9,14],"arm2":[217,106,66,47,27,43,0,32,40,9,14],"arm3":[284,106,66,47,27,43,1,32,40,10,15],"arm4":[351,106,66,47,27,43,0,32,40,9,14],"arm5":[418,106,66,47,27,43,0,32,40,9,14],"arm6":[0,158,66,47,27,43,0,32,40,9,14],"arm7":[67,158,66,47,27,43,1,32,40,10,15],"arm8":[134,158,66,47,27,43,0,32,40,9,14],"atk1":[201,158,66,47,30,44,7,33,42,13,19],"atk2":[268,158,66,47,29,43,7,32,41,13,19],"atk3":[335,158,66,47,18,36,2,22,32,10,15],"atk4":[402,158,66,47,20,38,3,24,34,11,16],"atk5":[0,206,66,47,18,35,5,22,32,15,21],"atk6":[67,206,66,47,19,36,5,23,33,15,21],"atk7":[134,206,66,47,28,44,1,33,41,10,15],"atk8":[201,206,66,47,27,43,1,32,40,10,15],"dodge1":[268,206,43,53,16,33,11,23,29,20,25],"dodge2":[312,206,43,53,17,34,10,24,30,19,24],"dodge3":[356,206,43,53,18,33,15,23,30,22,27],"dodge4":[400,206,43,53,19,34,16,24,31,23,28],"dodge5":[444,206,43,53,19,34,11,23,30,20,25],"dodge6":[0,260,43,53,18,33,13,22,29,22,27],"hurt1":[44,260,43,52,14,31,1,19,28,11,17],"hurt2":[88,260,43,52,12,29,2,17,26,12,18],"hurt3":[132,260,43,52,15,32,1,20,29,11,17]};
+const QSHEET=new Image();QSHEET.src='assets/heroi/quadros.png';
+for(const [n,v] of Object.entries(QUADROS)){HEROF['hero_q_'+n]='q_'+n;HEADS['q_'+n]=v.slice(4)}
 const HEROF_IMG={},HEROF_CV={};
-for(const f of new Set(Object.values(HEROF))){const im=new Image();im.src='assets/heroi/'+f+'.png';HEROF_IMG[f]=im}
+for(const f of new Set(Object.values(HEROF))){if(f.startsWith('q_'))continue;const im=new Image();im.src='assets/heroi/'+f+'.png';HEROF_IMG[f]=im}
 // devolve o canvas do quadro, null enquanto a imagem não chegou, ou undefined se o nome não é um quadro novo
 function heroCanvas(name){
   const f=HEROF[name];if(!f)return undefined;if(HEROF_CV[name])return HEROF_CV[name];
+  if(f.startsWith('q_')){if(!QSHEET.complete||!QSHEET.naturalWidth)return null;const [x,y,w,h]=QUADROS[f.slice(2)],c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(QSHEET,x,y,w,h,0,0,w,h);return HEROF_CV[name]=c}
   const im=HEROF_IMG[f];if(!im||!im.complete||!im.naturalWidth)return null;
   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return HEROF_CV[name]=c}
 function sprCanvas(name){
@@ -5367,11 +5372,12 @@ function feetOf(c){return rigVar(c,'f',()=>{const w=c.width,h=c.height,rows=Math
 // ---------- humanoides (herói e NPCs): caminhada, corrida, respiração e ações
 const _o={hx:0,hy:0,tx:0,ty:0,ax:0,ldy:0,rdy:0,by:0};
 const HST={kind:'idle',u:0,run:false,mv:0,p:0,ph:0,jp:0};
+for(const n of Object.keys(QUADROS))HERO['q_'+n]='hero_q_'+n;
 function humPose(look,st,t){
   const o=_o;o.hx=o.hy=o.tx=o.ty=o.ax=o.ldy=o.rdy=o.by=0;o.lDx=o.lDy=o.rDx=o.rDy=0;o.pose=null;const K=st.kind,H=n=>{o.pose=HERO[n];return recolor(HERO[n],look)},p=Math.min(1,Math.max(0,st.p));
   if(K==='dead')return H('dead');if(K==='sleep')return H('sleep');
-  if(K==='hurt'){o.hx=-1;return H('hurt')}
-  if(K==='dodge'){const q=st.jp||0;return H(q<.33?'jump1':q<.67?'jump2':'jump3')}
+  if(K==='hurt'){const art=H('q_hurt'+(Math.floor(t*14)%3+1));o.pose=HERO.hurt;return art}
+  if(K==='dodge'){const art=H('q_dodge'+(Math.min(5,Math.floor((st.jp||0)*6))+1));o.pose=HERO.jump2;return art}
   if(K==='attack'){ // recua, avança no golpe e volta
     // preparação: o braço da arma sobe e o corpo recua; golpe: desce e o corpo avança; recuperação: volta ao lugar
     if(p<.22){const k=p/.22;o.hx=-Math.round(k);o.tx=-Math.round(k);o.ty=Math.round(k);o.rdy=-Math.round(3*k)}
@@ -5383,18 +5389,10 @@ function humPose(look,st,t){
   if(K==='shoot'){const k=Math.sin(p*Math.PI);o.tx=-Math.round(k);o.hx=-Math.round(k);o.ldy=o.rdy=-1;return H('idle')}
   if(K==='build'){const tap=Math.floor(t*7+st.ph)%2;o.ty=tap;o.hy=tap;o.ldy=-tap;o.rdy=-tap;return H('build')}
   if(K==='pickup'){const k=Math.sin(p*Math.PI);o.ty=Math.round(2*k);o.hy=Math.round(2*k);return H('gather')}
-  if(K==='move'){
-    // uma perna de cada vez: cada uma sobe e avança só para a frente na sua vez; a outra fica no chão
-    const u=st.u,run=st.run,mv=st.mv,up=(1-Math.cos(u*Math.PI))/2,pl=u*Math.PI,pr=pl+Math.PI;
-    const amp=run?3:2,fw=run?2:1,sl=Math.max(0,Math.sin(pl)),sr=Math.max(0,Math.sin(pr));
-    o.by=-Math.round(up*(run?5:3)*mv);o.hx=Math.round((run?2:1)*mv);o.tx=Math.round(run?mv:0);o.hy=up>.5?0:1;
-    o.lDy=-Math.round(sl*amp*mv);o.lDx=0; // a perna só sobe e desce, sempre debaixo do corpo
-    o.rDy=-Math.round(sr*amp*mv);o.rDx=0;
-    // os braços balançam em oposição às pernas (o braço esquerdo acompanha a perna direita)
-    o.ldy=-Math.round(sr*(run?2:1)*mv);o.rdy=-Math.round(sl*(run?2:1)*mv);
-    return H(run?'run':'walk')}
-  const b=Math.sin(t*2.2+st.ph);o.ty=b>0?1:0;o.hy=b>.55?1:0; // respiração
-  return H(Math.floor(t*2.2+st.ph)%2?'idle2':'idle');
+  if(K==='move'){ // 8 quadros por ciclo de passada, andando ou correndo
+    const u=st.u||0,i=Math.floor((((u%2)+2)%2)*4)%8+1,art=H((st.run?'q_run':'q_walk')+i);
+    o.pose=HERO[st.run?'run':'walk'];o.ty=o.rdy=i%4===1?-(st.run?2:1):0;return art}
+  const i=Math.floor(t*5+st.ph)%8+1,art=H('q_idle'+i);o.pose=HERO.idle;o.ty=i===3||i===4?1:0;return art; // parado: respira e pisca
 }
 function humDraw(c,x,y,flip,alpha,src){
   const o=_o,w=c.width,h=c.height,pd=c._pad||0,w0=w-pd*2,hH=Math.round(h*.46),lH=Math.round(h*.72),a=Math.round(w0*.22)+pd,e=2,P=RP;P.length=0;
@@ -5516,7 +5514,7 @@ function drawPlayer(t){
   // com uma espada na mão, o herói usa SEMPRE as imagens com a espada desenhada (nada de arma separada)
   const h0=held(),swordSet=!!(h0&&SWORD_IDS.has(h0.id)&&['attack','move','idle','dodge'].includes(fr)),bakedAtk=swordSet&&fr==='attack';
   let art=humPose(look,st,t);const flip=pl.face<0;
-  if(swordSet){const q=st.p;art=recolor(fr==='attack'?(q<.22?'hero_atk1':q<.4?'hero_atk2':q<.6?'hero_atk3':'hero_atk4'):fr==='dodge'?'hero_atk2':'hero_atk4',look)||art}
+  if(swordSet){const q=st.p,u=st.u||0;art=recolor(fr==='attack'?'hero_q_atk'+(Math.min(7,Math.floor(q*8))+1):fr==='move'?'hero_q_arm'+(Math.floor((((u%2)+2)%2)*4)%8+1):fr==='dodge'?'hero_atk2':'hero_atk4',look)||art}
   const hdx=_o.tx||0,hdy=(_o.ty||0)+(_o.rdy||0); // onde está a mão neste quadro
   const hpt=HAND[_o.pose],hox=(_o.tx||0)+(_o.ax||0),hand=hpt&&art?{dx:hpt[0]+(art._pad||0)-art.width/2+hox,dy:hpt[1]-art.height+hdy}:null;
   const bob=_o.by/D,jump=pl.dodge>0?Math.sin((1-pl.dodge/CFG.dodgeTime)*Math.PI)*8:0;
@@ -6844,13 +6842,13 @@ function onAtlas(){
   try{const p=sprCanvas('portrait');if(p)$('#portrait').src=p.toDataURL();}catch(e){}
 }
 // prévia animada do herói na criação de personagem (anda, corre, ataca, pula...)
-const PREV_POSES=[['idle','idle2','idle','idle2'],['walk','run','walk','run'],['atk1','atk2','atk3','atk4'],['jump1','jump2','jump3','idle'],['idle','walk','idle','run']];let createPrev=-1;
+const Q8=n=>[1,2,3,4,5,6,7,8].map(i=>n+i);const PREV_POSES=[Q8('q_idle'),Q8('q_walk'),Q8('q_run'),Q8('q_atk'),[1,2,3,4,5,6].map(i=>'q_dodge'+i)];let createPrev=-1;
 function drawCreatePreview(now){
-  const c2=$('#lookPrev');if(!c2)return;const f=Math.floor(now/220)%4;if(f===createPrev)return;createPrev=f;
-  const g2=c2.getContext('2d'),seq=PREV_POSES[panel.pose||0],art=recolor(HERO[seq[f]],panel.look);g2.imageSmoothingEnabled=false;
+  const c2=$('#lookPrev');if(!c2)return;const f=Math.floor(now/120);if(f===createPrev)return;createPrev=f;
+  const g2=c2.getContext('2d'),seq=PREV_POSES[panel.pose||0],nome=seq[f%seq.length],art=recolor(HERO[nome],panel.look);g2.imageSmoothingEnabled=false;
   g2.fillStyle='#4a7a34';g2.fillRect(0,0,96,96);for(let i=0;i<60;i++){const x=(i*37)%96,y=(i*53)%96;g2.fillStyle=i%3?'#3d6a2a':'#5c8e40';g2.fillRect(x,y,1,3)}
   g2.fillStyle='rgba(0,0,0,.35)';g2.beginPath();g2.ellipse(48,86,16,4,0,0,7);g2.fill();
-  if(art){const lift=seq[f]==='jump'?6:0;g2.drawImage(art,Math.round(48-art.width/2),Math.round(88-art.height-lift))}
+  if(art){const lift=0;g2.drawImage(art,Math.round(48-art.width/2),Math.round(88-art.height-lift))}
 }
 // ================================================================ clima e atmosfera
 // Clima só muda imagem e som: NÃO altera vida, fome, sede, combate, velocidade nem saves.
