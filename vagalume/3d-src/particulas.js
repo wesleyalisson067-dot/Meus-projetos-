@@ -26,7 +26,9 @@ export function cria(scene,U,cap=1400){const g=new T.BufferGeometry(),A={},f=n=>
     // tipo, lugar, velocidade, vida, tamanho no começo e no fim, peso, cor, força e brilho (acima de 1 vira HDR)
     emite(t,x,y,z,vx,vy,vz,vida,s0,s1,g,c,a=1,hdr=1){cor.set(c);A.aP.setXYZW(i,x,y,z,uT.value+Math.random()*.01);A.aV.setXYZW(i,vx,vy,vz,vida);A.aC.setXYZW(i,cor.r*hdr,cor.g*hdr,cor.b*hdr,t+.5);A.aS.setXYZW(i,s0,s1,g,a);de=Math.min(de,i);ate=Math.max(ate,i);i=(i+1)%cap;this.nasceu++},
     n(x){x*=q;return Math.floor(x)+(Math.random()<x%1?1:0)},
-    tick(dt){uT.value+=dt;if(ate>=de){for(const k in A){A[k].clearUpdateRanges();A[k].addUpdateRange(de*4,(ate-de+1)*4);A[k].needsUpdate=true}}},
+    tick(dt){uT.value+=dt},
+    // logo antes do desenho: leva à placa tudo o que nasceu no quadro, mesmo o que nasceu depois do tick
+    envia(){if(ate>=de){for(const k in A){A[k].clearUpdateRanges();A[k].addUpdateRange(de*4,(ate-de+1)*4);A[k].needsUpdate=true}}},
     limpa(){A.aP.array.fill(-99);de=0;ate=cap-1}}}
 const R=(a=1)=>(Math.random()-.5)*2*a;
 // O que cada situação solta no ar
