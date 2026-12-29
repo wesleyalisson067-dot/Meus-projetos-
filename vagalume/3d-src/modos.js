@@ -12,10 +12,10 @@ function fasesCidade(){
   const livre=o=>rua(o.x,o.z)&&building(Math.round(o.x/CELL),Math.round(o.z/CELL)).partes.every(p=>p.h<5||p.y0>19||Math.abs(o.x-p.cx)>p.hx+4||Math.abs(o.z-p.cz)>p.hz+4);
   for(let n=0;n<12;n++){const m=alvos[n%M],k=Math.floor(n/M),quer=3+k*2+n%M%3,pai=new Map(),fila=[];
     for(const a of[m.i-1,m.i+m.n-1])for(const b of[m.j-1,m.j+m.n-1])if(no([a,b])&&!pai.has(a+','+b)){pai.set(a+','+b,null);fila.push([a,b,0])}
-    const bons=[];while(fila.length){const[a,b,d]=fila.shift();if(d>quer)break;
+    const bons=[];while(fila.length){const[a,b,d]=fila.shift();if(d>quer&&bons.length)break;
       if(d>=2&&!building(a,b).aberto&&livre({x:a*CELL+22,z:b*CELL})){(bons[d]??=[]).push([a,b])}
       for(let e=0;e<4;e++){const o=DIRS[(e+n)%4],q=[a+o[0],b+o[1]],c=q+'';if(!pai.has(c)&&no(q)&&livre(meio([a,b],q))){pai.set(c,[a,b]);fila.push([...q,d+1])}}}
-    const l=bons[Math.min(quer,bons.length-1)];let p=l[Math.floor(rnd(n,k,210)*l.length)];const inicio=p,arcos=[{x:p[0]*CELL+22,y:12,z:p[1]*CELL,ax:'z'}];
+    const l=bons[Math.min(quer,bons.length-1)]||bons.findLast(v=>v);let p=l[Math.floor(rnd(n,k,210)*l.length)];const inicio=p,arcos=[{x:p[0]*CELL+22,y:12,z:p[1]*CELL,ax:'z'}];
     for(let q;(q=pai.get(p+''));p=q)arcos.push({y:12,...meio(p,q)});
     let L=22;for(let i=1;i<arcos.length;i++)L+=Math.abs(arcos[i].x-arcos[i-1].x)+Math.abs(arcos[i].z-arcos[i-1].z);L+=40+22*m.n+m.pouso[1]*1.2;
     out.push({n,d:n%3,nome:!k?m.nome:`${m.nome} ${k+1}`,local:area(...inicio),inicio,arcos,fim:[m.i,m.j],ouro:Math.round(L/8+10),prata:Math.round(L/5+18)})}
@@ -41,11 +41,13 @@ function atalhos(F){obra(0,0,{tipo:'macico'});for(const f of F){obra(...f.inicio
       if(q.vao?.tipo==='atalho'||obra(i,j,{tipo:'atalho',y:7,g:10}))f.atalhos.push([i,j])}}return F}
 export let FASES=atalhos(criarFases());
 export const refazFases=()=>{FASES=atalhos(criarFases())}; // depois de trocar de bioma
-const alvo=([i,j])=>{const b=building(i,j),m=b.marco;if(m)return{x:(m.i+(m.n-1)/2)*CELL+m.pouso[0],y:m.pouso[1],z:(m.j+(m.n-1)/2)*CELL+m.pouso[2],cel:[i,j]};return{x:b.cx,y:b.h,z:b.cz,cel:[i,j]}};
+const alvo=([i,j])=>{const b=building(i,j),m=b.marco;if(m)return{x:(m.i+(m.n-1)/2)*CELL+m.pouso[0],y:m.pouso[1],z:(m.j+(m.n-1)/2)*CELL+m.pouso[2],cel:[i,j]};const l=lamina(b);return l?{x:l.x,y:l.h,z:l.z,cel:[i,j]}:{x:b.cx,y:b.h,z:b.cz,cel:[i,j]}};
+// o bloco comprido das superquadras tem telhado bom para entrega
+function lamina(b){return b.casas?.[0]?.tipo===9?b.casas[0]:null}
 export function corrida(seed){const m={tipo:'corrida',seed,inicio:[0,0],entregas:0,pontos:0,cabos:0,mult:1,luz:45,tempo:0,andou:false,fim:null};proxima(m,[0,0]);return m}
 function proxima(m,de){m.de=de;const k=2+Math.min(4,Math.floor(m.entregas/3)),r=e=>rnd(m.seed,m.entregas,300+e);let i,j;
   // só telhados e monumentos: nada de entregar no mar ou no meio do parque
-  for(let t=0;t<200;t+=4){const a=Math.floor(r(t)*(k+1));i=de[0]+a*(r(t+1)<.5?-1:1);j=de[1]+(k-a)*(r(t+2)<.5?-1:1);const b=building(i,j);if((!b.aberto&&!b.vao)||(b.marco&&!b.marco.longe))break}
+  for(let t=0;t<200;t+=4){const a=Math.floor(r(t)*(k+1));i=de[0]+a*(r(t+1)<.5?-1:1);j=de[1]+(k-a)*(r(t+2)<.5?-1:1);const b=building(i,j);if((!b.aberto&&!b.vao)||(b.marco&&!b.marco.longe)||lamina(b))break}
   m.alvo=alvo([i,j]);m.dist=k*CELL;m.ganho=m.dist/Math.min(12,6+m.entregas*.3)+7}
 export function fase(n){const f=FASES[n];return{tipo:'fase',n,f,inicio:f.inicio,passo:0,tempo:0,andou:false,fim:null,alvo:f.arcos[0]}}
 export const estrelas=(f,t)=>t<=f.ouro?3:t<=f.prata?2:1;

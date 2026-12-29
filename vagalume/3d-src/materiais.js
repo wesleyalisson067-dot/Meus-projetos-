@@ -68,7 +68,7 @@ export function chao(U){return q=>{Object.assign(q.uniforms,U);
    if(gr>.5&&!tri){k=foto(9.,vP*.42)*mix(vec3(.75,.85,.7),vec3(1.25,1.2,.9),gn);gNo=rel(9.,vP*.42,1.3);gR=.92;gM=0.;gOcl=1.;}
    if(tri){k=foto(15.,vP*.3)*1.5;gNo=rel(15.,vP*.3,1.);gR=.95;gOcl=1.;}
    if(ar>.5){k=vec3(.62,.50,.33)*(.86+.2*gn+.12*(gf-.5))*mix(1.,foto(15.,vP*.3).g/uMed[15].g,.35);gNo=rel(13.,vP*.35,.6);gR=.95;gOcl=1.;if(uCid<1.5&&e>12.4){float al=aq.x>aq.y?vP.y:vP.x,w=(e-12.4)/4.4;k=mix(vec3(.03),vec3(.62,.61,.57),smoothstep(-.12,.12,sin(w*9.4+sin(al*1.15)*1.7)));gR=.7;}}
-   if(ag>.5){gOcl=1.;gM=0.;vec3 fu=t==1.?vec3(.035,.07,.065):vec3(.008,.055,.085);if(uCid>8.5&&uCid<9.5)fu=vec3(.17,.12,.05);vec3 c=agua(vP*(t==1.?.5:.32),t==1.?.55:1.,fu);if(t==1.&&e>13.6)k=mix(c,vec3(.4,.38,.34),smoothstep(13.8,14.1,e));else k=c;}
+   if(ag>.5){gOcl=1.;gM=0.;vec3 fu=t==1.?vec3(.035,.07,.065):vec3(.008,.055,.085);if(uCid>8.5&&uCid<9.5)fu=vec3(.17,.12,.05);else if(uCid>10.5)fu=vec3(.06,.075,.035);vec3 c=agua(vP*(t==1.?.5:.32),t==1.?.55:1.,fu);if(t==1.&&e>13.6)k=mix(c,vec3(.4,.38,.34),smoothstep(13.8,14.1,e));else k=c;}
   }}
  else if(uBio>.5&&uBio<1.5){if(d<17.){k*=vec3(.82,.72,.6);}else{gOcl=mix(.6,1.,smoothstep(17.,18.5,d));gM=0.;k=agua(vP*.42,1.,vec3(.012,.062,.075));float es=smoothstep(17.5+.6*gN(vP*.8+uTime*.4),17.,d);k=mix(k,vec3(.62,.68,.68),es);gR=mix(gR,.7,es);}}
  else if(uBio>1.5&&uBio<2.5){float nv=d<17.?.95:clamp(gn*1.5-.35+.7*smoothstep(.6,1.6,abs(abs(d-22.)-1.9)),0.,.95);vec3 no=gNo;float r0=gR;vec3 sn=foto(13.,vP*.16)*(.86+.14*gn);vec3 nn=rel(13.,vP*.16,1.4);k=mix(k,sn,nv);gNo=normalize(mix(no,nn,nv));gR=mix(r0*.6,.72,nv);}

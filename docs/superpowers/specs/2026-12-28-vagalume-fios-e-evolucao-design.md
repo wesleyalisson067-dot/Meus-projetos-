@@ -77,3 +77,20 @@ Pedido: aproximar o visual do realismo atual de jogos de mundo aberto, sem troca
 - **Formas sólidas** (`core.js`, `formar`): degraus, pódio, beco, L e pátio; `b.topo` é o telhado mais alto. Praças, parques e viaduto na linha `VIA`. Começo e fim das fases continuam em prédio inteiro.
 - **Detalhes** (`urbano.js`, `objetos.js`): cornijas, sacadas, escadas de incêndio, telhados, letreiros inventados, semáforos, carros, árvores com folhas. São só visuais; sacadas e escadas não seguram o herói.
 - **Limites**: avenidas mudam na pintura, não na largura; sem reflexo de objetos próximos; custo medido no processador, não em celular.
+
+## 3.0: heróis em detalhe, cidades completas e três bichos
+
+- **Heróis** (`herois3d.js`): os seis foram refeitos em volume, com roupas, mãos com dedos e rosto. `TIPO` escolhe o tecido no shader; cada herói vira uma malha por material.
+- **Cidades** (`lugares.js`, `casario.js`, `VILAS` em `core.js`): Juazeiro do Norte é o mapa 15. As onze cidades têm quadras de casas com o tipo local (sobrado, brownstone, haussmanniano, superquadra…), bairros e mais lugares. Os lugares novos levam `longe`, para não mudar a pontuação antiga. Distâncias encurtadas; não é rua por rua. Casa baixa não segura cabo.
+- **Bichos** (`bichos.js`): não têm cabo.
+
+| Herói | Botão | Efeito |
+|---|---|---|
+| Esquilo | Roer | bote na pessoa mais próxima (até 17 m); ela pula e corre, ele sobe com o impulso; escala 1,7x mais rápido |
+| Galinha | Cacarejar | sobe com o grito, assusta em 26 m, carros buzinam; segurando, bate as asas |
+| Pintinho | Socar | salto forte; arremessa carros em 10 m, e nenhum carro o derruba |
+
+- Reações da rua ficam em `sustos` e `longe` (`vida.js`), por identificador. Pessoa corre só pela calçada; o carro some e volta depois. Sem ferimentos.
+- Limite: custo medido no processador, não em celular.
+
+- **Animações** (`dancas.js`): Passinho do Jamal, Frevo, Forró, Robô, Comemorar, Acenar e Sentar, para os nove heróis. Função pura do tempo; param quando o herói anda, pula ou usa o poder. Batidas próprias, sem música de terceiros. Botão da nota musical, tecla B ou 1 a 7, Y no controle, e na tela Heróis.

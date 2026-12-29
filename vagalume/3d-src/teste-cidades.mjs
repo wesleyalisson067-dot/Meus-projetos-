@@ -1,8 +1,8 @@
-// uso: node teste-cidades.mjs [mapa 5-14]; sem número, testa as dez cidades
+// uso: node teste-cidades.mjs [mapa 5-15]; sem número, testa as onze cidades
 import assert from 'node:assert/strict';import * as C from './core.js';import * as M from './modos.js';import * as V from './vida.js';import {HEROIS} from './herois.js';import {CIDADES} from './cidades.js';
 const DT=1/120,so=process.argv[2],mapas=so?[+so]:CIDADES.map((_,i)=>i+5),ok=n=>console.log('ok -',n);
 const dentro=(x,z,y0,y1,f=.1)=>C.building(Math.round(x/44),Math.round(z/44)).partes.find(p=>Math.abs(x-p.cx)<p.hx-f&&Math.abs(z-p.cz)<p.hz-f&&y0<p.h-f&&y1>(p.y0||0)+f);
-assert.equal(CIDADES.length,10);assert.equal(new Set(CIDADES.map(c=>c.nome)).size,10);
+assert.equal(CIDADES.length,11);assert.equal(new Set(CIDADES.map(c=>c.nome)).size,11);
 // o Poti só encontra o Parnaíba no parque do Encontro dos Rios
 C.setBioma(13);assert(C.naAgua(-5*44,-9*44)&&C.naAgua(-4*44,-9*44)&&!C.naAgua(-4*44,-8*44));
 for(const n of mapas){C.setBioma(n);M.refazFases();const c=C.cidade;let ruas=0;
@@ -17,7 +17,7 @@ for(const n of mapas){C.setBioma(n);M.refazFases();const c=C.cidade;let ruas=0;
   for(const o of V.pessoas(x,z,t,60,40)){np++;assert(!dentro(o.x,o.z,.3,1.7),`${c.nome}: pedestre dentro de ${C.area(Math.round(o.x/44),Math.round(o.z/44))}`);assert(!C.naAgua(o.x,o.z),c.nome+': pedestre na água')}}
  assert(nc>50&&np>20,c.nome+' vazia');
  // entregas da corrida só em telhado ou monumento
- for(const seed of[1,2,3]){const m=M.corrida(seed),s=C.create();for(let k=0;k<60;k++){const a=m.alvo,b=C.building(...a.cel);assert(!b.aberto||b.marco,c.nome+': entrega em terreno aberto');Object.assign(s,{x:a.x,y:a.y+5,z:a.z,ground:false});M.tick(m,s,[],DT)}}
+ for(const seed of[1,2,3]){const m=M.corrida(seed),s=C.create();for(let k=0;k<60;k++){const a=m.alvo,b=C.building(...a.cel);assert(!b.aberto||b.marco||b.casas?.[0].tipo===9,c.nome+': entrega em terreno aberto');Object.assign(s,{x:a.x,y:a.y+5,z:a.z,ground:false});M.tick(m,s,[],DT)}}
  // comandos ao acaso em volta de cada monumento: nunca dentro da parede, nunca fora do mundo
  for(const m of c.marcos)for(const{id}of HEROIS)for(let v=0;v<2;v++){const o=(m.n-1)/2*44,s=C.create();C.setHeroi(s,id);const X=m.i*44+o,Z=m.j*44+o;Object.assign(s,v?{x:X+m.pouso[0],y:m.pouso[1]+4,z:Z+m.pouso[2]}:{x:X+m.n*22-.5,y:C.HALF,z:Z});s.ground=false;
   const q={mx:0,mz:0,fx:0,fz:-1,run:11,hold:false,jump:false,poder:false};let r=n*977+id.length*31+m.i*7+v+500;const R=()=>(r=(r*16807)%2147483647)/2147483647;

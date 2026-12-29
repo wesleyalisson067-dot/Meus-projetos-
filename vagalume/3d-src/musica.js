@@ -1,8 +1,8 @@
 // Trilha e ambiente feitos na hora, sem arquivos. As camadas entram conforme a ação.
-const M=[0,2,4,5,7,9,11],N=[0,2,3,5,7,8,10],P=[0,2,4,7,9];
+const M=[0,2,4,5,7,9,11],N=[0,2,3,5,7,8,10],P=[0,2,4,7,9],X=[0,2,4,6,7,9,10];
 // tom, escala, acordes (graus), ritmo, andamento e o que se ouve em volta
 export const TEMAS=[{r:50,e:M,a:[0,4,5,3],k:'reto',b:104,am:'rua'},{r:48,e:N,a:[0,5,3,4],k:'bossa',b:96,am:'mar'},{r:53,e:M,a:[0,3,5,4],k:'suave',b:84,am:'vento'},{r:45,e:N,a:[0,6,5,6],k:'reto',b:92,am:'vento'},{r:52,e:N,a:[0,2,5,3],k:'suave',b:88,am:'mata'},
- {r:50,e:M,a:[0,5,1,4],k:'bossa',b:112,am:'mar'},{r:47,e:N,a:[0,3,5,4],k:'reto',b:110,am:'rua'},{r:52,e:M,a:[0,4,6,3],k:'baiao',b:108,am:'mar'},{r:48,e:M,a:[0,2,3,4],k:'suave',b:96,am:'mata'},{r:46,e:N,a:[0,5,2,6],k:'reto',b:100,am:'rua'},{r:53,e:M,a:[0,5,3,4],k:'suave',b:92,am:'rua'},{r:51,e:P,a:[0,3,1,2],k:'reto',b:116,am:'rua'},{r:50,e:N,a:[0,6,3,4],k:'reto',b:98,am:'rua'},{r:50,e:[0,2,4,6,7,9,10],a:[0,4,6,0],k:'baiao',b:114,am:'mata'},{r:45,e:N,a:[0,5,2,6],k:'reto',b:122,am:'rua'}];
+ {r:50,e:M,a:[0,5,1,4],k:'bossa',b:112,am:'mar'},{r:47,e:N,a:[0,3,5,4],k:'reto',b:110,am:'rua'},{r:52,e:M,a:[0,4,6,3],k:'baiao',b:108,am:'mar'},{r:48,e:M,a:[0,2,3,4],k:'suave',b:96,am:'mata'},{r:46,e:N,a:[0,5,2,6],k:'reto',b:100,am:'rua'},{r:53,e:M,a:[0,5,3,4],k:'suave',b:92,am:'rua'},{r:51,e:P,a:[0,3,1,2],k:'reto',b:116,am:'rua'},{r:50,e:N,a:[0,6,3,4],k:'reto',b:98,am:'rua'},{r:50,e:[0,2,4,6,7,9,10],a:[0,4,6,0],k:'baiao',b:114,am:'mata'},{r:45,e:N,a:[0,5,2,6],k:'reto',b:122,am:'rua'},{r:50,e:X,a:[0,6,3,4],k:'baiao',b:114,am:'rua'}];
 const RIT={reto:{b:[0,4,8,12],c:[4,12],h:[2,6,10,14]},bossa:{b:[0,6,8,14],c:[3,6,10,13],h:[0,2,4,6,8,10,12,14]},baiao:{b:[0,3,8,11],c:[6,14],h:[0,2,3,6,8,10,11,14]},suave:{b:[0,10],c:[12],h:[4,12]}};
 export const freq=n=>440*Math.pow(2,(n-69)/12);
 export const grau=(t,g)=>t.r+t.e[((g%t.e.length)+t.e.length)%t.e.length]+12*Math.floor(g/t.e.length);

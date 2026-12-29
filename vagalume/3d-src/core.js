@@ -11,7 +11,10 @@ const cache=new Map();
 export let bioma=0,cidade=null;let sem=0;
 export function setBioma(n){bioma=n;cidade=CIDADES[n-5]||null;sem=n*7919;cache.clear();obras.clear()}
 // Obras: o que uma fase ou uma área secreta pede para um prédio. 'macico' (sem abertura), 'atalho' (andar vazado) ou 'sala'.
-const obras=new Map();export function obra(i,j,o){const k=i+','+j,a=obras.get(k);if(a)return false;const b=base(i,j);if(b.aberto&&!cidade&&o.tipo==='macico'){obras.set(k,o);cache.clear();return true}if(b.aberto||(o.tipo!=='macico'&&b.h<o.y+o.g+8))return false;obras.set(k,o);cache.clear();return true}
+const obras=new Map();export function obra(i,j,o){const k=i+','+j,a=obras.get(k);if(a)return false;const b=base(i,j);
+  // quadra de casas no caminho de uma fase: dá lugar a um prédio com atalho, se ele tiver altura
+  if(b.casas&&o.tipo==='atalho'){obras.set(k,o);cache.clear();const p=base(i,j);if(!p.aberto&&p.h>=o.y+o.g+8)return true;obras.delete(k);cache.clear();return false}
+  if(b.aberto&&!cidade&&o.tipo==='macico'){obras.set(k,o);cache.clear();return true}if(b.aberto||(o.tipo!=='macico'&&b.h<o.y+o.g+8))return false;obras.set(k,o);cache.clear();return true}
 export const temObra=(i,j)=>obras.has(i+','+j);
 // Metal: passarelas, helipontos e os contêineres do Porto. A Turbina gruda e recarrega mais rápido neles.
 export const ehMetal=p=>!!p&&(p.fina||p.metal||bioma===1);
@@ -46,6 +49,7 @@ function base(i,j){
     if(m){if(i!==m.i||j!==m.j){b.dono=base(m.i,m.j);b.partes=b.dono.partes}
       else{const o=(m.n-1)/2*CELL;b.mx=cx+o;b.mz=cz+o;b.partes=m.partes.map(p=>({cx:b.mx+p.x,cz:b.mz+p.z,hx:p.hx,hz:p.hz,h:p.h,y0:p.y0}))}}
     cache.set(k,b);return b}
+  if(cidade?.casas&&(i||j)&&!obras.has(k)&&rnd(i,j,40)<cidade.casas[d]){b={i,j,k,d,cx,cz,hx:0,hz:0,h:0,t,aberto:true,marco:null,partes:[],anchors:null};casario(b);cache.set(k,b);return b}
   const h=altura(i,j,d);
   b={i,j,k,d,cx,cz,hx:11.5+rnd(i,j,3)*2.5,hz:11.5+rnd(i,j,4)*2.5,h,y0:0,anchors:null};b.partes=[b];b.topo=b;vazar(b);if(bioma===0&&!cidade&&!b.vao&&(i||j)&&!obras.has(k))formar(b);
   if(cache.size>4000)cache.clear();cache.set(k,b);return b}
@@ -61,6 +65,25 @@ function formar(b){const{i,j,d,cx,cz,hx,hz,h}=b,r=rnd(i,j,31),e=rnd(i,j,32),sx=r
   if(q==='ele'){const w=hz*.55,l=n(.5+e*.22),u=hx*.56;b.topo=bl(0,-sz*(hz-w),hx,w,0,h);bl(sx*(hx-u),sz*w,u,hz-w,0,l)}
   if(q==='patio'){const w=4.4,l=n(.6+e*.2);b.topo=bl(0,-sz*(hz-w),hx,w,0,h);for(const k of[-1,1])bl(k*(hx-w+.4),sz*w,w-.4,hz-w,0,k===sx?l:n(.42))}
   b.forma=q;b.partes=L}
+// Casario: duas fileiras de casas viradas para a rua, com quintal no meio. tipo 0 duas águas, 1 platibanda, 2 sobrado com loja, 3 laje com caixa-d'água.
+export const FUNDO=8.6;
+// O tipo de casa de cada cidade. q: até onde vai cada tipo no sorteio; n: andares de cada tipo [mínimo, sorteio].
+// fach: casa com fachada de prédio (n conta fileiras de janelas acima do térreo). teto: 'empena' é o telhado inclinado.
+const VILAS={
+ carioca:{q:[[.12,.36,.72],[.2,.45,.7],[.22,.42,.68]],n:[[1,1.6],[1,1.8],[2,1.6],[1,3.6]]},
+ paulista:{q:[[.1,.3,.75],[.2,.4,.7],[.26,.42,.72]],n:[[1,1.8],[1,1.6],[2,1.3],[2,2.2]]},
+ bahia:{q:[[.12,.4,.95],[.15,.45,.95],[.2,.5,.93]],n:[[1,2],[2,1.8],[2,2.6],[1,2.6]]},
+ brownstone:{fach:1,fundo:10,l:[5.2,1],n:[1,2]},paris:{fach:1,fundo:9.6,l:[8.2,3],n:[2,2]},londres:{fach:1,fundo:9,l:[5.2,.8],n:[1,1],teto:'empena'},neonia:{fach:1,fundo:9,l:[6,3],n:[0,3]},
+ toquio:{fundo:8.6,l:[4.8,2.2],q:[[.45,.45,.45],[.4,.4,.4],[.62,.62,.62]],n:[[1,2],[1,1],[1,1],[2,1.8]],pe:3},superquadra:{lamina:1,fundo:9.6}};
+function casario(b){const{i,j,cx,cz,d}=b,E=VILAS[cidade.est],vira=rnd(i,j,41)<.5,L=b.casas=[],F=E?.fundo||FUNDO,w0=E?.l||[5.6,3.4],lim=w0[0]-1;b.vira=vira;
+  const solido=(c,p,y0,H,l=c.l+.12,a=0)=>b.partes.push({cx:c.x+(vira?0:a),cz:c.z+(vira?a:0),hx:vira?F/2*p:l/2,hz:vira?l/2:F/2*p,y0,h:H,casa:true}),nova=(a,e,l,h,o)=>{const f=e*(13.4-F/2),c={a,f,e,l:l-.12,h,F,x:cx+(vira?f:a),z:cz+(vira?a:f),...o};L.push(c);return c};
+  // superquadra: dois blocos compridos sobre pilotis, com o térreo livre para passar por baixo
+  if(E?.lamina){for(const e of[-1,1]){const c=nova(0,e,26.8,3.3+6*3.1,{tipo:9,andar:6,r:rnd(i,j,140+(e>0?9:0))});solido(c,1,3.3,c.h);for(const a of[-7.4,7.4])solido(c,.36,0,3.3,3.2,a)}return}
+  for(const e of[-1,1]){let u=-13.4,k=0;while(u<13.3-lim){const q=k+(e>0?9:0),w=Math.min(13.4-u,w0[0]+rnd(i,j,60+q)*w0[1]),l=13.4-u-w<lim?13.4-u:w,r=rnd(i,j,80+q),z=E?.q?.[d]||[d===0?.2:.42,d===0?.45:.74,d===0?.85:.86],tipo=E?.fach?(E.teto?8:7):r<z[0]?0:r<z[1]?1:r<z[2]?2:3,n=E?.n,
+      andar=E?.fach?Math.floor(n[0]+rnd(i,j,100+q)*n[1]):n?Math.floor(n[tipo][0]+rnd(i,j,100+q)*n[tipo][1]):tipo===2?2:tipo===3?1+Math.floor(rnd(i,j,100+q)*2.6):1;
+    if(E?.fach||rnd(i,j,120+q)>.05||!k){const h=E?.fach?ANDAR(andar):andar*(E?.pe||3.3)+.5+(tipo===1?.7:0),c=nova(u+l/2,e,l,h,{tipo,andar,r:rnd(i,j,140+q)});
+      solido(c,1,0,h);if(tipo!==3&&tipo!==1&&tipo!==7){solido(c,.62,h,h+.75);solido(c,.25,h+.75,h+1.5)}}
+    u+=l;k++}}}
 // Até onde vai a parede na linha do meio, nesta altura e nesta direção. Sem parede ali, devolve null.
 const borda=(b,ax,e,y,f=.3)=>{let m=null;for(const p of b.partes){if(p.fina||p.metal||p.via||y<(p.y0||0)||y>p.h-1)continue;const[c,h,o,l]=ax==='x'?[p.cx,p.hx,p.cz-b.cz,p.hz]:[p.cz,p.hz,p.cx-b.cx,p.hx];if(Math.abs(o)>l-f)continue;const v=c+e*h;if(m===null||v*e>m*e)m=v}return m};
 // Andar vazado: base, quatro pilares nos cantos e o resto do prédio em cima, aberto dos quatro lados. Sala: um corredor com uma entrada só.
@@ -79,8 +102,9 @@ export function building(i,j){
   const A=b.anchors=[],{cx,cz,hx,hz,h}=b;
   b.strands=[];const via=bioma===0&&!cidade&&(j===VIA||j===VIA+1);if(via){const e=j===VIA?1:-1;b.partes=[...b.partes,{cx,cz:cz+e*19.4,hx:22,hz:2.6,y0:VIA_Y-1,h:VIA_Y,via:true},...[-11,11].map(x=>({cx:cx+x,cz:cz+e*17.6,hx:.6,hz:.6,y0:0,h:VIA_Y-1,via:true}))]}
   if(b.aberto){
-    if(b.marco){if(!b.dono)for(const p of b.partes)if(p.h>14&&p.hx+p.hz>2.4)for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:p.cx+sx*(p.hx+.7),y:p.h,z:p.cz+sz*(p.hz+.7),kind:'canto'})}
-    else if(b.t!==2){const o=b.t===6||b.t===7?11:15.4;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
+    if(b.marco){if(!b.dono&&cidade.casas&&Math.max(...b.partes.map(p=>p.h))<27){const o=(b.marco.n-1)*22+15.8;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].map(([x,z])=>({x:b.mx+x,y:27,z:b.mz+z,kind:'mastro'}));A.push(...b.postes)}
+      if(!b.dono)for(const p of b.partes)if(p.h>14&&p.hx+p.hz>2.4)for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:p.cx+sx*(p.hx+.7),y:p.h,z:p.cz+sz*(p.hz+.7),kind:'canto'})}
+    else if(b.t!==2){const o=b.t===6||b.t===7?11:15.4;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].slice(0,b.casas?2:4).map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
     else{b.postes=[[16,0],[-16,0],[0,16],[0,-16]].filter(([x,z])=>rua(cx+x*1.22,cz+z*1.22)).map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
     return b}
   for(const[o,ax]of[[base(i+1,j),'x'],[base(i,j+1),'z']])
@@ -130,7 +154,7 @@ export function pick(s,fx,fz,v=0){
     c.push([Math.abs(d-ideal)+Math.abs(f-F)*.7+Math.abs(l)*.45+(f<0?40-f:0)+(lado&&lado===s.lado?5:0)+extra,a])};
   for(const b of list){
     for(const a of b.anchors)soma(a,9);
-    for(const p of b.partes){if(p.h<s.y+3||p.hx+p.hz<2)continue;
+    for(const p of b.partes){if(p.h<s.y+3||p.hx+p.hz<2||(p.h<11&&cidade?.casas))continue; // casa baixa não segura balanço
       for(const[tf,ty]of[[F,21],[F*.7,14],[F,31],[F*1.5,17]]){
         const y=Math.max((p.y0||0)+.5,Math.min(p.h-.3,s.y+ty)),q=face(s,p,s.x+fx*tf,s.z+fz*tf);if(!q)continue;const{x,z,nx,nz}=q;
         soma({x,y,z,nx,nz,kind:'parede'},Math.max(0,-(nx*fx+nz*fz)-.4)*14)}}}
@@ -160,8 +184,14 @@ export function poder(s,inp,dt){
     s.bola=ap&&s.k<1&&s.seg>.12;if(!ap)s.quica=0;
     if(s.bola&&s.ground){s.quica=Math.min(3,(s.quica||0)+1);impulso(s,inp,[0,14,19,23][s.quica],6,19);s.lock=.1;s.duplo=true;usou(s)}return}
   // Mola: do chão ou da parede o salto é de graça, e emendar um no outro aumenta a altura; no ar custa meia energia
-  if(h==='mola'){carga(1.5,5);s.saltou=Math.max(0,(s.saltou||0)-dt);s.ativo=s.saltou>0;s.chao=base?(s.chao||0)+dt:0;
-    if(ap&&!s.saltou&&(base||(novo&&s.en>=.5))){if(!base)s.en-=.5;s.cadeia=base&&s.saltos&&s.chao<.25?Math.min(2,s.cadeia+1):0;s.saltos=1;impulso(s,inp,25+s.cadeia*4,8,21);s.saltou=.45;s.ativo=true;s.chao=0;usou(s)}
+  // Galinha: cada cacarejo empurra para cima; segurando, bate as asas e desce devagar
+  if(h==='galinha'){carga(1.1,6);if(novo&&s.en>=.34){s.en-=.34;impulso(s,inp,Math.max(18,Math.min(23,s.vy+12)),7,21);usou(s)}
+    s.ativo=ap&&!s.ground&&!s.climb;return}
+  // Esquilo: com alguém por perto, o bote cai certinho no sapato da pessoa (bichos.js cuida da mordida)
+  if(h==='esquilo'&&novo&&s.presa&&!s.climb&&s.y<3.6){const p=s.presa,dx=p.x-s.x,dz=p.z-s.z,q=.32+Math.hypot(dx,dz)*.026;s.y+=.03;s.ground=false;s.giro=null;s.vx=dx/q;s.vz=dz/q;s.vy=G*q/2-(s.y-HALF)/q;s.lock=q;s.saltou=q+.25;s.ativo=true;s.bote=p.id;s.chao=0;usou(s);return}
+  const salto={mola:[25,4,8,21],esquilo:[24,4,11,24],pintinho:[27,4,7,20]}[h];
+  if(salto){carga(1.5,5);s.saltou=Math.max(0,(s.saltou||0)-dt);s.ativo=s.saltou>0;s.chao=base?(s.chao||0)+dt:0;
+    if(ap&&!s.saltou&&(base||(novo&&s.en>=.5))){if(!base)s.en-=.5;s.cadeia=base&&s.saltos&&s.chao<.25?Math.min(2,s.cadeia+1):0;s.saltos=1;impulso(s,inp,salto[0]+s.cadeia*salto[1],salto[2],salto[3]);s.saltou=.45;s.ativo=true;s.chao=0;usou(s)}
     else if(s.chao>.3)s.saltos=0;return}
   // Planadora: cada toque é um golpe de ar para cima; segurando, plana
   if(h==='dobra'){carga(1.2,7);if(novo&&s.en>=.33){s.en-=.33;impulso(s,inp,Math.max(19,Math.min(24,s.vy+12)),6,22);usou(s)}
@@ -173,9 +203,9 @@ export function poder(s,inp,dt){
       if(h==='parafuso'){s.climb=null;if(s.ground){s.ground=false;s.vy=5;s.y+=.03}}if(!era)usou(s)}
     else if(h==='parafuso'&&s.corrente)s.en=Math.min(1,s.en+dt/3);else if(!Turbina.gastando(s))carga(s.metal?.5:1.5,h==='mare'?3:8);return}
   s.ativo=false}
-export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.desliza=null;s.pousou=s.tDes=s.preDes=0;s.desA=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null;Fios.solta(s);Turbina.zera(s);s.corrente=false}
+export function setHeroi(s,id){s.heroi=id;s.giro=null;s.rola=s.coiote=0;if(s.k<1)s.y+=HALF*(1-s.k);s.k=1;s.en=1;s.ativo=s.duplo=s.antes=s.bola=s.cresce=false;s.desliza=null;s.pousou=s.tDes=s.preDes=0;s.desA=false;s.quica=s.cadeia=s.saltos=s.saltou=s.chao=s.descanso=s.lado=0;if(id!=='vagalume')s.rope=null;Fios.solta(s);Turbina.zera(s);s.corrente=false;s.presa=s.bote=null}
 function climb(s,inp,dt){
-  const n=s.climb,b=n.p,ax=s.x,ay=s.y,az=s.z,H=HALF*s.k,R=RAD*s.k,sp=s.ativo&&s.heroi==='mare'?24:s.bola?13:3+(inp.run||7)*.55;
+  const n=s.climb,b=n.p,ax=s.x,ay=s.y,az=s.z,H=HALF*s.k,R=RAD*s.k,sp=s.ativo&&s.heroi==='mare'?24:s.bola?13:(3+(inp.run||7)*.55)*(s.heroi==='esquilo'?1.7:1);
   const into=-(inp.mx*n.x+inp.mz*n.z),tx=-n.z,tz=n.x,side=inp.mx*tx+inp.mz*tz,k=Math.min(1,14*dt);
   s.vy+=(into*sp-s.vy)*k;const v=s.vx*tx+s.vz*tz,l=v+(side*sp*.8-v)*k;s.vx=tx*l;s.vz=tz*l;
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
@@ -258,12 +288,13 @@ function passo(s,inp,dt){
       {const l=s.vz*mx-s.vx*mz,q=Math.min(1,1.6*dt)*l;s.vz-=q*mx;s.vx+=q*mz} // o balanço endireita para o lado do joystick
       const k=1-.1*dt;s.vx*=k;s.vy*=k;s.vz*=k;
       const goal=Math.max(6,o.y-HALF-2);if(r.L>goal)r.L=Math.max(goal,r.L-14*dt)
-    }else{const v=s.vx*mx+s.vz*mz;const solto=s.bola||he==='mola',ac=(solto?24:he==='vagalume'?13:17)*dt;if(v<(solto?19:14)){s.vx+=mx*ac;s.vz+=mz*ac} // sem cabo, vira melhor no ar
+    }else{const v=s.vx*mx+s.vz*mz;const solto=s.bola||he==='mola'||he==='esquilo'||he==='pintinho',ac=(solto?24:he==='vagalume'?13:17)*dt;if(v<(solto?19:14)){s.vx+=mx*ac;s.vz+=mz*ac} // sem cabo, vira melhor no ar
       if(solto&&(mx||mz)){const l=s.vz*mx-s.vx*mz,q=Math.min(1,1.5*dt)*l;s.vz-=q*mx;s.vx+=q*mz}}
     const v=Math.hypot(s.vx,s.vy,s.vz);const lim=s.lim||VMAX;if(v>lim){const k=lim/v;s.vx*=k;s.vy*=k;s.vz*=k}
     if(s.rope&&++s.rope.n%6===0){s.rope.tapa=clear(s,s.rope.a,near(s.x,s.z,REACH))<.97?s.rope.tapa+1:0;if(s.rope.tapa>3){s.rope=null;s.lock=.12;s.events.push('partiu')}} // algo sólido entrou no meio do fio
     if(he==='parafuso')Turbina.voa(s,inp,dt,TETO);
     if(s.ativo&&he==='dobra'&&s.corrente&&s.y<TETO)s.vy+=G*dt+(9-s.vy)*Math.min(1,3*dt);
+    if(s.ativo&&he==='galinha'&&s.vy<-5){s.vy+=(-4.4-s.vy)*Math.min(1,22*dt);const q=Math.min(1,1.1*dt);if(mx||mz){s.vx+=(mx*17-s.vx)*q;s.vz+=(mz*17-s.vz)*q}}
     if(s.ativo&&he==='dobra'&&s.vy<-2.6){s.vy+=(-2-s.vy)*Math.min(1,26*dt);const q=Math.min(1,1.3*dt),fx=mx||mz?mx:0,fz=mx||mz?mz:0;s.vx+=(fx*24-s.vx)*q;s.vz+=(fz*24-s.vz)*q}
     if(s.wall&&!s.rope&&!s.puxao&&s.vy<-4)s.vy+=(-4-s.vy)*Math.min(1,30*dt);
   }

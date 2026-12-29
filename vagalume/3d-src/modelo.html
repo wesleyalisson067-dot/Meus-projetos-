@@ -34,6 +34,7 @@ body.grande #desliza{right:calc(166px + env(safe-area-inset-right));bottom:calc(
 .act.sem{opacity:.45}#rope.ligado,#puxa.ligado{box-shadow:0 0 0 5px #fff3b8}#energia.tensao i{background:#ffd34d}
 body.grande #puxa{width:96px;height:96px;bottom:calc(174px + env(safe-area-inset-bottom));font-size:18px}body.canhoto #puxa{right:auto;left:calc(40px + env(safe-area-inset-left))}
 @media(orientation:portrait){body.grande #puxa{bottom:calc(272px + env(safe-area-inset-bottom));right:calc(32px + env(safe-area-inset-right))}body.canhoto.grande #puxa{right:auto;left:calc(32px + env(safe-area-inset-left))}}
+#dancas{position:fixed;z-index:6;top:calc(74px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:grid;gap:6px;padding:8px;border-radius:16px;background:#161c40e6;max-height:calc(100vh - 90px);overflow:auto}#dancas[hidden]{display:none}#lani{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}@media(max-height:560px){#dancas{grid-template-columns:auto auto}}@media(orientation:portrait){#lani{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -24px 8px;padding:0 24px}#lani::-webkit-scrollbar{display:none}.danca{flex:none}}.danca{min-height:44px;padding:8px 14px;border-radius:12px;background:#2b3570;color:#fff;font:600 16px/1.2 inherit;font-family:inherit;text-align:left}.danca i{opacity:.7;font-style:normal;margin-right:4px}.danca[aria-pressed=true]{background:#ffd34d;color:#10203a}#dancar[aria-pressed=true]{background:#ffd34d;color:#10203a}
 #touch{position:fixed;inset:0;pointer-events:none}
 #stick{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:#1b234866;border:3px solid #fff7e066}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff7e0cc}
@@ -121,8 +122,9 @@ h2{font-size:17px;margin:12px 0 6px;color:#ffd34d}.barra{display:block;height:8p
 <div id="dica" hidden><div><small id="dn"></small><span id="dt"></span></div><button id="dp">Pular</button></div>
 <div id="touch" hidden><div id="stick"><div id="knob"></div></div><button class="act" id="jump">Pulo</button><button class="act" id="desliza">Deslizar</button><button class="act" id="rope">Cabo</button></div>
 <button class="act" id="puxa" hidden>Puxão</button><div id="energia" hidden><i></i></div>
-<div id="fps" hidden></div><div id="vento" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M6 10l6-6 6 6"/></svg><span>Vento</span></div>
+<div id="dancas" role="group" aria-label="Animações" hidden></div><div id="fps" hidden></div><div id="vento" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M6 10l6-6 6 6"/></svg><span>Vento</span></div>
 <div id="top">
+<button id="dancar" aria-label="Animações" aria-expanded="false" aria-controls="dancas" hidden><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></button>
 <button id="mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mutep"/></svg></button>
 <button id="pause" aria-label="Pausar" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 </div>
@@ -145,7 +147,7 @@ h2{font-size:17px;margin:12px 0 6px;color:#ffd34d}.barra{display:block;height:8p
 <button class="sec" id="install" hidden>Instalar aplicativo</button>
 <p id="ios" hidden>Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
 </section>
-<section data-tela="herois" hidden><div id="lher"></div><p id="txher"></p><h2>Traje</h2><div id="ltra" class="bolas"></div><h2>Rastro</h2><div id="lras" class="bolas"></div><button class="sec" data-ir="volta">Voltar</button></section>
+<section data-tela="herois" hidden><div id="lher"></div><p id="txher"></p><h2>Animações</h2><div id="lani"></div><h2>Traje</h2><div id="ltra" class="bolas"></div><h2>Rastro</h2><div id="lras" class="bolas"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="progresso" hidden><div id="nvp"></div><div class="seg" id="abas" role="group" aria-label="Progresso"><button data-aba="missoes">Missões</button><button data-aba="conquistas">Conquistas</button><button data-aba="ranking">Ranking</button></div><div id="lprog"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="biomas" hidden><div id="lbio"></div><button class="sec" data-ir="volta">Voltar</button></section>
 <section data-tela="desafios" hidden><div id="ldes"></div><button class="sec" data-ir="volta">Voltar</button></section>
