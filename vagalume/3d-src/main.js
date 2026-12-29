@@ -289,8 +289,9 @@ function rebuild(ci,cj){
     if(q.tank){const t=q.tank;for(const a of[-1,1])for(const e of[-1,1])cyl.add(t.x+a,h+1.5,t.z+e,.25,3,.25,'#5b4a52');cyl.add(t.x,h+4.8,t.z,4,3.8,4,d===1?'#8f5a40':'#7a6152');cone.add(t.x,h+7.5,t.z,4.6,1.8,4.6,'#4d4a47')}
     if(q.lantern){const l=q.lantern,on=s.lit.has(q.k);cyl.add(l.x,h+.8,l.z,.18,1.7,.18,dark);lamp.add(l.x,l.y,l.z,.9,1.15,.9,on?'#ffe9a0':'#7d86a5');box.add(l.x,l.y+.65,l.z,1.1,.15,1.1,dark);if(on)litGlow.add(l.x,l.y,l.z)}
     if(far<=5)for(const w of q.strands){const len=w.q-w.p,x=w.ax==='x',mid=(w.p+w.q)/2,y=w.a.y;
-      cyl.add(x?mid:cx,y+.5,x?cz:mid,.09,len,.09,dark,x?0:Math.PI/2,0,x?Math.PI/2:0);lamp.add(w.a.x,y,w.a.z,1,1,1,'#ffd98a');cone.add(w.a.x,y+.55,w.a.z,1.7,.8,1.7,dark);lampGlow.add(w.a.x,y,w.a.z);
-      if(!bio&&!cd&&d===0&&far<=3&&y<30)for(let e=0;e<6;e++){const t=w.p+len*(.1+e*.16);if(Math.abs(t-mid)>1.6)box.add(x?t:cx,y-.25,x?cz:t,x?.95:.06,1.4,x?.06:.95,CLOTH[Math.floor(R(40+e)*4)])}}
+      cyl.add(x?mid:cx,y+.5,x?cz:mid,.09,len,.09,dark,x?0:Math.PI/2,0,x?Math.PI/2:0);
+      // roupas no varal: com menos de 3,5 cm de espessura não ganham corpo, então dá para passar por elas
+      if(!bio&&!cd&&d===0&&far<=3&&y<30)for(let e=0;e<6;e++){const t=w.p+len*(.1+e*.16);if(Math.abs(t-mid)>1.6)box.add(x?t:cx,y-.25,x?cz:t,x?.95:.03,1.4,x?.03:.95,CLOTH[Math.floor(R(40+e)*4)])}}
     if(bio)enfeite(bio,q,far,det,R);
     if(cd&&far<=4)enfeiteCidade(cd,q,far,R);
     if(!bio&&!cd&&d===2&&far<=5)for(let e=0;e<8;e++){const t=q.topo,a=R(50+e)*2-1,k=R(60+e)*2-1,z=.5+R(70+e)*.55;folha(t.cx+a*(t.hx-2.4),h+z*1.2,t.cz+k*(t.hz-2.4),z,e%2?'#5c8a3a':'#6f9a44',R(75+e)*6)}

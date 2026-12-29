@@ -24,6 +24,6 @@ Este repositório tem dois jogos. **Wildsworn** (`web/`, `scenes/`, `scripts/`, 
 - Artefato do jogo: https://claude.ai/artifact/AmswAAghUQKapP3wfRuEx1 (atualize esse, não crie outro).
 
 ## Situação (29/12/2026)
-- Versão atual: 3.4 (Planadora, pipeline gráfico e correção de sete defeitos dos gráficos).
+- Versão atual: 3.5 (sem lampiões entre os prédios; roupas no varal atravessáveis).
 - Próximas etapas, perguntando antes de cada uma: Rajada, Miniatura, desafios exclusivos. Mais adiante: modo foto, animações desbloqueáveis, replay, eventos especiais.
 - Modo história: seis histórias independentes de 45 a 60 minutos, sérias, com vozes gravadas dentro do APK. O roteiro em `vagalume/historias/roteiro.txt` aguarda aprovação. Não gaste créditos do ElevenLabs sem autorização.
