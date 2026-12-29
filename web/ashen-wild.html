@@ -283,6 +283,29 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
   .touch #powers button img{width:34px;height:34px}
   .touch #adr{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(236px + env(safe-area-inset-bottom,0px))}
 }
+/* história: rastreador de objetivos e abertura */
+#story{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));top:150px;width:min(300px,52vw);pointer-events:auto;padding:0;font:13px/1.35 system-ui,sans-serif}
+#story button{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;min-height:30px;padding:4px 10px;background:none;border:0;color:#ffd54f;font:600 12px var(--px);cursor:pointer;text-align:left}
+#story .body{padding:0 10px 7px}
+#story .obj{display:block;color:var(--ink);font:600 13px var(--px)}
+#story .pr{display:block;color:#8fe0a8;font:600 12px var(--px)}
+#story .hint{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+#story.min{width:auto}#story.min .body{display:none}
+@media(max-width:600px){#story{width:min(220px,54vw)}}
+@media(orientation:landscape) and (max-height:500px){#story{width:min(214px,34vw)}#story .hint{display:none}#story button{min-height:28px}}
+#intro{position:absolute;inset:0;z-index:50;background:#070b09;display:grid;grid-template-rows:auto minmax(0,auto) auto;gap:14px;justify-items:center;align-content:center;padding:max(12px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));pointer-events:auto}
+#intro canvas{width:min(100%,640px,calc((100dvh - 250px) * 1.6));aspect-ratio:16/10;image-rendering:pixelated;border:2px solid #3d6b4a;border-radius:8px;background:#000}
+#intro .tx{width:min(100%,640px);overflow:auto;font:500 17px/1.5 var(--px);color:var(--ink);text-align:center;min-height:8em}
+#intro .tx small{display:block;color:#8fe0a8;font:600 13px var(--px);margin-bottom:4px;letter-spacing:.1em}
+#intro .bt{display:flex;gap:10px;width:min(100%,640px)}
+#intro .bt .btn{min-height:54px;font-size:17px;flex:1}
+#intro .bt .btn.main{flex:2}
+@media(orientation:landscape) and (max-height:500px){
+  #intro{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:center}
+  #intro canvas{grid-row:1/3;width:min(100%,calc((100dvh - 30px) * 1.6))}
+  #intro .tx{font-size:15px;min-height:0;max-height:100%;align-self:center}
+  #intro .bt .btn{min-height:48px}
+}
 </style>
 
 <div id="app">
@@ -312,7 +335,9 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
     </div>
     <div id="prompt" hidden></div>
     <div id="hotbar" class="plate"></div>
+    <div id="story" class="plate" hidden><button type="button" aria-expanded="true"><span id="stTitle"></span><span id="stArrow">▾</span></button><div class="body"><span class="obj" id="stObj"></span><span class="pr" id="stProg"></span><span class="hint" id="stHint"></span></div></div>
   </div>
+  <div id="intro" hidden><canvas width="160" height="100"></canvas><div class="tx" aria-live="polite"></div><div class="bt"><button class="btn" data-i="skip">Pular</button><button class="btn main" data-i="next">Avançar</button></div></div>
   <div id="touch" hidden>
     <div id="stick"><div id="knob"></div></div>
     <div id="acts">
@@ -3486,7 +3511,7 @@ function drawCorpse(k,t){
   const rot=Math.min(1.35,p*4)*(c.fx<0?-1:1);
   ctx.save();ctx.globalAlpha=Math.min(1,a*2.2);ctx.translate(Math.round(c.x*D),Math.round((c.y+2+p*2)*D));ctx.rotate(rot);ctx.drawImage(art,-Math.round(art.width/2),-art.height);ctx.restore()}
 function killCreature(c){
-  const i=R.creatures.indexOf(c);if(i<0)return;R.creatures.splice(i,1);if(c.vk)S.removed[c.vk]=1;burst(c.x,c.y-6,'#fff',8);burst(c.x,c.y-6,c.d.boss?'#ffd54f':'#e0e0e0',c.d.boss?40:10);
+  const i=R.creatures.indexOf(c);if(i<0)return;R.creatures.splice(i,1);if(c.d.boss)S.story.kills[c.kind]=1;if(c.vk)S.removed[c.vk]=1;burst(c.x,c.y-6,'#fff',8);burst(c.x,c.y-6,c.d.boss?'#ffd54f':'#e0e0e0',c.d.boss?40:10);
   {const bc=bloodOf(c);for(let n=0;n<(c.d.boss?20:10);n++)pt(c.x+rf(-4,4),c.y-8+rf(-4,3),rf(-60,60),rf(-80,-20),.5+Math.random()*.3,bc,2,220)}
   R.corpses.push({c,t:.6,T:.6});R.hitstop=Math.max(R.hitstop||0,c.d.boss?.12:.06);
   for(const [id,a,b,ch] of c.d.drops)if(Math.random()<=ch){const n=a+Math.floor(Math.random()*(b-a+1));if(n>0)grant(id,n,c.x,c.y)}
@@ -3847,7 +3872,7 @@ function interact(){
     if(rest_.length){it.b.items=rest_;toast('Inventário cheio: parte ficou na bolsa')}else{S.bags.splice(it.i,1);toast('Itens recuperados')}
     beep(500,.06,'triangle');R.pl.atkAnim=.25;R.pl.atkKind='pickup';return;
   }
-  if(it.kind==='npc'){const n=it.n;n.talk=8;n.face=Math.sign(S.p.x-n.x)||1;n.line=LINES[n.role][Math.floor(Math.random()*LINES[n.role].length)];openPanel('talk',{npc:n});return}
+  if(it.kind==='npc'){const n=it.n;n.talk=8;n.face=Math.sign(S.p.x-n.x)||1;n.line=LINES[n.role][Math.floor(Math.random()*LINES[n.role].length)];if(n.role==='elder'){if(S.story.ch===1)S.story.talked=true;n.saga=ELDER_STORY[Math.min(S.story.ch,ELDER_STORY.length-1)]}openPanel('talk',{npc:n});return}
   if(it.kind==='well'){const i=S.inv.findIndex(s=>s&&s.id==='bucket');if(i>=0){S.inv[i]={id:'bucket_fresh',n:1};toast('Balde cheio de água doce do poço!');beep(330,.1,'sine')}else{S.p.th=Math.min(100,S.p.th+30);toast('Você bebeu água fresca do poço (+30 de sede). Com um balde dá para levar.');beep(400,.08,'sine')}return}
   if(it.kind==='vfarm'){const k='vf'+it.b.ax+','+it.b.ay,last=S.vfarm[k]??-1e9;if(S.clock-last<240){toast(`A plantação da vila ainda está crescendo (${Math.floor((S.clock-last)/240*100)}%)`);return}S.vfarm[k]=S.clock;grant('carrot',1+Math.floor(Math.random()*3),S.p.x,S.p.y);grant('wheat',1+Math.floor(Math.random()*2),S.p.x,S.p.y);if(Math.random()<.5)grant(Math.random()<.5?'wheat_seed':'carrot_seed',1,S.p.x,S.p.y);beep(600,.08,'triangle');return}
   if(it.kind==='vhouse'){const b=it.b,c=centerOf(b.type,b.ax,b.ay),h2=Math.abs(b.ax*7+b.ay*13);
@@ -4661,6 +4686,7 @@ function updateHud(){
   if(it){pr.hidden=false;pr.textContent=it.kind==='bag'?'E · pegar bolsa':it.kind==='treasure'?'E · abrir tesouro':it.kind==='cave'?'E · entrar na caverna':it.kind==='templedoor'?'E · entrar no templo':it.kind==='marco'?marcoPrompt(it.r):it.kind==='npc'?(it.n.role==='merchant'?`E · negociar com ${it.n.name}`:it.n.role==='elder'?`E · falar com o ancião ${it.n.name}`:`E · falar com ${it.n.name}`):it.kind==='well'?'E · usar o poço':it.kind==='vfarm'?'E · colher na plantação da vila':it.kind==='vhouse'?(it.b.shop?`E · entrar na loja (${SHOPS.find(x=>x.id===it.b.shop).title})`:'E · entrar na casa'):promptFor(it.st)}else pr.hidden=true;
   if(R.inside){pr.hidden=false;pr.textContent=insidePrompt()}
   const qd=$('#quest');qd.hidden=!S.quest;if(S.quest)qd.textContent=`Missão: ${questText(S.quest)} (${questProg(S.quest)}/${S.quest.n})${questDone()?' · volte ao ancião':''}`;
+  updateStory();
   let boss=null,bd=240;for(const c of R.creatures)if(c.d.boss){const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;boss=c}}
   $('#boss').hidden=!boss;if(boss){$('#bossName').textContent=boss.d.name;$('#bossBar').style.width=clamp(boss.hp/boss.d.hp*100,0,100)+'%'}
   R.miniT-=.1;if(R.miniT<=0&&!R.inside){R.miniT=.5;drawMap(mctx,108,54)}
@@ -4774,6 +4800,8 @@ function renderPanel(){
     h+=diaryHtml();
     h+=`<p style="margin-top:8px">Vida ${Math.ceil(P.hp)}/${maxHp()} · Energia ${Math.floor(P.en)}/${maxEn()} · Defesa ${defense()} · Dano ×${dmgMul().toFixed(2)} · Velocidade ×${(1+(P.attr.agi-1)*.03).toFixed(2)}</p></div></div>`;
   }
+  else if(panel.name==='chapter'){const c=CHAPTERS[panel.i],last=panel.i===CHAPTERS.length-1;
+    h+=head(last?'★ Jurado ao Selvagem':`Capítulo ${panel.i+1} concluído`)+`<h3>${c.name}</h3>${c.done?`<p style="color:var(--ink);font-size:15px">${c.done}</p>`:'<p style="color:var(--ink);font-size:15px">Os quatro Guardiões estão livres. A história foi concluída, e o mundo é seu.</p>'}<p class="coins">Recompensa: ${rwText(c)}.</p>${last?'':`<p>A seguir: <b>Capítulo ${panel.i+2} · ${CHAPTERS[panel.i+1].name}</b></p>`}<button class="btn main" data-a="close">Continuar</button>`}
   else if(panel.name==='talk'){
     const n=panel.npc;let src='';try{src=recolor('hero_idle',n.look).toDataURL()}catch(e){}
     h+=head(`${n.name} · ${ROLE_NAME[n.role]}`)+`<div class="talk"><img src="${src}" alt=""><p>“${n.line}”</p></div>`;
@@ -4786,6 +4814,7 @@ function renderPanel(){
       if(!any)h+='<p>Nada que o mercador queira comprar. Ele compra madeira, pedra, couro, carne, minérios, ervas e cristais.</p>';
     }
     if(n.role==='elder'){
+      if(n.saga)h+=`<h3>Sobre o Juramento</h3><p>“${n.saga}”</p>`;
       const q=S.quest;
       if(!q){panel.offer=panel.offer||makeQuest(n.v);const o=panel.offer;h+=`<h3>Missão</h3><p>${questText(o)}. Recompensa: ${o.reward.coin} moedas e ${o.reward.xp} XP.</p><button class="btn main" data-a="qaccept">Aceitar missão</button>`}
       else{h+=`<h3>Missão atual</h3><p>${questText(q)} · progresso ${questProg(q)}/${q.n}. Recompensa: ${q.reward.coin} moedas e ${q.reward.xp} XP.</p>`;
@@ -4885,7 +4914,7 @@ $('#panel').addEventListener('click',e=>{
     case 'lpose':panel.pose=((panel.pose||0)+1)%PREV_POSES.length;break;
     case 'lrand':{const pk=a2=>a2[Math.floor(Math.random()*a2.length)][0];panel.look={hs:pk(CREATE_OPTS.hs),hair:pk(CREATE_OPTS.hair),skin:pk(CREATE_OPTS.skin),cs:pk(CREATE_OPTS.cs),cloth:pk(CREATE_OPTS.cloth),scarf:pk(CREATE_OPTS.scarf)};break}
     case 'cback':closePanel();$('#menu').hidden=false;return;
-    case 'cgo':{const {slot,seed,look}=panel,nm=(($('#heroName')||{}).value||panel.heroName||'').trim().slice(0,16);closePanel();curSlot=slot;start(freshState(seed));S.look=look;S.heroName=nm||'Herói';toast(`${slotName(slot)}: colete galhos, pedras e fibras. Para beber, ache um poço numa vila ou faça um balde.`);save(true);beep(440,.1,'triangle');return}
+    case 'cgo':{const {slot,seed,look}=panel,nm=(($('#heroName')||{}).value||panel.heroName||'').trim().slice(0,16);closePanel();curSlot=slot;start(freshState(seed));S.look=look;S.heroName=nm||'Herói';save(true);beep(440,.1,'triangle');showIntro(INTRO_SCENES,()=>{toast(`${slotName(slot)}: siga o objetivo no canto da tela`);updateStory()});return}
     case 'sktab':panel.tab=b.dataset.t;panel.pick=null;break;
     case 'sklearn':learnAbil(b.dataset.id);break;
     case 'skpick':{const id=b.dataset.id,k=skOf(),j=k.slots.indexOf(null);if(j>=0&&!k.slots.includes(id)){equipAbil(id,j);break}panel.pick=panel.pick===id?null:id;break}
@@ -4926,7 +4955,7 @@ function migrate(d){
   d.sk={learned:{},slots:[null,null,null,null]}; // habilidades e poderes foram retirados do jogo
   if(d.sk.learned.hero){delete d.sk.learned.hero;d.sk.slots=d.sk.slots.map(x=>x==='hero'?null:x)} // Golpe Heroico saiu: a espada fica na mão, sem botão de ataque
   d.p.sp=d.p.sp||0;d.p.adr=d.p.adr||0;
-  if(d.quest&&d.quest.id==='crystal')d.quest=null;return d;
+  if(d.quest&&d.quest.id==='crystal')d.quest=null;d.story=Object.assign({ch:0,st:0,kills:{},talked:false,queue:[]},d.story);return d;
 }
 function loadSave(n=curSlot){try{const t=localStorage.getItem(slotKey(n));return t?migrate(JSON.parse(t)):null}catch(e){return null}}
 function renderSlots(){
@@ -4944,6 +4973,187 @@ function renderSlots(){
   const inp=$('#slotname');if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){setSlotName(renaming,inp.value.trim());renaming=0;renderSlots()}else if(e.key==='Escape'){renaming=0;renderSlots()}})}
 }
 window.claude?.hot?.snapshot?.(()=>mode==='play'?S:null);
+
+// ================================================================ história: abertura, capítulos e rastreador
+const INTRO_SCENES=[
+  {art:'pact',h:'O JURAMENTO',t:'Antes das vilas, só existia o Selvagem. Quatro Guardiões o protegiam, e o povo lhes fez um juramento: tirar só o necessário.'},
+  {art:'volcano',h:'A CINZA',t:'Mas as montanhas de fogo acordaram. Uma cinza escura caiu do céu e cobriu os campos por sete noites.'},
+  {art:'guardians',h:'OS GUARDIÕES',t:'A cinza entrou no coração dos Guardiões. A Pedra, a Aranha, a Lava e o Dragão esqueceram quem eram.'},
+  {art:'village',h:'AS VILAS',t:'Desde então os mortos andam no escuro. As vilas acendem tochas e esperam alguém que renove o juramento.'},
+  {art:'wake',h:'VOCÊ',t:'Você acorda na mata, sem lembrar de nada. Na sua mão brilha uma marca verde. O Selvagem escolheu você.'}
+];
+const END_SCENES=[
+  {art:'dawn',h:'O FIM DA CINZA',t:'O Dragão Vermelho cai e a cinza se desfaz no vento. Os quatro Guardiões voltam a dormir em paz.'},
+  {art:'wake',h:'JURADO AO SELVAGEM',t:'O juramento foi renovado. As vilas cantam o seu nome. O mundo continua aberto: construa, explore e proteja-o.'}
+];
+const RX=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function artSky(g,a,b){const gr=g.createLinearGradient(0,0,0,100);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,160,100)}
+function artPine(g,x,y,h,c){for(let i=0;i<h;i+=2){const w=2+i*.55;RX(g,x-w/2,y-h+i,w,2,c)}RX(g,x-1,y,2,3,'#3a2616')}
+function artGolem(g,x,y,c,c2,eye){RX(g,x-9,y-22,18,16,c);RX(g,x-6,y-30,12,9,c);RX(g,x-15,y-20,6,15,c);RX(g,x+9,y-20,6,15,c);RX(g,x-8,y-6,6,6,c);RX(g,x+2,y-6,6,6,c);RX(g,x-6,y-19,4,3,c2);RX(g,x+1,y-13,5,2,c2);RX(g,x-4,y-27,2,2,eye);RX(g,x+2,y-27,2,2,eye)}
+function artSpider(g,x,y,c,eye){RX(g,x-7,y-10,14,9,c);RX(g,x-4,y-15,8,6,c);for(let i=0;i<4;i++){const d=8+i*2;RX(g,x-d-3,y-13+i*3,d,2,c);RX(g,x+3,y-13+i*3,d,2,c);RX(g,x-d-3,y-11+i*3,2,5,c);RX(g,x+d+1,y-11+i*3,2,5,c)}RX(g,x-3,y-13,2,2,eye);RX(g,x+1,y-13,2,2,eye)}
+function artDragon(g,x,y,c,c2,eye,t){const f=Math.round(Math.sin(t*3)*3);for(let i=0;i<12;i++){RX(g,x-8-i*2,y-22-i+f*i/12,3,12-i/2,c2);RX(g,x+6+i*2,y-22-i+f*i/12,3,12-i/2,c2)}RX(g,x-7,y-16,14,14,c);RX(g,x-4,y-26,8,11,c);RX(g,x-6,y-31,12,7,c);RX(g,x-7,y-35,2,5,'#e8d6aa');RX(g,x+5,y-35,2,5,'#e8d6aa');RX(g,x-4,y-29,2,2,eye);RX(g,x+2,y-29,2,2,eye);RX(g,x+6,y-6,10,3,c);RX(g,x+14,y-9,3,4,c)}
+function artHero(g,x,y,mark,t){RX(g,x-4,y-7,3,7,'#3a2a1a');RX(g,x+1,y-7,3,7,'#3a2a1a');RX(g,x-5,y-18,10,11,'#4f8a45');RX(g,x-4,y-26,8,8,'#f1c27d');RX(g,x-5,y-28,10,4,'#7a4a2a');RX(g,x-2,y-23,1,2,'#222');RX(g,x+2,y-23,1,2,'#222');RX(g,x-5,y-19,10,2,'#c62828');RX(g,x-8,y-17,3,8,'#4f8a45');RX(g,x+5,y-17,3,8,'#4f8a45');RX(g,x+5,y-10,3,3,'#f1c27d');
+  if(mark){g.globalCompositeOperation='lighter';const r=5+Math.sin(t*3)*2;const gr=g.createRadialGradient(x+6,y-9,0,x+6,y-9,r*2.4);gr.addColorStop(0,'rgba(120,255,160,.95)');gr.addColorStop(1,'rgba(120,255,160,0)');g.fillStyle=gr;g.fillRect(x-10,y-26,32,32);g.globalCompositeOperation='source-over';RX(g,x+6,y-9,2,2,'#eaffef')}}
+function artVolcano(g,x,y,w,t){for(let i=0;i<34;i++){const ww=10+i*w/34;RX(g,x-ww/2,y+i,ww,1,i%5===0?'#4a3434':'#3a2828')}RX(g,x-6,y-1,12,3,'#ff7a1a');for(let i=0;i<9;i++){const p=(t*.7+i*.13)%1;RX(g,x-4+Math.sin(i*7)*p*22,y-p*26+p*p*14,2,2,p<.5?'#ffd54f':'#ff5a1a')}RX(g,x-2,y+2,3,12,'#ff6a1a');RX(g,x+3,y+2,2,22,'#e0481a')}
+const ART={
+  pact(g,t){artSky(g,'#1d3a4a','#d8a86a');RX(g,116,14,14,14,'#ffe9a8');for(let i=0;i<14;i++)artPine(g,i*13+(i%3)*3,74,22+(i*7)%12,'#2c4a2a');RX(g,0,74,160,26,'#56702c');
+    RX(g,76,34,8,44,'#5e4632');for(const [x,y,w,h] of [[58,22,44,16],[66,12,28,14],[52,30,20,10],[90,30,20,10]])RX(g,x,y,w,h,'#3f6b32');
+    artGolem(g,22,94,'#7d786f','#9a968c','#b9ff9a');artSpider(g,52,95,'#4a3052','#b9ff9a');artGolem(g,110,94,'#5a2a1e','#ff8a2a','#b9ff9a');artDragon(g,140,96,'#9a3028','#6e1e1a','#b9ff9a',t);
+    for(let i=0;i<12;i++)RX(g,20+(i*47+t*6)%130,30+Math.sin(t+i)*14+i*3,1,1,'#d8ff6a')},
+  volcano(g,t){artSky(g,'#2a1420','#b0502a');artVolcano(g,46,42,96,t);artVolcano(g,126,56,66,t+.5);RX(g,0,76,160,24,'#221818');
+    for(let i=0;i<6;i++)RX(g,20+i*16+Math.sin(t+i)*3,6+(i%3)*7,30,7,'#3a3038');for(let i=0;i<60;i++)RX(g,(i*53+Math.sin(t+i)*4)%160,(i*29+t*14)%100,1,1,'#a89ea0')},
+  guardians(g,t){artSky(g,'#0c0810','#301820');RX(g,0,84,160,16,'#1a1216');const e=Math.sin(t*4)>-.6?'#ff3b30':'#8a1a14';
+    artGolem(g,24,86,'#4a4640','#6a655c',e);artSpider(g,62,88,'#2e1c34',e);artGolem(g,100,86,'#35180f','#ff6a1a',e);artDragon(g,134,86,'#5c1a16','#380e0c',e,t);
+    for(let i=0;i<40;i++)RX(g,(i*41+Math.sin(t*2+i)*6)%160,100-((i*23+t*12)%100),1,1,'#8a7a80')},
+  village(g,t){artSky(g,'#0a1028','#24304a');RX(g,128,10,12,12,'#f4efd6');for(let i=0;i<30;i++)RX(g,(i*61)%160,(i*17)%40,1,1,'#cfd8ff');RX(g,0,72,160,28,'#1e2a1c');
+    for(const [x,w,h] of [[34,30,20],[72,24,16],[104,34,22]]){RX(g,x,72-h,w,h,'#4a3426');for(let i=0;i<8;i++)RX(g,x-3+i*2,72-h-i*1.6,w+6-i*4,2,'#7a3a2a');RX(g,x+4,72-h+6,5,5,'#ffd54f');RX(g,x+w-10,72-10,6,10,'#241610')}
+    for(const x of [28,68,100,142]){RX(g,x,64,2,10,'#6d4c2a');const f=Math.sin(t*9+x);RX(g,x-1,59+f,4,5,'#ff8a2a');RX(g,x,60+f,2,3,'#ffe082');g.fillStyle='rgba(255,160,60,.16)';g.beginPath();g.arc(x+1,62,11,0,7);g.fill()}
+    for(let i=0;i<3;i++){const x=(12+i*56+t*(i%2?3:-3)+160)%160,y=90+i*3;RX(g,x-3,y-12,6,8,'#4a6a4a');RX(g,x-2,y-17,5,5,'#7a9a6a');RX(g,x+2,y-11,6,2,'#7a9a6a');RX(g,x-3,y-4,2,4,'#333');RX(g,x+1,y-4,2,4,'#333');RX(g,x,y-15,1,1,'#ff3b30');RX(g,x+2,y-15,1,1,'#ff3b30')}},
+  wake(g,t){artSky(g,'#14301f','#4a7a42');for(let i=0;i<12;i++)artPine(g,i*15+4,66,30+(i*11)%16,'#1c3a22');RX(g,0,66,160,34,'#56702c');for(let i=0;i<40;i++)RX(g,(i*37)%160,70+(i*13)%28,2,1,'#6f8c3a');
+    g.save();g.translate(80,92);g.scale(1.6,1.6);artHero(g,0,0,true,t);g.restore();for(let i=0;i<14;i++)RX(g,(i*31+t*5)%160,20+Math.sin(t*1.5+i*2)*10+(i%5)*11,1,1,'#d8ff6a')},
+  dawn(g,t){artSky(g,'#4a6a9a','#ffd08a');RX(g,66,42-Math.min(10,t*3),28,28,'#fff2b8');artVolcano(g,126,52,70,0);RX(g,104,40,44,14,'#8a7a80');for(let i=0;i<12;i++)artPine(g,i*9+4,82,20+(i*7)%10,'#2c5a30');RX(g,0,80,160,20,'#6a8a34');artHero(g,110,96,true,t);for(let i=0;i<24;i++)RX(g,(i*43+t*9)%160,(i*19+Math.sin(t+i)*5)%80,1,1,'#fff6c0')}
+};
+let introSt=null;
+const introOn=()=>!!introSt;
+function showIntro(scenes,done){
+  input.keys.clear();input.stick.x=input.stick.y=0;introSt={scenes,i:0,t0:performance.now(),all:false,done,shown:-1};const el=$('#intro');el.hidden=false;renderIntro();
+  requestAnimationFrame(introFrame);
+}
+function renderIntro(){
+  const st=introSt,sc=st.scenes[st.i];st.t0=performance.now();st.all=false;st.shown=-1;
+  const tx=$('#intro .tx');tx.textContent='';const h=document.createElement('small');h.textContent=sc.h+' · '+(st.i+1)+'/'+st.scenes.length;const b=document.createElement('span');const gh=document.createElement('span');gh.style.visibility='hidden';tx.append(h,b,gh);
+  $('#intro [data-i=next]').textContent=st.i===st.scenes.length-1?'Começar':'Avançar';$('#intro [data-i=skip]').hidden=st.i===st.scenes.length-1;
+}
+function introFrame(now){
+  const st=introSt;if(!st)return;requestAnimationFrame(introFrame);
+  const sc=st.scenes[st.i],t=Math.max(0,now-st.t0)/1000,g=$('#intro canvas').getContext('2d');ART[sc.art](g,t);
+  if(t<.4){g.fillStyle=`rgba(0,0,0,${1-t/.4})`;g.fillRect(0,0,160,100)}
+  const n=st.all?sc.t.length:Math.min(sc.t.length,Math.floor(t*38));
+  if(n!==st.shown){st.shown=n;const sp=$('#intro .tx').children;sp[1].textContent=sc.t.slice(0,n);sp[2].textContent=sc.t.slice(n);if(n>=sc.t.length)st.all=true}
+}
+function introEnd(){const st=introSt;if(!st)return;introSt=null;$('#intro').hidden=true;st.done&&st.done()}
+function introNext(){const st=introSt;if(!st)return;if(!st.all){st.all=true;return}if(st.i===st.scenes.length-1){introEnd();return}st.i++;renderIntro();beep(440,.05,'triangle')}
+$('#intro').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&b.dataset.i==='skip'){introEnd();return}if(b||e.target.tagName==='CANVAS'||e.target.closest('.tx'))introNext()});
+addEventListener('keydown',e=>{if(!introSt)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='Escape')introEnd();else if(e.code==='Enter'||e.code==='Space'||e.code==='KeyE')introNext()},true);
+
+const chestItems=()=>Object.values(S.structs).flatMap(st=>st.items||[]).filter(Boolean);
+const ownN=id=>invCount(S.inv,id)+invCount(chestItems(),id)+Object.values(S.p.eq).filter(x=>x===id).length;
+const owns=(...ids)=>ids.some(id=>ownN(id)>0);
+const placed=t=>Object.values(S.structs).some(st=>st.type===t);
+function bossKilled(kind){
+  if(S.story.kills[kind])return true;
+  if(kind!=='dragon'&&kind!=='lava_golem')return false;
+  return Object.keys(S.removed).some(k=>{if(k[0]!=='v')return false;const [x,y]=unkey(k.slice(1));return(gen.hash(x,y,90)<.25?'dragon':'lava_golem')===kind});
+}
+const foundVillage=()=>Object.keys(S.found).some(k=>k!=='my');
+const stepLvl=n=>({t:`Chegue ao nível ${n}`,n,v:()=>S.p.lvl,hint:'Cace criaturas, fabrique coisas e cumpra missões do ancião.'});
+const stepBoss=(kind,t,biome,hint)=>({t,boss:kind,biome,n:1,v:()=>bossKilled(kind)?1:0,hint});
+const WEAPON_IRON=['iron_sword','spear','katana','war_axe','flail','pike','hammer','crossbow','dagger'];
+const CHAPTERS=[
+  {name:'Acordar na Mata',steps:[
+    {t:'Junte material para um machado',v:()=>owns('axe','iron_axe')?7:Math.min(2,ownN('branch'))+Math.min(3,ownN('stone'))+Math.min(2,ownN('fiber')),n:7,txt:()=>`Galhos ${Math.min(2,ownN('branch'))}/2 · Pedras ${Math.min(3,ownN('stone'))}/3 · Fibras ${Math.min(2,ownN('fiber'))}/2`,hint:'Ataque galhos, pedrinhas e fibras no chão.'},
+    {t:'Faça um machado',v:()=>owns('axe','iron_axe')?1:0,n:1,hint:'Abra o Inventário, toque em Fabricar e escolha Machado.'},
+    {t:'Monte uma bancada',v:()=>placed('workbench')?1:0,n:1,txt:()=>owns('workbench')?'Coloque a bancada no chão':`Madeira ${Math.min(10,ownN('wood'))}/10 · Pedras ${Math.min(4,ownN('stone'))}/4`,hint:'Corte árvores, fabrique a Bancada, escolha-a na barra e ataque o chão.'},
+    {t:'Acenda uma fogueira',v:()=>placed('campfire')?1:0,n:1,txt:()=>owns('campfire')?'Coloque a fogueira no chão':`Galhos ${Math.min(5,ownN('branch'))}/5 · Pedras ${Math.min(4,ownN('stone'))}/4`,hint:'O fogo afasta os monstros da noite.'},
+    {t:'Sobreviva à primeira noite',v:()=>S.day>1?1:0,n:1,txt:()=>S.t>=DAY?'Aguente até amanhecer!':'A noite ainda vai cair',hint:'Fique perto do fogo, ou durma no chão (tecla Z).'}],
+   done:'Você atravessou a primeira noite. A marca na sua mão esquentou: ela aponta para gente que ainda se lembra do juramento.',rw:{lvl:4,coin:30,items:[['potion',2]]}},
+  {name:'A Marca do Juramento',steps:[
+    {t:'Encontre uma vila',v:()=>foundVillage()?1:0,n:1,village:true,hint:'Siga a direção abaixo. O mapa mostra vilas em laranja.'},
+    {t:'Fale com o ancião',v:()=>S.story.talked?1:0,n:1,village:true,hint:'Chegue perto do ancião (cabelo grisalho) e use Ação / E.'}],
+   done:'“A marca! Então é verdade”, diz o ancião. “Os quatro Guardiões ainda sofrem com a cinza. Liberte-os, um por um. Comece pela Pedra.”',rw:{lvl:7,coin:60,items:[['bread',3]]}},
+  {name:'O Guardião de Pedra',steps:[
+    {t:'Forje uma arma de ferro',v:()=>owns(...WEAPON_IRON)?1:0,n:1,hint:'Minere ferro nas montanhas, funda na forja e use a bigorna. O Ferreiro também vende.'},
+    stepLvl(9),
+    stepBoss('golem','Liberte o Golem de Pedra','mountain','Ele ronda as Montanhas. Desvie da pancada com o Pulo.')],
+   done:'A pedra se parte e a cinza escorre para fora. Por um instante o Golem olha para você com gratidão. Um já está livre.',rw:{lvl:11,coin:100,items:[['iron',8],['potion',2]]}},
+  {name:'A Teia na Sombra',steps:[
+    stepLvl(13),
+    stepBoss('spider_boss','Derrote a Rainha Aranha','dark_forest','Ela vive na Floresta Sombria e prende com teia. Leve poções.')],
+   done:'As teias secam e caem. A floresta volta a respirar. Dois Guardiões livres. Agora vem o fogo.',rw:{lvl:14,coin:150,items:[['potion',3],['rope',5]]}},
+  {name:'O Coração de Lava',steps:[
+    {t:'Consiga uma armadura de ferro',v:()=>owns('iron_armor')?1:0,n:1,hint:'Forje na bigorna ou compre no Ferreiro da vila.'},
+    stepLvl(14),
+    stepBoss('lava_golem','Apague o Golem de Lava','volcano','Ele guarda a borda de uma cratera. Não pise na lava! Gelo é eficaz.')],
+   done:'O magma esfria num brilho verde. Só resta o primeiro Guardião, o mais antigo: o Dragão.',rw:{lvl:16,coin:200,items:[['iron',10],['gold',5]]}},
+  {name:'Cinzas e Asas',steps:[
+    {t:'Prepare 3 poções de vida',v:()=>ownN('potion'),n:3,hint:'Ervas e água na fogueira, ou compre na Mercearia.'},
+    stepLvl(18),
+    stepBoss('dragon','Enfrente o Dragão Vermelho','volcano','Ele mora na cratera de um vulcão. Arco ou besta ajudam.')],
+   done:'',rw:{lvl:19,coin:500,items:[['potion',5],['gold',10]]}}
+];
+const xpAt=l=>{let n=0;for(let i=1;i<l;i++)n+=xpNeed(i);return n};
+const rwText=c=>`${c.rw.coin} moedas, ${c.rw.items.map(([id,n])=>`${n}× ${ITEMS[id].name}`).join(', ')} e XP (até o nível ${c.rw.lvl})`;
+const storyStep=()=>{const c=CHAPTERS[S.story.ch];return c?c.steps[S.story.st]:null};
+function storyReward(c){
+  grant('coin',c.rw.coin,S.p.x,S.p.y);for(const [id,n] of c.rw.items)grant(id,n,S.p.x,S.p.y);
+  const have=xpAt(S.p.lvl)+S.p.xp,want=xpAt(c.rw.lvl);addXp(want>have?want-have:S.p.lvl*40);hotSig='';
+}
+// avança os objetivos já cumpridos; as recompensas e a tela de capítulo entram numa fila
+function storyTick(){
+  const st=S.story;let moved=false;
+  for(let guard=0;guard<30;guard++){
+    const c=CHAPTERS[st.ch];if(!c)break;const s=c.steps[st.st];if(s&&s.v()<s.n)break;
+    st.st++;moved=true;
+    if(st.st>=c.steps.length){const i=st.ch;st.ch++;st.st=0;storyReward(c);st.queue.push(i);beep(523,.15,'triangle',.06);setTimeout(()=>beep(784,.25,'triangle',.06),160)}
+    else{toast(`✔ Objetivo cumprido: ${s.t}`);beep(660,.1,'triangle',.05)}
+  }
+  if(moved){R.guide=null;save(true)}
+  // a tela do capítulo só abre com o jogador em segurança
+  if(st.queue.length&&!panel&&!introOn()&&!R.pl.dead&&!R.creatures.some(c=>c.beh!=='passive'&&c.d.dmg>0&&Math.hypot(c.x-S.p.x,c.y-S.p.y)<130)){
+    const i=st.queue.shift();if(i===CHAPTERS.length-1){input.keys.clear();showIntro(END_SCENES,()=>openPanel('chapter',{i}))}else openPanel('chapter',{i});
+  }
+}
+const compass=(dx,dy)=>['Leste','Sudeste','Sul','Sudoeste','Oeste','Noroeste','Norte','Nordeste'][(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8];
+function storyTarget(s){
+  const tx=Math.floor(S.p.x/TILE),ty=Math.floor(S.p.y/TILE);
+  if(s.village){let best=null,bd=1e9;for(const [k,f] of Object.entries(S.found))if(k!=='my'){const d=Math.hypot(f.x-tx,f.y-ty);if(d<bd){bd=d;best={x:f.x,y:f.y}}}
+    if(!best)for(const v of gen.villagesNear(tx,ty)){const d=Math.hypot(v.x-tx,v.y-ty);if(d<bd){bd=d;best={x:v.x,y:v.y}}}
+    return best&&{...best,name:'Vila'}}
+  if(s.biome==='volcano'){const cx=fdiv(tx,CHUNK),cy=fdiv(ty,CHUNK);let best=null,bd=1e9;
+    for(let r=0;r<=40&&!(best&&r*CHUNK>bd+CHUNK);r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const v=gen.volcanoCenter(cx+i,cy+j);if(v){const d=Math.hypot(v.x-tx,v.y-ty);if(d<bd){bd=d;best={x:v.x,y:v.y}}}}
+    return best&&{...best,name:'Vulcão'}}
+  if(s.biome){if(gen.info(tx,ty).biome===s.biome&&!gen.villageOf(tx,ty))return{x:tx,y:ty,name:BIOMES[s.biome].name};
+    for(let r=12;r<=600;r+=12){const n=Math.max(12,Math.round(r/6));for(let a=0;a<n;a++){const g=a/n*6.283,x=Math.round(tx+Math.cos(g)*r),y=Math.round(ty+Math.sin(g)*r),i=gen.info(x,y);if(i.biome===s.biome&&i.terrain==='land'&&!gen.villageOf(x,y)){
+      // aponta um pouco para dentro do bioma, não para a beirada
+      const x2=Math.round(tx+Math.cos(g)*(r+10)),y2=Math.round(ty+Math.sin(g)*(r+10)),j=gen.info(x2,y2),in2=j.biome===s.biome&&j.terrain==='land'&&!gen.villageOf(x2,y2);return{x:in2?x2:x,y:in2?y2:y,name:BIOMES[s.biome].name}}}}}
+  return null;
+}
+// o chefe do objetivo atual sempre aparece quando o herói chega ao lugar certo com o nível necessário
+function storyBossSpawn(s){
+  const kind=s.boss;if(!kind||R.inside||R.pl.dead||S.p.lvl<CREA[kind].lvl||R.creatures.some(c=>c.kind===kind))return;
+  const tx=Math.floor(S.p.x/TILE),ty=Math.floor(S.p.y/TILE);let at=null;
+  if(s.biome==='volcano'){const g=R.guide;if(!g||Math.hypot(g.x-tx,g.y-ty)>22)return;at=[g.x+6,g.y+1]}
+  else{if(gen.info(tx,ty).biome!==s.biome||gen.villageOf(tx,ty))return;
+    for(let a=0;a<30&&!at;a++){const g=Math.random()*6.283,r=13-a/3,x=Math.round(tx+Math.cos(g)*r),y=Math.round(ty+Math.sin(g)*r),i=gen.info(x,y);if(i.biome===s.biome&&i.terrain==='land'&&tileFree(x,y))at=[x,y]}}
+  if(!at)return;spawnCreature(kind,at[0]*TILE+8,at[1]*TILE+8,key(fdiv(at[0],CHUNK),fdiv(at[1],CHUNK)));
+  toast(`${CREA[kind].name} está por perto!`);beep(110,.5,'sawtooth',.06);
+}
+let storyMin=null;try{storyMin=localStorage.getItem('ww_story_min')==='1'}catch(e){}
+const setTxt=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+function updateStory(){
+  const box=$('#story');if(introOn()){box.hidden=true;return}
+  storyTick();
+  const c=CHAPTERS[S.story.ch],s=storyStep();box.hidden=!!R.inside;box.classList.toggle('min',storyMin);
+  box.style.top=($('#stats').offsetTop+$('#stats').offsetHeight+6)+'px';
+  setTxt($('#stArrow'),storyMin?'▸':'▾');box.firstElementChild.setAttribute('aria-expanded',String(!storyMin));
+  if(!s){setTxt($('#stTitle'),'★ Jurado ao Selvagem');setTxt($('#stObj'),'Juramento renovado');setTxt($('#stProg'),'');setTxt($('#stHint'),'Explore, construa e proteja o Selvagem.');return}
+  setTxt($('#stTitle'),storyMin?`◈ Objetivo`:`◈ Cap. ${S.story.ch+1} · ${c.name}`);setTxt($('#stObj'),s.t);
+  const now=performance.now();if(!R.guide||now-R.guide.at>3000){const t=(s.village||s.biome)?storyTarget(s):null;R.guide=t?{...t,at:now}:{at:now}}
+  let pr=s.txt?s.txt():s.n>1?`${Math.min(s.v(),s.n)}/${s.n}`:'';
+  const g=R.guide;if(g.name&&(!s.boss||S.p.lvl>=CREA[s.boss].lvl)){const dx=g.x-S.p.x/TILE,dy=g.y-S.p.y/TILE,d=Math.hypot(dx,dy);pr=d<14||(s.biome&&s.biome!=='volcano'&&gen.info(Math.floor(S.p.x/TILE),Math.floor(S.p.y/TILE)).biome===s.biome&&!gen.villageOf(Math.floor(S.p.x/TILE),Math.floor(S.p.y/TILE)))?`Você chegou: ${g.name}`:`${g.name}: ${compass(dx,dy)}, ${Math.round(d)} passos`}
+  setTxt($('#stProg'),pr);setTxt($('#stHint'),s.hint||'');
+  storyBossSpawn(s);
+}
+$('#story').addEventListener('click',()=>{storyMin=!storyMin;try{localStorage.setItem('ww_story_min',storyMin?'1':'0')}catch(e){}updateStory()});
+const ELDER_STORY=[
+  'Você parece perdido, viajante. Aprenda primeiro a viver na mata; depois conversaremos.',
+  'Essa marca verde... é a marca do Juramento! A cinza enlouqueceu os quatro Guardiões, e só um Jurado pode libertá-los.',
+  'O Guardião de Pedra anda pelas Montanhas. Não vá sem uma arma de ferro.',
+  'A Rainha Aranha teceu a Floresta Sombria inteira. Cuidado com as teias.',
+  'Na cratera dos vulcões o Golem de Lava ferve de raiva. Vista ferro e não pise no fogo.',
+  'O Dragão foi o primeiro a jurar e o primeiro a cair na cinza. Liberte-o e tudo acaba.',
+  'Você renovou o juramento. Enquanto houver um Jurado, a cinza não volta.'
+];
 
 // ================================================================ livro do sobrevivente (guia dentro do jogo)
 const BOOK={pages:null,chap:[],tex:null};
@@ -5316,7 +5526,7 @@ function frame(now){
   try{
     const dt=Math.min(.05,(now-(R?R.last:now))/1000);if(R)R.last=now;
     if(S){
-      if(mode==='play'&&!panel){const hs=R.hitstop>0?(R.hitstop-=dt,.12):1;update(dt*hs)}
+      if(mode==='play'&&!panel&&!introOn()){const hs=R.hitstop>0?(R.hitstop-=dt,.12):1;update(dt*hs)}
       if(R.craftFx){R.craftFx.t-=dt;if(R.craftFx.t<=0)R.craftFx=null}
       if(panel&&panel.name==='create')drawCreatePreview(now);
       else if(mode==='menu'){for(const c of [...R.creatures])updateCreature(c,dt);R.parts=R.parts.filter(p=>(p.t-=dt)>0);menuHero(now)}
