@@ -106,3 +106,5 @@ Pedido: aproximar o visual do realismo atual de jogos de mundo aberto, sem troca
 **Irregularidades achadas jogando e corrigidas.** Começo dentro da muralha em Tóquio; começo dentro do guindaste no Porto; câmera entrando em lajes e contêineres; folhas tampando a câmera; painel de animações aberto durante a corrida; "Pular" do tutorial embaixo de outro botão em tela pequena; nome longo de lugar sobre o combo.
 
 **Custo** (nível médio, processador no lugar da placa de vídeo, contra a 3.0.1): Porto +3%, Serra +12%, Cânion +7%, Floresta +17%. Não medido em celular.
+
+**3.1.1, canto da galinha.** Todo toque em Cacarejar canta, mesmo sem energia (evento `canta`). O canto sai pelo tocador comum do aparelho (`<audio>`) e, se ele recusar, pelo motor de som. "Testar som" toca os dois caminhos e diz qual respondeu.
