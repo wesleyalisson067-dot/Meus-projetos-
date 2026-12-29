@@ -74,18 +74,49 @@ export const folhas=(()=>{const t=new T.TextureLoader().load(FOLHAS);t.colorSpac
 const todos=new Set();let nivelAtual=1;
 export function prepara(U){Object.assign(U,{uSolC:{value:new T.Color()}},FOTO);T.Material.prototype.onBeforeCompile=function(q){Object.assign(q.uniforms,U)}}
 // Peças soltas ganham textura de verdade pela posição no mundo, para não parecerem de plástico.
-export function material(o={},U,liso){const{r=.82,metal=0,...p}=o,m=new T.MeshStandardMaterial({roughness:r,metalness:metal,...p});m.defines.NIVEL=nivelAtual;todos.add(m);if(liso)return m;
-  m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMp,vMn;').replace('#include <project_vertex>',`#include <project_vertex>
+// Cada peça ganha a matéria que a cor dela pede: marrom é madeira, cinza é concreto ou metal, verde é planta, cor viva é chapa pintada.
+export const TRI=`
+float materia(vec3 c){float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b)),s=(a-b)/max(a,.001);
+ if(s<.22)return a<.10?10.:a>.62?4.:2.;if(a>.34&&s<.72)return 4.;if(c.g>=c.r&&c.g>c.b*1.15)return 9.;if(c.r>c.g&&c.g>c.b&&s<.88&&a<.42)return 14.;if(c.r>c.g&&c.g>c.b&&s<.62)return 5.;return 10.;}
+// foto e relevo em três lados, pela posição no mundo
+void veste(vec3 P,vec3 No,float l,float e,inout vec3 cor,inout float ru,inout vec3 nor){vec3 N=normalize(No),a=abs(N);bool cima=a.y>.6,lx=a.x>a.z;vec2 p=(cima?P.xz:lx?P.zy:P.xy)*e;if(l==14.&&!cima)p=p.yx;
+ vec3 f=texture(uTC,vec3(p,l)).rgb/uMed[int(l)];float fo=l==9.?.55:l==10.?.5:.9;
+#if NIVEL>0
+ f*=mix(vec3(1.),texture(uTC,vec3(p*.137+.31,l)).rgb/uMed[int(l)],.5);
+ vec3 t=relevo(l,p),Tu=cima?vec3(1.,0.,0.):lx?vec3(0.,0.,1.):vec3(1.,0.,0.),Bu=cima?vec3(0.,0.,-1.):vec3(0.,1.,0.);if(l==14.&&!cima){vec3 q=Tu;Tu=Bu;Bu=q;}
+ nor=normalize(nor+(viewMatrix*vec4((Tu*t.x+Bu*t.y)*(l==10.?.35:.8),0.)).xyz);ru=clamp(ru*mix(.7,1.12,t.z),.05,1.);
+#endif
+ cor*=mix(vec3(1.),clamp(f,.25,2.2),fo);}
+`;
+export function material(o={},U,liso){const{r=.82,metal=0,quina=0,camada=-1,...p}=o,m=new T.MeshStandardMaterial({roughness:r,metalness:metal,...p});m.defines.NIVEL=nivelAtual;if(quina)m.defines.QUINA=1;todos.add(m);if(liso)return m;
+  m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMp,vMn;\n#ifdef QUINA\nvarying vec3 vQl;flat varying vec3 vQs;\n#endif').replace('#include <project_vertex>',`#include <project_vertex>
   {vec4 mp=vec4(transformed,1.);vec3 mn=objectNormal;
   #ifdef USE_INSTANCING
-  mp=instanceMatrix*mp;mat3 im=mat3(instanceMatrix);mn=im*(mn/vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2])));
+  mp=instanceMatrix*mp;mat3 im=mat3(instanceMatrix);vec3 es=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));mn=im*(mn/es);
+  #ifdef QUINA
+  vQs=sqrt(es);vQl=position*vQs;
+  #endif
   #endif
   vMp=(modelMatrix*mp).xyz;vMn=mat3(modelMatrix)*mn;}`);
-   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMp,vMn;\n'+TEXG).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMp,vMn;\n#ifdef QUINA\nvarying vec3 vQl;flat varying vec3 vQs;\n#endif\n'+TEXG+TRI).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  {vec3 a=abs(normalize(vMn));float l=${camada<0?'materia(diffuseColor.rgb)':camada.toFixed(1)},pw=length(fwidth(vMp));
+  #ifdef QUINA
+   // tábuas, emendas de chapa e quina gasta, na medida real da peça
+   vec3 b=vQs*.5-abs(vQl);float x1=min(b.x,min(b.y,b.z)),x3=max(b.x,max(b.y,b.z)),q=b.x+b.y+b.z-x1-x3,per=1.-smoothstep(.02,.12,pw),me=min(vQs.x,min(vQs.y,vQs.z));
+   if(me>1.35&&max(vQs.x,vQs.z)>2.6&&(l==14.||l==9.||l==10.&&max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))>.1))l=4.; // parede pintada
+   if(l==14.&&per>.01){float u=a.y>.6?(vQs.x<vQs.z?vQl.x:vQl.z):vQl.y,k=abs(fract(u/.2)-.5)*.2,id=floor(u/.2);if(me>.12)diffuseColor.rgb*=mix(1.,(.86+.24*fract(sin(id*41.3)*437.5))*mix(.45,1.,smoothstep(.0,.012+pw,.1-k)),per);}
+  #endif
+   veste(vMp,vMn,l,l==14.?.42:l==9.?.4:l==12.?.6:.31,diffuseColor.rgb,roughnessFactor,normal);
+  #ifdef QUINA
+   if(me>.3){float gasto=(1.-smoothstep(.0,.035+pw*.5,q))*per;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.25+.035,gasto*.65);float fr=smoothstep(.03,.16,q);diffuseColor.rgb*=mix(1.,mix(.86,1.,fr),per);}
+  #endif
+   if(l==10.){roughnessFactor=min(roughnessFactor,.55);
   #if NIVEL>0
-  {vec3 a=abs(normalize(vMn));vec2 p=a.y>.6?vMp.xz:a.x>a.z?vMp.zy:vMp.xy;vec3 t=texture(uTC,vec3(p*.31,2.)).rgb/uMed[2],t2=texture(uTC,vec3(p*.09,3.)).rgb/uMed[3];diffuseColor.rgb*=mix(1.,t.g,.7)*mix(1.,t2.g,.5);roughnessFactor=clamp(roughnessFactor*(.75+.3*t2.g),.05,1.);
-   gOcl*=mix(.72,1.,a.y>.6&&vMn.y<0.?0.:1.);}
-  #endif`)};return m}
+    float fe=smoothstep(1.02,1.5,texture(uTC,vec3(vMp.xz*.11+vMp.y*.13,3.)).g/uMed[3].g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.055,.025),fe*.45);roughnessFactor=mix(roughnessFactor,.95,fe);
+  #endif
+   }
+   // sujeira que sobe do chão e lado de baixo escuro
+   diffuseColor.rgb*=mix(.74,1.,smoothstep(0.,1.1,vMp.y));gOcl*=mix(.72,1.,a.y>.6&&vMn.y<0.?0.:1.);}`)};return m}
 export function registra(m){m.defines.NIVEL=nivelAtual;todos.add(m);return m}
 export function mudaNivel(n){if(n===nivelAtual)return;nivelAtual=n;for(const m of todos){m.defines.NIVEL=n;m.needsUpdate=true}}
 /* ---------- pós-processamento ---------- */

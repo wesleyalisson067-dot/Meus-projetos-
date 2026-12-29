@@ -108,3 +108,14 @@ Pedido: aproximar o visual do realismo atual de jogos de mundo aberto, sem troca
 **Custo** (nível médio, processador no lugar da placa de vídeo, contra a 3.0.1): Porto +3%, Serra +12%, Cânion +7%, Floresta +17%. Não medido em celular.
 
 **3.1.1, canto da galinha.** Todo toque em Cacarejar canta, mesmo sem energia (evento `canta`). O canto sai pelo tocador comum do aparelho (`<audio>`) e, se ele recusar, pelo motor de som. "Testar som" toca os dois caminhos e diz qual respondeu.
+
+## 3.2: objetos com corpo, carros fora da água e materiais melhores
+
+Pedido: melhorar a textura dos objetos, parar de atravessar as coisas e tirar os carros do rio.
+
+- **Corpo.** O que é desenhado nos 3×3 quarteirões em volta do herói vira sólido (`main.js` `anota`/`assenta` → `core.js` `poeSoltos`): troncos, postes, carros parados, bancos, caixas, muretas, pedras. As peças dos monumentos também (`solidos.js` `doMarco`), inclusive arquibancadas, barras inclinadas e cúpulas. Obstáculo baixo é vencido com um pulo ao insistir; alto, escalando; poste fino no voo só desvia.
+- **Atravessável de propósito:** folhas das copas, bandeiras, fios do cenário e pessoas. Carro em movimento continua empurrando o herói (`Vida.esbarra`).
+- **Carros.** Nas cidades cada trecho de rua é um circuito fechado, com retorno antes da água.
+- **Materiais.** Lataria com portas, rodas, grade e reflexo (`superficies.js`); palmeiras com folíolos e tronco anelado; janelas dos monumentos com moldura e vidro; madeira, concreto e metal com foto e relevo próprios.
+- **Conferência.** `teste-solidos.mjs` (formas, 125 monumentos, carros nas cidades) e auditoria no navegador que lança um raio contra o que está desenhado e anda até lá.
+- **Custo** (processador no lugar da placa de vídeo, contra a 3.1.1): Cidade cerca de +3%, Teresina +9 a +18% no médio e no baixo. Não medido em celular.

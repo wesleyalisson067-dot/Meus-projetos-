@@ -1,5 +1,5 @@
 // Núcleo sem tela. Metros; y para cima; rua em y=0. Um prédio por quarteirão.
-import {PEQUENA} from './herois.js';
+import * as Sol from './solidos.js';import {PEQUENA} from './herois.js';
 import {CIDADES} from './cidades.js';
 import * as Biomas from './biomas.js';
 import * as Fios from './fios.js';
@@ -126,10 +126,15 @@ export function building(i,j){
   if((bioma===0&&rnd(i,j,9)<.4)||(cidade?.tanque&&rnd(i,j,9)<cidade.tanque))b.tank={x:T.cx-sx*Math.min(5,T.hx-2.6),z:T.cz+sz*Math.min(4,T.hz-2.6)};
   if(b.heli)b.lantern={x:b.heli.x,y:b.heli.h+2,z:b.heli.z};else if(rnd(i,j,10)<.6)b.lantern={x:T.cx+sx*(T.hx-1.5),y:h+2,z:T.cz-sz*(T.hz-1.5)};
   return b}
+// Sólidos miúdos deste quarteirão: os dos monumentos saem da lista de peças; os outros (árvores, carros parados, máquinas de telhado)
+// chegam de quem desenha, para que tudo o que aparece por perto também tenha corpo.
+let soltos=new Map();export const poeSoltos=m=>{soltos=m};
+export function miudos(i,j){const b=building(i,j),o=b.dono||b;if(o.marco&&!o.miudos)o.miudos=Sol.doMarco(o.marco,o.mx,o.mz,o.partes);const a=o.miudos,c=soltos.get(i+','+j);return a&&c?a.concat(c):a||c||NADA}
+const NADA=[];
 export function near(x,z,r){const a=[];const add=b=>{if(b.dono)b=building(b.dono.i,b.dono.j);if(!b.marco||!a.includes(b))a.push(b)};for(let i=Math.round((x-r)/CELL);i<=Math.round((x+r)/CELL);i++)
   for(let j=Math.round((z-r)/CELL);j<=Math.round((z+r)/CELL);j++)add(building(i,j));return a}
 // Altura do piso logo abaixo de y neste ponto.
-export function piso(x,z,y){let f=0;for(const p of building(Math.round(x/CELL),Math.round(z/CELL)).partes)if(p.h<=y&&p.h>f&&Math.abs(x-p.cx)<p.hx&&Math.abs(z-p.cz)<p.hz)f=p.h;return f}
+export function piso(x,z,y){let f=0;for(const p of building(Math.round(x/CELL),Math.round(z/CELL)).partes)if(p.h<=y&&p.h>f&&Math.abs(x-p.cx)<p.hx&&Math.abs(z-p.cz)<p.hz)f=p.h;return Math.max(f,Sol.chao(miudos(Math.round(x/CELL),Math.round(z/CELL)),x,z,y))}
 // Fração livre do segmento p→q antes de bater num prédio (1 = livre).
 export function clear(p,q,list,pad=0){let best=1;
   for(const q0 of list)for(const b of q0.partes){let t0=0,t1=1,hit=true;
@@ -233,7 +238,7 @@ function climb(s,inp,dt){
   else if(s.y<=H&&s.vy<=0){s.y=H;s.vy=0;s.climb=s.wall=null;s.wallT=0;s.ground=true}
 }
 // altura do piso logo abaixo dos pés
-export function piso_(s){let f=0;const H=HALF*s.k;for(const b of building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes)if(Math.abs(s.x-b.cx)<b.hx&&Math.abs(s.z-b.cz)<b.hz&&b.h<=s.y-H+.3)f=Math.max(f,b.h);return f}
+export function piso_(s){let f=0;const H=HALF*s.k;for(const b of building(Math.round(s.x/CELL),Math.round(s.z/CELL)).partes)if(Math.abs(s.x-b.cx)<b.hx&&Math.abs(s.z-b.cz)<b.hz&&b.h<=s.y-H+.3)f=Math.max(f,b.h);return Math.max(f,Sol.chao(miudos(Math.round(s.x/CELL),Math.round(s.z/CELL)),s.x,s.z,s.y-H+.3))}
 // Manobra no ar: a direção do joystick, em relação à câmera, escolhe qual.
 export const DUR=.6;
 function gira(s,inp){const f=inp.mx*inp.fx+inp.mz*inp.fz,l=inp.mz*inp.fx-inp.mx*inp.fz,m=Math.hypot(f,l);
@@ -324,6 +329,15 @@ function passo(s,inp,dt){
         if(!s.ground){if(!s.wall)s.events.push('parede');s.wall=n;s.wallT=.18}
         if(!s.rope&&!s.puxao&&s.lock<=0&&(s.ground?s.push>.15:into>.5||s.agarra>0)){s.climb=s.wall=n;s.ground=false;s.push=0;s.vy=Math.max(-3,Math.min(5,s.vy));s.y=Math.max(H,s.y+.02);s.events.push('ima');lanterns(s);return}}
     }else if(s.wall?.p===b&&!s.rope&&!s.ground&&feet<b.h&&Math.hypot(s.vx,s.vz)<6&&(s.wall.x?ox>-.08&&oz>0:oz>-.08&&ox>0))s.wallT=.18}
+  {const M=miudos(Math.round(s.x/CELL),Math.round(s.z/CELL));let bate=0;if(M.length)for(const m of M){const t=Sol.toca(m,s.x,s.z,s.y-H,s.y+H,R);if(!t)continue;
+      if(!t.muro&&oldFeet>=t.topo-.5&&s.vy<=.01){if(s.y-H<=t.topo+.02)floor=Math.max(floor??0,t.topo);continue} // em cima, ou um degrau baixo
+      if(m.y0>.3&&oldFeet+2*H<=m.y0+.4&&s.vy>=0&&!s.ground){s.y=m.y0-H-.01;s.vy=0;continue}
+      if(s.puxao||s.wall?.p)continue; // puxado pelo cabo ou rente a uma parede: passa ao lado
+      s.x+=t.nx*t.sai;s.z+=t.nz*t.sai;const v=s.vx*t.nx+s.vz*t.nz,fino=m.t==='c'&&m.a<.7;
+      if(v<0){const q=Math.hypot(s.vx,s.vz);s.vx-=v*t.nx;s.vz-=v*t.nz;if(fino&&q>9){let e=Math.hypot(s.vx,s.vz);if(e<.5){s.vx=-t.nz;s.vz=t.nx;e=1}s.vx*=q*.88/e;s.vz*=q*.88/e}} // poste no caminho: desvia sem perder o embalo
+      const sobe=t.topo-(s.y-H);if(-(mx*t.nx+mz*t.nz)>.6&&!fino&&m.t!=='l'){if(sobe<5&&!t.muro)bate=Math.max(bate,sobe);else if(!s.rope){s.ground=false;floor=null;s.vy=Math.max(s.vy,5.5)}}} // alto demais para um pulo: sobe agarrando
+    // empurrando contra algo baixo: pula para cima dele
+    s.galga=bate?(s.galga||0)+dt:0;if(s.galga>.14&&s.vy<3&&!s.rope&&s.lock<=0){s.vy=Math.sqrt(2*G*(mini&&!s.bola?.7:1)*(bate+.55));s.ground=false;floor=null;s.galga=0;s.lock=.1;s.events.push('pulo')}}
   if(floor!==null){if(s.rope){s.y=Math.max(s.y,floor+H);if(s.vy<0)s.vy=0}
     else if(s.vy<=0&&s.puxao){s.y=floor+H;s.vy=0} // puxado rente ao chão: desliza, não pousa
     else if(s.vy<=0){if(!s.ground){s.impacto=-s.vy;if(s.vy<-6)s.events.push('pouso');pousa(s,inp);
