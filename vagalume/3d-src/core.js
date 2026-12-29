@@ -1,6 +1,7 @@
 // Núcleo sem tela. Metros; y para cima; rua em y=0. Um prédio por quarteirão.
 import {PEQUENA} from './herois.js';
 import {CIDADES} from './cidades.js';
+import * as Biomas from './biomas.js';
 import * as Fios from './fios.js';
 import * as Turbina from './turbina.js';
 export const CELL=44,HALF=.9,RAD=.5,REACH=52,G=25,VMAX=42;const SEED=9187;
@@ -13,7 +14,7 @@ export function setBioma(n){bioma=n;cidade=CIDADES[n-5]||null;sem=n*7919;cache.c
 // Obras: o que uma fase ou uma área secreta pede para um prédio. 'macico' (sem abertura), 'atalho' (andar vazado) ou 'sala'.
 const obras=new Map();export function obra(i,j,o){const k=i+','+j,a=obras.get(k);if(a)return false;const b=base(i,j);
   // quadra de casas no caminho de uma fase: dá lugar a um prédio com atalho, se ele tiver altura
-  if(b.casas&&o.tipo==='atalho'){obras.set(k,o);cache.clear();const p=base(i,j);if(!p.aberto&&p.h>=o.y+o.g+8)return true;obras.delete(k);cache.clear();return false}
+  if((b.casas||b.lugar)&&o.tipo==='atalho'){obras.set(k,o);cache.clear();const p=base(i,j);if(!p.aberto&&p.h>=o.y+o.g+8)return true;obras.delete(k);cache.clear();return false}
   if(b.aberto&&!cidade&&o.tipo==='macico'){obras.set(k,o);cache.clear();return true}if(b.aberto||(o.tipo!=='macico'&&b.h<o.y+o.g+8))return false;obras.set(k,o);cache.clear();return true}
 export const temObra=(i,j)=>obras.has(i+','+j);
 // Metal: passarelas, helipontos e os contêineres do Porto. A Turbina gruda e recarrega mais rápido neles.
@@ -50,15 +51,16 @@ function base(i,j){
       else{const o=(m.n-1)/2*CELL;b.mx=cx+o;b.mz=cz+o;b.partes=m.partes.map(p=>({cx:b.mx+p.x,cz:b.mz+p.z,hx:p.hx,hz:p.hz,h:p.h,y0:p.y0}))}}
     cache.set(k,b);return b}
   if(cidade?.casas&&(i||j)&&!obras.has(k)&&rnd(i,j,40)<cidade.casas[d]){b={i,j,k,d,cx,cz,hx:0,hz:0,h:0,t,aberto:true,marco:null,partes:[],anchors:null};casario(b);cache.set(k,b);return b}
+  const lug=!cidade&&bioma&&!obras.has(k)?Biomas.qual(bioma,i,j,rnd):null;if(lug){b={i,j,k,d,cx,cz,hx:0,hz:0,h:0,t,aberto:true,marco:null,lugar:lug,anchors:null};b.pecas=Biomas.monta(lug,rnd,i,j);b.partes=b.pecas.filter(p=>p.s).map(({x,z,s:[a,c,y0,H]})=>({cx:cx+x,cz:cz+z,hx:a,hz:c,y0,h:H}));cache.set(k,b);return b}
   const h=altura(i,j,d);
-  b={i,j,k,d,cx,cz,hx:11.5+rnd(i,j,3)*2.5,hz:11.5+rnd(i,j,4)*2.5,h,y0:0,anchors:null};b.partes=[b];b.topo=b;vazar(b);if(bioma===0&&!cidade&&!b.vao&&(i||j)&&!obras.has(k))formar(b);
+  b={i,j,k,d,cx,cz,hx:11.5+rnd(i,j,3)*2.5,hz:11.5+rnd(i,j,4)*2.5,h,y0:0,anchors:null};b.partes=[b];b.topo=b;vazar(b);if(bioma<4&&!cidade&&!b.vao&&(i||j)&&!obras.has(k))formar(b);
   if(cache.size>4000)cache.clear();cache.set(k,b);return b}
 // Formas da Cidade: torre em degraus, torre sobre pódio, dois blocos com um beco no meio, L com pracinha e U com pátio.
 // Tudo é sólido de verdade. b.topo é o telhado mais alto, onde ficam lanternas, mastros e entregas.
 export const ANDAR=n=>Math.round((7.2+3.8*n)*10)/10; // alturas que terminam certinho em cima de uma fileira de janelas
 function formar(b){const{i,j,d,cx,cz,hx,hz,h}=b,r=rnd(i,j,31),e=rnd(i,j,32),sx=rnd(i,j,34)<.5?-1:1,sz=rnd(i,j,35)<.5?-1:1,L=[],n=a=>ANDAR(Math.max(2,Math.round((h*a-7.2)/3.8)));
   const bl=(x,z,a,c,y0,H)=>{const p={cx:cx+x,cz:cz+z,hx:a,hz:c,y0,h:H};L.push(p);return p};
-  const f=[[.3,.3,.5,.72,.8],[.42,.7,.82,.82,.88],[.12,.24,.44,.66,.86]][d],q=r<f[0]?'degrau':r<f[1]?'podio':r<f[2]?'beco':r<f[3]?'ele':r<f[4]?'patio':null;if(!q)return;
+  const f=bioma?[0,[.3,.3,.44,.58,.58],[.22,.4,.4,.58,.7],[.62,.62,.62,.62,.62]][bioma]:[[.3,.3,.5,.72,.8],[.42,.7,.82,.82,.88],[.12,.24,.44,.66,.86]][d],q=r<f[0]?'degrau':r<f[1]?'podio':r<f[2]?'beco':r<f[3]?'ele':r<f[4]?'patio':null;if(!q)return;
   if(q==='degrau'){if(h<48)return;const a=n(.42+e*.2);bl(0,0,hx,hz,0,a);if(h>72){const c=n(.76+e*.1);bl(0,0,hx-2.4,hz-2.4,a,c);b.topo=bl(0,0,hx-4.6,hz-4.6,c,h)}else b.topo=bl(0,0,hx-2.8,hz-2.8,a,h)}
   if(q==='podio'){const w=7.4+e*1.2;bl(0,0,hx,hz,0,ANDAR(2));b.topo=bl(sx*(hx-w-1),sz*(hz-w-1),w,w,ANDAR(2),h)}
   if(q==='beco'){const g=2.3,l=n(.62+e*.2),v=e<.5,m=((v?hx:hz)-g)/2;for(const k of[-1,1]){const p=v?bl(k*(g+m),0,m,hz,0,k===sx?h:l):bl(0,k*(g+m),hx,m,0,k===sx?h:l);if(k===sx)b.topo=p}}
@@ -104,7 +106,7 @@ export function building(i,j){
   if(b.aberto){
     if(b.marco){if(!b.dono&&cidade.casas&&Math.max(...b.partes.map(p=>p.h))<27){const o=(b.marco.n-1)*22+15.8;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].map(([x,z])=>({x:b.mx+x,y:27,z:b.mz+z,kind:'mastro'}));A.push(...b.postes)}
       if(!b.dono)for(const p of b.partes)if(p.h>14&&p.hx+p.hz>2.4)for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:p.cx+sx*(p.hx+.7),y:p.h,z:p.cz+sz*(p.hz+.7),kind:'canto'})}
-    else if(b.t!==2){const o=b.t===6||b.t===7?11:15.4;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].slice(0,b.casas?2:4).map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
+    else if(b.t!==2){if(b.lugar)for(const p of b.partes)if(p.h>14&&p.hx+p.hz>2.4)for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:p.cx+sx*(p.hx+.7),y:p.h,z:p.cz+sz*(p.hz+.7),kind:'canto'});const o=b.t===6||b.t===7?11:15.4;b.postes=[[-o,-o],[o,o],[o,-o],[-o,o]].slice(0,b.casas?2:4).map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
     else{b.postes=[[16,0],[-16,0],[0,16],[0,-16]].filter(([x,z])=>rua(cx+x*1.22,cz+z*1.22)).map(([x,z])=>({x:cx+x,y:27,z:cz+z,kind:'mastro'}));A.push(...b.postes)}
     return b}
   for(const[o,ax]of[[base(i+1,j),'x'],[base(i,j+1),'z']])
@@ -114,11 +116,12 @@ export function building(i,j){
     const p=ax==='x'?{cx:cx+c,cz,hx:l,hz:1.9,y0:y-.7,h:y}:{cx,cz:cz+c,hx:1.9,hz:l,y0:y-.7,h:y};p.fina=true;b.partes.push(p);b.pontes.push(p)}
   const T=b.topo;for(const p of b.forma?b.partes:[b])if(!p.fina&&!p.via&&p.h>14)for(const sx of[-1,1])for(const sz of[-1,1])A.push({x:p.cx+sx*(p.hx+.7),y:p.h,z:p.cz+sz*(p.hz+.7),kind:'canto'});
   const sx=rnd(i,j,5)<.5?-1:1,sz=rnd(i,j,6)<.5?-1:1;
-  if((bioma===1&&rnd(i,j,7)<.55)||(bioma===0&&b.d===1&&rnd(i,j,7)<(b.forma?.2:.45)&&T.cx===cx&&T.cz===cz)){const r=Math.floor(rnd(i,j,8)*4),dx=[1,-1,0,0][r],dz=[0,0,1,-1][r];
+  if((i||j)&&obras.get(b.k)?.tipo!=='macico'&&((bioma===1&&rnd(i,j,7)<.55&&T.cx===cx&&T.cz===cz)||(bioma===0&&b.d===1&&rnd(i,j,7)<(b.forma?.2:.45)&&T.cx===cx&&T.cz===cz))){ // onde se nasce ou se entrega não há guindaste
+    const r=Math.floor(rnd(i,j,8)*4),dx=[1,-1,0,0][r],dz=[0,0,1,-1][r];
     b.crane={dx,dz};A.push({x:cx+dx*22,y:h+15,z:cz+dz*22,kind:'guindaste'})}
   else{b.mast={x:T.cx+sx*(T.hx-2),z:T.cz+sz*(T.hz-2)};
     const t=h+22+Math.round(rnd(i,j,19)*8); // heliponto: plataforma de metal bem acima do telhado, sobre um pilar que todos podem escalar
-    if(h>=60&&(i||j)&&T.hx>=9.4&&T.hz>=9.4&&rnd(i,j,17)<.2&&obras.get(b.k)?.tipo!=='macico'&&(!cidade||t+3<cidade.pico)){const x=T.cx-sx*(T.hx-5),z=T.cz-sz*(T.hz-5);b.heli={x,z,h:t};b.partes.push({cx:x,cz:z,hx:1.2,hz:1.2,y0:h,h:t-1,metal:true},{cx:x,cz:z,hx:4.5,hz:4.5,y0:t-1,h:t,metal:true})}
+    if(h>=60&&(i||j)&&T.hx>=9.4&&T.hz>=9.4&&rnd(i,j,17)<(!cidade&&bioma?.36:.2)&&obras.get(b.k)?.tipo!=='macico'&&(!cidade||t+3<cidade.pico)){const x=T.cx-sx*(T.hx-5),z=T.cz-sz*(T.hz-5);b.heli={x,z,h:t};b.partes.push({cx:x,cz:z,hx:1.2,hz:1.2,y0:h,h:t-1,metal:true},{cx:x,cz:z,hx:4.5,hz:4.5,y0:t-1,h:t,metal:true})}
     A.push({x:b.mast.x,y:h+14,z:b.mast.z,kind:'mastro'})}
   if((bioma===0&&rnd(i,j,9)<.4)||(cidade?.tanque&&rnd(i,j,9)<cidade.tanque))b.tank={x:T.cx-sx*Math.min(5,T.hx-2.6),z:T.cz+sz*Math.min(4,T.hz-2.6)};
   if(b.heli)b.lantern={x:b.heli.x,y:b.heli.h+2,z:b.heli.z};else if(rnd(i,j,10)<.6)b.lantern={x:T.cx+sx*(T.hx-1.5),y:h+2,z:T.cz-sz*(T.hz-1.5)};
@@ -135,8 +138,10 @@ export function clear(p,q,list,pad=0){let best=1;
       let a=(lo-o)/d,c=(hi-o)/d;if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>=t1){hit=false;break}}
     if(hit&&t0<best)best=t0}
   return best}
+// Altura livre no centro do quarteirão: em cima do que houver ali, nunca dentro.
+export const partida=b=>b.partes.reduce((h,p)=>Math.abs(b.cx-p.cx)<p.hx+.5&&Math.abs(b.cz-p.cz)<p.hz+.5&&(p.y0||0)<h+2?Math.max(h,p.h):h,b.aberto?0:b.h);
 export function create(){const b=building(0,0);
-  return{x:b.cx,y:b.h+HALF,z:b.cz,vx:0,vy:0,vz:0,ground:true,rope:null,lock:0,wall:null,wallT:0,climb:null,push:0,heroi:'vagalume',k:1,en:1,ativo:false,duplo:false,antes:false,giro:null,girou:'',coiote:0,rola:0,walk:0,lit:new Set(),events:[]}}
+  return{x:b.cx,y:partida(b)+HALF,z:b.cz,vx:0,vy:0,vz:0,ground:true,rope:null,lock:0,wall:null,wallT:0,climb:null,push:0,heroi:'vagalume',k:1,en:1,ativo:false,duplo:false,antes:false,giro:null,girou:'',coiote:0,rola:0,walk:0,lit:new Set(),events:[]}}
 // Para onde o herói está indo: o joystick manda, a velocidade ajuda; parado, vale a câmera.
 export function rumo(s,inp){const v=Math.hypot(s.vx,s.vz),m=Math.hypot(inp.mx,inp.mz),k=v>1?Math.min(.8,v/18)/v:0;let x=inp.mx+s.vx*k,z=inp.mz+s.vz*k;
   if(m<.1&&v<3){x=inp.fx;z=inp.fz}const l=Math.hypot(x,z);return l>.05?[x/l,z/l,v]:[inp.fx,inp.fz,v]}
@@ -154,7 +159,7 @@ export function pick(s,fx,fz,v=0){
     c.push([Math.abs(d-ideal)+Math.abs(f-F)*.7+Math.abs(l)*.45+(f<0?40-f:0)+(lado&&lado===s.lado?5:0)+extra,a])};
   for(const b of list){
     for(const a of b.anchors)soma(a,9);
-    for(const p of b.partes){if(p.h<s.y+3||p.hx+p.hz<2||(p.h<11&&cidade?.casas))continue; // casa baixa não segura balanço
+    for(const p of b.partes){if(p.h<s.y+(b.lugar?16:3)||p.hx+p.hz<2||(p.h<11&&cidade?.casas))continue; // parede baixa não segura balanço
       for(const[tf,ty]of[[F,21],[F*.7,14],[F,31],[F*1.5,17]]){
         const y=Math.max((p.y0||0)+.5,Math.min(p.h-.3,s.y+ty)),q=face(s,p,s.x+fx*tf,s.z+fz*tf);if(!q)continue;const{x,z,nx,nz}=q;
         soma({x,y,z,nx,nz,kind:'parede'},Math.max(0,-(nx*fx+nz*fz)-.4)*14)}}}

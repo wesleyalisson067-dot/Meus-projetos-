@@ -94,3 +94,15 @@ Pedido: aproximar o visual do realismo atual de jogos de mundo aberto, sem troca
 - Limite: custo medido no processador, não em celular.
 
 - **Animações** (`dancas.js`): Passinho do Jamal, Frevo, Forró, Robô, Comemorar, Acenar e Sentar, para os nove heróis. Função pura do tempo; param quando o herói anda, pula ou usa o poder. Batidas próprias, sem música de terceiros. Botão da nota musical, tecla B ou 1 a 7, Y no controle, e na tela Heróis.
+
+## 3.1: biomas completos, som e revisão geral
+
+**Biomas.** Porto, Serra Nevada, Cânion e Floresta ganharam seis lugares próprios cada (`biomas.js`), em cerca de um quarto dos quarteirões; os seis aparecem perto do começo. Cada lugar é uma lista de peças usada tanto na colisão quanto no desenho (`lugar3d.js`), então o que se vê é o que se toca. Pedra com neve, musgo ou camadas conforme o bioma, água que ondula e cachoeira que escorre, sem imagem de fundo. Prédios de Porto, Serra e Cânion também variam de forma.
+
+**Cabo.** Perto dos lugares abertos, paredes baixas não servem mais de ponto: o cabo procura os postes e o balanço não morre. Só o Vagalume tem cabo.
+
+**Som.** O jogo vigia o áudio a cada toque, retoma e, se não voltar, recria. Ajustes > Som ganhou "Testar som". No aplicativo, os botões de volume passam a mexer no volume de mídia e o áudio é religado ao voltar para o jogo.
+
+**Irregularidades achadas jogando e corrigidas.** Começo dentro da muralha em Tóquio; começo dentro do guindaste no Porto; câmera entrando em lajes e contêineres; folhas tampando a câmera; painel de animações aberto durante a corrida; "Pular" do tutorial embaixo de outro botão em tela pequena; nome longo de lugar sobre o combo.
+
+**Custo** (nível médio, processador no lugar da placa de vídeo, contra a 3.0.1): Porto +3%, Serra +12%, Cânion +7%, Floresta +17%. Não medido em celular.

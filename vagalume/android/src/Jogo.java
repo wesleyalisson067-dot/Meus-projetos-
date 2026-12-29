@@ -2,6 +2,7 @@ package br.vagalume.passeio;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -34,6 +35,8 @@ public class Jogo extends Activity {
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
     s.setTextZoom(100);
+    s.setMediaPlaybackRequiresUserGesture(false); // o som não depende de um toque
+    setVolumeControlStream(AudioManager.STREAM_MUSIC); // os botões do aparelho mexem no volume do jogo
     s.setAllowFileAccess(true); // o jogo atualizado fica na pasta privada do aplicativo
     s.setAllowContentAccess(false);
     web.setWebViewClient(new WebViewClient() {
@@ -85,7 +88,7 @@ public class Jogo extends Activity {
 
   @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) hideBars(); }
   @Override protected void onPause() { web.evaluateJavascript("window.vagalume&&vagalume.pause()", null); web.onPause(); super.onPause(); }
-  @Override protected void onResume() { super.onResume(); web.onResume(); }
+  @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.vagalume&&vagalume.acordaSom&&vagalume.acordaSom()", null); }
   @Override protected void onDestroy() { fechado = true; web.destroy(); super.onDestroy(); }
 
   /** Voltar pausa o jogo; na pausa, sai do aplicativo. */
