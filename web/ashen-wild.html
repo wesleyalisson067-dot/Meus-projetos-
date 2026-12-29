@@ -86,7 +86,7 @@ html,body{height:100%;margin:0;background:#0d0a08;color:var(--ink);overflow:hidd
 #logo{position:relative}
 #logo::after{content:'';position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,#ffffff3d 50%,transparent);transform:translateX(-120%);animation:shine 4.2s ease-in-out infinite;pointer-events:none}
 @keyframes shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(260%)}}
-.bar i{position:relative}
+.bar i{position:relative;z-index:0}
 .bar b{position:relative;z-index:1}
 .bar i .gh{position:absolute;left:0;top:0;bottom:0;z-index:0;width:50%;background:#ffffff80;transition:width .7s ease-out .35s;display:block}
 .bar.lo b{animation:barLo .75s ease-in-out infinite alternate}
@@ -581,7 +581,7 @@ const CREA={
   lich:{name:'Lich',spr:'c_lich',beh:'aggressive',hp:240,dmg:12,def:4,spd:28,xp:220,det:120,chase:170,rng:14,cd:1.2,sz:10,boss:true,light:30,shoot:{kind:'orb',dmg:10,cd:2.4,range:150,speed:120,n:3},summon:true,drops:[]},
   dragon:{name:'Dragão Vermelho',spr:'c_dragon',beh:'aggressive',hp:420,dmg:20,def:5,spd:38,xp:400,det:150,chase:220,rng:22,cd:1.5,sz:16,boss:true,fly:true,light:50,shoot:{kind:'fire',dmg:12,cd:3,range:170,speed:150,n:9,spread:.8},fireSlam:true,sty:'slam',drops:[['gold',5,8,1],['iron',6,10,1],['iron_sword',1,1,.3]]}
 };
-// nível a partir do qual o jogador consegue DERROTAR a criatura (todas aparecem sempre; abaixo disso o golpe não causa dano)
+// nível a partir do qual o jogador consegue DERROTAR a criatura (todas aparecem sempre; abaixo disso o golpe causa só 40% do dano)
 const CLVL={fox:1,chicken:1,cow:1,deer:1,sheep:1,turtle:1,reindeer:1,arctic_fox:1,slime:1,zombie:1,boar:2,eagle:2,skeleton:2,spider:3,shroom:3,snake:3,bat:4,boar2:4,wolf:5,bear:6,arctic_wolf:6,panther:8,golem:9,polar_bear:8,blood_spider:10,demon:11,spider_boss:13,lava_golem:14,dragon:18,ghost:5,bone_golem:10,lich:16,scorpion:4,swamp_spirit:5};
 for(const k in CREA)CREA[k].lvl=CLVL[k]||99;
 // ================================================================ comportamento das criaturas (etapa 3)
@@ -589,7 +589,10 @@ for(const k in CREA)CREA[k].lvl=CLVL[k]||99;
 //      aggressive (persegue) · territorial (defende uma região e para de perseguir fora dela)
 // sty: carga, emboscada, flanco, imprevisível, mergulho, recuo, esmagar, implacável, bote
 function senseRange(c){let r=c.d.det;const pl=R.pl;r*=pl.sprintA?1.35:(pl.spdA<10?.75:1);if(S.t>=DAY)r*=1.15;return r}
+// junto do fogo/abrigo à noite os monstros noturnos não atacam (a não ser que o jogador bata neles primeiro)
+const sheltered=c=>S.t>=DAY&&!c.d.boss&&!c.struck&&!HARMLESS(c)&&(c.night||NOCT.has(c.kind))&&nearLight();
 function sense(c,dist){
+  if(sheltered(c))return false;
   const d=c.d,r=senseRange(c);
   if(c.beh==='aggressive'&&dist<=r){c.state='chase';c.aggro=true;return true}
   if(c.beh==='neutral'&&c.prov&&dist<=d.chase){c.state='chase';return true}
@@ -675,6 +678,7 @@ function updateCreature(c,dt){
   // preparando o golpe: fica parado e avisa (dá tempo de esquivar)
   if(c.aw>0){c.aw-=dt;c.fx=Math.sign(P.x-c.x)||c.fx;if(c.aw<=0){c.aw=0;strike(c,dist)}return}
   if(c.rec>0&&c.state!=='flee'&&c.state!=='hurt')return; // recuperando depois do golpe: parado e vulnerável
+  if(sheltered(c)&&(c.state==='chase'||c.state==='attack'||c.state==='investigate'||c.state==='search')){c.state='return';c.aggro=false;c.aw=0;c.dsh=0;c.pend=null}
   if(S.t>=DAY&&(c.night||NOCT.has(c.kind))&&!HARMLESS(c)&&c.beh!=='territorial'&&HUNT_FROM.has(c.state))nightHunt(c,dist);
   const keep=d.shoot&&!d.boss?60:0,sty=d.sty||'',reach=d.rng+d.sz*.5;
   switch(c.state){
@@ -832,7 +836,7 @@ function ih(x,y,s){let h=Math.imul(x,374761393)+Math.imul(y,668265263)+s|0;h=Mat
 // onde cada minério pode nascer: [recurso, biomas, chance de a área ter um veio]
 const ORE_ZONES=[['ore_gold',['mountain','desert'],.15],['ore_iron',['mountain','frozen'],.14],['ore_coal',['mountain','volcanic','frozen'],.22]];
 // geração 2 (mundos novos): biomas grandes em regiões (~260 tiles de lado). Mundos antigos (genV 1) seguem iguais.
-const GEN_V=2, BIOME_CELL=260;
+const GEN_V=3, BIOME_CELL=260, SAFE_R=30; // v3: sem ruínas num raio de SAFE_R tiles do início
 // cor (gx+3*gy)%8 -> bioma: vizinhos nunca repetem e os 8 biomas tocam a célula inicial (cor 0 = floresta)
 const BIOME_RING=['forest','field','desert','dark_forest','volcanic','swamp','frozen','mountain'];
 function makeGen(seed,ver=1){
@@ -920,6 +924,7 @@ function makeGen(seed,ver=1){
   }
   function ruinAt(cx,cy){
     if(Math.abs(cx)+Math.abs(cy)<3||hash(cx,cy,99)>.07||villageOf(cx*CHUNK+8,cy*CHUNK+8))return null;
+    if(ver>=3&&spawnPt&&Math.hypot(cx*CHUNK+8-spawnPt.x,cy*CHUNK+8-spawnPt.y)<SAFE_R)return null;
     const x=cx*CHUNK+8,y=cy*CHUNK+8;
     for(let oy=-3;oy<=3;oy++)for(let ox=-3;ox<=3;ox++){const i=info(x+ox,y+oy);if(i.terrain!=='land'||i.vol)return null}
     return{x,y};
@@ -981,7 +986,9 @@ function makeGen(seed,ver=1){
   function line(x0,y0,x1,y1,f){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)f(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n))}
   function buildVillage(cx,cy,salt){
     const r=mulberry(((seed^Math.imul(cx,92821)^Math.imul(cy,68917))+salt)>>>0);
-    const v={x:cx,y:cy,name:N1[Math.floor(r()*N1.length)]+' '+N2[Math.floor(r()*N2.length)],builds:[],paths:new Set(),key:key(cx,cy),seed:Math.floor(r()*1e9)};
+    const n1=N1[Math.floor(r()*N1.length)];let n2=N2[Math.floor(r()*N2.length)];
+    if(['Pedra','Brasa','Cinza','Alva'].includes(n1))n2=n2.replace(/^(Velh|Clar|Sombri|Dourad|Alt|Fund)o$/,'$1a');
+    const v={x:cx,y:cy,name:n1+' '+n2,builds:[],paths:new Set(),key:key(cx,cy),seed:Math.floor(r()*1e9)};
     const occ=new Set();
     const place=(type,ax,ay)=>{const fp=footprint(type,ax,ay);for(const [x,y] of fp)if(occ.has(key(x,y))||info(x,y).terrain!=='land')return false;for(const [x,y] of fp){occ.add(key(x,y));for(const [dx,dy] of [[1,0],[-1,0],[0,1]])occ.add(key(x+dx,y+dy)+'m')}v.builds.push({type,ax,ay});return true};
     for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)v.paths.add(key(cx+x,cy+y));
@@ -1043,9 +1050,15 @@ function invAdd(inv,id,n){
   let left=n;const max=stackOf(id);
   for(const s of inv){if(left<=0)break;if(s&&s.id===id&&s.n<max){const m=Math.min(left,max-s.n);s.n+=m;left-=m}}
   // ferramentas e armas novas vão primeiro para os 5 espaços da barra de atalhos, se houver espaço livre
-  const tool=!!(ITEMS[id]&&(ITEMS[id].tool||ITEMS[id].weapon));
+  const tool=!!(ITEMS[id]&&(ITEMS[id].tool||ITEMS[id].weapon||ITEMS[id].place));
   const order=inv.map((_,i)=>i);if(tool)order.sort((a,b)=>(a<5?0:1)-(b<5?0:1)||a-b);
   for(const i of order){if(left<=0)break;if(!inv[i]){const m=Math.min(left,max);inv[i]=newStack(id,m);left-=m}}
+  // item de construir com os atalhos cheios: troca de lugar com um material da barra
+  if(ITEMS[id]?.place&&S&&inv===S.inv&&!inv.slice(0,5).some(s=>s&&s.id===id)){
+    const i=inv.findIndex((s,i)=>i>=5&&s&&s.id===id),mat=s=>{const d=ITEMS[s.id];return!(d.tool||d.weapon||d.place||d.food)};
+    let j=-1;for(let k=4;k>=0;k--)if(inv[k]&&mat(inv[k])&&(k!==S.sel||j<0)){j=k;if(k!==S.sel)break}
+    if(i>=0&&j>=0)[inv[i],inv[j]]=[inv[j],inv[i]];
+  }
   return left;
 }
 const invCount=(inv,id)=>inv.reduce((a,s)=>a+(s&&s.id===id?s.n:0),0);
@@ -2359,7 +2372,7 @@ function freshState(seed,genV=GEN_V){
     inv:Array(20).fill(null),sel:0,removed:{},structs:{},bags:[],spawn:sp,seen:{},quest:null,found:{},vfarm:{},look:null,sk:{learned:{},slots:[null,null,null,null]}};
 }
 function freshRuntime(){
-  return{res:new Map(),creatures:[],corpses:[],chunks:new Set(),ground:new Map(),gjobs:new Map(),pcd:{},water:new Map(),foam:new Map(),amb:[],viewTrees:[],wind:0,rings:[],trail:[],nBfly:0,mini:new Map(),parts:[],proj:[],eproj:[],fx:[],hitstop:0,flash:0,occ:new Map(),texts:[],
+  return{res:new Map(),focus:[],creatures:[],corpses:[],chunks:new Set(),ground:new Map(),gjobs:new Map(),pcd:{},water:new Map(),foam:new Map(),amb:[],viewTrees:[],wind:0,rings:[],trail:[],nBfly:0,mini:new Map(),parts:[],proj:[],eproj:[],fx:[],hitstop:0,flash:0,occ:new Map(),texts:[],
     vocc:new Map(),villages:new Map(),npcs:[],
     pl:{fx:0,fy:1,face:1,dodge:0,dx:0,dy:0,atk:0,atkAnim:0,atkKind:'attack',ifr:0,hurt:0,dead:false,deadT:0,walk:0,edelay:0,moving:false,sprint:false,sleep:0,vx:0,vy:0,spdA:0,mv:0,sprintA:false,_ad:.25,_la:0},
     last:performance.now(),hudT:0,saveT:0,nightT:0,miniT:0,lastChunk:'',shake:0};
@@ -2460,18 +2473,18 @@ function elemMult(c,el){const r=RESI[c.kind];return r&&r[el]!==undefined?r[el]:1
 
 // ---------------- status nas criaturas: queimar, lentidão, congelar, enraizar, enfraquecer, assustar, atordoar
 function applyStatus(c,type,t,p){
-  if(!R.creatures.includes(c)||S.p.lvl<(c.d.lvl||1))return;const s=c.st||(c.st={});
+  if(!R.creatures.includes(c))return;const s=c.st||(c.st={});
   if(c.d.boss){if(type==='fear')return;if(type==='freeze'||type==='stun'||type==='root')t*=.35;else if(type==='slow')t*=.6}
   s[type]=Math.max(s[type]||0,t);if(p!==undefined)s[type+'p']=p;
   if(type==='freeze')s.slow=0;
 }
-// nível insuficiente: a criatura não recebe dano e o jogador é avisado
-function tooWeak(c){
-  if(S.p.lvl>=(c.d.lvl||1))return false;
-  floatText(c.x,c.y-20,`precisa do nível ${c.d.lvl}`,'#90caf9');return true;
+// nível abaixo do recomendado: a criatura ainda apanha, mas só leva 40% do dano (mínimo 1) e o jogador é avisado
+function lvlMult(c){
+  if(S.p.lvl>=(c.d.lvl||1))return 1;
+  if(!(c.lvWarn>S.clock)){c.lvWarn=S.clock+2.5;floatText(c.x,c.y-30,`nível ${c.d.lvl} recomendado`,'#90caf9')}return .4;
 }
 function dotHit(c,dmg,el){ // dano contínuo: ignora defesa e não empurra
-  if(!R.creatures.includes(c)||tooWeak(c))return;const real=Math.max(1,Math.round(dmg*elemMult(c,el)));c.hp-=real;c.flash=.08;floatText(c.x,c.y-18,'-'+real,ELEMS[el].c);c.aggro=true;if(c.hp<=0)killCreature(c)}
+  if(!R.creatures.includes(c))return;const real=Math.max(1,Math.round(dmg*elemMult(c,el)*lvlMult(c)));c.hp-=real;c.flash=.08;floatText(c.x,c.y-18,'-'+real,ELEMS[el].c);c.aggro=true;if(c.hp<=0)killCreature(c)}
 function stepStatus(c,dt){
   const s=c.st;if(!s)return false;
   for(const k of ['burn','slow','freeze','root','weak','fear','stun'])if(s[k]>0)s[k]=Math.max(0,s[k]-dt);
@@ -2491,13 +2504,13 @@ function pushCreature(c,mx,my){ // empurrão: não é travado por enraizar/conge
 // ---------------- dano nas criaturas (fl: 1 = pesado: tremor e pausa curta; 2 = suave: sem empurrão nem tropeço)
 function hitCreature(c,dmg,kb=4,el=null,fl=0){
   if(!R.creatures.includes(c))return;
-  if(tooWeak(c)){c.aggro=true;return}
+  c.struck=true;const lm=lvlMult(c);
   const heavy=fl&1,soft=fl&2;let mult=1;
   if(el){mult=elemMult(c,el);dmg*=mult}else if(c.d.phys)dmg*=c.d.phys;
   if(c.st&&c.st.freeze>0)dmg*=1.25; // gelo quebradiço
   const crit=!soft&&Math.random()<critChance();if(crit)dmg*=1.8+abilVal('crit')/60;
   if(!el&&!soft&&!R.noAdr)gainAdr(crit?.24:.14); // acertar golpes enche a adrenalina
-  const real=Math.max(1,Math.round(Math.max(dmg*.5,dmg-c.d.def))),ec=el?ELEMS[el]:null;c.hp-=real;
+  const real=Math.max(1,Math.round(Math.max(dmg*.5,dmg-c.d.def)*lm)),ec=el?ELEMS[el]:null;c.hp-=real;
   if(!soft){c.flash=.15;burst(c.x,c.y-8,crit?'#ffd54f':ec?ec.c2:'#fff',crit?10:4);beep(crit?260:180,.05);
     const bc=bloodOf(c);for(let n=0;n<(crit?8:4);n++)pt(c.x+rf(-3,3),c.y-10+rf(-3,2),rf(-40,40),rf(-70,-25),.3+Math.random()*.2,bc,2,200)}
   floatText(c.x,c.y-20,(crit?'CRÍTICO -':'-')+real+(el&&mult>=1.3?' fraco!':el&&mult<=.5?' resiste':''),crit?'#ffd54f':ec?ec.c2:'#ffe0b2',crit);
@@ -3389,8 +3402,8 @@ function loadChunk(cx,cy){
       }
       put(tp.x,tp.y-9,'temple_art');
       if(!S.removed[key(tp.x,tp.y-6)])put(tp.x,tp.y-6,'temple_chest');
-      spawnCreature('skeleton',(tp.x-3)*TILE+8,(tp.y-4)*TILE+8,ck);
-      spawnCreature('skeleton',(tp.x+3)*TILE+8,(tp.y-4)*TILE+8,ck);
+      if(!safeStart(tp.x,tp.y)){spawnCreature('skeleton',(tp.x-3)*TILE+8,(tp.y-4)*TILE+8,ck);
+      spawnCreature('skeleton',(tp.x+3)*TILE+8,(tp.y-4)*TILE+8,ck)}
     }
   }
   // marco do bioma (só se o jogador não tiver construído ali)
@@ -3404,8 +3417,10 @@ function loadChunk(cx,cy){
   {const cv=gen.caveAt(cx,cy);if(cv)R.res.set(key(cv.x,cv.y),{kind:'cave_mouth',tx:cv.x,ty:cv.y,x:cv.x*TILE+8,y:cv.y*TILE+8,hp:9999,flash:0,ck,v:0})}
   const rng=mulberry((S.seed^Math.imul(cx,73856093)^Math.imul(cy,19349663))>>>0);
   const nearSpawn=(tx,ty)=>Math.hypot(tx-S.spawn.x,ty-S.spawn.y)<18;
+  // ninguém hostil nasce perto do início (vale também para saves antigos, sem mexer no mapa)
+  const safeStart=(tx,ty)=>Math.hypot(tx-S.spawn.x,ty-S.spawn.y)<SAFE_R;
   const ruin=gen.ruinAt(cx,cy);
-  if(ruin&&!S.removed[key(ruin.x,ruin.y)])for(let i=0;i<2;i++)spawnCreature('skeleton',(ruin.x+(i?2:-2))*TILE+8,(ruin.y+1)*TILE+8,ck);
+  if(ruin&&!S.removed[key(ruin.x,ruin.y)]&&!safeStart(ruin.x,ruin.y))for(let i=0;i<2;i++)spawnCreature('skeleton',(ruin.x+(i?2:-2))*TILE+8,(ruin.y+1)*TILE+8,ck);
   // cada vulcão tem um chefe morando na cratera: Golem de Lava (nível 12) e, mais tarde, o Dragão (nível 15)
   {const vc=gen.volcanoCenter(cx,cy);
    if(vc){const vx=vc.x,vy=vc.y,vk='v'+vx+','+vy,kind=gen.hash(vx,vy,90)<.25?'dragon':'lava_golem';
@@ -3414,7 +3429,7 @@ function loadChunk(cx,cy){
     const tx=cx*CHUNK+Math.floor(rng()*CHUNK),ty=cy*CHUNK+Math.floor(rng()*CHUNK);
     if(!tileFree(tx,ty))continue;
     for(const [kind,ch] of Object.entries(BIOMES[gen.info(tx,ty).biome].cr)){
-      if(rng()<ch*4){if(!((nearSpawn(tx,ty)||gen.villageOf(tx,ty))&&CREA[kind].beh!=='passive'))spawnCreature(kind,tx*TILE+8,ty*TILE+8,ck);break}
+      if(rng()<ch*4){if(!((nearSpawn(tx,ty)||gen.villageOf(tx,ty))&&CREA[kind].beh!=='passive'||safeStart(tx,ty)&&['aggressive','territorial'].includes(CREA[kind].beh)))spawnCreature(kind,tx*TILE+8,ty*TILE+8,ck);break}
     }
   }
 }
@@ -3609,6 +3624,7 @@ function nightSpawns(dt){
   for(let tries=0;tries<12;tries++){
     const a=Math.random()*Math.PI*2,d=160+Math.random()*60,x=S.p.x+Math.cos(a)*d,y=S.p.y+Math.sin(a)*d,tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);
     if(!tileFree(tx,ty)||gen.info(tx,ty).terrain!=='land')continue;
+    if(first&&Math.hypot(tx-S.spawn.x,ty-S.spawn.y)<SAFE_R)continue; // primeira noite: nada nasce perto do início
     let safe=false;for(const [k,st] of Object.entries(S.structs)){const b=BUILD[st.type],r=b.light?7:(b.safe||0)+((st.lvl||1)-1)*3;if(!r)continue;const [sx,sy]=unkey(k);if(Math.hypot(sx-tx,sy-ty)<r){safe=true;break}}
     if(safe||gen.villageOf(tx,ty)||(S.myVillage&&Math.hypot(tx-S.myVillage.x,ty-S.myVillage.y)<(vDone(S.myVillage,'watchtower')?24:16)))continue;
     const roll=Math.random(),biome=gen.info(tx,ty).biome;
@@ -3755,7 +3771,7 @@ function attack(){
   const best=hitTarget(reach,pl.fx,pl.fy);
   pl.atkKind=best&&!best.isC?'chop':'attack';
   if(!best){beep(500,.02,'square',.02);return}
-  if(best.isC){hitCreature(best.o,dmg,kb,null,kb>=10?1:0);if(w?.stun&&Math.random()<w.stun)applyStatus(best.o,'stun',.6);if((tool||(w&&!w.ranged))&&S.p.lvl>=(best.o.d.lvl||1))wearTool();return}
+  if(best.isC){hitCreature(best.o,dmg,kb,null,kb>=10?1:0);if(w?.stun&&Math.random()<w.stun)applyStatus(best.o,'stun',.6);if(tool||(w&&!w.ranged))wearTool();return}
   const r=best.o,rd=RES[r.kind];
   if(rd.tool&&(rd.tool!==tool||tier<(rd.tier||0))){toast(rd.tool==='axe'?'Preciso de um machado':['Preciso de uma picareta','Preciso de uma picareta','Preciso de uma picareta de ferro'][rd.tier||0]);beep(110,.05);return}
   r.hp-=dmg;r.flash=.12;burst(r.x,r.y-8,['rock','pebble','pillar'].includes(rd.shape)?'#cfcfcf':'#8bc34a',5);beep(rd.shape==='rock'?140:220,.05);
@@ -4369,7 +4385,9 @@ function drawRes(r,t){
   const s=dsPropFor(r)||resSprite(r.kind,r.v||0);if(!s)return;
   const tall=d.shape==='tree'||d.shape==='pine'||d.shape==='dead',soft=d.shape==='bush'||d.shape==='grass'||d.shape==='herb'||d.shape==='cactus';
   const img=r.flash>0?whiteOf(s):s,x=r.x+(r.flash>0?Math.sin(t*60):0),y=r.y+(tall?8:5);
-  const behind=tall&&mode==='play'&&S.p.y<r.y+2&&Math.abs(S.p.x-r.x)<img.width/D*.42&&S.p.y>y-img.height/D+4;if(behind)ctx.globalAlpha=.5;
+  let behind=false;
+  if(tall&&mode==='play'){const hw=img.width/D*.45,top=y-img.height/D+4;for(const f of R.focus){if(f.y<r.y+2&&f.y>top&&Math.abs(f.x-r.x)<hw+(f.d?f.d.sz*.5:0)){behind=true;break}}}
+  if(behind)ctx.globalAlpha=.42;
   if(FOL_MAP[r.kind]&&tall)treeShade(r.x+2,r.y+7,Math.min(34,img.width*.3),t,(r.x*7+r.y*13)*.05);
   else if(FOL_MAP[r.kind]||r.kind==='bush'||d.shape==='rock')shadow(r.x+(tall?4:1),r.y+(tall?7:4),tall?Math.min(34,img.width*.3):Math.min(16,img.width*.34));
   if((tall||soft)&&r.flash<=0){if(tall&&R.viewTrees.length<60)R.viewTrees.push(r);if(FOL_MAP[r.kind]&&d.shape!=='dead'){const hs=(r.x*7+r.y*13)|0,vi=treeVariant(img,r.kind==='tree'||r.kind==='tree_dark'?(hs>>3)&3:0);treeBlit(vi,x,y,.042*Math.min(1,90/img.height)*1.1,r.x*.07+r.y*.05,t,(hs>>5)&1);if(r.kind==='tree'||r.kind==='tree_dark'||r.kind==='tree_autumn'){const bb=r.kind==='tree_dark'?'dark_forest':'forest';drawTuft({x:r.x-7,y:r.y+9,v:5,b:bb,ph:hs&63,sc:.95},t,[]);drawTuft({x:r.x+6,y:r.y+10,v:(hs>>2)&1?0:4,b:bb,ph:(hs>>4)&63,sc:.85},t,[])}}else swayBlit(img,x,y,(tall?(d.shape==='dead'?.02:.042):d.shape==='cactus'?.008:.05)*Math.min(1,90/img.height)*1.1,r.x*.07+r.y*.05,t)}
@@ -4695,6 +4713,8 @@ function draw(t){
   const N=CHUNK*TILE*D,c0x=fdiv(camI,N),c0y=fdiv(camJ,N),c1x=fdiv(camI+cv.width,N),c1y=fdiv(camJ+cv.height,N);
   for(let cy=c0y;cy<=c1y;cy++)for(let cx=c0x;cx<=c1x;cx++){ctx.drawImage(groundCanvas(cx,cy),cx*N,cy*N);const fo=R.foam.get(key(cx,cy));if(fo){const w=Math.sin(t*1.25+(cx*3+cy*5)*.7);ctx.globalAlpha=.62+.22*w;ctx.drawImage(fo.a,cx*N,cy*N,N,N);ctx.globalAlpha=.3+.14*(-w);ctx.drawImage(fo.b,cx*N,cy*N,N,N);ctx.globalAlpha=1}}
   prewarm();R.wind=.5+.5*Math.sin(t*.23)*Math.sin(t*.071+1);R.viewTrees.length=0;
+  // quem a copa não pode esconder: herói e criaturas hostis na tela
+  R.focus=[P];for(const c of R.creatures)if(!HARMLESS(c)&&Math.abs(c.x-P.x)<VW&&Math.abs(c.y-P.y)<VH)R.focus.push(c);
   drawWaves(c0x,c0y,c1x,c1y,t);wxDrawGround(t);
   // água viva: reflexos que correm e cintilam
   {const gs=gen.seed|0,x0=camX-16,x1=camX+VW+16,y0=camY-16,y1=camY+VH+16;
@@ -4940,7 +4960,7 @@ function renderPanel(){
     for(const [k,[n,desc]] of Object.entries(ATTRS))h+=`<div class="attr"><div><b>${n}</b> <span style="color:var(--mute);font-size:13px">${desc}</span></div><b>${P.attr[k]}</b><button class="btn sm" data-a="pt" data-k="${k}" ${P.pts?'':'disabled'}>+</button></div>`;
     h+='</div><div>';
     for(const [slot,label] of [['head','Cabeça'],['body','Corpo'],['feet','Pés'],['cape','Capa']]){const id=P.eq[slot];
-      h+=`<div class="eq">${id?`<img alt="" src="${icon(id)}">`:'<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'}<div><b style="font:600 14px var(--px)">${label}</b><div style="color:var(--mute);font-size:13px">${id?`${ITEMS[id].name} · defesa +${ITEMS[id].armor.def}${(HELM_BONUS[id]||CLOTH_BONUS[id])?'<br>'+(HELM_BONUS[id]||CLOTH_BONUS[id]):''}`:'vazio'}</div></div>${id?`<button class="btn sm" data-a="unwear" data-k="${slot}">Tirar</button>`:''}</div>`}
+      h+=`<div class="eq">${id?`<img alt="" src="${icon(id)}">`:'<img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">'}<div><b style="font:600 14px var(--px)">${label}</b><div style="color:var(--mute);font-size:13px">${id?`${ITEMS[id].name} · defesa +${ITEMS[id].armor.def}${(HELM_BONUS[id]||CLOTH_BONUS[id])?'<br>'+(HELM_BONUS[id]||CLOTH_BONUS[id]):''}`:'vazio'}</div></div>${id?`<button class="btn sm" data-a="unwear" data-k="${slot}">Tirar</button>`:''}</div>`}
     h+=diaryHtml();
     h+=`<p style="margin-top:8px">Vida ${Math.ceil(P.hp)}/${maxHp()} · Energia ${Math.floor(P.en)}/${maxEn()} · Defesa ${defense()} · Dano ×${dmgMul().toFixed(2)} · Velocidade ×${(1+(P.attr.agi-1)*.03).toFixed(2)}</p></div></div>`;
   }
@@ -5276,7 +5296,7 @@ const ART={
     for(const x of [108,214,330])aTorch(g,x,182,t);aTorch(g,-6,184,t);
     // o zumbi chega; o guarda corre, golpeia e ele recua
     const c=t%6,zx=c<2.6?aMix(-30,74,c/2.6):c<4.2?74:aMix(74,-30,(c-4.2)/1.8),hit=c>2.8&&c<4.2&&(c-2.8)%.6<.2;
-    aMob(g,'c_zombie',zx,197,t,{mv:c<2.6||c>4.2,flash:hit,tint:hit?null:'rgba(5,8,30,.45)'});
+    aMob(g,'c_zombie',zx,197,t,{mv:c<2.6||c>4.2,tint:hit?'rgba(255,170,130,.35)':'rgba(5,8,30,.45)'});
     const gx=c<1?120:c<2.6?aMix(120,100,(c-1)/1.6):c<4.6?100:aMix(100,120,(c-4.6)/1),gm=(c>1&&c<2.6)||(c>4.6&&c<5.6),atk=c>2.6&&c<4.4;
     aMan(g,AV[2],gx,196,t,atk?{kind:'attack',p:((c-2.6)/.6)%1,flip:true}:{kind:gm?'move':'idle',flip:c<4.6});
     const sp=aImgSp(g,gx,atk?((c-2.6)/.6)%1:0,c<4.6);
