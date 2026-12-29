@@ -1,0 +1,76 @@
+// Corpo debaixo da roupa, e roupa debaixo de roupa: mede quanto cada vértice está coberto e afunda ou esconde o que furaria o pano.
+import { dados } from './corpo.js';
+/* grade de triângulos e raio curto ao longo da normal. P: posições; tri: índices em P */
+function grade(P, tri, c = .035) {
+  const H = new Map(), K = (x, y, z) => (x + 200) * 160000 + (y + 200) * 400 + z + 200; for (let t = 0; t < tri.length; t += 3) { const a = tri[t] * 3, b = tri[t + 1] * 3, d = tri[t + 2] * 3, lo = [0, 0, 0], hi = [0, 0, 0]; for (let k = 0; k < 3; k++) { lo[k] = Math.floor(Math.min(P[a + k], P[b + k], P[d + k]) / c); hi[k] = Math.floor(Math.max(P[a + k], P[b + k], P[d + k]) / c); } for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = K(x, y, z); let l = H.get(k); if (!l) H.set(k, l = []); l.push(t); } }
+  /* menor distância assinada (m) da superfície em [-r0, r1]; 9 = nada */
+  return (px, py, pz, nx, ny, nz, r0, r1) => {
+    const ox = px - nx * r0, oy = py - ny * r0, oz = pz - nz * r0, L = r0 + r1, ex = ox + nx * L, ey = oy + ny * L, ez = oz + nz * L; let m = 9;
+    for (let x = Math.floor(Math.min(ox, ex) / c); x <= Math.floor(Math.max(ox, ex) / c); x++) for (let y = Math.floor(Math.min(oy, ey) / c); y <= Math.floor(Math.max(oy, ey) / c); y++) for (let z = Math.floor(Math.min(oz, ez) / c); z <= Math.floor(Math.max(oz, ez) / c); z++) {
+      const l = H.get(K(x, y, z)); if (l) for (const t of l) {
+        const a = tri[t] * 3, b = tri[t + 1] * 3, d = tri[t + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[d] - P[a], vy = P[d + 1] - P[a + 1], vz = P[d + 2] - P[a + 2], hx = ny * vz - nz * vy, hy = nz * vx - nx * vz, hz = nx * vy - ny * vx, det = ux * hx + uy * hy + uz * hz; if (Math.abs(det) < 1e-12) continue;
+        const f = 1 / det, sx = ox - P[a], sy = oy - P[a + 1], sz = oz - P[a + 2], u = f * (sx * hx + sy * hy + sz * hz); if (u < -.02 || u > 1.02) continue; const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, v = f * (nx * qx + ny * qy + nz * qz); if (v < -.02 || u + v > 1.02) continue; const w = f * (vx * qx + vy * qy + vz * qz); if (w >= 0 && w <= L && w - r0 < m) m = w - r0;
+      }
+    } return m;
+  };
+}
+export function normaisV(P, tri, n) { const N = new Float32Array(n * 3); for (let i = 0; i < tri.length; i += 3) { const a = tri[i] * 3, b = tri[i + 1] * 3, c = tri[i + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const q of [a, b, c]) { N[q] += x; N[q + 1] += y; N[q + 2] += z; } } for (let i = 0; i < n * 3; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } return N; }
+export const ehPerna = v => { vizinhos(); return QUADRIL[v]; };
+export const noPe = v => (PE ||= vertsPe())[v];
+export const vertsPe = () => { vizinhos(); const D = dados(), ps = ['foot_l', 'ball_l', 'foot_r', 'ball_r'].map(n => D.io[n]), o = new Uint8Array(NB); for (let v = 0; v < NB; v++) { let w = 0; for (let k = 0; k < 4; k++) if (ps.includes(D.si[v * 4 + k])) w += D.sw[v * 4 + k]; o[v] = w > 140 ? 1 : 0; } return o; };
+const triV = pc => pc._triV ||= Uint32Array.from(pc.tri, r => pc.rv[r]), NB = 13380;
+let VZ = null, TB = null, PERNA = null, PE = null, QUADRIL = null;
+function vizinhos() { if (VZ) return VZ; const D = dados(), s = Array.from({ length: NB }, () => new Set()); TB = []; for (let i = 0; i < D.tri.length; i += 3) { const a = D.rv[D.tri[i]], b = D.rv[D.tri[i + 1]], c = D.rv[D.tri[i + 2]]; if (a >= NB || b >= NB || c >= NB) continue; TB.push(a, b, c); s[a].add(b).add(c); s[b].add(a).add(c); s[c].add(a).add(b); } VZ = s.map(x => [...x]); const ps = ['l', 'r'].flatMap(k => ['thigh_', 'calf_', 'foot_', 'ball_'].map(n => D.io[n + k])); PERNA = new Uint8Array(NB); for (let v = 0; v < NB; v++) { let w = 0; for (let k = 0; k < 4; k++) if (ps.includes(D.si[v * 4 + k])) w += D.sw[v * 4 + k]; PERNA[v] = w > 110 ? 1 : 0; } const pv = D.io.pelvis; QUADRIL = PERNA.slice(); for (let v = 0; v < NB; v++) for (let k = 0; k < 4; k++) if (D.si[v * 4 + k] === pv && D.sw[v * 4 + k] > 60) QUADRIL[v] = 1; return VZ; }
+/* distância pele -> peça por vértice do corpo (9 = descoberto). A peça é presa aos vértices do corpo, então vale para qualquer corpo: uma conta por peça. */
+function distancia(pc, posicoes, corpo, slot) {
+  if (pc._cob) return pc._cob; vizinhos(); const P = corpo.pos, N = normaisV(P, TB, P.length / 3), { Q, g } = gradeDe(pc, corpo, posicoes), e = corpo.p.escala, d = new Float32Array(NB).fill(9), perna = slot === 'pernas' || slot === 'pes' || slot === 'intima';
+  let b = [9, 9, 9, -9, -9, -9]; for (let i = 0; i < Q.length; i++) { const k = i % 3; b[k] = Math.min(b[k], Q[i]); b[k + 3] = Math.max(b[k + 3], Q[i]); }
+  for (let v = 0; v < NB; v++) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; if (!VZ[v].length || x < b[0] - .03 || y < b[1] - .03 || z < b[2] - .03 || x > b[3] + .03 || y > b[4] + .03 || z > b[5] + .03) continue; if (PERNA[v] && !perna) continue; const h = g(x, y, z, N[v * 3], N[v * 3 + 1], N[v * 3 + 2], .016 * e, .034 * e); if (h < 9) d[v] = h / e; } return pc._cob = d;
+}
+/* devolve {anel: 0 descoberto, 1..n = distância em arestas até a pele à mostra; h: folga em metros} */
+export function cobertura(corpo, L, posicoes) {
+  vizinhos(); const h = new Float32Array(NB).fill(9); for (const l of L) { if (l.corta || !l.pc.tri.length) continue; const d = distancia(l.pc, posicoes, corpo, l.slot); for (let v = 0; v < NB; v++) if (d[v] < h[v]) h[v] = d[v]; }
+  { const pe = PE ||= vertsPe(); for (const l of L) if (l.slot === 'pes') { const d = distancia(l.pc, posicoes, corpo, l.slot); let a = 0, b = 0; for (let v = 0; v < NB; v++) if (pe[v]) { a++; if (d[v] < 9) b++; } l.pc._fecha = b / a; if (b / a > .85) for (let v = 0; v < NB; v++) if (pe[v] && h[v] === 9) h[v] = .004; } } // bota fechada: o pé inteiro some
+  const anel = new Uint8Array(NB).fill(200); let f = []; for (let v = 0; v < NB; v++) if (h[v] === 9) { anel[v] = 0; f.push(v); } for (let k = 1; f.length && k < 8; k++) { const g = []; for (const v of f) for (const w of VZ[v]) if (anel[w] === 200) { anel[w] = k; g.push(w); } f = g; } return { anel, h };
+}
+const FOLGA = .008;
+/* afunda os vértices cobertos de uma geometria de pele. vs: vértice do corpo por vértice da geometria */
+export function afundar(g, vs, C, e) { const a = g.attributes.position, N = g.attributes.normal, B = g.userData.base ||= a.array.slice(), X = a.array; X.set(B); for (let i = 0; i < vs.length; i++) { const v = vs[i], k = C.anel[v]; if (!k) continue; const m = Math.min(.016, Math.max(0, FOLGA - C.h[v]) + Math.min(k, 3) * .0012) * e; X[i * 3] -= N.getX(i) * m; X[i * 3 + 1] -= N.getY(i) * m; X[i * 3 + 2] -= N.getZ(i) * m; } a.needsUpdate = true; }
+/* roupa de baixo fora da de cima: quanto cada vértice de `dentro` precisa recuar (m, corpo escala 1) e a normal. Conta única por par de peças. */
+const PAR = new Map();
+// direção "para fora do corpo" de cada vértice da peça (a beira dobrada do cós aponta para cima; a do corpo não)
+function direcoes(pc, corpo, N, Pd) { vizinhos(); const q = corpo.junta('thigh_l'), qx = q.x, qy = q.y - .05 * corpo.p.escala, qz = q.z, sx = corpo.junta('upperarm_l').x; if (corpo._nBp !== corpo.pos) { corpo._nBp = corpo.pos; corpo._nB = normaisV(corpo.pos, TB, corpo.pos.length / 3); } const B = corpo._nB; for (let v = 0; v < pc.nv; v++) { let x = 0, y = 0, z = 0; for (let j = 0; j < 3; j++) { const i = pc.ref[v * 3 + j] * 3, w = Math.max(0, pc.w[v * 3 + j]); x += B[i] * w; y += B[i + 1] * w; z += B[i + 2] * w; } const l = Math.hypot(x, y, z); if (l > .5) { N[v * 3] = x / l; N[v * 3 + 1] = y / l; N[v * 3 + 2] = z / l; } else { const X = Pd[v * 3], Y = Pd[v * 3 + 1]; if (Math.abs(X) > sx) continue; let ox = Y < qy ? X - Math.sign(X) * qx : X, oz = Pd[v * 3 + 2] - qz; const ol = Math.hypot(ox, oz) || 1; ox /= ol; oz /= ol; if (N[v * 3] * ox + N[v * 3 + 2] * oz < .4) { N[v * 3] = ox; N[v * 3 + 1] = 0; N[v * 3 + 2] = oz; } } } return 1; }
+let ultG = null; // grades do corpo atual, para não refazer a mesma peça em cada par
+function gradeDe(pc, corpo, posicoes) { if (ultG?.pos !== corpo.pos) ultG = { pos: corpo.pos, m: new Map() }; let r = ultG.m.get(pc); if (!r) { const Q = posicoes(corpo, pc), b = [9, 9, 9, -9, -9, -9]; for (let i = 0; i < Q.length; i++) { const k = i % 3; if (Q[i] < b[k]) b[k] = Q[i]; if (Q[i] > b[k + 3]) b[k + 3] = Q[i]; } ultG.m.set(pc, r = { Q, g: grade(Q, triV(pc)), b }); } return r; }
+export function recuo(dentro, fora, corpo, posicoes, Pd) {
+  const k = dentro._id + '|' + fora._id; if (dentro._id && fora._id && PAR.has(k)) return PAR.get(k); const e = corpo.p.escala, { Q, g, b } = gradeDe(fora, corpo, posicoes), N = normaisV(Pd, triV(dentro), dentro.nv), cam = Q.length && direcoes(dentro, corpo, N, Pd), r = new Float32Array(dentro.nv), cob = new Uint8Array(dentro.nv); let n = 0;
+  const f = .05 * e, capa = /^(capa|capuz)/.test(fora._id || ''), r0 = capa ? .048 : .020, tet = capa ? .06 : .026, fg = capa ? .016 : .007; for (let v = 0; v < dentro.nv; v++) { const X = Pd[v * 3], Y = Pd[v * 3 + 1], Z = Pd[v * 3 + 2]; if (X < b[0] - f || Y < b[1] - f || Z < b[2] - f || X > b[3] + f || Y > b[4] + f || Z > b[5] + f) continue; const h = g(Pd[v * 3], Pd[v * 3 + 1], Pd[v * 3 + 2], N[v * 3], N[v * 3 + 1], N[v * 3 + 2], r0 * e, .030 * e); if (h < 9) { cob[v] = 1; n++; } if (h < fg * e) r[v] = Math.min(tet, fg - h / e); } const o = n ? { r, N, cob } : null; if (dentro._id && fora._id) PAR.set(k, o); return o;
+}
+/* barra da túnica acompanha a coxa que está logo abaixo (senão a perna levantada fura o pano). Uma conta por peça. */
+export function pesosSaia(pc, corpo, P) {
+  if (pc._saia) return; pc._saia = 1; vizinhos(); const D = dados(), B = corpo.pos, e = corpo.p.escala, c = .06 * e, H = new Map(), K = (x, y, z) => (x + 200) * 160000 + (y + 200) * 400 + z + 200, perna = new Set(['thigh_l', 'thigh_r', 'calf_l', 'calf_r'].map(n => D.io[n])), sola = corpo.junta('calf_l').y - .06 * e; let viu = 0;
+  for (let v = 0; v < pc.nv; v++) for (let k = 0; k < 4; k++) if (perna.has(pc.si[v * 4 + k]) && pc.sw[v * 4 + k] > 20) { viu++; break; } if (viu < 30) return;
+  for (let v = 0; v < NB; v++) if (QUADRIL[v] && B[v * 3 + 1] > sola - .1) { const k = K(Math.floor(B[v * 3] / c), Math.floor(B[v * 3 + 1] / c), Math.floor(B[v * 3 + 2] / c)); let l = H.get(k); if (!l) H.set(k, l = []); l.push(v); }
+  const s = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, si = pc.si.slice(), sw = pc.sw.slice();
+  for (let v = 0; v < pc.nv; v++) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; if (y < sola) continue; const L = []; const X = Math.floor(x / c), Y = Math.floor(y / c), Z = Math.floor(z / c); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let d = -1; d < 2; d++) for (const u of H.get(K(X + a, Y + b, Z + d)) || []) { const q = Math.hypot(B[u * 3] - x, B[u * 3 + 1] - y, B[u * 3 + 2] - z); if (q < c) L.push([q, u]); } if (!L.length) continue; L.sort((a, b) => a[0] - b[0]);
+    const q0 = L[0][0] / e, k = .9 * (1 - s(.03, .058, q0)) * s(.004, .045, Math.abs(x) / e); if (k < .02) continue; const m = new Map(), ad = (b, w) => w > 0 && m.set(b, (m.get(b) || 0) + w); let S = 0; const N = L.slice(0, 5); for (const [q] of N) S += 1 / (q + .004); for (const [q, u] of N) for (let j = 0; j < 4; j++) ad(D.si[u * 4 + j], D.sw[u * 4 + j] / (q + .004) / S * k); for (let j = 0; j < 4; j++) ad(pc.si[v * 4 + j], pc.sw[v * 4 + j] * (1 - k));
+    const O = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), T = O.reduce((a, b) => a + b[1], 0); let r = 255; for (let j = 3; j >= 0; j--) { const w = j ? Math.round((O[j]?.[1] || 0) / T * 255) : r; si[v * 4 + j] = O[j]?.[0] || 0; sw[v * 4 + j] = w; r -= w; } }
+  pc.si = si; pc.sw = sw;
+}
+/* pano solto não entra no vão entre as nádegas nem entre as coxas: estica de um lado ao outro */
+const SOLTA = /^(trapo|tunica|sobrecota|cota_|gambeson|manto|saiote|saia|brunea|camisa)/;
+export function esticar(pc, corpo, Q) {
+  if (!SOLTA.test(pc._id || '')) return; const e = corpo.p.escala, q = corpo.junta('thigh_l'), y0 = corpo.junta('calf_l').y - .02 * e, y1 = q.y + .13 * e, h = .016 * e, n = Math.ceil((y1 - y0) / h) + 1, T = new Float32Array(n), F = new Float32Array(n), zc = q.z; T.fill(9); F.fill(-9);
+  for (let i = 0; i < Q.length; i += 3) { const x = Math.abs(Q[i]) / e, b = Math.round((Q[i + 1] - y0) / h); if (b < 0 || b >= n || x < .03 || x > .115) continue; if (Q[i + 2] < T[b]) T[b] = Q[i + 2]; if (Q[i + 2] > F[b]) F[b] = Q[i + 2]; }
+  for (const [A, v] of [[T, 9], [F, -9]]) for (let b = 1; b < n; b++) if (A[b] === v) A[b] = A[b - 1]; pc._ao0 ||= pc.ao; const luz = !pc._est && (pc._est = 1) && (pc.ao = pc.ao.slice());
+  const s = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  for (let i = 0; i < Q.length; i += 3) { const x = Math.abs(Q[i]) / e, f = (Q[i + 1] - y0) / h; if (f < 0 || f >= n - 1 || x > .07) continue; const b = f | 0, t = f - b, k = (1 - s(.04, .07, x)) * (1 - s(y1 - .05 * e, y1, Q[i + 1])), tr = Q[i + 2] < zc, z = tr ? T[b] * (1 - t) + T[b + 1] * t + .004 * e : F[b] * (1 - t) + F[b + 1] * t - .004 * e; if (Math.abs(z) > 5) continue; const d = z - Q[i + 2]; const a = Math.abs(d) / e - (pc._ao0[i / 3] < 60 ? .010 : 0); if ((tr ? d < 0 : d > 0) && a > 0) { Q[i + 2] += Math.sign(d) * a * e * k * s(.001, .009, a); if (luz) pc.ao[i / 3] = Math.max(pc.ao[i / 3], 170 * k); } }
+}
+/* cinto e corda encostam na roupa: por fatia de ângulo, mede o vão até o pano e puxa para dentro */
+export function apertar(pc, corpo, P, L, posicoes) {
+  const e = corpo.p.escala, G = L.filter(l => (l.slot === 'torso' || l.slot === 'pernas') && !l.corta && l.pc.tri.length).map(l => gradeDe(l.pc, corpo, posicoes)); if (!G.length) return; const nb = 28, y0 = corpo.junta('spine_01').y; let cx = 0, cz = 0, n = 0; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - y0) < .12 * e) { cx += P[i]; cz += P[i + 2]; n++; } if (n < 20) return; cx = 0; cz /= n;
+  const V = new Float32Array(nb).fill(9), bin = i => { const a = Math.atan2(P[i] - cx, P[i + 2] - cz) / 6.28318 + .5; return a * nb; };
+  for (let i = 0; i < P.length; i += 3) { if (Math.abs(P[i + 1] - y0) > .14 * e) continue; const x = P[i] - cx, z = P[i + 2] - cz, l = Math.hypot(x, z) || 1, dx = x / l, dz = z / l; let h = 9; for (const { g } of G) { const r0 = .09 * e, q = g(P[i], P[i + 1], P[i + 2], -dx, 0, -dz, .03 * e, r0); if (q < h) h = q; } const b = Math.floor(bin(i)) % nb; if (h < V[b]) V[b] = h; }
+  for (let k = 0; k < 3; k++) for (let b = 0; b < nb; b++) if (V[b] === 9) V[b] = Math.min(V[(b + 1) % nb], V[(b + nb - 1) % nb]); const A = V.map((v, b) => { const m = Math.min(v, V[(b + 1) % nb] + .010, V[(b + nb - 1) % nb] + .010); return m > 5 ? 0 : m - .0015 * e; });
+  for (let i = 0; i < P.length; i += 3) { const f = bin(i) - .5 + nb, b = Math.floor(f), t = f - b, d = A[b % nb] * (1 - t) + A[(b + 1) % nb] * t, x = P[i] - cx, z = P[i + 2] - cz, l = Math.hypot(x, z) || 1; P[i] -= x / l * d; P[i + 2] -= z / l * d; }
+}

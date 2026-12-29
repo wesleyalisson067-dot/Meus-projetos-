@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset=utf8><style>body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script><canvas id=c></canvas><script type=module>
+// luz e clima no mundo de verdade (terreno, flora, pessoa). ?q=media&x=..&z=.. ; foto(hora,clima,{yaw,pit,dist})
+import * as THREE from 'three';import{NIVEIS}from'../js/qualidade.js';import{Ceu,configurarRenderer}from'../js/mundo/ceu.js';import{Pos}from'../js/mundo/pos.js';import{Terreno}from'../js/mundo/terreno.js';import{Flora}from'../js/mundo/flora.js';import{Pessoa}from'../js/gente/pessoa.js';
+const P=new URLSearchParams(location.search),q={...NIVEIS[P.get('q')||'media']};if(P.has('pixel'))Object.defineProperty(q,'pixel',{value:+P.get('pixel')});
+const R=new THREE.WebGLRenderer({canvas:c,antialias:!q.pos,preserveDrawingBuffer:true});configurarRenderer(R,q);R.setPixelRatio(P.has('q')&&q.ultra?q.pixel:1);R.setSize(innerWidth,innerHeight,false);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.08,6000);
+const T=new Terreno({cena:S,q});await T.carregar();const ceu=new Ceu({cena:S,renderer:R,camera:C,q,terreno:T});await ceu.carregar();ceu.velocidade=0;ceu.climaAuto=false;
+let F=null;if(!P.has('semflora'))try{F=new Flora({cena:S,terreno:T,q,renderer:R});await F.carregar()}catch(e){console.log('sem flora',e+'')}
+const p=new THREE.Vector3(+(P.get('x')||-60),0,+(P.get('z')||330));let G=null;if(!P.has('semgente'))try{G=await Pessoa.criar({povo:'humano',seed:7,roupa:P.get('roupa')||'soldado',armas:{d:'espada'}},{q,lod:0});S.add(G.g)}catch(e){console.log('sem pessoa',e+'')}
+const pos=new Pos({renderer:R,cena:S,camera:C,q});let O={yaw:.6,pit:-.08,dist:3.7,olha:2.6};
+const quadros=(n,dt=1/30)=>{for(let i=0;i<n;i++){T.atualizar(dt,C,p);ceu.atualizar(dt,p,T.bioma(p.x,p.z));F?.atualizar(dt,C,p,ceu.vento);G?.atualizar(dt,{})}pos.render(dt)};
+window.foto=async(h,cl='limpo',o={},n=4)=>{Object.assign(O,o);if(o.x!==undefined)p.set(o.x,0,o.z);p.y=T.altura(p.x,p.z);if(G){G.g.position.copy(p);G.g.rotation.y=O.yaw+O.olha}
+ const f=[Math.sin(O.yaw),Math.cos(O.yaw)],y=p.y+1.55;C.position.set(p.x-f[0]*O.dist-f[1]*.5,0,p.z-f[1]*O.dist+f[0]*.5);C.position.y=Math.max(y-Math.sin(O.pit)*O.dist,T.altura(C.position.x,C.position.z)+.3)+(O.alto||0);C.lookAt(C.position.x+f[0]*9,C.position.y+Math.tan(O.pit)*9,C.position.z+f[1]*9);C.updateMatrixWorld();
+ ceu.estado.bioma=T.bioma(p.x,p.z);ceu.hora=h;ceu.definirClima(cl,0);ceu._forcar=true;pos.corte?.();const t0=performance.now();for(let i=0;i<n;i++){quadros(1);await new Promise(r=>setTimeout(r,20))}return{ms:(performance.now()-t0)/n|0,exp:+ceu.exposicao.toFixed(2),bio:ceu.estado.bioma,tri:R.info.render.triangles,luaY:+ceu.dirLua.y.toFixed(2),solY:+ceu.dirSol.y.toFixed(2),err:R.getContext().getError()}};
+Object.assign(window,{THREE,S,C,R,T,ceu,pos,F,G,p,O,q,quadros});await foto(10,'limpo');await new Promise(r=>setTimeout(r,3000));window.pronto=1;
+</script>

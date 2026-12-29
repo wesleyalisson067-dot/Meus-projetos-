@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste da narrativa</title>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script><style>html,body{margin:0;height:100%;background:#789}#c{width:100%;height:100%;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three'; import * as H from '../js/rpg/historia.js'; import { posicaoDe } from '../js/rpg/missoes.js';
+const R = new THREE.WebGLRenderer({ canvas: c, antialias: true }), cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, .1, 300);
+R.setSize(innerWidth, innerHeight, false); cena.background = new THREE.Color('#8fa3ae'); cena.add(new THREE.HemisphereLight('#dfe8f0', '#54452f', 1.7)); const sol = new THREE.DirectionalLight('#ffe0b0', 2.2); sol.position.set(4, 6, 3); cena.add(sol);
+const b = posicaoDe('refugio'), P = { x: b.x + 22, y: b.y, z: b.z - 16 };
+const chao = new THREE.Mesh(new THREE.CircleGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#5d6b3e' })); chao.rotation.x = -Math.PI / 2; chao.position.set(P.x, b.y - .02, P.z); cena.add(chao);
+const marcas = {}, J = window.J = { cena, jogador: { pos: { x: P.x, y: b.y, z: P.z + 1 } }, terreno: { altura: () => b.y }, regras: { e: { marcas, nome: 'Íris' }, emitir() { }, ganharXp() { }, missoes: { texto: t => t.replaceAll('{nome}', 'Íris') } } };
+const cinema = J.cinema = H.criarCinema(J), A = J.achados = await H.criarAchados(J, cinema);
+const carta = A.lista.find(a => a.l.id === 'carta_helga'); carta.g.position.set(P.x + 1.6, b.y, P.z + .6);
+let t = performance.now(); R.setAnimationLoop(n => { A.atualizar((n - t) / 1000); t = n; cam.position.set(P.x + 1, b.y + 2.1, P.z + 5); cam.lookAt(P.x + .6, b.y + .9, P.z); R.render(cena, cam); }); window.H = H; window.pronto = true;
+</script></html>

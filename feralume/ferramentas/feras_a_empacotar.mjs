@@ -1,0 +1,5 @@
+// Comprime as feras geradas: meshopt + webp. uso: node feras_a_empacotar.mjs lobo cavalo ...
+import { execFileSync } from 'child_process'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const S = process.env.SCR || '/tmp/claude-0/s/637253342454/scratchpad', D = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/feras/mamiferos'), G = S + '/node/node_modules/.bin/gltf-transform', T = S + '/ferasA/sai/_t.glb'; fs.mkdirSync(D, { recursive: true });
+for (const n of process.argv.slice(2)) { execFileSync(G, ['webp', `${S}/ferasA/sai/${n}.glb`, T, '--quality', '84'], { stdio: 'pipe' }); execFileSync(G, ['meshopt', T, `${D}/${n}.glb`, '--level', 'medium', '--quantize-position', '14', '--quantize-normal', '10', '--quantize-texcoord', '12'], { stdio: 'pipe' }); console.log(n, (fs.statSync(`${D}/${n}.glb`).size / 1024 | 0) + ' KB'); }
+for (const n of ['fios', 'olhos']) execFileSync('convert', [`${S}/ferasA/bin/${n}.png`, '-quality', '88', '-define', 'webp:alpha-quality=95', `${D}/${n}.webp`]);
