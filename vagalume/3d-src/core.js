@@ -190,7 +190,7 @@ export function poder(s,inp,dt){
     if(s.bola&&s.ground){s.quica=Math.min(3,(s.quica||0)+1);impulso(s,inp,[0,14,19,23][s.quica],6,19);s.lock=.1;s.duplo=true;usou(s)}return}
   // Mola: do chão ou da parede o salto é de graça, e emendar um no outro aumenta a altura; no ar custa meia energia
   // Galinha: cada cacarejo empurra para cima; segurando, bate as asas e desce devagar
-  if(h==='galinha'){carga(1.1,6);if(novo&&s.en>=.34){s.en-=.34;impulso(s,inp,Math.max(18,Math.min(23,s.vy+12)),7,21);usou(s)}
+  if(h==='galinha'){carga(1.1,6);if(novo){const n=s.events.length;if(s.en>=.34){s.en-=.34;impulso(s,inp,Math.max(18,Math.min(23,s.vy+12)),7,21);usou(s)}if(!s.events.includes('poder',n))s.events.push('canta')} // todo toque canta, mesmo sem energia para subir
     s.ativo=ap&&!s.ground&&!s.climb;return}
   // Esquilo: com alguém por perto, o bote cai certinho no sapato da pessoa (bichos.js cuida da mordida)
   if(h==='esquilo'&&novo&&s.presa&&!s.climb&&s.y<3.6){const p=s.presa,dx=p.x-s.x,dz=p.z-s.z,q=.32+Math.hypot(dx,dz)*.026;s.y+=.03;s.ground=false;s.giro=null;s.vx=dx/q;s.vz=dz/q;s.vy=G*q/2-(s.y-HALF)/q;s.lock=q;s.saltou=q+.25;s.ativo=true;s.bote=p.id;s.chao=0;usou(s);return}
