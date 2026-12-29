@@ -429,8 +429,8 @@ Object.assign(ITEMS,{
   pike:{name:'Lança Longa',cat:'weapon',stack:1,weapon:{dmg:16,reach:54,cd:.95,kb:6}},
   comp_bow:{name:'Arco Composto',cat:'weapon',stack:1,weapon:{dmg:14,cd:.45,ranged:'arrow',ammo:'arrow',speed:260,range:210}}
 });
-// armas e ferramentas com menos dano; armas corpo a corpo ganham durabilidade (arco e besta não quebram)
-for(const id in ITEMS){const it=ITEMS[id];if(it.weapon&&it.weapon.dmg){it.weapon.dmg=Math.max(1,Math.round(it.weapon.dmg*.6));if(!it.weapon.ranged)it.weapon.dur=Math.max(60,Math.round(it.weapon.dmg*40))}if(it.tool&&it.tool.dmg)it.tool.dmg=Math.max(1,Math.round(it.tool.dmg*.7))}
+// ferramentas com menos dano (armas mantêm o dano cheio); armas corpo a corpo ganham durabilidade (arco e besta não quebram)
+for(const id in ITEMS){const it=ITEMS[id];if(it.weapon&&it.weapon.dmg){if(!it.weapon.ranged)it.weapon.dur=Math.max(60,Math.round(Math.round(it.weapon.dmg*.6)*40))}if(it.tool&&it.tool.dmg)it.tool.dmg=Math.max(1,Math.round(it.tool.dmg*.7))}
 // tamanho em tiles [largura, altura] e papel de cada construção
 const BUILD={
   campfire:{sz:[1,1],light:80},torch:{sz:[1,1],light:58,pass:true},workbench:{sz:[1,1],st:'workbench',spr:'s_workbench'},anvil:{sz:[1,1],st:'anvil',spr:'s_anvil'},
@@ -602,6 +602,15 @@ function strike(c,dist){
   else{if(dist<=reach*1.35){hurtPlayer(d.dmg*wk,c.x,c.y);if(d.venom)R.pl.poisonT=Math.max(R.pl.poisonT||0,3);c.lunge=.15;if(d.boss)R.shake=Math.max(R.shake,.25)}c.rec=d.rec||.4}
   c.atk=d.cd;if(d.sty==='flank'||d.sty==='swoop'||d.sty==='strike')c.ret=1.0;
 }
+const HUNT_FROM=new Set(['idle','wander','graze','rest','alert','search','return']);
+// perto de luz ou construção segura os monstros não vêm caçar
+function nearLight(){const tx=Math.floor(S.p.x/TILE),ty=Math.floor(S.p.y/TILE);for(const k in S.structs){const st=S.structs[k],b=BUILD[st.type],r=b.light?7:(b.safe||0)+((st.lvl||1)-1)*3;if(!r)continue;const [sx,sy]=unkey(k);if(Math.hypot(sx-tx,sy-ty)<r)return true}return false}
+function nightHunt(c,dist){
+  const first=S.day===1; // primeira noite: começa mais tarde, de mais perto e no máximo 2 de cada vez
+  if(dist>(first?190:260)||R.inside||(first&&S.t<DAY+45)||nearLight())return;
+  if(first&&R.creatures.filter(o=>o.hunt&&o!==c&&(o.state==='investigate'||o.state==='chase'||o.state==='attack')).length>=2)return;
+  c.hunt=true;c.state='investigate';c.lsx=S.p.x;c.lsy=S.p.y;c.t=3;
+}
 function updateCreature(c,dt){
   const d=c.d,P=S.p;
   if(c.kt>0){c.kt-=dt;pushCreature(c,c.kx*dt,c.ky*dt)}
@@ -623,6 +632,7 @@ function updateCreature(c,dt){
   // preparando o golpe: fica parado e avisa (dá tempo de esquivar)
   if(c.aw>0){c.aw-=dt;c.fx=Math.sign(P.x-c.x)||c.fx;if(c.aw<=0){c.aw=0;strike(c,dist)}return}
   if(c.rec>0&&c.state!=='flee'&&c.state!=='hurt')return; // recuperando depois do golpe: parado e vulnerável
+  if(S.t>=DAY&&(c.night||NOCT.has(c.kind))&&!HARMLESS(c)&&c.beh!=='territorial'&&HUNT_FROM.has(c.state))nightHunt(c,dist);
   const keep=d.shoot&&!d.boss?60:0,sty=d.sty||'',reach=d.rng+d.sz*.5;
   switch(c.state){
     case 'hurt':c.hurt-=dt;if(c.hurt<=0){c.state=HARMLESS(c)?'flee':'chase';c.t=2.5}break;
@@ -667,18 +677,18 @@ const TUNE={
   // defensivos: só atacam se provocados (carga com aviso e recuperação longa)
   boar:{hp:38,dmg:7,def:2,xp:10,sty:'charge',wind:.5,rec:.9},boar2:{hp:52,dmg:10,def:2,xp:14,sty:'charge',wind:.45,rec:.8},
   // territoriais: defendem a região e desistem se você fugir dela
-  bear:{beh:'territorial',hp:95,dmg:15,def:4,xp:24,terr:70,leash:170,wind:.7,rec:.9},polar_bear:{beh:'territorial',hp:120,dmg:18,def:4,xp:30,terr:70,leash:170,wind:.7,rec:.9},
+  bear:{beh:'territorial',hp:70,dmg:15,def:4,xp:24,terr:70,leash:170,wind:.7,rec:.9},polar_bear:{beh:'territorial',hp:88,dmg:18,def:4,xp:30,terr:70,leash:170,wind:.7,rec:.9},
   // agressivos comuns
   slime:{hp:18,dmg:4,xp:6,wind:.4},spider:{hp:26,dmg:6,xp:9,sty:'erratic',wind:.3,rec:.35},snake:{hp:20,dmg:8,xp:8,sty:'strike',wind:.22,rec:.5},shroom:{hp:28,dmg:5,xp:8,wind:.5},
   skeleton:{hp:32,dmg:7,def:2,xp:12,sty:'kite',shoot:{dmg:6}},zombie:{hp:48,dmg:10,def:2,xp:13,sty:'relentless',det:80,chase:260,wind:.55,rec:.6},
   ghost:{hp:30,dmg:8,xp:16,phys:.5},wolf:{hp:42,dmg:9,def:2,xp:16,sty:'flank',wind:.3,rec:.3},arctic_wolf:{hp:50,dmg:10,def:2,xp:19,sty:'flank',wind:.3,rec:.3},
   panther:{hp:72,dmg:14,def:3,xp:24,sty:'ambush',rec:1},bat:{hp:16,dmg:5,xp:8,sty:'swoop',wind:.25,rec:.3},
   // perigosos
-  blood_spider:{hp:70,dmg:12,def:3,xp:32,sty:'erratic',wind:.3,rec:.4},demon:{hp:135,dmg:20,def:5,xp:50,sty:'kite',shoot:{dmg:12}},
-  bone_golem:{beh:'territorial',hp:230,dmg:26,def:6,xp:85,terr:80,leash:200,sty:'slam',wind:.85,rec:1.2},
+  blood_spider:{hp:70,dmg:12,def:3,xp:32,sty:'erratic',wind:.3,rec:.4},demon:{hp:100,dmg:20,def:5,xp:50,sty:'kite',shoot:{dmg:12}},
+  bone_golem:{beh:'territorial',hp:150,dmg:18,def:6,xp:85,terr:80,leash:200,sty:'slam',wind:.85,rec:1.2},
   // especiais (chefes)
-  golem:{beh:'territorial',hp:330,dmg:28,def:7,xp:100,terr:90,leash:220,sty:'slam',wind:.85,rec:1.2},spider_boss:{beh:'territorial',hp:430,dmg:22,def:6,xp:200,terr:90,leash:230,sty:'erratic',wind:.35,rec:.5},
-  lava_golem:{beh:'territorial',hp:620,dmg:34,def:10,xp:270,terr:90,leash:260,sty:'slam',fireSlam:true,wind:.9,rec:1},lich:{hp:460,dmg:16,def:7,xp:300,shoot:{dmg:12}},dragon:{hp:820,dmg:30,def:9,xp:520,shoot:{dmg:15}},scorpion:{sty:'strike',wind:.25,rec:.5},swamp_spirit:{sty:'erratic',wind:.3,rec:.35}
+  golem:{beh:'territorial',hp:186,dmg:17,def:7,xp:100,terr:90,leash:220,sty:'slam',wind:1,rec:1.2},spider_boss:{beh:'territorial',hp:243,dmg:15,def:6,xp:200,terr:90,leash:230,sty:'erratic',wind:.55,rec:.7},
+  lava_golem:{beh:'territorial',hp:286,dmg:19,def:10,xp:270,terr:90,leash:260,sty:'slam',fireSlam:true,wind:.9,rec:1},lich:{hp:260,dmg:13,def:7,xp:300,shoot:{dmg:12}},dragon:{hp:393,dmg:19,def:9,xp:520,shoot:{dmg:10}},scorpion:{sty:'strike',wind:.25,rec:.5},swamp_spirit:{sty:'erratic',wind:.3,rec:.35}
 };
 const CCLASS={fox:'comum',chicken:'comum',cow:'comum',sheep:'comum',turtle:'comum',deer:'comum',reindeer:'comum',arctic_fox:'comum',eagle:'comum',slime:'comum',spider:'comum',snake:'comum',shroom:'comum',bat:'comum',
   boar:'forte',boar2:'forte',skeleton:'forte',zombie:'forte',ghost:'forte',wolf:'forte',arctic_wolf:'forte',bear:'forte',polar_bear:'forte',panther:'perigosa',
@@ -1839,7 +1849,7 @@ function elemMult(c,el){const r=RESI[c.kind];return r&&r[el]!==undefined?r[el]:1
 
 // ---------------- status nas criaturas: queimar, lentidão, congelar, enraizar, enfraquecer, assustar, atordoar
 function applyStatus(c,type,t,p){
-  if(!R.creatures.includes(c))return;const s=c.st||(c.st={});
+  if(!R.creatures.includes(c)||S.p.lvl<(c.d.lvl||1))return;const s=c.st||(c.st={});
   if(c.d.boss){if(type==='fear')return;if(type==='freeze'||type==='stun'||type==='root')t*=.35;else if(type==='slow')t*=.6}
   s[type]=Math.max(s[type]||0,t);if(p!==undefined)s[type+'p']=p;
   if(type==='freeze')s.slow=0;
@@ -1876,7 +1886,7 @@ function hitCreature(c,dmg,kb=4,el=null,fl=0){
   if(c.st&&c.st.freeze>0)dmg*=1.25; // gelo quebradiço
   const crit=!soft&&Math.random()<critChance();if(crit)dmg*=1.8+abilVal('crit')/60;
   if(!el&&!soft&&!R.noAdr)gainAdr(crit?.24:.14); // acertar golpes enche a adrenalina
-  const real=Math.max(Math.ceil(dmg*.2),Math.round(dmg-c.d.def)),ec=el?ELEMS[el]:null;c.hp-=real;
+  const real=Math.max(1,Math.round(Math.max(dmg*.5,dmg-c.d.def))),ec=el?ELEMS[el]:null;c.hp-=real;
   if(!soft){c.flash=.15;burst(c.x,c.y-8,crit?'#ffd54f':ec?ec.c2:'#fff',crit?10:4);beep(crit?260:180,.05);
     const bc=bloodOf(c);for(let n=0;n<(crit?8:4);n++)pt(c.x+rf(-3,3),c.y-10+rf(-3,2),rf(-40,40),rf(-70,-25),.3+Math.random()*.2,bc,2,200)}
   floatText(c.x,c.y-20,(crit?'CRÍTICO -':'-')+real+(el&&mult>=1.3?' fraco!':el&&mult<=.5?' resiste':''),crit?'#ffd54f':ec?ec.c2:'#ffe0b2',crit);
@@ -2925,12 +2935,19 @@ function spawnCreature(kind,x,y,ck,night){
 }
 function creatureMove(c,mx,my){
   {const m=stMove(c);if(m!==1){mx*=m;my*=m}}
-  let moved=false;
+  let moved=false;const ox=c.x,oy=c.y;
   if(c.d.fly){c.x+=mx;c.y+=my;moved=true}else{const w=Math.min(14,c.d.sz*1.4);if(mx&&boxFree(c.x+mx,c.y,w,5)){c.x+=mx;moved=true}if(my&&boxFree(c.x,c.y+my,w,5)){c.y+=my;moved=true}}
-  if((mx||my)&&!moved)c.blk=(c.blk||0)+1;else if(moved)c.blk=0;
+  // conta como travado quando quase não sai do lugar (mesmo deslizando um fio de pixel num dos eixos)
+  if((mx||my)&&Math.hypot(c.x-ox,c.y-oy)<Math.hypot(mx,my)*.4)c.blk=(c.blk||0)+1;else if(moved)c.blk=0;
   if(Math.abs(mx)>.01)c.fx=Math.sign(mx);if(moved)c.walk+=Math.hypot(mx,my)*.35;
 }
-function stepTo(c,tx,ty,spd,dt){const dx=tx-c.x,dy=ty-c.y,l=Math.hypot(dx,dy);if(l<.5)return;creatureMove(c,dx/l*spd*dt,dy/l*spd*dt)}
+function stepTo(c,tx,ty,spd,dt){const dx=tx-c.x,dy=ty-c.y,l=Math.hypot(dx,dy);if(l<.5)return;const ux=dx/l,uy=dy/l;
+  if(c.detT>0){ // contornando um obstáculo: anda de lado, um pouco para a frente
+    c.detT-=dt;creatureMove(c,(-uy*c.ds+ux*.3)*spd*dt,(ux*c.ds+uy*.3)*spd*dt);if(c.blk>6){c.ds=-c.ds;c.blk=0}return}
+  creatureMove(c,ux*spd*dt,uy*spd*dt);
+  if(c.blk>8&&c.state!=='wander'&&!c.d.fly&&stMove(c)>0){const w=Math.min(14,c.d.sz*1.4),free=s=>boxFree(c.x-uy*s*12,c.y+ux*s*12,w,5);
+    c.detN=(c.detN||0)+1;if(!c.ds)c.ds=Math.random()<.5?1:-1;if(!free(c.ds)&&free(-c.ds))c.ds=-c.ds;else if(c.detN%3===0)c.ds=-c.ds;
+    c.detT=.7+(c.detN%3)*.35;c.blk=0}}
 function shootAt(c,P){
   const s=c.d.shoot,a0=Math.atan2(P.y-6-(c.y-10),P.x-c.x),n=s.n||1;
   for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*(s.spread||.22);R.eproj.push({kind:s.kind,x:c.x,y:c.y-10,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,left:s.range+40,dmg:s.dmg*stWeak(c)})}
@@ -3709,6 +3726,8 @@ function creatureFxOverlay(c,art,x,y,flip,rig,t){
   else if(s){if(s.freeze>0){col='#9fe4ff';al=.5}else if(s.root>0){col='#5fbf3a';al=.28}else if(s.weak>0){col='#7a3fd0';al=.34}else if(s.burn>0){col='#ff7a1a';al=.2+.14*Math.sin(t*25)}else if(s.slow>0){col='#9fd8ff';al=.22}}
   if(col){if(rig)rigBlit(art,x,y,flip,RP,al,tintOf(art,col));else if(!c.d.slime){ctx.globalAlpha=al;blit(tintOf(art,col),x,y,flip);ctx.globalAlpha=1}}
   const top=y-art.height/D;
+  if(c.aw>0&&!c.pend&&!c.d.fireSlam&&(c.d.boss||c.d.sty==='slam')){const reach=c.d.rng+c.d.sz*.5,rr=c.d.sty==='slam'?reach*1.15+4:reach*1.35,k=Math.min(1,1-c.aw/(c.awT||1));
+    ell(c.x,c.y,rr*k,rr*k*.75,'#ff3b2f',.28);ell(c.x,c.y,rr,rr*.75,'#ff5a3c',.9,true,3)}
   if(c.aw>0){RC(c.x-1,top-10,2,5,'#ff4d3a');RC(c.x-1,top-4,2,2,'#ff4d3a')}
   if(s){
     if(s.freeze>0){RC(c.x-9,y-3,4,6,'#6fd3ff');RC(c.x-8,y-5,2,3,'#eafcff');RC(c.x+5,y-3,4,6,'#6fd3ff');RC(c.x+6,y-5,2,3,'#eafcff');RC(c.x-2,y-4,4,7,'#bfeaff')}
