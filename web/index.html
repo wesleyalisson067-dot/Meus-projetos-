@@ -4412,15 +4412,15 @@ function shootAt(c,P){
 }
 // sangue da criatura (cada tipo tem a sua cor)
 function bloodOf(c){return c.d.bl||(c.d.slime?'#7cb342':c.d.fly?'#b3e5fc':'#b71c1c')}
-// corpo que tomba para o lado e some aos poucos (0,6 s)
+// queda em 8 quadros e some no fim
 function drawCorpse(k,t){
   const c=k.c,a=Math.max(0,k.t/k.T),p=1-a;const art=c.d.proc?procCreature(c.d.proc):c.d.tint?tinted(c.d.spr,c.d.tint):sprCanvas(c.d.spr);if(!art)return;
-  const rot=Math.min(1.35,p*4)*(c.fx<0?-1:1);
-  ctx.save();ctx.globalAlpha=Math.min(1,a*2.2);ctx.translate(Math.round(c.x*D),Math.round((c.y+2+p*2)*D));ctx.rotate(rot);ctx.drawImage(art,-Math.round(art.width/2),-art.height);ctx.restore()}
+  const fr=crFrame(art,crKey(c.d),c.d.proc?1:FACE[c.d.spr]||0,'die',Math.min(7,Math.floor(p*10))),native=c.d.proc?1:FACE[c.d.spr]||0;
+  ctx.save();ctx.globalAlpha=Math.min(1,a*4);ctx.translate(Math.round(c.x*D),Math.round((c.y+4)*D));if(native&&c.fx*native<0)ctx.scale(-1,1);ctx.drawImage(fr,-Math.round(fr.width/2),-fr.height);ctx.restore()}
 function killCreature(c){
   const i=R.creatures.indexOf(c);if(i<0)return;R.creatures.splice(i,1);if(c.d.boss)S.story.kills[c.kind]=1;if(c.vk)S.removed[c.vk]=1;burst(c.x,c.y-6,'#fff',8);burst(c.x,c.y-6,c.d.boss?'#ffd54f':'#e0e0e0',c.d.boss?40:10);
   {const bc=bloodOf(c);for(let n=0;n<(c.d.boss?20:10);n++)pt(c.x+rf(-4,4),c.y-8+rf(-4,3),rf(-60,60),rf(-80,-20),.5+Math.random()*.3,bc,2,220)}
-  R.corpses.push({c,t:.6,T:.6});stats().kills++;R.hitstop=Math.max(R.hitstop||0,c.d.boss?.12:.06);
+  {const T=c.d.boss?1.6:.9;R.corpses.push({c,t:T,T})}stats().kills++;R.hitstop=Math.max(R.hitstop||0,c.d.boss?.12:.06);
   for(const [id,a,b,ch] of c.d.drops)if(Math.random()<=ch){const n=a+Math.floor(Math.random()*(b-a+1));if(n>0)grant(id,n,c.x,c.y)}
   if(c.d.dmg>0||c.d.boss)grant('coin',c.d.boss?25+Math.floor(Math.random()*25):1+Math.floor(Math.random()*2)+Math.floor(c.d.xp/10),c.x,c.y);
   if(S.quest&&S.quest.type==='hunt'&&S.quest.kind===c.kind&&S.quest.prog<S.quest.n){S.quest.prog++;toast(`Missão: ${S.quest.prog}/${S.quest.n} ${CREA[c.kind].name}`)}
@@ -5510,13 +5510,13 @@ function drawBuildAt(type,c,t,st,sty){
 // ---------------- status e aviso de golpe nas criaturas
 const tintC=new WeakMap();
 function tintOf(art,col){let m=tintC.get(art);if(!m){m={};tintC.set(art,m)}return m[col]||(m[col]=(()=>{const [c,g]=cvs(art.width,art.height);g.drawImage(art,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,art.width,art.height);return c})())}
-function creatureFxOverlay(c,art,x,y,flip,rig,t){
+function creatureFxOverlay(c,art,ah,x,y,flip,sq,t){
   const s=c.st;if(!s&&!(c.aw>0))return;
   let col=null,al=0;
   if(c.aw>0){col='#ff3b2f';al=.3+.2*Math.sin(t*30)}
   else if(s){if(s.freeze>0){col='#9fe4ff';al=.5}else if(s.root>0){col='#5fbf3a';al=.28}else if(s.weak>0){col='#7a3fd0';al=.34}else if(s.burn>0){col='#ff7a1a';al=.2+.14*Math.sin(t*25)}else if(s.slow>0){col='#9fd8ff';al=.22}}
-  if(col){if(rig)rigBlit(art,x,y,flip,RP,al,tintOf(art,col));else if(!c.d.slime){ctx.globalAlpha=al;blit(tintOf(art,col),x,y,flip);ctx.globalAlpha=1}}
-  const top=y-art.height/D;
+  if(col){const o=tintOf(art,col);ctx.save();ctx.globalAlpha=al;ctx.translate(Math.round(x*D),Math.round(y*D));ctx.scale((flip?-1:1)*sq,1);ctx.drawImage(o,-Math.round(o.width/2),-o.height);ctx.restore()}
+  const top=y-ah/D;
   if(c.aw>0&&!c.pend&&!c.d.boss&&c.d.sty==='slam'){const reach=c.d.rng+c.d.sz*.5,rr=c.d.sty==='slam'?reach*1.15+4:reach*1.35,k=Math.min(1,1-c.aw/(c.awT||1));
     ell(c.x,c.y,rr*k,rr*k*.75,'#ff3b2f',.28);ell(c.x,c.y,rr,rr*.75,'#ff5a3c',.9,true,3)}
   if(c.aw>0){RC(c.x-1,top-10,2,5,'#ff4d3a');RC(c.x-1,top-4,2,2,'#ff4d3a')}
@@ -5545,23 +5545,15 @@ function bookPowerEl(el){const e=ELEMS[el];
   return`<div class="bm"><b style="color:${e.c3==='#24083f'?'#5a2a8a':e.c3}">${e.n}</b>`+skillsOf(el).map(p=>`<small><b>${esc(p.name)}</b> (${TIERN[p.tier].toLowerCase()}, nível ${p.lvl}): ${esc(p.desc)} · ${p.en} de energia, recarga ${p.cd}s</small>`).join('')+'</div>'}
 function drawCreature(c,t){
   const art=c.d.proc?procCreature(c.d.proc):c.d.tint?tinted(c.d.spr,c.d.tint):sprCanvas(c.d.spr);if(!art)return;
-  const vf=c.vf==null?c.fx:c.vf,native=c.d.proc?1:FACE[c.d.spr]||0,flip=native!==0&&vf*native<0,sq=Math.max(.14,Math.abs(vf)),moving=!STILL_ST.has(c.state);
-  const fly=c.d.fly,CS=CRIG[c.d.proc?'pc_'+c.d.proc:c.d.spr],bob=fly?Math.sin(t*4+c.hx)*3:CS?0:moving?(Math.sin(c.walk*2)>0?-1:0):0;
+  const vf=c.vf==null?c.fx:c.vf,native=c.d.proc?1:FACE[c.d.spr]||0,flip=native!==0&&vf*native<0,sq=Math.max(.14,Math.abs(vf));
+  const fly=c.d.fly,bob=fly?Math.sin(t*4+c.hx)*3:0;
   shadow(c.x,c.y+3,art.width*.28);
-  let img=c.flash>0?whiteOf(art):art;
-  const jit=c.state==='flee'&&c.t>.3?Math.sin(t*46+c.hx)*.5:c.state==='alert'?Math.sin(t*5+c.hx)*.3:0;
-  const lx=(c.lunge?c.fx*7*Math.min(1,c.lunge/.1):(c.aw>0?-c.fx*4:0))+jit+(c.rk>0?Math.sign(c.x-S.p.x||1)*6*c.rk/.2:0),y=c.y+4-(fly?14:0)+bob-(c.rk>0?2*c.rk/.2:0);
-  c._pose={art,x:c.x+lx,y,flip};
-  if(CS&&!c.d.slime){const A=creatureAnim(c,t,CS,art.width);rigCreature(art,CS,A,FACE[c.d.spr]||1);rigBlit(art,c.x+lx,y,flip,RP,c.night&&S.t<DAY?.6:1,img,sq)}
-  else if(c.d.slime){const hp=moving?Math.abs(Math.sin(c.walk*.9))*4:0,sq=1+Math.sin(t*7+c.hx)*.08+(moving?Math.cos(c.walk*1.8)*.12:0);const ix=Math.round((c.x)*D),iy=Math.round((y-hp)*D);ctx.save();ctx.translate(ix,iy);ctx.scale(1/sq,sq);ctx.drawImage(img,-img.width/2,-img.height);ctx.restore()}
-  else if(!c.d.boss){
-    const ph=c.hx*.13,run=c.state==='flee'||c.state==='chase',spd=run?1.6:1;let sy=1,rot=0,hop=0;
-    if(moving){hop=Math.abs(Math.sin(c.walk*1.6*spd))*(run?3:1.6);rot=Math.sin(c.walk*1.6*spd)*(fly?.05:.07)}
-    else{sy=1+Math.sin(t*2.6+ph)*.035;if(c.beh==='passive'&&Math.sin(t*.6+ph)>.82)rot=.12}
-    if(fly)rot=Math.sin(t*3+ph)*.08;
-    const ix=Math.round((c.x+lx)*D),iy=Math.round((y-hop)*D);ctx.save();if(c.night&&S.t<DAY)ctx.globalAlpha=.6;ctx.translate(ix,iy);ctx.rotate(rot*(flip?-1:1));ctx.scale(flip?-1/sy:1/sy,sy);ctx.drawImage(img,-Math.round(img.width/2),-img.height);ctx.restore()}
-  else blit(img,c.x+lx,y,flip,c.night&&S.t<DAY?.6:1);
-  creatureFxOverlay(c,art,c.x+lx,y,flip,!!(CS&&!c.d.slime),t);
+  const fr=creatureFrame(c,art,t),img=c.flash>0?whiteOf(fr):fr;
+  const jit=c.state==='flee'&&c.t>.3?Math.sin(t*46+c.hx)*.5:0;
+  const lx=(c.lunge?c.fx*7*Math.min(1,c.lunge/.1):(c.aw>0?-c.fx*2:0))+jit+(c.rk>0?Math.sign(c.x-S.p.x||1)*6*c.rk/.2:0),y=c.y+4-(fly?14:0)+bob-(c.rk>0?2*c.rk/.2:0);
+  c._pose={art:fr,x:c.x+lx,y,flip};
+  const ix=Math.round((c.x+lx)*D),iy=Math.round(y*D);ctx.save();if(c.night&&S.t<DAY)ctx.globalAlpha=.6;ctx.translate(ix,iy);ctx.scale((flip?-1:1)*sq,1);ctx.drawImage(img,-Math.round(img.width/2),-img.height);ctx.restore();
+  creatureFxOverlay(c,fr,art.height,c.x+lx,y,flip,sq,t);
   const top=y-art.height/D-3;
   if(!c.d.boss&&c.hp<c.d.hp){RC(c.x-7,top,14,2,'#000a');RC(c.x-7,top,14*c.hp/c.d.hp,2,'#e5484d')}
 }
@@ -5598,13 +5590,6 @@ function rigBlit(c,x,y,flip,pr,alpha,src,sq){
   for(let i=0;i<pr.length;i+=6)rctx.drawImage(s,pr[i],pr[i+1],pr[i+2],pr[i+3],ox+pr[i]+pr[i+4],oy+pr[i+1]+pr[i+5],pr[i+2],pr[i+3]);
   rctx.restore();rctx.globalAlpha=1;
 }
-// pés detectados nas últimas linhas do sprite: cada pé vira uma tira que pode levantar sozinha
-function feetOf(c){return rigVar(c,'f',()=>{const w=c.width,h=c.height,rows=Math.min(3,h),d=c.getContext('2d').getImageData(0,h-rows,w,rows).data,occ=[];
-  for(let x=0;x<w;x++){let o=0;for(let y=0;y<rows;y++)if(d[(y*w+x)*4+3]>100)o=1;occ.push(o)}
-  const runs=[];let s=-1;for(let x=0;x<=w;x++){if(x<w&&occ[x]){if(s<0)s=x}else if(s>=0){runs.push([s,x]);s=-1}}
-  let m=runs.filter(r=>r[1]-r[0]>=1);if(m.length<2){const n=2;m=[];for(let i=0;i<n;i++)m.push([Math.round(i*w/n),Math.round((i+1)*w/n)])}
-  const out=[];for(let i=0;i<m.length;i++){const a=i?Math.round((m[i-1][1]+m[i][0])/2):0,b=i<m.length-1?Math.round((m[i][1]+m[i+1][0])/2):w;out.push([a,b])}return out})}
-
 // ---------- humanoides (herói e NPCs): caminhada, corrida, respiração e ações
 const _o={hx:0,hy:0,tx:0,ty:0,ax:0,ldy:0,rdy:0,by:0};
 const HST={kind:'idle',u:0,run:false,mv:0,p:0,ph:0,jp:0};
@@ -5649,74 +5634,189 @@ function heroKind(){
   return pl.spdA>10?'move':'idle';
 }
 
-// ---------- criaturas: um tipo de corpo por sprite (q quadrúpede, b ave, s aranha, h bípede, w cobra, f voador, g fantasma, r túnica)
+// ---------- criaturas: folhas de quadros geradas na hora a partir do próprio desenho (mesma técnica do herói: os pixels se movem, nada é redesenhado)
+// k: q quadrúpede · b ave no chão · h bípede · s aranha · e escorpião · w cobra · f voador · g fantasma · r túnica · j gosma
+// hip: primeira linha das pernas · legs: colunas de cada perna · hx/hy: cabeça · tl: fim da cauda · arm: [largura, ombro]
 const CRIG={
-  d_fox:{k:'q',lf:.3},d_arcfox:{k:'q',lf:.3},d_panther:{k:'q',lf:.34},d_scorpion:{k:'s',lf:.22},d_marsh:{k:'g'},
-  c_fox:{k:'q',lf:.36},c_wolf:{k:'q',lf:.34},c_panther:{k:'q',lf:.34},c_deer:{k:'q',lf:.46,hw:.3},c_cow:{k:'q',lf:.36},c_boar:{k:'q',lf:.34},c_boar2:{k:'q',lf:.34},c_bear:{k:'q',lf:.32},pc_sheep:{k:'q',lf:.32},pc_turtle:{k:'q',lf:.32,slow:1},
-  c_chicken:{k:'b',lf:.3},c_spider:{k:'s',lf:.5},c_blood_spider:{k:'s',lf:.5},c_spider_boss:{k:'s',lf:.55},
-  c_skeleton:{k:'h',hf:.42,lf:.28,af:.2},c_zombie:{k:'h',hf:.42,lf:.28,af:.2,zomb:1},c_demon:{k:'h',hf:.44,lf:.3,af:.22},c_shroom:{k:'h',hf:.5,lf:.24,af:.1},
-  c_golem:{k:'h',hf:.32,lf:.3,af:.26,heavy:1},c_bone_golem:{k:'h',hf:.34,lf:.3,af:.28,heavy:1},c_lava_golem:{k:'h',hf:.3,lf:.3,af:.26,heavy:1},
-  c_snake:{k:'w',amp:2},c_ghost:{k:'g'},c_lich:{k:'r'},
-  c_bat:{k:'f',amp:4,sp:15,n:5},c_eagle:{k:'f',amp:4,sp:8,n:5},c_dragon:{k:'f',amp:7,sp:5,n:8,wl:1}
+  d_fox:{k:'q',hip:20,legs:[[9,15],[15,21],[21,26],[26,32]],hx:19,hy:18,tl:11},d_arcfox:{k:'q',hip:20,legs:[[9,15],[15,21],[21,26],[26,32]],hx:19,hy:18,tl:11},
+  c_wolf:{k:'q',hip:22,legs:[[7,15],[15,23],[23,32],[32,42]],hx:18,hy:20,tl:8},d_panther:{k:'q',hip:19,legs:[[9,16],[16,25],[27,35],[35,47]],hx:37,hy:16,tl:10},
+  c_deer:{k:'q',hip:38,legs:[[0,8],[8,14],[15,22],[22,29]],hx:7,hy:30,tl:5},c_cow:{k:'q',hip:26,legs:[[2,10],[10,17],[18,27],[27,35]],hx:22,hy:23,tl:5},
+  c_boar:{k:'q',hip:22,legs:[[2,10],[10,17],[17,27],[27,36]],hx:23,hy:23,tl:5},c_boar2:{k:'q',hip:22,legs:[[2,10],[10,18],[18,28],[28,37]],hx:22,hy:23,tl:5},
+  c_bear:{k:'q',hip:31,legs:[[2,15],[15,28],[30,41],[41,55]],hx:38,hy:28,tl:6,slow:1},pc_sheep:{k:'q',hip:20,legs:[[7,12],[12,18],[20,25],[25,31]],hx:26,hy:19,tl:7},
+  pc_turtle:{k:'q',hip:13,legs:[[4,8],[8,12],[15,19],[19,23]],hx:21,hy:14,tl:4,slow:1},c_chicken:{k:'b',hip:16,legs:[[4,9],[9,14]],hx:9,hy:9,tl:5},
+  c_skeleton:{k:'h',hw:8,hb:41,hip:34,legs:[[5,15],[15,27]],hy:20,arm:[10,22]},c_zombie:{k:'h',hw:8,hb:40,hip:34,legs:[[6,16],[16,28]],hy:20,arm:[10,22],zomb:1},
+  c_demon:{k:'h',hw:13,hb:45,hip:36,legs:[[13,26],[26,42]],hy:22,arm:[17,18]},c_shroom:{k:'h',hw:6,hb:22,hip:23,legs:[[6,14],[14,23]],hy:15,arm:[8,16]},
+  c_golem:{k:'h',hw:13,hb:58,hip:49,legs:[[11,28],[28,45]],hy:19,arm:[18,22],heavy:1},c_bone_golem:{k:'h',hw:22,hb:55,hip:42,legs:[[23,41],[41,60]],hy:21,arm:[28,20],heavy:1},
+  c_lava_golem:{k:'h',hw:13,hb:66,hip:57,legs:[[7,34],[34,62]],hy:21,arm:[23,28],heavy:1},
+  c_spider:{k:'s',cx:18,r:6},c_blood_spider:{k:'s',cx:29,r:10},c_spider_boss:{k:'s',cx:29,r:13},d_scorpion:{k:'e',hip:26,legs:[[13,18],[18,23],[23,28],[28,33]]},
+  c_snake:{k:'w'},c_ghost:{k:'g'},d_marsh:{k:'g'},c_lich:{k:'r',arm:[10,28]},c_slime:{k:'j'},
+  c_bat:{k:'f',cx:20,r:5,amp:6},c_eagle:{k:'f',sh:27,span:24,low:29,amp:6,hip:28},c_dragon:{k:'f',sh:68,span:55,low:54,amp:13,head:1,hip:64}
 };
-const _A={mv:0,run:false,ph:0,bdy:0,hdy:0,hd:0,arm:0,sw:0,t:0,fl:0};
-function legStrips(c,lf,A,amp,diag){
-  const h=c.height,y0=h-lf,F=feetOf(c);
-  for(let i=0;i<F.length;i++){const g=(diag?(i===0||i===F.length-1):i%2===0)?0:Math.PI;let up=0;
-    if(A.mv){const s=Math.sin(A.ph+g);if(s>0)up=Math.round(s*amp)}
-    RP.push(F[i][0],y0,F[i][1]-F[i][0],lf,0,-up)}
+const CNF={idle:8,graze:8,walk:8,atk:8,hurt:4,die:8};
+const ATK_K=[-.45,-.8,-1,.55,1,.75,.4,.12],HURT_K=[1,.75,.45,.15];
+const _fr=new WeakMap();
+const sm=(a,b,v)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
+// um quadro da criatura; f: lado da frente do desenho (1 direita, -1 esquerda, 0 de frente)
+function crFrame(art,key,f,anim,i){
+  let m=_fr.get(art);if(!m){m={};_fr.set(art,m)}const id=anim+i;if(m[id])return m[id];
+  const S=CRIG[key]||{k:'q',hip:Math.round(art.height*.68),legs:[[0,art.width>>1],[art.width>>1,art.width]],hx:art.width*.65,hy:art.height*.55,tl:4};
+  const w=art.width,h=art.height,PX=Math.ceil(Math.max(w,h)*(anim==='die'?.45:.18))+4,PT=anim==='die'?Math.ceil(Math.max(w,h)*.6)+6:Math.ceil(h*.2)+5,W=w+PX*2,H=h+PT;
+  const src=m.src||(m.src=art.getContext('2d').getImageData(0,0,w,h).data);
+  const [cv,g]=cvs(W,H),im=g.createImageData(W,H),d=im.data,k=S.k;
+  const t=2*Math.PI*i/CNF[anim],walk=anim==='walk',A=anim==='atk'?ATK_K[i]:0,U=anim==='hurt'?HURT_K[i]:0,idle=anim==='idle'||anim==='graze';
+  const br=idle?[0,0,1,1,1,1,0,0][i]:0,s=Math.sin(t),dir=f||1,u=Math.max(.8,h/34),cx=S.cx!=null?S.cx:w/2;
+  const fx=x=>dir>0?x:w-1-x; // coordenada "de frente"
+  let layers=[],sc=null; // camada: [teste(sx,sy), desl(x,y)->[dx,dy]]
+  const all=()=>true;
+  if(k==='q'||k==='b'||k==='h'||k==='e'){
+    const hip=S.hip,L=S.legs,n=L.length;
+    const amp=S.heavy?2.5:Math.max(1.5,Math.min(4,h*.07)),swing=Math.max(1.2,Math.min(5,(k==='h'?w*.035:w*.06)))*(S.slow?.7:1);
+    const bob=walk?-Math.round(Math.abs(Math.cos(t))*(S.heavy?2:1)):br;
+    const tx=f*(A*(k==='h'?2:3.2)*u)-f*U*2.6*u, ty=bob+(f?0:A>0?A*2.5*u:A*1.2*u)+(U?U*2*u:0)+(A<0&&f?-A*u:0);
+    // pernas: cada divisa cai na coluna mais vazia por perto, para não cortar uma pata ao meio
+    const cnt=x=>{let n_=0;for(let y=hip+3;y<h;y++)if(x>=0&&x<w&&src[(y*w+x)*4+3]>127)n_++;return n_};
+    const cut=v=>{let best=v,bs=1e9;for(let x=v-3;x<=v+3;x++){const s_=cnt(x)*10+Math.abs(x-v);if(s_<bs){bs=s_;best=x}}return best};
+    const L2=L.map(([a,b],j)=>[j&&L[j-1][1]===a?cut(a):a,j<n-1&&L[j+1][0]===b?cut(b):b]);
+    L2.forEach(([a,b],n_)=>{
+      const ph=n===4?(n_===0||n_===3?0:Math.PI):(n_%2?Math.PI:0),front=n_>=n/2;
+      const sw=walk?swing*Math.sin(t+ph):0,lift=walk?amp*Math.max(0,Math.cos(t+ph)):(A<-.5&&front&&(k==='q'||k==='e')&&n_===n-1?amp*1.6*-A:0);
+      layers.push([(x,y)=>x>=a&&x<b&&y>=hip-2&&!(y>=hip+1&&isArm(x,y)),(x,y)=>{const q=sm(hip,h-1,y),push=(A?A*1.6*u*f:0)-U*1.5*u*f;
+        return[(f?sw*f:sw*.5)*q+push*(1-q),-lift*Math.min(1,q*1.6)+Math.min(0,ty)*(1-q)]}])});
+    const isArm=(x,y)=>k==='h'&&(x<S.arm[0]||x>=w-S.arm[0])&&y<S.hb; // mãos abaixo da cintura acompanham o braço
+    const inLeg=(x,y)=>y>=hip+1&&!isArm(x,y)&&L2.some(([a,b])=>x>=a&&x<b);
+    let legField=null;
+    if(k==='h'){ // bípede: as pernas entram no mesmo campo do corpo, então nada se solta entre braço e perna
+      const legs_=layers.slice(0,2).map(l=>l[1]);layers.length=0;
+      legField=(x,y)=>{const m_=sm(cx-4,cx+4,x),a_=legs_[0](x,y),b_=legs_[1](x,y);return[a_[0]+(b_[0]-a_[0])*m_,a_[1]+(b_[1]-a_[1])*m_]}}
+    // corpo, cabeça, cauda e braços num campo contínuo (não abre buracos)
+    layers.push([(x,y)=>k==='h'||!inLeg(x,y),(x,y)=>{
+      let dx=tx,dy=ty*(1-sm(h-6,h-1,y));
+      if(k==='h'){
+        const wh=sm(S.hy+3,S.hy-2,y);dy+=wh*(idle?[0,0,0,1,1,0,0,0][(i+1)%8]:A*1.5*u+U*-1.5*u);dx+=wh*((walk?Math.sin(t)*.6:0)+f*A*1.5*u-U*1.5*u);
+        const [aw,sh]=S.arm,side=x<aw+3?-1:x>w-aw-4?1:0;
+        if(side){const lo=sm(hip-2,hip+2,y),aa=aw+(S.hw-aw)*lo,wx=side<0?sm(aa+2,aa-2,x):sm(w-aa-3,w-aa+1,x),wy=sm(sh,sh+h*.22,y)*sm(S.hb+5,S.hb-1,y),q=wx*wy;
+          if(walk)dy+=q*Math.sin(t)*side*amp*1.3;
+          if(idle)dy+=q*[0,0,0,1,1,1,0,0][i];
+          if(A<0){dy+=q*A*h*.12;dx+=q*side*-A*2.5*u}else if(A>0){dy+=q*A*h*.07;dx-=q*side*A*2.5*u}
+          if(U){dy-=q*U*4*u;dx+=q*side*U*2*u}
+          if(S.zomb)dy-=q*2}
+      }else if(k==='e'){
+        const tail=sm(33,27,x)*sm(27,16,y),claw=sm(29,34,x);
+        dx+=tail*((A>0?A*9:A*3)+(idle?s*1.2:walk?s:0))*dir;dy+=tail*(A>0?A*5:A*1.5);
+        dx+=claw*A*2.5*dir;dy+=claw*(A<0?A*4:idle?[0,0,-1,-1,0,0,0,0][i]:walk?s:0);
+      }else{
+        const X=fx(x),hx=dir>0?S.hx:w-S.hx,wh=sm(hx-3,hx+2,X)*sm(S.hy+4,S.hy-2,y);
+        let hdx=0,hdy=0;
+        if(anim==='graze'){const g_=[1,2,3,3,2,3,2,1][i];hdy=g_*1.4*u;hdx=g_*.5*u}
+        else if(idle){hdy=[0,0,0,0,1,1,0,0][(i+2)%8]*-1;hdx=i===6?1:0}
+        else if(walk){hdy=Math.sin(t*2)>.5?1:0;if(k==='b')hdx=Math.round(Math.sin(t*2)*1.5)}
+        else if(A){hdx=A*3.2*u;hdy=(A>0?A*2.5:A*2)*u}
+        else if(U){hdx=-U*2*u;hdy=-U*2.5*u}
+        dx+=wh*hdx*dir;dy+=wh*hdy;
+        const wt=sm(S.tl+3,S.tl-3,X)*sm(hip+2,hip-3,y);
+        dy+=wt*(idle?Math.sin(t)*1.8:walk?Math.sin(t*2)*1.5:A?A*-3*u:U*3*u);
+      }
+      if(legField){const q=sm(hip-3,hip+5,y);if(q){const [lx_,ly_]=legField(x,y),side=x<S.hw||x>=w-S.hw?sm(S.hb+5,S.hb-1,y):0,z=q*(1-side);dx+=(lx_-dx)*z;dy+=(ly_-dy)*z}}
+      return[dx,dy]}]);
+  }else if(k==='s'){
+    const r=S.r,R_=w/2;
+    layers=[[all,(x,y)=>{const sd=x<cx?-1:1,D_=Math.abs(x-cx),q=sm(r-1,R_*.85,D_),low=sm(h*.55,h-1,y),a=Math.max(2,h*.065);
+      let dx=0,dy=br*(1-low);
+      if(walk){const p=t+D_*(5.2/(R_-r))+(sd>0?Math.PI:0);dy=Math.sin(p)*a*q*(.4+.6*low)-(low<.3?Math.abs(Math.cos(t))*(1-q):0);dx=Math.cos(p)*a*.7*q*low}
+      if(idle)dy+=Math.sin(t+D_*.5+sd)*1.2*q;
+      if(A){dy+=(A>0?A*a*1.3:A*a*.8)*(1-q)*(1-low)+(A<0?A*a*2.2:A*a)*q*(1-low*.4);dx+=sd*q*(A<0?-A*2:-A*3)}
+      if(U){dy+=U*a*(1-low)-U*a*.6*q;dx+=sd*U*2*q}
+      return[dx,dy]}]]
+  }else if(k==='w'){
+    layers=[[all,(x,y)=>{const q=1-y/h,head=sm(h*.65,h*.2,y),wv=walk?Math.sin(t-y*.33)*2.6*(.35+.65*(1-head*.5)):idle?Math.sin(t-y*.25)*1.2*q:0;
+      return[wv+head*dir*(A*(A>0?8:4)-U*4),head*(A>0?A*4:A*2)+(walk?0:br*q)-U*2*head]}]]
+  }else if(k==='g'){
+    const fl=Math.round(Math.sin(t)*2);
+    layers=[[all,(x,y)=>{const q=sm(h*.45,h,y),side=sm(w*.2,w*.45,Math.abs(x-cx)),sd=x<cx?-1:1;
+      let dx=Math.sin(t-y*.4)*(walk?2.6:1.6)*q+(walk?f*1.5*(1-q):0),dy=(walk?Math.sin(t*2):fl)*(1)+side*Math.sin(t+1)*1.5;
+      if(A){dy+=side*(A<0?A*7:A*4);dx+=sd*side*(A<0?-A*2:-A*3)+f*A*3*(1-q)}
+      if(U){dx-=(f||1)*U*3*(1-q);dy+=U*2}
+      return[dx,dy]}]]
+  }else if(k==='r'){
+    const [aw,sh]=S.arm;
+    layers=[[all,(x,y)=>{const q=sm(h*.5,h-2,y),up=1-sm(h*.45,h*.8,y),sd=x<cx?-1:1,arm=sm(w/2-aw+2,w/2-3,Math.abs(x-cx))*sm(sh-8,sh+6,y)*sm(sh+30,sh+18,y);
+      let dx=Math.sin(t-y*.18)*(walk?2.4:1.1)*q,dy=(walk?Math.round(Math.sin(t*2)):br)*up;
+      if(A){dy+=arm*(A<0?A*12:A*3)+up*(A<0?A*2.5:A*2);dx+=sd*arm*(A<0?-A*4:A*2)}
+      if(U){dx-=U*3*up;dy+=U*2.5*up}
+      return[dx,dy]}]]
+  }else if(k==='j'){
+    const sq=walk?[-.18,-.08,.1,.2,.14,.02,-.12,-.22][i]:idle?Math.sin(t)*.08:A?(A<0?A*.25:A*.3):-U*.2;
+    sc=[1-sq*.7,1+sq];
+    layers=[[all,(x,y)=>[(A>0?A*4:0)*(f||1)*(1-y/h),walk?-Math.max(0,[0,0,2,5,5,2,0,0][i]):0]]]
+  }else if(k==='f'){
+    // ciclo das asas; no ataque sobem na preparação e batem no golpe
+    const flap=walk||idle?Math.sin(t)*(idle?.75:1):A?(A<0?-A:-A*.8):-U*.5;
+    layers=[[all,(x,y)=>{let q,dx=0,dy=0;
+      if(S.span){q=sm(S.sh,S.sh-S.span,x)*sm(S.low+4,S.low-6,y);dy=-S.amp*flap*q*(.5+.5*sm(S.sh,S.sh-S.span,x));dx=Math.abs(flap)*q*2.5}
+      else{q=sm(S.r,w*.45,Math.abs(x-cx));dy=-S.amp*flap*q}
+      const body=1-q;dy+=(walk||idle?-Math.sin(t):0)*body;
+      if(S.head){const hd=sm(78,92,x)*sm(52,32,y);dx+=hd*(A>0?A*7:A*5);dy+=hd*(A>0?A*5:A*4)+hd*(idle?Math.sin(t+1)*1.5:0);
+        const tail=sm(60,0,x)*sm(45,58,y);dy+=tail*Math.sin(t)*2.2;
+        const leg=sm(62,80,y)*sm(50,62,x);dx+=leg*(walk?Math.sin(t+x*.1)*2:A>0?A*5:0);dy+=leg*(A>0?-A*3:0)}
+      else if(S.hip){const hd=sm(20,28,x)*sm(16,8,y);dx+=hd*A*3;dy+=hd*A*2}
+      dx+=(A*(A>0?4:3)-U*4)*(f||1)*body*(S.head?.7:1);if(!f)dy+=A>0?A*4:A*2;
+      return[dx,dy]}]]
+  }
+  // rasteriza
+  const hdr=i_=>{const o=i_*4;return src[o+3]};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=hdr(y*w+x);if(a&&a<128&&anim!=='die'){const o=((y+PT)*W+x+PX)*4,s_=(y*w+x)*4;d[o]=src[s_];d[o+1]=src[s_+1];d[o+2]=src[s_+2];d[o+3]=a}} // sombra desenhada fica parada
+  for(const [test,off] of layers)for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){
+    let x=X-PX,y=Y-PT;if(sc){x=cx+(x-cx)/sc[0];y=h-(h-y)/sc[1]}
+    const [dx,dy]=off(x,y),sx=Math.round(x-Math.round(dx)),sy=Math.round(y-Math.round(dy));
+    if(sx<0||sy<0||sx>=w||sy>=h)continue;const s_=(sy*w+sx)*4;if(src[s_+3]<128||!test(sx,sy))continue;
+    const o=(Y*W+X)*4;d[o]=src[s_];d[o+1]=src[s_+1];d[o+2]=src[s_+2];d[o+3]=255}
+  // tira fiapos soltos que sobram na divisa das patas
+  if(S.legs&&k!=='h'&&anim!=='idle')for(let pass=0;pass<2;pass++){const off_=[];for(let y=PT+S.hip+1;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4;if(d[o+3]!==255)continue;
+    let n_=0;if(x>0&&d[o-1]===255)n_++;if(x<W-1&&d[o+7]===255)n_++;if(d[o-W*4+3]===255)n_++;if(y<H-1&&d[o+W*4+3]===255)n_++;if(n_<2)off_.push(o)}
+    for(const o of off_)d[o+3]=0}
+  if(anim==='die')crDie(im,W,H,k,f,i/7,PT+h-1,PX+w/2);
+  g.putImageData(im,0,0);return m[id]=cv;
 }
-function rigCreature(c,S,A,fs){ // preenche RP; fs = lado da frente do sprite (1 = direita)
-  const w=c.width,h=c.height,P=RP;P.length=0;const k=S.k;
-  if(k==='q'||k==='b'){
-    const lf=Math.max(2,Math.round(h*S.lf)),y0=h-lf,hr=Math.min(y0,Math.round(h*(k==='b'?.62:.58))),hw=Math.max(3,Math.round(w*(S.hw||(k==='b'?.5:.3)))),amp=Math.max(1,Math.min(3,Math.round(h*.07)));
-    legStrips(c,lf,A,amp,k==='q');
-    P.push(0,hr,w,y0+2-hr,0,A.bdy);
-    if(fs>0){P.push(0,0,w-hw,hr+2,0,A.bdy);P.push(w-hw,0,hw,hr+2,fs*A.hd,A.bdy+A.hdy)}
-    else{P.push(hw,0,w-hw,hr+2,0,A.bdy);P.push(0,0,hw,hr+2,fs*A.hd,A.bdy+A.hdy)}
-    return}
-  if(k==='s'){const lf=Math.round(h*S.lf),y0=h-lf;legStrips(c,lf,A,Math.max(1,Math.round(h*.05)),false);P.push(0,0,w,y0+2,A.sw,A.bdy);return}
-  if(k==='h'){
-    const hH=Math.round(h*S.hf),lH=h-Math.round(h*S.lf),a=Math.max(2,Math.round(w*S.af)),amp=S.heavy?2:Math.max(1,Math.round(h*.05)),sw=A.sw;
-    legStrips(c,h-lH,A,amp,false);
-    P.push(a,hH,w-2*a,lH-hH+2,sw,A.bdy);
-    P.push(0,hH,a,lH-hH+2,sw,A.bdy+A.arm+(S.zomb?-2:0));
-    P.push(w-a,hH,a,lH-hH+2,sw,A.bdy-A.arm+(S.zomb?-2:0));
-    P.push(0,0,w,hH+2,sw+fs*A.hd,A.bdy+A.hdy);return}
-  if(k==='w'||k==='g'||k==='r'){
-    const st=k==='w'?2:2,t=A.t;
-    for(let y=0;y<h;y+=st){const hh=Math.min(st,h-y),f=y/h;let dx;
-      if(k==='w')dx=Math.round(Math.sin((A.mv?A.ph:t*2.4)-y*.42)*(A.mv?S.amp:1));
-      else if(k==='g')dx=Math.round(Math.sin(t*4-y*.5)*1.6*f);
-      else dx=f>.4?Math.round(Math.sin(t*2.4-y*.16)*((A.mv?1.6:.8)*(f-.4)/.6)):0;
-      P.push(0,y,w,hh,dx,A.bdy*(k==='r'&&f<.45?1:0))}
-    return}
-  if(k==='f'){
-    const n=S.n,fl=A.fl;
-    for(let i=0;i<n;i++){const x0=Math.round(i*w/n),x1=Math.round((i+1)*w/n),m=(i+.5)/n,dist=S.wl?Math.max(0,(.7-m)/.7):Math.abs(m-.5)*2;
-      P.push(x0,0,x1-x0,h,0,-Math.round(Math.sin(fl)*S.amp*dist))}
-    return}
+// queda: bípede tomba de costas, bicho de quatro desaba, aranha e gosma achatam, voador cai, espírito se desfaz
+function crDie(im,W,H,k,f,p,floor,cx){
+  if(!p)return;const d=im.data,a=d.slice(),dir=f||1,e=Math.min(1,p*1.15);
+  let x0=W,x1=0,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>127){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const mx=(x0+x1+1)/2,my=(y0+y1+1)/2,spirit=k==='g'||k==='r';
+  const th=-dir*(k==='h'?1.5*e*e:k==='f'?2.2*e:k==='q'||k==='b'?.3*Math.sin(Math.min(1,p*2)*1.57)+(k==='b'?e:0):0);
+  const sy=k==='h'?1:k==='j'||k==='w'?1-.68*e:k==='s'||k==='e'?1-.55*e:spirit?1-.35*e:k==='f'?1-.25*e:1-.48*e*e;
+  const sx=k==='j'||k==='w'?1+.3*e:k==='s'?1-.18*e:k==='h'?1:spirit?1-.3*e:1+.12*e;
+  const c=Math.cos(th),s=Math.sin(th),oy=Math.min(my,H-Math.hypot((x1-x0)*sx,(y1-y0)*sy)/2-1),out=new Uint8ClampedArray(d.length);let low=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const X=(x+.5-mx)/sx,Y=(y+.5-oy)/sy,u=Math.floor(mx+X*c+Y*s),v=Math.floor(my-X*s+Y*c);
+    if(u<0||v<0||u>=W||v>=H)continue;const q=(v*W+u)*4;if(a[q+3]<128)continue;
+    if(spirit&&(((x*7+y*13)^(x*y))%11)/11<p*.9-(1-y/H)*.1*0)continue;
+    const o=(y*W+x)*4;out[o]=a[q];out[o+1]=a[q+1];out[o+2]=a[q+2];out[o+3]=255;low=Math.max(low,y)}
+  d.fill(0);const drop=spirit?-Math.round(p*6):Math.round((floor-low)*(k==='f'?e*e:1)),mv=Math.round((cx-mx)*0);
+  for(let y=0;y<H;y++){const ny=y+drop;if(ny<0||ny>=H)continue;d.set(out.subarray(y*W*4,(y+1)*W*4),ny*W*4)}
 }
-function rigPreview(kind,o){ // teste: desenha uma criatura num canvas, fora do jogo
+const crKey=d=>d.proc?'pc_'+d.proc:d.spr;
+// escolhe o quadro pelo estado do bicho (só leitura do que o jogo já controla)
+function creatureFrame(c,art,t){
+  const key=crKey(c.d),f=c.d.proc?1:FACE[c.d.spr]||0,ph=c.hx*.13,st=c.state;
+  if(c._hp!=null&&c.hp<c._hp-.9)c._ht=t;c._hp=c.hp;
+  if(c._aw>0&&!(c.aw>0))c._st=t;c._aw=c.aw;
+  if(c.shootT>(c._sh||0)+.2||c.spT>(c._sp||0)+.2)c._st=t;c._sh=c.shootT;c._sp=c.spT;
+  if(c.lunge>(c._lg||0)&&!(t-c._st<.36))c._st=t;c._lg=c.lunge;
+  let anim,i;
+  if(t-c._ht<.28&&!(c.aw>0)){anim='hurt';i=Math.min(3,Math.floor((t-c._ht)/.07))}
+  else if(c.aw>0){anim='atk';i=Math.min(2,Math.floor((1-c.aw/(c.awT||1))*3))}
+  else if(c.dsh>0){anim='atk';i=3+Math.floor(t*9)%2}
+  else if(t-c._st<.36){anim='atk';i=3+Math.min(4,Math.floor((t-c._st)/.072))}
+  else if(!STILL_ST.has(st)&&st!=='hurt'&&!(c.st&&(c.st.freeze>0||c.st.stun>0||c.st.root>0))){anim='walk';const L=Math.max(9,Math.min(40,art.width*.6))*(CRIG[key]?.slow?.6:1),u=c.walk/.35/L+ph;i=Math.floor((u-Math.floor(u))*8)%8;
+    if(c.d.fly)i=Math.floor(t*(key==='c_bat'?16:9)+ph)%8}
+  else{const calm=c.beh==='passive'||c.beh==='fugitive';anim=st==='graze'||(calm&&st==='idle'&&Math.sin(t*.55+ph)>.8)?'graze':'idle';
+    const fps=c.d.fly?(key==='c_bat'?14:key==='c_dragon'?6:8):st==='rest'?3:st==='alert'?9:anim==='graze'?5:6;i=Math.floor((((t*fps+ph)%8)+8)%8)}
+  return crFrame(art,key,f,anim,i);
+}
+function rigPreview(kind,o){ // teste: devolve um quadro (o.anim, o.i) de uma criatura
   const d=CREA[kind],art=d.proc?procCreature(d.proc):d.tint?tinted(d.spr,d.tint):sprCanvas(d.spr);if(!art)return null;
-  const [cv2,g]=cvs(art.width+24,art.height+24),c={d,state:o.mv?'wander':'idle',walk:0,hx:o.hx||0,beh:d.beh,lunge:o.lunge||0,_ph:o.ph||0},CS=CRIG[d.proc?'pc_'+d.proc:d.spr],fs=FACE[d.spr]||1;
-  const A=creatureAnim(c,o.t||0,CS,art.width);rigCreature(art,CS,A,fs);const old=rctx;rctx=g;
-  rigBlit(art,cv2.width/2/D,(cv2.height-6)/D,false,RP,1,null);rctx=old;return cv2}
+  return crFrame(art,crKey(d),d.proc?1:FACE[d.spr]||0,o.anim||'idle',o.i||0)}
 function humPreview(look,st,t){const [cv2,g]=cvs(70,80),old=rctx;rctx=g;const art=humPose(look,st,t);if(!art){rctx=old;return null}humDraw(art,35/D,(80-8)/D,!!st.flip);rctx=old;return cv2}
-function creatureAnim(c,t,S,w){
-  const A=_A,st=c.state;A.mv=(!STILL_ST.has(st)&&st!=='hurt'&&!(c.st&&(c.st.freeze>0||c.st.stun>0||c.st.root>0)))?1:0;A.run=st==='flee'||st==='chase';A.t=t;
-  const L=Math.max(7,Math.min(36,w*.55))*(S.slow?.6:1),dist=c.walk/.35;A.ph=c._ph!=null?c._ph:dist/L*Math.PI*2;
-  const ph=c.hx*.13,big=S.heavy;
-  A.bdy=0;A.hdy=0;A.hd=0;A.arm=0;A.sw=0;A.fl=t*(S.sp||0)+ph;
-  if(A.mv){A.bdy=-Math.round(Math.abs(Math.sin(A.ph))*(A.run?2:1));A.arm=Math.round(Math.sin(A.ph)*2);A.sw=Math.round(Math.sin(A.ph)*(big?2:1));A.hdy=Math.round(Math.sin(A.ph*2)>.4?1:0)}
-  else{const b=Math.sin(t*2+ph);A.bdy=b>.3?1:0;
-    if(st==='graze'){const g=Math.sin(t*3.4+ph)>-.2;A.hdy=g?2:0;A.hd=g?1:0} // pastando: cabeça desce e sobe devagar
-    else if(st==='alert'){A.hdy=Math.sin(t*7+ph)>.55?-1:0;A.hd=0} // alerta: cabeça levanta e olha
-    else if(st==='rest'){A.bdy=Math.sin(t*1.2+ph)>.5?1:0;A.hdy=1;A.hd=0} // descansando: respira devagar
-    else if(c.beh==='passive'&&Math.sin(t*.55+ph)>.8){A.hdy=2;A.hd=1}} // bicando
-  if(c.lunge>0){A.hd=3;A.arm=-2;A.hdy=-1}
-  return A;
-}
 
 function itemArt(id){const d=ITEMS[id];if(!d)return null;return HELM_ART[id]?.img||(d.ic?sprCanvas(d.ic):HI_ICONS.has(id)?hiIcon(id):(id==='campfire'||id==='torch')?fireArt(id==='torch'?'torch':'camp',0):procIcon(id))}
 function weaponArt(id){const d=ITEMS[id];return d.ic?sprCanvas(d.ic):HI_ICONS.has(id)?hiIcon(id):procIcon(id)}
@@ -6407,13 +6507,11 @@ function aHeroLook(){const P=(S&&S.p)||{eq:{}},eq=P.eq||{},LK=(S&&S.look)||{};re
 const AV=[{hair:'h_blond',cloth:'c_green',scarf:'c_white',hs:'long',cs:'dress'},{hair:'h_black',cloth:'c_blue',skin:'s_dark',scarf:'gold',hs:'curly'},{hair:'h_gray',cloth:'c_purple',scarf:'c_white',hs:'bald',cs:'cloak'},{hair:'h_red',cloth:'c_tan',skin:'s_tan',scarf:'c_green',hs:'pony',cs:'vest'}];
 // criatura do jogo com o mesmo movimento de ossos (andar, respirar, atacar, bater asas); x,y = pés
 function aMob(g,name,x,y,t,o={}){
-  const art=sprCanvas(name);if(!art)return;const CS=CRIG[name],face=FACE[name]||1,dir=o.dir||0,flip=dir?dir*face<0:!!o.flip,s=o.s||1;
+  const art=sprCanvas(name);if(!art)return;const face=FACE[name]||1,dir=o.dir||0,flip=dir?dir*face<0:!!o.flip,s=o.s||1;
   if(o.shadow!==false)aShadow(g,x,o.floor!=null?o.floor:y,art.width*.8*s);
-  const c={state:o.state||(o.mv?'wander':'idle'),walk:0,hx:o.hx||0,beh:'neutral',lunge:o.lunge||0,_ph:o.ph!=null?o.ph:t*(o.run?11:6)};
-  const img=o.tint?aTint(art,o.tint):o.flash?whiteOf(art):art;
-  g.save();if(o.a!=null)g.globalAlpha=o.a;g.translate(Math.round(x),Math.round(y));if(o.rot)g.rotate(o.rot);g.scale(s,s*(o.sy||1));
-  if(CS){const A=creatureAnim(c,t,CS,art.width);rigCreature(art,CS,A,face);const old=rctx;rctx=g;rigBlit(art,0,0,flip,RP,o.a,img,1);rctx=old}
-  else{if(flip)g.scale(-1,1);g.drawImage(img,-Math.round(art.width/2),-art.height)}
+  const mv=o.state?o.state==='wander':!!o.mv,anim=o.lunge?'atk':mv?'walk':o.state==='graze'?'graze':'idle',i=o.lunge?4:Math.floor((mv?(o.ph!=null?o.ph:t*(o.run?11:6))*1.27:t*6+(o.hx||0))%8+8)%8;
+  const fr=crFrame(art,name,FACE[name]||0,anim,i),img=o.tint?aTint(fr,o.tint):o.flash?whiteOf(fr):fr;
+  g.save();if(o.a!=null)g.globalAlpha=o.a;g.translate(Math.round(x),Math.round(y));if(o.rot)g.rotate(o.rot);g.scale(flip?-s:s,s*(o.sy||1));g.drawImage(img,-Math.round(img.width/2),-img.height);
   g.restore();return art}
 // pixel do sprite (ex, ey) na cena, para olhos e boca
 const aAt=(art,x,y,ex,ey,flip,s=1)=>[x+((flip?art.width-1-ex:ex)-art.width/2)*s,y+(ey-art.height)*s];
