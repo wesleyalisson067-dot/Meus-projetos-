@@ -1,0 +1,6 @@
+require('./base.cjs')({width:800,height:390},async(p,put,run,shot)=>{
+ await p.evaluate(()=>{const v=vagalume;v.perfil.aula=true;v.opt.ctl='joystick';v.trocaHeroi('parafuso');v.jogar('fase',0);Object.assign(v.s,{x:22,z:66,y:90,ground:false})});
+ const b=await p.locator('#puxa').boundingBox(),c=await p.context().newCDPSession(p),t=(ty,pts)=>c.send('Input.dispatchTouchEvent',{type:ty,touchPoints:pts});const P={x:b.x+b.width/2,y:b.y+b.height/2,id:1};
+ console.log(await p.locator('#puxa').innerText());await t('touchStart',[P]);await p.waitForTimeout(500);console.log('parado',await p.evaluate(()=>[vagalume.s.parado,vagalume.s.turbo,document.getElementById('puxa').className]));await shot('m2');await t('touchEnd',[]);await p.waitForTimeout(100);console.log('solto',await p.evaluate(()=>[vagalume.s.parado,vagalume.s.turbo]));
+ await p.evaluate(()=>{vagalume.s.y=90;vagalume.s.vy=0});await p.keyboard.down('w');await p.keyboard.down('f');await p.waitForTimeout(500);console.log('turbo',await p.evaluate(()=>[vagalume.s.turbo,Math.hypot(vagalume.s.vx,vagalume.s.vz)|0,vagalume.s.en.toFixed(2)]));await p.keyboard.up('f');await p.keyboard.up('w');
+ for(const h of['mare','vagalume'])console.log(h,await p.evaluate(h=>{vagalume.pause();vagalume.trocaHeroi(h);vagalume.jogar('passeio');const e=document.getElementById('puxa');return[e.hidden,e.textContent]},h))},true);
