@@ -7,7 +7,7 @@
 - `node perto.cjs saida/n alto gente,carro,agua3`: fotos de cenas. `python3 cola.py saida/x.jpg 2 a.jpg b.jpg`: montagem.
 - `node menuT.cjs 800 380 nome`: menus. `node cac.cjs normal|semfita|semmotor`: som.
 - `M=medio,alto node pipe.cjs`: o que cada efeito muda em cada nível.
-- `node defeitos.cjs` (relevo, faíscas, perda da memória da placa, normais) e `node ajuste.cjs` (qualidade automática e aparelho sem ponto flutuante): defeitos da 3.3 que não podem voltar. Entram no grupo `navegador`.
+- `node defeitos.cjs` (relevo, faíscas, perda da memória da placa, normais) e `node ajuste.cjs` (qualidade automática e aparelho sem ponto flutuante): defeitos da 3.3 que não podem voltar. `node lampioes.cjs`: nada de lampião sólido nos fios entre os prédios. Entram no grupo `navegador`.
 - `TRABALHO=pasta bash apk.sh`: APK. A pasta precisa de `sdk/` (Android) e `chave/` (`vagalume.p12` e `senha`), que ficam fora do repositório.
 - `bash envia.sh "título" corpo.md`: depois do commit, envia o ramo e junta ao `main` por PR.
 
