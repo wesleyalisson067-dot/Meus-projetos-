@@ -3381,6 +3381,7 @@ function discoverVillages(){for(const v of R.villages.values())if(!S.found[v.key
 
 // ================================================================ chunks
 function loadChunk(cx,cy){
+  const safeStart=(tx,ty)=>Math.hypot(tx-S.spawn.x,ty-S.spawn.y)<SAFE_R;
   const ck=key(cx,cy);R.chunks.add(ck);S.seen[ck]=1;
   for(let ly=0;ly<CHUNK;ly++)for(let lx=0;lx<CHUNK;lx++){
     const tx=cx*CHUNK+lx,ty=cy*CHUNK+ly,k=key(tx,ty);
@@ -3418,7 +3419,6 @@ function loadChunk(cx,cy){
   const rng=mulberry((S.seed^Math.imul(cx,73856093)^Math.imul(cy,19349663))>>>0);
   const nearSpawn=(tx,ty)=>Math.hypot(tx-S.spawn.x,ty-S.spawn.y)<18;
   // ninguém hostil nasce perto do início (vale também para saves antigos, sem mexer no mapa)
-  const safeStart=(tx,ty)=>Math.hypot(tx-S.spawn.x,ty-S.spawn.y)<SAFE_R;
   const ruin=gen.ruinAt(cx,cy);
   if(ruin&&!S.removed[key(ruin.x,ruin.y)]&&!safeStart(ruin.x,ruin.y))for(let i=0;i<2;i++)spawnCreature('skeleton',(ruin.x+(i?2:-2))*TILE+8,(ruin.y+1)*TILE+8,ck);
   // cada vulcão tem um chefe morando na cratera: Golem de Lava (nível 12) e, mais tarde, o Dragão (nível 15)
