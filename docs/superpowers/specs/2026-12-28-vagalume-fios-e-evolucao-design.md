@@ -119,3 +119,26 @@ Pedido: melhorar a textura dos objetos, parar de atravessar as coisas e tirar os
 - **Materiais.** Lataria com portas, rodas, grade e reflexo (`superficies.js`); palmeiras com folíolos e tronco anelado; janelas dos monumentos com moldura e vidro; madeira, concreto e metal com foto e relevo próprios.
 - **Conferência.** `teste-solidos.mjs` (formas, 125 monumentos, carros nas cidades) e auditoria no navegador que lança um raio contra o que está desenhado e anda até lá.
 - **Custo** (processador no lugar da placa de vídeo, contra a 3.1.1): Cidade cerca de +3%, Teresina +9 a +18% no médio e no baixo. Não medido em celular.
+
+## 3.3: Planadora e pipeline gráfico
+
+**Planadora** (`planadora.js`): mergulho que vira velocidade, curva fechada, freio, pouso de folha com alvo no centro do telhado e correntes de ar. Só asas de papel, sem cabo.
+
+**Um pipeline só** (`grafico.js`, classe `Pos`). A cena é desenhada uma vez em HDR com profundidade; todas as etapas leem esse quadro.
+
+| Etapa | Baixo | Médio | Alto | Ultra |
+|---|---|---|---|---|
+| Materiais PBR | luz simples, sem relevo | normais das fotos e normais finas | igual | igual, fotos de 1024 |
+| HDR, ACES e brilho | ACES direto na tela | 4 níveis de brilho | 5 | 5 |
+| Luz volumétrica | não | 8 passos, meia largura e altura | 12 | 18 |
+| Desfoque por velocidade | não | 5 leituras | 8 | 11 |
+| SSAO | não | não | 6 leituras | 10 |
+| Reflexos na tela (SSR) | não | não | 14 passos | 22 |
+
+- Desempenho: `nivel` sobe quando a média fica abaixo de 50 quadros. Primeiro cortam-se SSAO, SSR e passos da luz, junto com a resolução; depois cai o nível gráfico. `palpite` escolhe o nível só na primeira abertura.
+- Corte por quarteirão (`corta` em `main.js`): só vai para a placa o que está na tela, com folga para girar. A sombra usa cópia própria, e nela os carros detalhados usam a malha simples.
+- LOD: anéis por distância (já existia) e agora carro e pessoa detalhados só perto.
+- Partículas (`particulas.js`): um desenho; o movimento é conta da placa de vídeo. Efeitos por herói e por ambiente. Só o Vagalume reage a cabo.
+- O quanto a superfície espelha vai no canal alfa do quadro HDR (`gEsp`), sem um segundo alvo.
+
+**Limites conhecidos**: SSR só reflete o que está na imagem; o desfoque usa o movimento da câmera, e carros e pessoas não borram sozinhos; a luz volumétrica só tem raios dentro da área do mapa de sombra (58 a 110 m).

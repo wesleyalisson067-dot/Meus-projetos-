@@ -11,7 +11,7 @@ function tubo(pts,r,n=14,m=9,fecha=true){const c=new T.CatmullRomCurve3(pts.map(
   if(fecha)for(const[i,s]of[[0,1],[n,-1]]){c.getPointAt(i/n,p);const k=v.length/3;v.push(p.x,p.y,p.z);for(let j=0;j<m;j++){const a=i*m+j,b=i*m+(j+1)%m;s>0?ix.push(k,b,a):ix.push(k,a,b)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return g}
 // Volume de costura: perfil suave girado, com dobras (f recebe altura 0–1 e ângulo e devolve o fator do raio).
-function torno(perfil,{sx=1,sz=1,n=24,m=20,f}={}){const c=new T.CatmullRomCurve3(perfil.map(([r,y])=>V(r,y,0))),v=[],ix=[];for(let i=0;i<=m;i++){const p=c.getPoint(i/m);for(let j=0;j<n;j++){const a=j/n*PI*2,k=Math.max(0,p.x)*(f?f(i/m,a,p.y):1);v.push(Math.sin(a)*k*sx,p.y,Math.cos(a)*k*sz)}}
+export function torno(perfil,{sx=1,sz=1,n=24,m=20,f}={}){const c=new T.CatmullRomCurve3(perfil.map(([r,y])=>V(r,y,0))),v=[],ix=[];for(let i=0;i<=m;i++){const p=c.getPoint(i/m);for(let j=0;j<n;j++){const a=j/n*PI*2,k=Math.max(0,p.x)*(f?f(i/m,a,p.y):1);v.push(Math.sin(a)*k*sx,p.y,Math.cos(a)*k*sz)}}
   for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=i*n+j,b=i*n+(j+1)%n;ix.push(a,b,a+n,b,b+n,a+n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();if(perfil[0][1]>perfil.at(-1)[1]){const q=g.index.array;for(let i=0;i<q.length;i+=3)[q[i],q[i+1]]=[q[i+1],q[i]];g.computeVertexNormals()}return g}
 const mola=(r,h,voltas,t,n=voltas*14)=>tubo(Array.from({length:n+1},(_,i)=>[Math.cos(i/14*PI*2)*r,h*(i/n-.5),Math.sin(i/14*PI*2)*r]),t,n*1.2|0,5);
 /* ---------- materiais ---------- */

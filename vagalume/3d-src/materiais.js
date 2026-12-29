@@ -24,7 +24,7 @@ const NORMAL=`
 #if NIVEL>0
  normal=normalize((viewMatrix*vec4(gNo,0.)).xyz);
 #endif
- roughnessFactor=gR;metalnessFactor=gM;`;
+ roughnessFactor=gR;metalnessFactor=gM;gEsp=1.-smoothstep(.06,.34,gR);`;
 /* ---------- chão ---------- */
 export function chao(U){return q=>{Object.assign(q.uniforms,U);
  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vP;').replace('#include <project_vertex>','#include <project_vertex>\nvP=(modelMatrix*vec4(transformed,1.)).xz;');
@@ -37,7 +37,7 @@ export function chao(U){return q=>{Object.assign(q.uniforms,U);
  // água: ondas viram relevo, e o céu e os prédios aparecem no reflexo
  vec3 agua(vec2 p,float e,vec3 fundo){gR=.07;float w=fwidth(p.x)+fwidth(p.y),k=1./(1.+w*5.);
  #if NIVEL>0
-  float a=onda(p),b=onda(p+vec2(.12,0.)),c=onda(p+vec2(0.,.12));gNo=normalize(vec3((a-b)*e*k,.12*1.6,(a-c)*e*k));return fundo*(.8+.5*a);
+  vec3 a=texture(uNM,vec3(p*.16+uTime*vec2(.021,.013),0.)).rgb,b=texture(uNM,vec3(mat2(.6,.8,-.8,.6)*p*.413-uTime*vec2(.031,.024),0.)).rgb,c=texture(uNM,vec3(mat2(.92,-.39,.39,.92)*p*.047+uTime*.006,0.)).rgb;vec2 n=(a.xy*.9+b.xy*1.2+c.xy*.35)*2.-2.45;gNo=normalize(vec3(n.x*e*.21*k,1.,-n.y*e*.21*k));float al=a.z*.6+b.z*.4;return fundo*(.8+.45*al)+vec3(.35,.42,.42)*smoothstep(.86,1.,al)*k*e*.12;
  #else
   float a=onda(p);return mix(fundo,mix(uLow,uTop,.4)*.6,.25+.4*a);
  #endif
