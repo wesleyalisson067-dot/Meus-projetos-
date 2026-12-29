@@ -33,7 +33,7 @@ troca("lying=name==='hero_dead'||name==='hero_sleep',","lying=false,")
 # poses
 troca("o.pose=null;const K=st.kind","o.pose=null;o.hand=null;const K=st.kind")
 troca("if(K==='dead')return H('dead');if(K==='sleep')return H('sleep');",
-"""const Q=(a,i)=>{const n=a+i,v=QUADROS[n],art=H('q_'+n);o.pose=null;if(v.length>12&&!v[11])o.hand=v.slice(12);return art},F=(a,k)=>Q(a,Math.min(8,Math.floor(k*8))+1);
+"""const Q=(a,i)=>{const n=a+i,v=QUADROS[n],art=H('q_'+n);o.pose=null;if(v.length>12&&!v[11])o.hand=v.slice(12);return art},F=(a,k)=>Q(a,Math.min(7,Math.floor(k*8))+1);
   if(K==='dead')return Q('die',R&&R.pl.dead?Math.max(1,Math.min(9,Math.floor((CFG.respawn-R.pl.deadT)*9)+1)):9);
   if(K==='sleep')return Q('sleep',Math.floor(t*2.5)%8+1);
   if(K==='eat'||K==='drink')return F(K,p);""")

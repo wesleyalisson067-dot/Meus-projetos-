@@ -5545,7 +5545,7 @@ function bookPowerEl(el){const e=ELEMS[el];
   return`<div class="bm"><b style="color:${e.c3==='#24083f'?'#5a2a8a':e.c3}">${e.n}</b>`+skillsOf(el).map(p=>`<small><b>${esc(p.name)}</b> (${TIERN[p.tier].toLowerCase()}, nível ${p.lvl}): ${esc(p.desc)} · ${p.en} de energia, recarga ${p.cd}s</small>`).join('')+'</div>'}
 function drawCreature(c,t){
   const art=c.d.proc?procCreature(c.d.proc):c.d.tint?tinted(c.d.spr,c.d.tint):sprCanvas(c.d.spr);if(!art)return;
-  const vf=c.vf==null?c.fx:c.vf,native=c.d.proc?1:FACE[c.d.spr]||0,flip=native!==0&&vf*native<0,sq=Math.max(.14,Math.abs(vf));
+  const vf=c.vf==null?c.fx:c.vf,native=c.d.proc?1:FACE[c.d.spr]||0,flip=native!==0&&vf*native<0,sq=Math.max(.82,Math.abs(vf));
   const fly=c.d.fly,bob=fly?Math.sin(t*4+c.hx)*3:0;
   shadow(c.x,c.y+3,art.width*.28);
   const fr=creatureFrame(c,art,t),img=c.flash>0?whiteOf(fr):fr;
@@ -5596,7 +5596,7 @@ const HST={kind:'idle',u:0,run:false,mv:0,p:0,ph:0,jp:0};
 for(const n of Object.keys(QUADROS))HERO['q_'+n]='hero_q_'+n;
 function humPose(look,st,t){
   const o=_o;o.hx=o.hy=o.tx=o.ty=o.ax=o.ldy=o.rdy=o.by=0;o.lDx=o.lDy=o.rDx=o.rDy=0;o.pose=null;o.hand=null;const K=st.kind,H=n=>{o.pose=HERO[n];return recolor(HERO[n],look)},p=Math.min(1,Math.max(0,st.p));
-  const Q=(a,i)=>{const n=a+i,v=QUADROS[n],art=H('q_'+n);o.pose=null;if(v.length>12&&!v[11])o.hand=v.slice(12);return art},F=(a,k)=>Q(a,Math.min(8,Math.floor(k*8))+1);
+  const Q=(a,i)=>{const n=a+i,v=QUADROS[n],art=H('q_'+n);o.pose=null;if(v.length>12&&!v[11])o.hand=v.slice(12);return art},F=(a,k)=>Q(a,Math.min(7,Math.floor(k*8))+1);
   if(K==='dead')return Q('die',R&&R.pl.dead?Math.max(1,Math.min(9,Math.floor((CFG.respawn-R.pl.deadT)*9)+1)):9);
   if(K==='sleep')return Q('sleep',Math.floor(t*2.5)%8+1);
   if(K==='eat'||K==='drink')return F(K,p);
